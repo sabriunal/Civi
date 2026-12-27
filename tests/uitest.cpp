@@ -1217,6 +1217,193 @@ eval "$last"
         QTRY_COMPARE(repository->branch(), u"main"_s);
     }
 
+    void optionsForChanges()
+    {
+        RepositoryController *repository = backend->repository();
+        test->write(u"c.txt"_s, "  one\n");
+        repository->refresh();
+        repository->setCurrentIndex(2);
+        QTRY_VERIFY(diffText().contains("+  one"_L1));
+        QVERIFY(repository->canChangeLines());
+        QMetaObject::invokeMethod(item(u"openDiffOptions"_s), "clicked");
+        QTRY_VERIFY(root->findChild<QObject *>(u"diffOptions"_s));
+        auto *menu = root->findChild<QObject *>(u"diffOptions"_s);
+        QTRY_VERIFY(menu->property("opened").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-options.png"_L1)));
+        }
+        QMetaObject::invokeMethod(menu, "close");
+        backend->setIgnoreWhitespace(true);
+        QTRY_COMPARE(repository->diff(), QString());
+        QVERIFY(!repository->canChangeLines());
+        QVERIFY(item(u"openDiffOptions"_s) && !item(u"split"_s)); // It can be turned off again.
+        // Nothing is staged with a text that is no patch.
+        test->write(u"c.txt"_s, "  one\ntwo\n");
+        repository->refresh();
+        QTRY_VERIFY(repository->hasHunks());
+        QVERIFY(!repository->canChangeLines());
+        repository->toggleLines(0, 0);
+        QTest::qWait(200);
+        QCOMPARE(test->git({u"diff"_s, u"--cached"_s, u"--name-only"_s}), u"a.txt\nb.txt\n"_s);
+        backend->setIgnoreWhitespace(false);
+        QTRY_VERIFY(repository->canChangeLines());
+        QCOMPARE(repository->error(), QString());
+
+        const qreal tab = item(u"diff"_s)->property("tabStopDistance").toReal();
+        backend->setTabWidth(4);
+        QVERIFY(qAbs(item(u"diff"_s)->property("tabStopDistance").toReal() - tab / 2) < 1);
+        backend->setContextLines(-1);
+        QCOMPARE(Backend().contextLines(), -1); // It is kept.
+
+        // An unfolded file of a commit changes, too.
+        QByteArray lines;
+        for (int i = 0; i < 40; ++i) {
+            lines += QByteArray::number(i) + '\n';
+        }
+        test->write(u"long.txt"_s, lines);
+        test->commitAll(u"Long"_s);
+        test->write(u"long.txt"_s, lines + "end\n");
+        test->commitAll(u"Longer"_s);
+        repository->refresh();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        HistoryController *history = backend->history();
+        QTRY_COMPARE(history->files()->rowCount(), 1);
+        history->setFileExpanded(0, true);
+        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("\n 0\n"_L1));
+        backend->setContextLines(3);
+        QTRY_VERIFY(!diffText().contains("\n 0\n"_L1));
+        QVERIFY(diffText().contains("+end"_L1));
+    }
+
+    void pictures()
+    {
+        RepositoryController *repository = backend->repository();
+        const auto draw = [&](const QString &name, const QSize &size, const QColor &color) {
+            QImage image(size, QImage::Format_ARGB32);
+            image.fill(Qt::transparent);
+            for (int y = 10; y < size.height() - 10; ++y) {
+                for (int x = 10; x < size.width() - 10; ++x) {
+                    image.setPixelColor(x, y, color);
+                }
+            }
+            QVERIFY(image.save(test->path() + u'/' + name));
+        };
+        draw(u"0.png"_s, {200, 100}, Qt::red);
+        test->write(u"0.svg"_s, "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='5' height='10'/></svg>\n");
+        test->commitAll(u"Pictures"_s);
+        draw(u"0.png"_s, {300, 150}, Qt::blue);
+        test->write(u"0.svg"_s, "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='9' height='10'/></svg>\n");
+        test->write(u"1.png"_s, "no picture\0at all"_ba);
+        repository->refresh();
+        QTRY_COMPARE(repository->fileCount(), 3);
+        repository->setCurrentIndex(0);
+        QTRY_COMPARE(repository->diffPath(), u"0.png"_s);
+        QCOMPARE(repository->oldImageSize(), QSize(200, 100));
+        QCOMPARE(repository->newImageSize(), QSize(300, 150));
+        QVERIFY(repository->newImageInfo().startsWith(u"300 × 150, PNG"_s));
+        QTRY_VERIFY(item(u"imageDiff"_s) && item(u"oldImage"_s) && item(u"newImage"_s));
+        QVERIFY(!item(u"diff"_s));
+        QTest::qWait(300);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-pictures.png"_L1)));
+        }
+        QMetaObject::invokeMethod(item(u"imagesOverlaid"_s), "clicked");
+        QTRY_VERIFY(item(u"overlay"_s) && !item(u"oldImage"_s));
+        // On the left the old one, on the right the new one
+        const auto colorAt = [&](qreal part) {
+            const QQuickItem *overlay = item(u"overlay"_s);
+            const QRectF place = overlay->property("place").toRectF();
+            const QPointF point = overlay->mapToScene({place.x() + part * place.width(), place.center().y()});
+            const QImage picture = root->grabWindow();
+            return picture.pixelColor((point * picture.devicePixelRatio()).toPoint());
+        };
+        QTRY_COMPARE(colorAt(0.4), QColor(Qt::red));
+        QCOMPARE(colorAt(0.6), QColor(Qt::blue));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-overlaid.png"_L1)));
+        }
+        item(u"imageSlider"_s)->setProperty("value", 1.0);
+        QTRY_COMPARE(colorAt(0.6), QColor(Qt::red));
+
+        // A drawing is text at first.
+        repository->setCurrentIndex(1);
+        QTRY_COMPARE(repository->diffPath(), u"0.svg"_s);
+        QTRY_VERIFY(item(u"diff"_s) && item(u"showImages"_s) && !item(u"imageDiff"_s));
+        QMetaObject::invokeMethod(item(u"showImages"_s), "toggle");
+        QTRY_VERIFY(item(u"imageDiff"_s) && !item(u"diff"_s));
+
+        // What cannot be read stays a binary file.
+        repository->setCurrentIndex(2);
+        QTRY_COMPARE(repository->diffPath(), u"1.png"_s);
+        QVERIFY(!repository->hasImages());
+        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("Binary"_L1));
+
+        test->remove(u"1.png"_s);
+        test->git({u"checkout"_s, u"--quiet"_s, u"0.svg"_s});
+        test->commitAll(u"Blue"_s);
+        repository->refresh();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        HistoryController *history = backend->history();
+        QTRY_COMPARE(history->files()->rowCount(), 1);
+        history->setFileExpanded(0, true);
+        QTRY_VERIFY(item(u"oldImage"_s) && item(u"newImage"_s));
+        QTest::qWait(300);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-commitpicture.png"_L1)));
+        }
+        history->setShowsTree(true);
+        QTRY_VERIFY(history->tree()->rowCount() > 0);
+        history->toggleTree(0);
+        QTRY_VERIFY(item(u"newImage"_s) && !item(u"oldImage"_s));
+    }
+
+    void submodules()
+    {
+        qputenv("GIT_ALLOW_PROTOCOL", "file");
+        const auto cleanup = qScopeGuard([] {
+            qunsetenv("GIT_ALLOW_PROTOCOL");
+        });
+        const TestRepository library;
+        library.write(u"lib.txt"_s, "one\n");
+        library.commitAll(u"Library"_s);
+        test->git({u"submodule"_s, u"--quiet"_s, u"add"_s, library.path(), u"lib"_s});
+        test->commitAll(u"Submodule"_s);
+        RepositoryController *repository = backend->repository();
+        test->write(u"lib/lib.txt"_s, "two\n");
+        repository->refresh();
+        QTRY_VERIFY(repository->hasSubmodules() && repository->fileCount() == 1);
+        QSignalSpy notices(repository, &RepositoryController::noticed);
+        repository->toggle(0);
+        QCOMPARE(notices.size(), 1);
+        QVERIFY(git::run(test->path() + "/lib"_L1, {u"commit"_s, u"--quiet"_s, u"--all"_s, u"-m"_s, u"Better library"_s}));
+        repository->refresh();
+        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("Better library"_L1));
+
+        auto *dialog = root->findChild<QObject *>(u"submodulesDialog"_s);
+        QMetaObject::invokeMethod(dialog, "open");
+        QTRY_VERIFY(item(u"submoduleName"_s) && item(u"openSubmodule"_s)->isEnabled());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-submodules.png"_L1)));
+        }
+        const QString before = repository->submodules().value(0).toMap()[u"state"_s].toString();
+        backend->remote()->updateSubmodules();
+        auto *question = root->findChild<QObject *>(u"discardDialog"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        QVERIFY(!backend->remote()->busy());
+        repository->confirmDiscard();
+        QMetaObject::invokeMethod(question, "close");
+        QTRY_COMPARE(repository->fileCount(), 0);
+        QTRY_VERIFY(repository->submodules().value(0).toMap()[u"state"_s].toString() != before);
+        QCOMPARE(repository->error(), QString());
+
+        QMetaObject::invokeMethod(item(u"openSubmodule"_s), "clicked");
+        QTRY_COMPARE(repository->name(), u"lib"_s);
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        QTRY_VERIFY(!repository->hasSubmodules());
+    }
+
     void sidebar()
     {
         QVERIFY(item(u"sidebarRepositories"_s) && !item(u"refs"_s));

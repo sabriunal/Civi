@@ -6,6 +6,7 @@
 #include "core/repository.h"
 
 #include <QElapsedTimer>
+#include <QScopeGuard>
 #include <QThread>
 #include <QProcess>
 #include <QTest>
@@ -621,6 +622,127 @@ private Q_SLOTS:
         test.commitAll(u"Rebased"_s);
         QVERIFY(!git::run(test.path(), {u"rebase"_s, u"main"_s}));
         QVERIFY(!repository.status()->isPicking);
+    }
+
+    void optionsForChanges()
+    {
+        const TestRepository test;
+        QByteArray lines;
+        for (int i = 1; i <= 40; ++i) {
+            lines += QByteArray::number(i) + '\n';
+        }
+        test.write(u"a.txt"_s, lines);
+        test.write(u"b.txt"_s, "if (x)\n\ty();\n");
+        test.commitAll(u"First"_s);
+        test.write(u"a.txt"_s, QByteArray(lines).replace("\n20\n", "\ntwenty\n"));
+        test.write(u"b.txt"_s, "if (x)\n    y();\n");
+        const Repository repository = openAt(test.path());
+        const auto count = [&](const DiffOptions &options) {
+            return repository.diff({u"a.txt"_s}, options).value().split('\n').size() - 5; // the header, and the end
+        };
+        QCOMPARE(count({}), 1 + 3 + 2 + 3);
+        QCOMPARE(count({.context = 10}), 1 + 10 + 2 + 10);
+        QCOMPARE(count({.context = -1}), 1 + 41);
+        // A patch with more lines around it can still be staged.
+        const QByteArray whole = repository.diff({u"a.txt"_s}, {.context = -1}).value();
+        QVERIFY(repository.stagePatch(diff::patchOf(whole, {0, 41}, false)->data));
+        QVERIFY(repository.diff({u"a.txt"_s}).value().isEmpty());
+
+        QVERIFY(repository.diff({u"b.txt"_s}).value().contains("+    y();"));
+        QVERIFY(repository.diff({u"b.txt"_s}, {.ignoresWhitespace = true}).value().isEmpty());
+    }
+
+    void versionsOfAFile()
+    {
+        const TestRepository test;
+        test.write(u"a.png"_s, "one");
+        test.write(u"old.png"_s, "a longer content that is found again");
+        test.commitAll(u"First"_s);
+        test.write(u"a.png"_s, "two");
+        test.git({u"add"_s, u"a.png"_s});
+        test.git({u"mv"_s, u"old.png"_s, u"new.png"_s});
+        test.write(u"a.png"_s, "three");
+        test.write(u"n.png"_s, "new");
+        const Repository repository = openAt(test.path());
+        const auto check = [](const Versions &versions, const std::optional<QByteArray> &before, const std::optional<QByteArray> &after) {
+            return versions.before == before && versions.after == after;
+        };
+        QVERIFY(check(repository.versions(FileChange{u"a.png"_s, {}, Kind::Modified, true}), "one", "two"));
+        QVERIFY(check(repository.versions(FileChange{u"a.png"_s, {}, Kind::Modified, false}), "two", "three"));
+        QVERIFY(check(repository.versions(FileChange{u"n.png"_s, {}, Kind::Untracked, false}), {}, "new"));
+        const QByteArray content = "a longer content that is found again";
+        QVERIFY(check(repository.versions(FileChange{u"new.png"_s, u"old.png"_s, Kind::Renamed, true}), content, content));
+        // A link must not show a file from elsewhere.
+        test.remove(u"n.png"_s);
+        QVERIFY(QFile::link(u"/etc/hostname"_s, test.path() + "/n.png"_L1));
+        QVERIFY(check(repository.versions(FileChange{u"n.png"_s, {}, Kind::Untracked, false}), {}, {}));
+        test.remove(u"n.png"_s);
+
+        test.commitAll(u"Second"_s);
+        const QString head = test.git({u"rev-parse"_s, u"HEAD"_s}).trimmed();
+        const QString first = test.git({u"rev-parse"_s, u"HEAD^"_s}).trimmed();
+        QVERIFY(check(repository.versions(Commit{.hash = head, .parents = {first}}, {u"a.png"_s}), "one", "three"));
+        QVERIFY(check(repository.versions(Commit{.hash = first}, {u"a.png"_s}), {}, "one"));
+    }
+
+    void submodules()
+    {
+        // Otherwise git does not clone a submodule from a folder.
+        qputenv("GIT_ALLOW_PROTOCOL", "file");
+        const auto cleanup = qScopeGuard([] {
+            qunsetenv("GIT_ALLOW_PROTOCOL");
+        });
+        using State = Submodule::State;
+        const TestRepository library;
+        library.write(u"lib.txt"_s, "one\n");
+        library.commitAll(u"Library"_s);
+        const TestRepository test;
+        test.write(u"a.txt"_s, "one\n");
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        QVERIFY(!repository.status()->hasSubmodules);
+        QVERIFY(repository.submodules()->isEmpty());
+        test.git({u"submodule"_s, u"--quiet"_s, u"add"_s, library.path(), u"my lib (x)"_s});
+        test.commitAll(u"Submodule"_s);
+        QVERIFY(repository.status()->hasSubmodules);
+        const auto stateOf = [](const Repository &repository) {
+            const auto list = repository.submodules().value();
+            return list.size() == 1 && list[0].path == "my lib (x)"_L1 ? std::optional(list[0].state) : std::nullopt;
+        };
+        QCOMPARE(stateOf(repository), State::Current);
+
+        // Only a file in it has changed: nothing can be staged here.
+        const QString folder = test.path() + "/my lib (x)"_L1;
+        test.write(u"my lib (x)/lib.txt"_s, "two\n");
+        auto files = repository.status()->files;
+        QCOMPARE(files.size(), 1);
+        QVERIFY(files[0].isSubmodule && files[0].isStale && !Repository::canDiscard(files[0]));
+        // Another commit can be, and its subject is shown.
+        QVERIFY(git::run(folder, {u"commit"_s, u"--quiet"_s, u"--all"_s, u"-m"_s, u"Better library"_s}));
+        files = repository.status()->files;
+        QCOMPARE(files.size(), 1);
+        QVERIFY(files[0].isSubmodule && !files[0].isStale);
+        QVERIFY(repository.diff(files[0]).value().contains("Better library"));
+        QCOMPARE(stateOf(repository), State::OtherCommit);
+        QVERIFY(repository.stage(files));
+        QVERIFY(repository.status()->files.value(0).staged);
+        QVERIFY(repository.unstage(files));
+
+        // Back to the commit that belongs here
+        git::Task task;
+        QVERIFY(repository.updateSubmodules(task));
+        QVERIFY(repository.status()->files.isEmpty());
+        QCOMPARE(test.read(u"my lib (x)/lib.txt"_s), "one\n");
+
+        // A clone has it only after updating.
+        QTemporaryDir parent;
+        const QString path = Repository::clone(test.path(), parent.path(), task).value();
+        const Repository copy = openAt(path);
+        QCOMPARE(stateOf(copy), State::NotFetched);
+        const auto updated = copy.updateSubmodules(task);
+        QVERIFY2(updated, qPrintable(updated.error_or(QString())));
+        QCOMPARE(stateOf(copy), State::Current);
+        QVERIFY(QFile::exists(path + "/my lib (x)/lib.txt"_L1));
     }
 
     void stashing()

@@ -32,6 +32,33 @@ FormCard.FormCardPage {
         }
     }
 
+    FormCard.FormHeader {
+        title: i18n("Changes")
+    }
+    FormCard.FormCard {
+        FormCard.FormComboBoxDelegate {
+            objectName: "contextSetting"
+            text: i18n("Lines around changes")
+            displayMode: FormCard.FormComboBoxDelegate.ComboBox
+            textRole: "text"
+            valueRole: "value"
+            model: [3, 10, 25, -1].map(lines => ({
+                        text: lines < 0 ? i18n("Whole file") : lines.toString(),
+                        value: lines
+                    }))
+            Component.onCompleted: currentIndex = indexOfValue(contextLines)
+            onActivated: contextLines = currentValue
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormComboBoxDelegate {
+            text: i18n("Tab width")
+            displayMode: FormCard.FormComboBoxDelegate.ComboBox
+            model: [2, 4, 8]
+            Component.onCompleted: currentIndex = model.indexOf(tabWidth)
+            onActivated: tabWidth = currentValue
+        }
+    }
+
     Repeater {
         model: colorThemes
 

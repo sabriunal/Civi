@@ -46,6 +46,8 @@ public:
     Q_INVOKABLE void pushCurrent();
     /// Clones into a new folder in `parent`, and opens it.
     Q_INVOKABLE void clone(const QString &url, const QUrl &parent);
+    /// Asks first, because the submodules may be at other commits that nothing else points to.
+    Q_INVOKABLE void updateSubmodules();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void answer(const QString &text);
     Q_INVOKABLE void refuse();

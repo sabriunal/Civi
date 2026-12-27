@@ -44,7 +44,7 @@ Kirigami.Page {
             Layout.preferredWidth: maximumContentWidth
             Layout.maximumWidth: maximumContentWidth
             alignment: Qt.AlignRight
-            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, pullAction, pushAction, refreshAction, fetchAction, page.openAction, stashAction, remoteAction, closeAction]
+            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, pullAction, pushAction, refreshAction, fetchAction, page.openAction, stashAction, remoteAction, submoduleAction, closeAction]
         }
         HeaderButton {
             objectName: "searchButton"
@@ -160,6 +160,18 @@ Kirigami.Page {
         icon.name: "network-connect"
         displayHint: Kirigami.DisplayHint.AlwaysHide
         onTriggered: remotesDialog.open()
+    }
+    Kirigami.Action {
+        id: submoduleAction
+
+        text: i18n("Submodules…")
+        icon.name: "folder-git"
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        visible: repository.hasSubmodules
+        onTriggered: submodulesDialog.open()
+    }
+    SubmodulesDialog {
+        id: submodulesDialog
     }
     RemotesDialog {
         id: remotesDialog

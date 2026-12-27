@@ -12,7 +12,11 @@ namespace civi {
 Backend::Backend()
     : m_theme(m_settings.value("theme"_L1).toString())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
+    , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
 {
+    // Whether whitespace is ignored is not kept: hunks cannot be staged then, which would be a
+    // surprise the next time.
+    setDiffOptions({.context = std::max(-1, m_settings.value("contextLines"_L1, 3).toInt())});
     if (theme::exists(m_theme)) {
         theme::apply(qApp, m_theme);
     } else {
@@ -104,6 +108,36 @@ void Backend::setSplitDiff(bool split)
         m_splitDiff = split;
         m_settings.setValue("splitDiff"_L1, split);
         Q_EMIT splitDiffChanged();
+    }
+}
+
+void Backend::setDiffOptions(const DiffOptions &options)
+{
+    if (options != m_diffOptions) {
+        m_diffOptions = options;
+        m_repository.setDiffOptions(options);
+        m_history.setDiffOptions(options);
+        Q_EMIT diffOptionsChanged();
+    }
+}
+
+void Backend::setIgnoreWhitespace(bool ignore)
+{
+    setDiffOptions({m_diffOptions.context, ignore});
+}
+
+void Backend::setContextLines(int lines)
+{
+    m_settings.setValue("contextLines"_L1, lines);
+    setDiffOptions({lines, m_diffOptions.ignoresWhitespace});
+}
+
+void Backend::setTabWidth(int columns)
+{
+    if (columns != m_tabWidth) {
+        m_tabWidth = columns;
+        m_settings.setValue("tabWidth"_L1, columns);
+        Q_EMIT diffOptionsChanged();
     }
 }
 

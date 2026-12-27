@@ -16,6 +16,7 @@ namespace {
 
 /// More than this would block the interface.
 constexpr qsizetype MaxDiff = 2'000'000;
+constexpr qsizetype MaxBlob = 30'000'000;
 
 git::Expected<void> withoutOutput(const git::Expected<QByteArray> &result)
 {
@@ -25,11 +26,16 @@ git::Expected<void> withoutOutput(const git::Expected<QByteArray> &result)
     return {};
 }
 
-QStringList diffOptions()
+QStringList diffOptions(const DiffOptions &options)
 {
     // Programs that the repository's configuration names must not run just for looking.
     // The user's settings for the look of a diff would make patches that git cannot read.
-    return {u"--no-color"_s, u"--no-ext-diff"_s, u"--no-textconv"_s, u"--unified=3"_s, u"--src-prefix=a/"_s, u"--dst-prefix=b/"_s, u"--submodule=short"_s};
+    QStringList list{u"--no-color"_s, u"--no-ext-diff"_s, u"--no-textconv"_s, u"--unified=%1"_s.arg(options.context < 0 ? 100'000'000 : options.context),
+                     u"--src-prefix=a/"_s, u"--dst-prefix=b/"_s, u"--submodule=log"_s};
+    if (options.ignoresWhitespace) {
+        list += u"--ignore-all-space"_s;
+    }
+    return list;
 }
 
 git::Expected<QByteArray> notTooLarge(git::Expected<QByteArray> diff)
@@ -101,13 +107,14 @@ git::Expected<Status> Repository::status() const
         status.isMerging = isMerging();
         status.isPicking = isPicking();
         status.remotes = remotes();
+        status.hasSubmodules = QFile::exists(m_root + "/.gitmodules"_L1);
         return status;
     });
 }
 
-git::Expected<QByteArray> Repository::diff(const FileChange &file) const
+git::Expected<QByteArray> Repository::diff(const FileChange &file, const DiffOptions &options) const
 {
-    QStringList command = QStringList{u"diff"_s} + diffOptions();
+    QStringList command = QStringList{u"diff"_s} + diffOptions(options);
     int highestGoodCode = 0;
     if (file.kind == FileChange::Kind::Untracked) {
         command += {u"--no-index"_s, u"--"_s, u"/dev/null"_s, file.path};
@@ -209,7 +216,7 @@ bool Repository::canDiscard(const FileChange &file)
 {
     using Kind = FileChange::Kind;
     // A path that ends with a slash is another repository.
-    return !file.staged && file.kind != Kind::Conflicted && file.kind != Kind::Renamed && file.kind != Kind::Copied && !file.path.endsWith(u'/');
+    return !file.staged && !file.isSubmodule && file.kind != Kind::Conflicted && file.kind != Kind::Renamed && file.kind != Kind::Copied && !file.path.endsWith(u'/');
 }
 
 git::Expected<void> Repository::discard(const FileChange &file) const
@@ -863,13 +870,76 @@ git::Expected<CommitDetails> Repository::details(const Commit &commit) const
     return details;
 }
 
-git::Expected<QByteArray> Repository::diff(const Commit &commit, const FileChange &file) const
+git::Expected<QByteArray> Repository::diff(const Commit &commit, const FileChange &file, const DiffOptions &options) const
 {
-    QStringList command = compare(commit) + QStringList{u"-p"_s} + diffOptions() + QStringList{u"--"_s, file.path};
+    QStringList command = compare(commit) + QStringList{u"-p"_s} + diffOptions(options) + QStringList{u"--"_s, file.path};
     if (!file.oldPath.isEmpty()) {
         command += file.oldPath;
     }
     return notTooLarge(git::run(m_root, command));
+}
+
+std::optional<QByteArray> Repository::blob(const QString &name) const
+{
+    const auto size = git::run(m_root, {u"cat-file"_s, u"-s"_s, name});
+    if (!size || size->trimmed().toLongLong() > MaxBlob) {
+        return std::nullopt;
+    }
+    const auto content = git::run(m_root, {u"cat-file"_s, u"blob"_s, name});
+    return content ? std::optional(*content) : std::nullopt;
+}
+
+Versions Repository::versions(const FileChange &file) const
+{
+    const QString oldPath = file.oldPath.isEmpty() ? file.path : file.oldPath;
+    if (file.kind == FileChange::Kind::Conflicted) {
+        return {blob(":2:"_L1 + file.path), blob(":3:"_L1 + file.path)};
+    }
+    if (file.staged) {
+        return {blob("HEAD:"_L1 + oldPath), blob(":0:"_L1 + file.path)};
+    }
+    Versions versions{blob(":0:"_L1 + oldPath), {}};
+    const QFileInfo info(QDir(m_root).filePath(file.path));
+    QFile now(info.filePath());
+    // A link could lead anywhere, and git only knows its text.
+    if (info.isFile() && !info.isSymLink() && info.size() <= MaxBlob && now.open(QIODevice::ReadOnly)) {
+        versions.after = now.readAll();
+    }
+    return versions;
+}
+
+Versions Repository::versions(const Commit &commit, const FileChange &file) const
+{
+    Versions versions{{}, blob(commit.hash + u':' + file.path)};
+    if (!commit.parents.isEmpty()) {
+        versions.before = blob(commit.parents.first() + u':' + (file.oldPath.isEmpty() ? file.path : file.oldPath));
+    }
+    return versions;
+}
+
+git::Expected<QList<Submodule>> Repository::submodules() const
+{
+    // " <hash> <path> (<name>)"; the first letter is the state. Only a submodule that is there and
+    // has no conflict has a name.
+    const auto output = git::run(m_root, {u"submodule"_s, u"status"_s});
+    if (!output) {
+        return std::unexpected(output.error());
+    }
+    static const QRegularExpression pattern(u"^(?|([-U])[0-9a-f]+ (.*)|([+ ])[0-9a-f]+ (.*?)(?: \\([^()]*\\))?)$"_s);
+    QList<Submodule> list;
+    for (const QString &line : QString::fromUtf8(*output).split(u'\n')) {
+        if (const auto match = pattern.match(line); match.hasMatch()) {
+            using State = Submodule::State;
+            const QChar letter = match.capturedView(1).front();
+            list.append({match.captured(2), letter == u'-' ? State::NotFetched : letter == u'+' ? State::OtherCommit : letter == u'U' ? State::Conflicted : State::Current});
+        }
+    }
+    return list;
+}
+
+git::Expected<void> Repository::updateSubmodules(git::Task &task) const
+{
+    return withoutOutput(git::run(m_root, {u"submodule"_s, u"update"_s, u"--init"_s, u"--recursive"_s, u"--checkout"_s, u"--progress"_s}, task));
 }
 
 git::Expected<QList<TreeEntry>> Repository::tree(const QString &hash) const

@@ -60,6 +60,7 @@ TextEdit {
     activeFocusOnTab: true
     textFormat: TextEdit.PlainText
     font: Kirigami.Theme.fixedWidthFont
+    tabStopDistance: tabWidth * character.advanceWidth
     color: Kirigami.Theme.textColor
     selectionColor: Kirigami.Theme.highlightColor
     selectedTextColor: Kirigami.Theme.highlightedTextColor
@@ -72,6 +73,12 @@ TextEdit {
         }
     }
 
+    TextMetrics {
+        id: character
+
+        font: area.font
+        text: "0"
+    }
     DiffHighlighter {
         id: highlighter
 

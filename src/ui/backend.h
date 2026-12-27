@@ -28,6 +28,10 @@ class Backend : public QObject
     Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
     /// Whether changes are shown with the old text beside the new one
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
+    // How changes are shown; see DiffOptions
+    Q_PROPERTY(bool ignoreWhitespace READ ignoreWhitespace WRITE setIgnoreWhitespace NOTIFY diffOptionsChanged)
+    Q_PROPERTY(int contextLines READ contextLines WRITE setContextLines NOTIFY diffOptionsChanged)
+    Q_PROPERTY(int tabWidth READ tabWidth WRITE setTabWidth NOTIFY diffOptionsChanged)
     Q_PROPERTY(KAboutData aboutData READ aboutData CONSTANT)
 
 public:
@@ -43,6 +47,12 @@ public:
     QString syntaxTheme() const;
     bool splitDiff() const { return m_splitDiff; }
     void setSplitDiff(bool split);
+    bool ignoreWhitespace() const { return m_diffOptions.ignoresWhitespace; }
+    void setIgnoreWhitespace(bool ignore);
+    int contextLines() const { return m_diffOptions.context; }
+    void setContextLines(int lines);
+    int tabWidth() const { return m_tabWidth; }
+    void setTabWidth(int columns);
     KAboutData aboutData() const { return KAboutData::applicationData(); }
 
     Q_INVOKABLE QString i18n(const QString &text) const;
@@ -52,13 +62,17 @@ Q_SIGNALS:
     void recentRepositoriesChanged();
     void colorThemeChanged();
     void splitDiffChanged();
+    void diffOptionsChanged();
 
 private:
+    void setDiffOptions(const DiffOptions &options);
     void setRecentRepositories(const QStringList &folders);
 
     QSettings m_settings;
     QString m_theme;
     bool m_splitDiff;
+    DiffOptions m_diffOptions;
+    int m_tabWidth;
     RepositoryController m_repository;
     RemoteController m_remote{m_repository};
     HistoryController m_history;

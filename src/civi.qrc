@@ -10,10 +10,12 @@
     <file alias="ConflictMessage.qml">ui/qml/ConflictMessage.qml</file>
     <file alias="DiffMenu.qml">ui/qml/DiffMenu.qml</file>
     <file alias="DiffModeSwitch.qml">ui/qml/DiffModeSwitch.qml</file>
+    <file alias="DiffOptionsMenu.qml">ui/qml/DiffOptionsMenu.qml</file>
     <file alias="DiffView.qml">ui/qml/DiffView.qml</file>
     <file alias="ErrorMessage.qml">ui/qml/ErrorMessage.qml</file>
     <file alias="FileList.qml">ui/qml/FileList.qml</file>
     <file alias="FileMenu.qml">ui/qml/FileMenu.qml</file>
+    <file alias="ImageDiff.qml">ui/qml/ImageDiff.qml</file>
     <file alias="Main.qml">ui/qml/Main.qml</file>
     <file alias="MessageEditor.qml">ui/qml/MessageEditor.qml</file>
     <file alias="HeaderButton.qml">ui/qml/HeaderButton.qml</file>
@@ -29,6 +31,7 @@
     <file alias="SettingsPage.qml">ui/qml/SettingsPage.qml</file>
     <file alias="SplitDiff.qml">ui/qml/SplitDiff.qml</file>
     <file alias="SplitSide.qml">ui/qml/SplitSide.qml</file>
+    <file alias="SubmodulesDialog.qml">ui/qml/SubmodulesDialog.qml</file>
     <file alias="ThemeCard.qml">ui/qml/ThemeCard.qml</file>
     <file alias="TreeFile.qml">ui/qml/TreeFile.qml</file>
     <file alias="WelcomePage.qml">ui/qml/WelcomePage.qml</file>

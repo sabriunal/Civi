@@ -17,9 +17,9 @@ class FileDiff : public DiffSource
 
 public:
     bool isLoaded() const { return m_isLoaded; }
-    void set(const FileChange &file, const git::Expected<QByteArray> &diff, const QString &hash);
+    void set(const FileChange &file, const git::Expected<QByteArray> &diff, const QString &hash, const Images &images = {});
     /// Shows all of a file instead, as a single hunk without changes.
-    void setContent(const QString &path, const git::Expected<QByteArray> &content, const QString &hash);
+    void setContent(const QString &path, const git::Expected<QByteArray> &content, const QString &hash, const Images &images = {});
 
 Q_SIGNALS:
     void loaded();
@@ -42,6 +42,8 @@ public:
     const QList<CommitFile> &files() const { return m_files; }
     void setFiles(const QList<CommitFile> &files);
     void showMore();
+    /// Asks again for all changes that are there.
+    void reload();
     bool isExpanded(int row) const { return m_expanded.value(row); }
     /// Asks with diffWanted() for what is not there yet.
     void setExpanded(int row, bool expanded);

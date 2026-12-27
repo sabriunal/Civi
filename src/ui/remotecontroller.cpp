@@ -161,6 +161,24 @@ void RemoteController::clone(const QString &url, const QUrl &parent)
         });
 }
 
+void RemoteController::updateSubmodules()
+{
+    m_repository.ask(_("Update Submodules"),
+                     _("Do you want to bring all submodules to the commits that belong to this repository? Changes in their files are kept, but commits in them that are on no branch are hard to find afterwards."),
+                     _("Update"), u"download"_s, [this] {
+                         run(
+                             _("Updating submodules…"),
+                             [](const Repository &repository, git::Task &task) {
+                                 return repository.updateSubmodules(task).transform([] {
+                                     return true;
+                                 });
+                             },
+                             [this](bool) {
+                                 Q_EMIT m_repository.noticed(_("The submodules are up to date"));
+                             });
+                     });
+}
+
 void RemoteController::cancel()
 {
     if (m_task) {

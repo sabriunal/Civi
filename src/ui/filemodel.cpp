@@ -79,9 +79,9 @@ QVariant civi::FileModel::data(const QModelIndex &index, int role) const
     case StagedRole:
         return file.staged;
     case KindRole:
-        return describe(file.kind);
+        return file.isSubmodule ? civi::_("Submodule") + ": "_L1 + describe(file.kind) : describe(file.kind);
     case IconRole:
-        return iconOf(file.kind);
+        return file.isSubmodule && file.kind != Kind::Conflicted ? u"folder-git"_s : iconOf(file.kind);
     default:
         return {};
     }

@@ -17,6 +17,8 @@ struct FileChange {
     QString oldPath; // of a renamed or copied file
     Kind kind = Kind::Modified;
     bool staged = false;
+    bool isSubmodule = false; // another repository in a folder of this one
+    bool isStale = false; // a submodule whose files have changed, but not its commit
 
     bool operator==(const FileChange &) const = default;
 };
@@ -38,6 +40,7 @@ struct Status {
     QString upstream; // the branch that this one follows, such as "origin/main"; or empty
     int ahead = 0; // commits that only this branch has
     int behind = 0; // commits that only the upstream has, as far as it was fetched
+    bool hasSubmodules = false; // the same
     QList<Remote> remotes; // parseStatus() cannot know these either
     QList<FileChange> files; // the staged ones first
 

@@ -67,14 +67,16 @@ civi::Status civi::parseStatus(const QByteArray &output)
         } else if (record.startsWith("? ")) {
             unstaged.append({pathAfter(record, 1), {}, Kind::Untracked, false});
         } else if (record.startsWith("u ")) {
-            unstaged.append({pathAfter(record, 10), {}, Kind::Conflicted, false});
+            unstaged.append({pathAfter(record, 10), {}, Kind::Conflicted, false, record[5] == 'S'});
         } else if (record.startsWith("1 ") || record.startsWith("2 ")) {
             const bool renamed = record.startsWith("2 ");
             const QString path = pathAfter(record, renamed ? 9 : 8);
             const QString oldPath = renamed && i + 1 < records.size() ? QString::fromUtf8(records[++i]) : QString();
             const auto change = [&](char letter, bool staged) {
                 const bool moved = letter == 'R' || letter == 'C';
-                return FileChange{path, moved ? oldPath : QString(), kindOf(letter), staged};
+                // "S", and "C" if it has another commit; otherwise "N..."
+                const bool isSubmodule = record[5] == 'S';
+                return FileChange{path, moved ? oldPath : QString(), kindOf(letter), staged, isSubmodule, isSubmodule && !staged && letter == 'M' && record[6] != 'C'};
             };
             if (record[2] != '.') {
                 status.files.append(change(record[2], true));

@@ -2,6 +2,7 @@
 
 #include "core/diff.h"
 #include "core/status.h"
+#include "images.h"
 
 #include <QObject>
 
@@ -22,8 +23,21 @@ class DiffSource : public QObject
     Q_PROPERTY(bool diffIsStaged READ diffIsStaged NOTIFY diffChanged)
     /// Whether the diff has lines with numbers
     Q_PROPERTY(bool hasHunks READ hasHunks NOTIFY diffChanged)
+    /// Whether a part of the diff can be staged or unstaged
+    Q_PROPERTY(bool canChangeLines READ canChangeLines NOTIFY diffChanged)
     /// Whether a part of the diff can be discarded
     Q_PROPERTY(bool canDiscardLines READ canDiscardLines NOTIFY diffChanged)
+
+    /// Whether there is a picture. A drawing may have lines, too.
+    Q_PROPERTY(bool hasImages READ hasImages NOTIFY diffChanged)
+    Q_PROPERTY(QImage oldImage READ oldImage NOTIFY diffChanged)
+    Q_PROPERTY(QImage newImage READ newImage NOTIFY diffChanged)
+    Q_PROPERTY(QSize oldImageSize READ oldImageSize NOTIFY diffChanged)
+    Q_PROPERTY(QSize newImageSize READ newImageSize NOTIFY diffChanged)
+    Q_PROPERTY(QString oldImageTitle READ oldImageTitle NOTIFY diffChanged)
+    Q_PROPERTY(QString newImageTitle READ newImageTitle NOTIFY diffChanged)
+    Q_PROPERTY(QString oldImageInfo READ oldImageInfo NOTIFY diffChanged)
+    Q_PROPERTY(QString newImageInfo READ newImageInfo NOTIFY diffChanged)
 
 public:
     QString diff() const { return diff::toDisplay(m_diff); }
@@ -32,7 +46,18 @@ public:
     QString diffOrigin() const { return m_diffOrigin; }
     bool diffIsStaged() const { return m_diffFile.staged; }
     bool hasHunks() const { return m_diff.startsWith(QLatin1String("@@ ")); }
+    virtual bool canChangeLines() const { return false; }
     virtual bool canDiscardLines() const { return false; }
+
+    bool hasImages() const { return !m_images.isEmpty(); }
+    QImage oldImage() const { return m_images.before; }
+    QImage newImage() const { return m_images.after; }
+    QSize oldImageSize() const { return m_images.before.size(); }
+    QSize newImageSize() const { return m_images.after.size(); }
+    QString oldImageTitle() const;
+    QString newImageTitle() const;
+    QString oldImageInfo() const { return m_images.beforeInfo; }
+    QString newImageInfo() const { return m_images.afterInfo; }
 
     // Positions in the text of the diff
     /// Where the next (1) or previous (-1) hunk starts; -1 if there is none
@@ -57,7 +82,7 @@ Q_SIGNALS:
     void diffChanged();
 
 protected:
-    void setDiff(const FileChange &file, const QByteArray &diff, const QString &error, const QString &origin);
+    void setDiff(const FileChange &file, const QByteArray &diff, const QString &error, const QString &origin, const Images &images = {});
 
     /// The lines of the diff that are meant by a selection. `side` is -1 for the diff itself.
     diff::Range linesOf(int start, int end, int side) const;
@@ -72,6 +97,7 @@ private:
 
     mutable std::array<std::optional<diff::SideText>, 2> m_sides; // made when they are wanted
     QString m_diffError;
+    Images m_images;
     QString m_diffOrigin;
 };
 

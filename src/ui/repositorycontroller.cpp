@@ -120,6 +120,8 @@ void RepositoryController::setRepository(const Repository &repository)
     setSkipHooks(false);
     setMessage(isOpen() ? m_settings.value(settingsKey("drafts"_L1)).toString() : QString());
     m_pastMessages.clear();
+    m_submodules.clear();
+    Q_EMIT submodulesChanged();
     Q_EMIT pastMessagesChanged();
     setStatus({});
     Q_EMIT repositoryChanged();
@@ -211,13 +213,63 @@ void RepositoryController::loadDiff()
         setDiff({}, {}, {}, {});
         return;
     }
+    using Result = std::pair<git::Expected<QByteArray>, Images>;
     run(
-        [file = m_status.files[m_index]](const Repository &repository) {
-            return repository.diff(file);
+        [file = m_status.files[m_index], options = m_diffOptions](const Repository &repository) -> Result {
+            Images images;
+            if (isImage(file.path)) {
+                images = readImages(repository.versions(file));
+                images.isConflict = file.kind == FileChange::Kind::Conflicted;
+            }
+            return {repository.diff(file, options), images};
         },
-        [this, request, file = m_status.files[m_index]](const git::Expected<QByteArray> &result) {
-            if (request == m_diffRequest) {
-                setDiff(file, result.value_or(QByteArray()), result ? QString() : result.error(), file.staged ? u"staged"_s : QString());
+        [this, request, file = m_status.files[m_index], ignoresWhitespace = m_diffOptions.ignoresWhitespace](const Result &result) {
+            if (request != m_diffRequest) {
+                return;
+            }
+            const auto &[diff, images] = result;
+            const bool wasIgnoring = std::exchange(m_diffIgnoresWhitespace, ignoresWhitespace);
+            setDiff(file, diff.value_or(QByteArray()), diff ? QString() : diff.error(), file.staged ? u"staged"_s : QString(), images);
+            if (wasIgnoring != ignoresWhitespace) {
+                Q_EMIT diffChanged(); // The text may be the same.
+            }
+        });
+}
+
+void RepositoryController::setDiffOptions(const DiffOptions &options)
+{
+    m_diffOptions = options;
+    loadDiff();
+}
+
+bool RepositoryController::isSubmodule(int index) const
+{
+    return index >= 0 && index < m_status.files.size() && m_status.files[index].isSubmodule;
+}
+
+void RepositoryController::loadSubmodules()
+{
+    run(
+        [](const Repository &repository) {
+            return repository.submodules();
+        },
+        [this](const git::Expected<QList<Submodule>> &result) {
+            if (!result) {
+                setError(result.error());
+                return;
+            }
+            using State = Submodule::State;
+            QVariantList list;
+            for (const Submodule &submodule : *result) {
+                const QString state = submodule.state == State::NotFetched ? _("Not fetched yet")
+                    : submodule.state == State::OtherCommit                ? _("At another commit than the one that belongs to this repository")
+                    : submodule.state == State::Conflicted                 ? _("Conflict")
+                                                                           : _("Up to date");
+                list.append(QVariantMap{{u"path"_s, submodule.path}, {u"state"_s, state}, {u"isFetched"_s, submodule.state != State::NotFetched}});
+            }
+            if (list != m_submodules) {
+                m_submodules = list;
+                Q_EMIT submodulesChanged();
             }
         });
 }
@@ -261,6 +313,10 @@ void RepositoryController::toggle(int index)
                         change(work);
                     });
             });
+        return;
+    }
+    if (m_status.files[index].isStale) {
+        Q_EMIT noticed(_("Only files in this submodule have changed. Open it and commit them there first."));
         return;
     }
     change([file = m_status.files[index]](const Repository &repository) {
@@ -351,8 +407,18 @@ QString RepositoryController::path(int index) const
     return m_status.files.value(index).path;
 }
 
-void RepositoryController::openFile(int index) const
+void RepositoryController::openFile(int index)
 {
+    if (isSubmodule(index)) {
+        const QString folder = QDir(this->folder()).filePath(path(index));
+        // Without a repository of its own there, git would find this one.
+        if (QFile::exists(folder + "/.git"_L1)) {
+            openPath(folder);
+        } else {
+            Q_EMIT noticed(_("This submodule is not fetched yet"));
+        }
+        return;
+    }
     if (const QString file = path(index); !file.isEmpty()) {
         QDesktopServices::openUrl(QUrl::fromLocalFile(QDir(folder()).filePath(file)));
     }
@@ -371,7 +437,7 @@ std::optional<diff::Patch> RepositoryController::patch(int start, int end, int s
 
 void RepositoryController::toggleLines(int start, int end, int side)
 {
-    if (!hasHunks()) {
+    if (!canChangeLines()) {
         return;
     }
     const bool unstage = m_diffFile.staged;

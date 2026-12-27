@@ -41,6 +41,12 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   Pulling is fetching and then the same merge as from the menu; `pull.rebase` is not followed.
 - Cherry-picking ends like a merge if there are conflicts: `isMerging` of the controller is true for
   both. If the branch has the changes already, it is aborted and Civi says so.
+- While whitespace is ignored, parts cannot be staged or discarded, because the diff is no patch.
+  It is therefore not remembered, unlike the lines around changes and the width of tabs.
+- Pictures are found by the name of the file and decoded in the background. They come from what git
+  has stored, never through a filter, because a filter is a program that the repository names.
+- A submodule can be opened as a repository, and all of them brought to their commits. Changes to
+  files in it cannot be staged here, so Civi says that instead of doing nothing.
 - What needs the network runs in a thread of `RemoteController`, can be cancelled, and stops when
   the repository is closed. Tests must not use the network: a folder can be a remote, and
   `core.sshCommand` a script that asks for a password.
@@ -81,6 +87,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/remotecontroller.cpp` | Fetch, pull, push and clone |
 | `src/ui/askpass.cpp` | Questions of git and ssh, such as for a password |
 | `src/ui/filemodel.cpp` | The list of changed files; `filefilter.cpp` is what one list shows of it |
+| `src/ui/images.cpp` | Reads the pictures of a change; `imageview.cpp` paints one, `ImageDiff.qml` compares them |
 | `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, or `HistoryView` |

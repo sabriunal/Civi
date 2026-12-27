@@ -12,26 +12,26 @@ constexpr qsizetype FilesAtOnce = 200;
 
 } // namespace
 
-void FileDiff::set(const FileChange &file, const git::Expected<QByteArray> &diff, const QString &hash)
+void FileDiff::set(const FileChange &file, const git::Expected<QByteArray> &diff, const QString &hash, const Images &images)
 {
-    setDiff(file, diff.value_or(QByteArray()), diff ? QString() : diff.error(), hash);
+    setDiff(file, diff.value_or(QByteArray()), diff ? QString() : diff.error(), hash, images);
     m_isLoaded = true;
     Q_EMIT loaded();
 }
 
-void FileDiff::setContent(const QString &path, const git::Expected<QByteArray> &content, const QString &hash)
+void FileDiff::setContent(const QString &path, const git::Expected<QByteArray> &content, const QString &hash, const Images &images)
 {
     const FileChange file{.path = path};
     if (content && content->first(std::min<qsizetype>(content->size(), 8000)).contains('\0')) { // as git decides it
-        set(file, std::unexpected(_("This is a binary file")), hash);
+        set(file, std::unexpected(_("This is a binary file")), hash, images);
     } else if (!content || content->isEmpty()) {
-        set(file, content, hash);
+        set(file, content, hash, images);
     } else {
         const bool isEnded = content->endsWith('\n');
         const QByteArray count = QByteArray::number(content->count('\n') + (isEnded ? 0 : 1));
         QByteArray lines = ' ' + *content;
         lines.replace("\n", "\n ");
-        set(file, "@@ -1," + count + " +1," + count + " @@\n" + (isEnded ? lines.chopped(1) : lines), hash);
+        set(file, "@@ -1," + count + " +1," + count + " @@\n" + (isEnded ? lines.chopped(1) : lines), hash, images);
     }
 }
 
@@ -53,6 +53,15 @@ void CommitFileModel::showMore()
         beginInsertRows({}, m_count, count - 1);
         m_count = count;
         endInsertRows();
+    }
+}
+
+void CommitFileModel::reload()
+{
+    for (int row = 0; row < m_count; ++row) {
+        if (m_diffs[row]) {
+            Q_EMIT diffWanted(m_diffs[row], m_files[row].change);
+        }
     }
 }
 

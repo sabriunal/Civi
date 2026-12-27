@@ -35,6 +35,9 @@ class RepositoryController : public DiffSource
     Q_PROPERTY(int behind READ behind NOTIFY statusChanged)
     /// Maps with `name`, `url` and `address`, which is the url as it may be shown
     Q_PROPERTY(QVariantList remotes READ remotes NOTIFY statusChanged)
+    Q_PROPERTY(bool hasSubmodules READ hasSubmodules NOTIFY statusChanged)
+    /// Maps with `path`, `state` and `isFetched`; see loadSubmodules()
+    Q_PROPERTY(QVariantList submodules READ submodules NOTIFY submodulesChanged)
     Q_PROPERTY(int fileCount READ fileCount NOTIFY statusChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
     /// The row whose diff is shown; -1 if there is none
@@ -69,6 +72,8 @@ public:
     int ahead() const { return m_status.ahead; }
     int behind() const { return m_status.behind; }
     QVariantList remotes() const;
+    bool hasSubmodules() const { return m_status.hasSubmodules; }
+    QVariantList submodules() const { return m_submodules; }
     int fileCount() const { return int(m_status.files.size()); }
     QAbstractItemModel *files() { return &m_files; }
     int currentIndex() const { return m_index; }
@@ -114,7 +119,10 @@ public:
     /// Takes the file of the current branch, or that of the other one. Asks first.
     Q_INVOKABLE void resolve(int index, bool withOurs);
     Q_INVOKABLE QString path(int index) const;
-    Q_INVOKABLE void openFile(int index) const;
+    /// Opens a submodule in Civi, and other files with their program.
+    Q_INVOKABLE void openFile(int index);
+    Q_INVOKABLE bool isSubmodule(int index) const;
+    Q_INVOKABLE void loadSubmodules();
 
     // For branches and tags, see Repository. The first three answer with named().
     Q_INVOKABLE void createBranch(const QString &name, const QString &start, bool switchTo);
@@ -147,6 +155,9 @@ public:
     Q_INVOKABLE void loadPastMessages();
     Q_INVOKABLE void clearError() { setError({}); }
 
+    void setDiffOptions(const DiffOptions &options);
+    bool canChangeLines() const override { return hasHunks() && !m_diffIgnoresWhitespace; }
+
     // For RemoteController
     /// Merges without a question, or says that there is nothing to merge.
     void mergeNow(const QString &id);
@@ -163,6 +174,7 @@ Q_SIGNALS:
     void refreshed();
     void messageChanged();
     void pastMessagesChanged();
+    void submodulesChanged();
     void amendChanged();
     void canCommitChanged();
     void errorChanged();
@@ -217,6 +229,9 @@ private:
     QString m_mergeMessage; // that of git, if it was filled in
     bool m_selectConflict = false; // as soon as the files are known
     QVariantList m_pastMessages;
+    QVariantList m_submodules;
+    DiffOptions m_diffOptions;
+    bool m_diffIgnoresWhitespace = false; // that of the diff that is shown
     bool m_amend = false;
     bool m_signOff = false;
     bool m_sign = false;

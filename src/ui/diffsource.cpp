@@ -1,5 +1,7 @@
 #include "diffsource.h"
 
+#include "core/i18n.h"
+
 #include <QClipboard>
 #include <QGuiApplication>
 
@@ -30,18 +32,29 @@ bool hasSign(diff::Line::Kind kind)
 
 } // namespace
 
-void DiffSource::setDiff(const FileChange &file, const QByteArray &diff, const QString &error, const QString &origin)
+void DiffSource::setDiff(const FileChange &file, const QByteArray &diff, const QString &error, const QString &origin, const Images &images)
 {
     // Setting the same text again would drop the selection.
-    if (file != m_diffFile || diff != m_rawDiff || error != m_diffError || origin != m_diffOrigin) {
+    if (file != m_diffFile || diff != m_rawDiff || error != m_diffError || origin != m_diffOrigin || images != m_images) {
         m_diffFile = file;
         m_rawDiff = diff;
         m_diff = diff::withoutHeader(QString::fromUtf8(diff));
         m_sides = {};
         m_diffError = error;
         m_diffOrigin = origin;
+        m_images = images;
         Q_EMIT diffChanged();
     }
+}
+
+QString DiffSource::oldImageTitle() const
+{
+    return m_images.isConflict ? _("This Branch") : _("Before");
+}
+
+QString DiffSource::newImageTitle() const
+{
+    return m_images.isConflict ? _("Incoming") : _("After");
 }
 
 int DiffSource::hunkFrom(int position, int step) const

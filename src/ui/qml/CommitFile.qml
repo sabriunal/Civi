@@ -28,6 +28,8 @@ Column {
     /// Asks to scroll to a part of `item`.
     signal revealRequested(item: Item, place: rect)
 
+    readonly property bool showsImages: file.source?.hasImages === true && (!file.source.hasHunks || imageButton.checked)
+
     function focusHeader(): void {
         header.forceActiveFocus();
     }
@@ -94,8 +96,17 @@ Column {
                 textFormat: Text.PlainText
                 elide: Text.ElideMiddle
             }
+            QQC2.ToolButton {
+                id: imageButton
+
+                visible: file.expanded && file.source?.hasImages === true && file.source.hasHunks
+                text: i18n("Picture")
+                icon.name: "view-preview"
+                checkable: true
+            }
             DiffModeSwitch {
-                visible: file.expanded && file.source?.hasHunks === true
+                visible: file.expanded && !file.showsImages && (file.source?.hasHunks === true || (ignoreWhitespace && file.added + file.removed > 0))
+                hasLines: file.source?.hasHunks === true
                 onChosen: split => file.modeRequested(split)
             }
         }
@@ -114,7 +125,16 @@ Column {
         width: parent.width
         active: file.expanded && file.source?.isLoaded === true
         visible: active
-        sourceComponent: !file.source?.hasHunks ? note : splitDiff ? splitChange : change
+        sourceComponent: file.showsImages ? pictures : !file.source?.hasHunks ? note : splitDiff ? splitChange : change
+    }
+
+    Component {
+        id: pictures
+
+        ImageDiff {
+            source: file.source
+            maximumHeight: Kirigami.Units.gridUnit * 18
+        }
     }
 
     Component {
@@ -128,7 +148,7 @@ Column {
             textFormat: Text.PlainText
             color: Kirigami.Theme.disabledTextColor
             // Such as that a file is binary, or a new name
-            text: file.source.diffError || file.source.diff.trim() || i18n("The content is empty or has not changed")
+            text: file.source.diffError || file.source.diff.trim() || (ignoreWhitespace && file.added + file.removed > 0 ? i18n("Nothing but whitespace has changed") : "") || i18n("The content is empty or has not changed")
         }
     }
 
@@ -192,6 +212,13 @@ Column {
                 }
             }
 
+            // With other options
+            Connections {
+                target: file.source
+                function onDiffChanged(): void {
+                    area.load();
+                }
+            }
             DiffMenu {
                 id: diffMenu
 
@@ -215,6 +242,12 @@ Column {
             onRevealRequested: (item, place) => file.revealRequested(item, place)
             onMenuRequested: splitMenu.popup()
 
+            Connections {
+                target: file.source
+                function onDiffChanged(): void {
+                    split.load();
+                }
+            }
             DiffMenu {
                 id: splitMenu
 

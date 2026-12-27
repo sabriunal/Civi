@@ -59,6 +59,8 @@ public:
     /// Looks for new commits, if the history is shown.
     void refresh();
 
+    void setDiffOptions(const DiffOptions &options);
+
     bool active() const { return m_active; }
     void setActive(bool active);
     bool loading() const { return m_loading; }
@@ -151,6 +153,7 @@ private:
     QVariantMap m_commit;
     Commit m_shown; // the commit that the files belong to
     CommitFileModel m_files;
+    DiffOptions m_diffOptions;
     CommitTreeModel m_tree;
     QSettings m_settings;
     bool m_bodyExpanded;

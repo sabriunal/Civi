@@ -463,13 +463,17 @@ void HistoryController::loadFolder(const QString &path, const QString &hash, int
 void HistoryController::loadContent(const std::shared_ptr<FileDiff> &content, const QString &path, const QString &hash)
 {
     const std::weak_ptr<FileDiff> target = content; // It may be folded by then.
+    using Result = std::pair<git::Expected<QByteArray>, Images>;
     run(
-        [hash, target](const Repository &repository) -> git::Expected<QByteArray> {
-            return target.expired() ? QByteArray() : repository.content({.hash = hash});
+        [hash, target, path](const Repository &repository) -> Result {
+            if (target.expired()) {
+                return {};
+            }
+            return {repository.content({.hash = hash}), isImage(path) ? readImages({{}, repository.blob(hash)}) : Images()};
         },
-        [target, path, hash](const git::Expected<QByteArray> &result) {
+        [target, path, hash](const Result &result) {
             if (const auto content = target.lock()) {
-                content->setContent(path, result, hash);
+                content->setContent(path, result.first, hash, result.second);
             }
         });
 }
@@ -477,15 +481,25 @@ void HistoryController::loadContent(const std::shared_ptr<FileDiff> &content, co
 void HistoryController::loadDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file)
 {
     const std::weak_ptr<FileDiff> target = diff; // Another commit may be shown by then.
+    using Result = std::pair<git::Expected<QByteArray>, Images>;
     run(
-        [commit = m_shown, file, target](const Repository &repository) -> git::Expected<QByteArray> {
-            return target.expired() ? QByteArray() : repository.diff(commit, file);
+        [commit = m_shown, file, target, options = m_diffOptions](const Repository &repository) -> Result {
+            if (target.expired()) {
+                return {};
+            }
+            return {repository.diff(commit, file, options), isImage(file.path) ? readImages(repository.versions(commit, file)) : Images()};
         },
-        [target, file, hash = m_shown.hash](const git::Expected<QByteArray> &result) {
+        [target, file, hash = m_shown.hash](const Result &result) {
             if (const auto diff = target.lock()) {
-                diff->set(file, result, hash);
+                diff->set(file, result.first, hash, result.second);
             }
         });
+}
+
+void HistoryController::setDiffOptions(const DiffOptions &options)
+{
+    m_diffOptions = options;
+    m_files.reload();
 }
 
 } // namespace civi

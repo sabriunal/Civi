@@ -95,7 +95,17 @@ Column {
         width: parent.width
         active: entry.expanded && entry.source?.isLoaded === true
         visible: active
-        sourceComponent: entry.source?.hasHunks ? content : note
+        sourceComponent: entry.source?.hasImages ? picture : entry.source?.hasHunks ? content : note
+    }
+
+    Component {
+        id: picture
+
+        ImageDiff {
+            source: entry.source
+            contentOnly: true
+            maximumHeight: Kirigami.Units.gridUnit * 18
+        }
     }
 
     Component {

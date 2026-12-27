@@ -8,8 +8,10 @@ src/ui/application.cpp
 src/ui/askpass.cpp
 src/ui/backend.cpp
 src/ui/commitfilemodel.cpp
+src/ui/diffsource.cpp
 src/ui/filemodel.cpp
 src/ui/historycontroller.cpp
+src/ui/images.cpp
 src/ui/qml/CloneDialog.qml
 src/ui/qml/CommitFile.qml
 src/ui/qml/CommitPage.qml
@@ -19,11 +21,13 @@ src/ui/qml/ConflictMessage.qml
 src/ui/qml/DiffArea.qml
 src/ui/qml/DiffMenu.qml
 src/ui/qml/DiffModeSwitch.qml
+src/ui/qml/DiffOptionsMenu.qml
 src/ui/qml/DiffView.qml
 src/ui/qml/ErrorMessage.qml
 src/ui/qml/FileList.qml
 src/ui/qml/FileMenu.qml
 src/ui/qml/HistoryView.qml
+src/ui/qml/ImageDiff.qml
 src/ui/qml/Main.qml
 src/ui/qml/MessageEditor.qml
 src/ui/qml/MessageHistory.qml
@@ -34,6 +38,7 @@ src/ui/qml/RefList.qml
 src/ui/qml/RemoteMessage.qml
 src/ui/qml/RemotesDialog.qml
 src/ui/qml/SettingsPage.qml
+src/ui/qml/SubmodulesDialog.qml
 src/ui/qml/TreeFile.qml
 src/ui/qml/WelcomePage.qml
 src/ui/remotecontroller.cpp

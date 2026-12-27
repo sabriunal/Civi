@@ -8,6 +8,8 @@
 
 #include <QDateTime>
 
+#include <optional>
+
 namespace civi {
 
 struct PastMessage {
@@ -25,6 +27,27 @@ struct CommitFile {
 };
 
 /// A file or folder of a commit, whether it was changed or not
+/// How changes are shown
+struct DiffOptions {
+    int context = 3; // lines around a change; -1 for the whole file
+    bool ignoresWhitespace = false; // such a diff is no patch
+
+    bool operator==(const DiffOptions &) const = default;
+};
+
+/// The content of a file before and after a change; nothing if there is no such file, or if it
+/// is too large
+struct Versions {
+    std::optional<QByteArray> before;
+    std::optional<QByteArray> after;
+};
+
+struct Submodule {
+    enum class State { Current, NotFetched, OtherCommit, Conflicted };
+    QString path;
+    State state = State::Current;
+};
+
 struct TreeEntry {
     enum class Kind { Folder, File, Link, Submodule };
 
@@ -62,7 +85,9 @@ public:
 
     git::Expected<Status> status() const;
     /// As git writes it, with the header
-    git::Expected<QByteArray> diff(const FileChange &file) const;
+    git::Expected<QByteArray> diff(const FileChange &file, const DiffOptions &options = {}) const;
+    /// For a conflict, these are the version of this branch and the incoming one.
+    Versions versions(const FileChange &file) const;
     git::Expected<void> stage(const QList<FileChange> &files) const;
     git::Expected<void> unstage(const QList<FileChange> &files) const;
     /// Takes a patch from diff::patchOf() into the index, or out of it.
@@ -147,10 +172,18 @@ public:
     git::Expected<QList<Commit>> log(const HistoryQuery &query, int skip, int count) const;
     git::Expected<CommitDetails> details(const Commit &commit) const;
     /// What a commit changed in one of its files, compared with the first parent
-    git::Expected<QByteArray> diff(const Commit &commit, const FileChange &file) const;
+    git::Expected<QByteArray> diff(const Commit &commit, const FileChange &file, const DiffOptions &options = {}) const;
+    Versions versions(const Commit &commit, const FileChange &file) const;
     /// What is in a folder, given by its hash or that of a commit; folders come first.
     git::Expected<QList<TreeEntry>> tree(const QString &hash) const;
     git::Expected<QByteArray> content(const TreeEntry &file) const;
+    /// The same for a file that is not text, which may be larger
+    std::optional<QByteArray> blob(const QString &name) const;
+
+    git::Expected<QList<Submodule>> submodules() const;
+    /// Gets all submodules, and brings them to the commits that belong to this repository.
+    /// Needs the network. Git refuses if changes in them would be lost.
+    git::Expected<void> updateSubmodules(git::Task &task) const;
 
 private:
     git::Expected<void> changeIndex(const QStringList &command, const QList<FileChange> &files) const;

@@ -13,6 +13,8 @@ ColumnLayout {
     /// Whether parts can only be copied, but not staged or discarded
     property bool readOnly: false
 
+    /// Whether a picture is shown. A drawing can be shown as text, too.
+    readonly property bool showsImages: repository.hasImages && (!repository.hasHunks || imageButton.checked)
     readonly property bool split: splitDiff && repository.hasHunks
     /// The text that is used, and its side; see DiffArea
     readonly property DiffArea area: split ? sides.area : unified
@@ -125,7 +127,8 @@ ColumnLayout {
         icon.name: repository.diffIsStaged ? "go-down" : "go-up"
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
-        enabled: view.visible && visible && repository.hasHunks
+        enabled: view.visible && visible && repository.canChangeLines && !view.showsImages
+        tooltip: repository.hasHunks && !repository.canChangeLines ? i18n("Not possible while whitespace is ignored") : text
         onTriggered: repository.toggleLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
     Kirigami.Action {
@@ -133,7 +136,7 @@ ColumnLayout {
 
         text: view.hasSelection ? i18n("Discard Selection…") : i18n("Discard Hunk…")
         icon.name: "edit-undo"
-        visible: !view.readOnly && repository.canDiscardLines
+        visible: !view.readOnly && repository.canDiscardLines && !view.showsImages
         onTriggered: repository.discardLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
 
@@ -158,8 +161,19 @@ ColumnLayout {
             alignment: Qt.AlignRight
             actions: [previousHunk, nextHunk, insertAction, toggleAction, discardAction]
         }
+        QQC2.ToolButton {
+            id: imageButton
+
+            objectName: "showImages"
+            visible: repository.hasImages && repository.hasHunks
+            text: i18n("Picture")
+            icon.name: "view-preview"
+            checkable: true
+        }
         DiffModeSwitch {
-            visible: repository.hasHunks
+            // Without it, one could not turn off what hides all lines.
+            visible: !view.showsImages && (repository.hasHunks || ignoreWhitespace)
+            hasLines: repository.hasHunks
             onChosen: split => splitDiff = split
         }
     }
@@ -171,6 +185,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
+        visible: !view.showsImages
         color: Kirigami.Theme.backgroundColor
 
         Kirigami.Theme.colorSet: Kirigami.Theme.View
@@ -310,8 +325,28 @@ ColumnLayout {
                 if (repository.diffError) {
                     return repository.diffError;
                 }
+                if (repository.diffPath !== "" && ignoreWhitespace) {
+                    return i18n("Nothing but whitespace has changed");
+                }
                 return repository.diffPath === "" ? i18n("There are no changes to be committed") : i18n("The content is empty or has not changed");
             }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        visible: view.showsImages
+        color: Kirigami.Theme.backgroundColor
+
+        Kirigami.Theme.colorSet: Kirigami.Theme.View
+        Kirigami.Theme.inherit: false
+
+        ImageDiff {
+            objectName: "imageDiff"
+            anchors.fill: parent
+            anchors.margins: Kirigami.Units.largeSpacing
+            source: repository
         }
     }
 

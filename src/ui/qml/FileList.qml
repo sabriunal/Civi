@@ -89,8 +89,12 @@ Rectangle {
                     property int index: -1
                     property bool staged
                     property bool conflicted: false
+                    property bool isSubmodule: false
 
-                    onAboutToShow: conflicted = repository.isConflicted(index)
+                    onAboutToShow: {
+                        conflicted = repository.isConflicted(index);
+                        isSubmodule = repository.isSubmodule(index);
+                    }
 
                     QQC2.MenuItem {
                         text: menu.staged ? i18n("Unstage") : menu.conflicted ? i18n("Mark as Resolved") : i18n("Stage")
@@ -133,8 +137,8 @@ Rectangle {
                         onTriggered: repository.copyText(repository.path(menu.index))
                     }
                     QQC2.MenuItem {
-                        text: i18n("Open File")
-                        icon.name: "document-open"
+                        text: menu.isSubmodule ? i18n("Open Submodule") : i18n("Open File")
+                        icon.name: menu.isSubmodule ? "folder-git" : "document-open"
                         onTriggered: repository.openFile(menu.index)
                     }
                 }
