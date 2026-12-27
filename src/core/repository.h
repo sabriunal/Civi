@@ -80,6 +80,18 @@ public:
     git::Expected<QList<PastMessage>> pastMessages(int count) const;
 
     git::Expected<Refs> refs() const;
+    // `start` is a hash or "HEAD".
+    git::Expected<void> createBranch(const QString &name, const QString &start, bool switchTo) const;
+    /// With a message, the tag also knows who made it and when.
+    git::Expected<void> createTag(const QString &name, const QString &start, const QString &message) const;
+    git::Expected<void> renameBranch(const QString &name, const QString &newName) const;
+    /// Takes the id of a branch. For a remote one, this is a local branch that follows it,
+    /// which is made if there is none. Changes that are not committed are kept, or git refuses.
+    git::Expected<void> switchTo(const QString &id) const;
+    /// How many commits could no longer be reached without this branch or tag
+    git::Expected<int> commitsOnlyIn(const QString &id) const;
+    /// Deletes a local branch or a tag, even if commits are lost.
+    git::Expected<void> deleteRef(const QString &id) const;
     /// Children come before their parents, and otherwise the newest first.
     git::Expected<QList<Commit>> log(const HistoryQuery &query, int skip, int count) const;
     git::Expected<CommitDetails> details(const Commit &commit) const;
@@ -93,6 +105,8 @@ private:
     git::Expected<void> changeIndex(const QStringList &command, const QList<FileChange> &files) const;
 
     git::Expected<void> apply(const QStringList &options, const QByteArray &patch) const;
+
+    git::Expected<void> checkName(const QString &id) const;
 
     QString m_root;
 };

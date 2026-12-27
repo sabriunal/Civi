@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:58+0300\n"
+"POT-Creation-Date: 2026-12-27 23:10+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,19 +85,24 @@ msgstr ""
 msgid "Git failed without a message"
 msgstr ""
 
-#: src/core/repository.cpp:39
+#: src/core/repository.cpp:38
 msgid "This change is too large to show"
 msgstr ""
 
-#: src/core/repository.cpp:166
+#: src/core/repository.cpp:165
 msgid "This change cannot be discarded"
 msgstr ""
 
-#: src/core/repository.cpp:171
+#: src/core/repository.cpp:170
 msgid "The file could not be moved to the trash"
 msgstr ""
 
-#: src/core/repository.cpp:440
+#: src/core/repository.cpp:286
+msgid ""
+"“{name}” cannot be a name. Spaces and some other characters are not allowed."
+msgstr ""
+
+#: src/core/repository.cpp:518
 msgid "This file is too large to show"
 msgstr ""
 
@@ -233,14 +238,6 @@ msgstr ""
 msgid "Close Repository"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:137
-msgid "Discard changes"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:140
-msgid "Discard"
-msgstr ""
-
 #: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:87
 msgid "Author"
 msgstr ""
@@ -249,7 +246,7 @@ msgstr ""
 msgid "Committer"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:151
+#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:154
 msgid "Copy Hash"
 msgstr ""
 
@@ -403,6 +400,7 @@ msgid "Discard Changes…"
 msgstr ""
 
 #: src/ui/qml/FileList.qml:114 src/ui/qml/FileMenu.qml:13
+#: src/ui/qml/RefList.qml:92
 msgid "Copy Name"
 msgstr ""
 
@@ -478,19 +476,27 @@ msgstr ""
 msgid "Commits"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:156
+#: src/ui/qml/HistoryView.qml:159
 msgid "Copy Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:162
+#: src/ui/qml/HistoryView.qml:165
 msgid "Add to Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:275
+#: src/ui/qml/HistoryView.qml:172 src/ui/qml/RefList.qml:81
+msgid "New Branch Here…"
+msgstr ""
+
+#: src/ui/qml/HistoryView.qml:177 src/ui/qml/RefList.qml:87
+msgid "New Tag Here…"
+msgstr ""
+
+#: src/ui/qml/HistoryView.qml:289
 msgid "No commits found"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:275
+#: src/ui/qml/HistoryView.qml:289
 msgid "There are no commits yet"
 msgstr ""
 
@@ -583,19 +589,67 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: src/ui/qml/PeriodFilter.qml:47
+#: src/ui/qml/PeriodFilter.qml:48
 msgid "First day"
 msgstr ""
 
-#: src/ui/qml/PeriodFilter.qml:53
+#: src/ui/qml/PeriodFilter.qml:54
 msgid "Last day"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:46
+msgid "New Branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:47
+msgid "New Tag"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:48
+msgid "Rename Branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:53
+msgid "Rename"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:53
+msgid "Create"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:89 src/ui/qml/RefDialog.qml:96
+msgid "Name:"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:101 src/ui/qml/RefDialog.qml:112
+msgid "Message (optional):"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:119
+msgid "Switch to the new branch"
 msgstr ""
 
 #: src/ui/qml/RefList.qml:17
 msgid "Branches and tags"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:99
+#: src/ui/qml/RefList.qml:75
+msgid "Switch to Branch"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:98
+msgid "Rename…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:105
+msgid "Delete…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:170
+msgid "New Branch…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:180
 msgid "Current branch: {branch}"
 msgstr ""
 
@@ -629,8 +683,16 @@ msgid ""
 "the end of the file has no line break."
 msgstr ""
 
+#: src/ui/repositorycontroller.cpp:358 src/ui/repositorycontroller.cpp:371
+msgid "Discard changes"
+msgstr ""
+
 #: src/ui/repositorycontroller.cpp:358
 msgid "Do you want to permanently discard the selected changes?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:358 src/ui/repositorycontroller.cpp:371
+msgid "Discard"
 msgstr ""
 
 #: src/ui/repositorycontroller.cpp:369
@@ -640,4 +702,28 @@ msgstr ""
 #: src/ui/repositorycontroller.cpp:370
 msgid ""
 "Do you want to permanently discard all unstaged changes of the file “{file}”?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:431
+msgid "Do you want to delete the tag “{name}”?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:431
+msgid "Do you want to delete the branch “{name}”?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:434
+msgid "Commits that are nowhere else and would be lost: {count}"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:436
+msgid "Delete Tag"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:436
+msgid "Delete Branch"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:436
+msgid "Delete"
 msgstr ""

@@ -335,11 +335,11 @@ bool RepositoryController::canDiscard(int index) const
     return index >= 0 && index < m_status.files.size() && Repository::canDiscard(m_status.files[index]);
 }
 
-void RepositoryController::requestDiscard(const QString &question, Change work)
+void RepositoryController::requestDiscard(const QString &title, const QString &question, const QString &action, Change work)
 {
     // What was asked for is kept, because another file may be selected by the answer.
     m_discard = std::move(work);
-    Q_EMIT discardRequested(question);
+    Q_EMIT discardRequested(title, question, action);
 }
 
 void RepositoryController::discardLines(int start, int end, int side)
@@ -355,7 +355,7 @@ void RepositoryController::discardLines(int start, int end, int side)
         discardFile(m_index); // to the trash, instead of deleting it
         return;
     }
-    requestDiscard(_("Do you want to permanently discard the selected changes?"), [data = part->data](const Repository &repository) {
+    requestDiscard(_("Discard changes"), _("Do you want to permanently discard the selected changes?"), _("Discard"), [data = part->data](const Repository &repository) {
         return repository.discardPatch(data);
     });
 }
@@ -368,7 +368,7 @@ void RepositoryController::discardFile(int index)
     const FileChange file = m_status.files[index];
     const QString question = file.kind == FileChange::Kind::Untracked ? _("Do you want to move the new file “{file}” to the trash?")
                                                                       : _("Do you want to permanently discard all unstaged changes of the file “{file}”?");
-    requestDiscard(QString(question).replace("{file}"_L1, file.path), [file](const Repository &repository) {
+    requestDiscard(_("Discard changes"), QString(question).replace("{file}"_L1, file.path), _("Discard"), [file](const Repository &repository) {
         return repository.discard(file);
     });
 }
@@ -378,6 +378,65 @@ void RepositoryController::confirmDiscard()
     if (m_discard) {
         change(std::exchange(m_discard, nullptr));
     }
+}
+
+void RepositoryController::name(Change work)
+{
+    run(std::move(work), [this](const git::Expected<void> &result) {
+        Q_EMIT named(result ? QString() : result.error());
+        refresh();
+    });
+}
+
+void RepositoryController::createBranch(const QString &name, const QString &start, bool switchTo)
+{
+    this->name([=](const Repository &repository) {
+        return repository.createBranch(name, start, switchTo);
+    });
+}
+
+void RepositoryController::createTag(const QString &name, const QString &start, const QString &message)
+{
+    this->name([=](const Repository &repository) {
+        return repository.createTag(name, start, message);
+    });
+}
+
+void RepositoryController::renameBranch(const QString &name, const QString &newName)
+{
+    this->name([=](const Repository &repository) {
+        return repository.renameBranch(name, newName);
+    });
+}
+
+void RepositoryController::switchTo(const QString &id)
+{
+    change([id](const Repository &repository) {
+        return repository.switchTo(id);
+    });
+}
+
+void RepositoryController::deleteRef(const QString &id)
+{
+    run(
+        [id](const Repository &repository) {
+            return repository.commitsOnlyIn(id);
+        },
+        [this, id](const git::Expected<int> &lost) {
+            if (!lost) {
+                setError(lost.error());
+                return;
+            }
+            const bool isTag = id.startsWith("refs/tags/"_L1);
+            QString question = isTag ? _("Do you want to delete the tag “{name}”?") : _("Do you want to delete the branch “{name}”?");
+            question.replace("{name}"_L1, id.section(u'/', 2));
+            if (*lost > 0) {
+                question += "\n\n"_L1 + QString(_("Commits that are nowhere else and would be lost: {count}")).replace("{count}"_L1, QString::number(*lost));
+            }
+            requestDiscard(isTag ? _("Delete Tag") : _("Delete Branch"), question, _("Delete"), [id](const Repository &repository) {
+                return repository.deleteRef(id);
+            });
+        });
 }
 
 void RepositoryController::setSignOff(bool signOff)

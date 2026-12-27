@@ -442,6 +442,79 @@ private Q_SLOTS:
         QCOMPARE(graph.add(commit(u"x"_s, {})).lane, 0);
     }
 
+    void branchesAndTags()
+    {
+        const TestRepository test;
+        test.write(u"a.txt"_s, "one\n");
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        const QString first = test.git({u"rev-parse"_s, u"HEAD"_s}).trimmed();
+        const auto current = [&] {
+            return test.git({u"branch"_s, u"--show-current"_s}).trimmed();
+        };
+        const QString main = current();
+
+        for (const QString &bad : {u"two words"_s, u"-f"_s, u"a..b"_s, QString()}) {
+            QVERIFY(!repository.createBranch(bad, first, false));
+            QVERIFY(!repository.createTag(bad, first, {}));
+            QVERIFY(!repository.renameBranch(main, bad));
+        }
+        QVERIFY(repository.createBranch(u"other"_s, first, false));
+        QCOMPARE(current(), main);
+        QVERIFY(!repository.createBranch(u"other"_s, first, false));
+        QVERIFY(repository.createBranch(u"feature/ş"_s, first, true));
+        QCOMPARE(current(), u"feature/ş"_s);
+        test.write(u"a.txt"_s, "two\n");
+        test.commitAll(u"Second"_s);
+        QVERIFY(repository.renameBranch(u"feature/ş"_s, u"feature/x"_s));
+        QCOMPARE(current(), u"feature/x"_s);
+        QVERIFY(!repository.renameBranch(u"feature/x"_s, u"other"_s)); // which exists
+
+        // Only while no other branch or tag has the commit, it would be lost.
+        QVERIFY(repository.switchTo("refs/heads/"_L1 + main));
+        QCOMPARE(repository.commitsOnlyIn(u"refs/heads/feature/x"_s).value(), 1);
+        QCOMPARE(repository.commitsOnlyIn(u"refs/heads/other"_s).value(), 0);
+        QVERIFY(repository.createTag(u"v1"_s, u"feature/x"_s, u"# Heading\n\nText"_s));
+        QCOMPARE(test.git({u"tag"_s, u"--list"_s, u"--format=%(contents)"_s, u"v1"_s}).trimmed(), u"# Heading\n\nText"_s);
+        QCOMPARE(repository.commitsOnlyIn(u"refs/heads/feature/x"_s).value(), 0);
+        QVERIFY(repository.deleteRef(u"refs/heads/feature/x"_s));
+        QCOMPARE(repository.commitsOnlyIn(u"refs/tags/v1"_s).value(), 1);
+        QVERIFY(!repository.deleteRef("refs/heads/"_L1 + main)); // the current one
+
+        // What is not committed must survive, or stop the switch.
+        QVERIFY(repository.createBranch(u"second"_s, u"v1"_s, false));
+        test.write(u"a.txt"_s, "mine\n");
+        QVERIFY(!repository.switchTo(u"refs/heads/second"_s));
+        QCOMPARE(current(), main);
+        QCOMPARE(test.git({u"diff"_s}).count("+mine"_L1), 1);
+        QVERIFY(repository.switchTo(u"refs/heads/other"_s));
+        QCOMPARE(test.git({u"diff"_s}).count("+mine"_L1), 1);
+        QVERIFY(repository.deleteRef(u"refs/tags/v1"_s));
+        QCOMPARE(test.git({u"tag"_s}), QString());
+    }
+
+    void switchingToARemoteBranch()
+    {
+        const TestRepository origin;
+        origin.write(u"a.txt"_s, "one\n");
+        origin.commitAll(u"First"_s);
+        origin.git({u"branch"_s, u"feature/x"_s});
+        const TestRepository test;
+        test.git({u"remote"_s, u"add"_s, u"origin"_s, origin.path()});
+        test.git({u"fetch"_s, u"--quiet"_s, u"origin"_s});
+        const Repository repository = openAt(test.path());
+        const auto current = [&] {
+            return test.git({u"branch"_s, u"--show-current"_s}).trimmed();
+        };
+        QVERIFY(repository.switchTo(u"refs/remotes/origin/feature/x"_s));
+        QCOMPARE(current(), u"feature/x"_s);
+        // The branch that follows it may have another name.
+        QVERIFY(repository.renameBranch(u"feature/x"_s, u"mine"_s));
+        QVERIFY(repository.createBranch(u"other"_s, u"HEAD"_s, true));
+        QVERIFY(repository.switchTo(u"refs/remotes/origin/feature/x"_s));
+        QCOMPARE(current(), u"mine"_s);
+    }
+
     void filesOfACommit()
     {
         const TestRepository test;

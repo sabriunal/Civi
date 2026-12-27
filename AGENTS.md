@@ -28,6 +28,9 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   colors, numbers and copying are those of a change.
 - The history is filtered by the day on which a commit was written, because the list shows that
   one. `git log --since` is about the last change to the commit, so `Repository::log()` compares.
+- Whatever cannot be undone asks first, through `requestDiscard()`. Before a branch or tag is
+  deleted, `commitsOnlyIn()` counts what would be lost; "not merged", as git says it, is less clear.
+- Switching to a branch never forces. Git keeps changes that are not committed, or refuses.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the

@@ -140,6 +140,9 @@ QQC2.SplitView {
                         }
                     }
 
+                    RefDialog {
+                        id: refDialog
+                    }
                     QQC2.Menu {
                         id: commitMenu
 
@@ -163,6 +166,17 @@ QQC2.SplitView {
                             icon.name: "insert-text"
                             enabled: commitMenu.isShown
                             onTriggered: view.insertRequested(history.commit.message)
+                        }
+                        QQC2.MenuSeparator {}
+                        QQC2.MenuItem {
+                            text: i18n("New Branch Here…")
+                            icon.name: "vcs-branch"
+                            onTriggered: refDialog.ask("branch", history.hash(commitMenu.index))
+                        }
+                        QQC2.MenuItem {
+                            text: i18n("New Tag Here…")
+                            icon.name: "tag-symbolic"
+                            onTriggered: refDialog.ask("tag", history.hash(commitMenu.index))
                         }
                     }
 

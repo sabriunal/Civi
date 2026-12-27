@@ -9,6 +9,7 @@
 #include <QQuickItem>
 #include <QQuickTextDocument>
 #include <QQuickWindow>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QElapsedTimer>
 #include <QTimer>
@@ -818,6 +819,75 @@ private Q_SLOTS:
         QVERIFY(Backend().splitDiff());
         QMetaObject::invokeMethod(item(u"unified"_s), "click");
         QTRY_VERIFY(item(u"diff"_s) && !item(u"diffOld"_s));
+    }
+
+    void branches()
+    {
+        RepositoryController *repository = backend->repository();
+        const QString main = repository->branch();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"newBranch"_s));
+        QMetaObject::invokeMethod(item(u"newBranch"_s), "clicked");
+        QTRY_VERIFY(item(u"refName"_s) && item(u"refName"_s)->hasActiveFocus());
+        for (const char letter : "my new"_ba) {
+            QTest::keyClick(root, letter);
+        }
+        QTest::keyClick(root, Qt::Key_Return);
+        // The dialog waits for a better name.
+        QSignalSpy named(repository, &RepositoryController::named);
+        QTRY_COMPARE(named.count(), 1);
+        QVERIFY(!named.first().first().toString().isEmpty());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-branch.png"_L1)));
+        }
+        QVERIFY(item(u"refName"_s));
+        item(u"refName"_s)->setProperty("text", u"new"_s);
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(repository->branch(), u"new"_s);
+        QTRY_VERIFY(!item(u"refName"_s));
+        QCOMPARE(repository->stagedCount(), 2); // Changes come along.
+
+        // The menu of a branch
+        QObject *menu = root->findChild<QObject *>(u"refMenu"_s);
+        QVERIFY(menu);
+        const auto choose = [&](const QString &name, const QString &entry) {
+            for (const QVariant &ref : backend->history()->refs()) {
+                if (ref.toMap().value(u"name"_s) == name) {
+                    menu->setProperty("ref", ref);
+                }
+            }
+            QMetaObject::invokeMethod(menu->findChild<QObject *>(entry), "triggered");
+        };
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        choose(main, u"switchToRef"_s);
+        QTRY_COMPARE(repository->branch(), main);
+
+        // Deleting asks, and says what would be lost.
+        test->git({u"switch"_s, u"--quiet"_s, u"new"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"Only here"_s});
+        test->git({u"switch"_s, u"--quiet"_s, main});
+        repository->refresh();
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
+        auto *question = root->findChild<QObject *>(u"discardDialog"_s);
+        choose(u"new"_s, u"deleteRef"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        QVERIFY(question->property("subtitle").toString().contains("lost: 1"_L1));
+        QCOMPARE(question->property("title").toString(), u"Delete Branch"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-delete.png"_L1)));
+        }
+        QMetaObject::invokeMethod(question, "reject");
+        QTRY_VERIFY(!question->property("visible").toBool());
+        repository->confirmDiscard(); // Nothing is left to confirm.
+        QTest::qWait(200);
+        QVERIFY(!test->git({u"branch"_s, u"--list"_s, u"new"_s}).isEmpty());
+        choose(u"new"_s, u"deleteRef"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        repository->confirmDiscard();
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 3);
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
     }
 
     void sidebar()

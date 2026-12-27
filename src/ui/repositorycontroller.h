@@ -93,6 +93,14 @@ public:
     Q_INVOKABLE QString path(int index) const;
     Q_INVOKABLE void openFile(int index) const;
 
+    // For branches and tags, see Repository. The first three answer with named().
+    Q_INVOKABLE void createBranch(const QString &name, const QString &start, bool switchTo);
+    Q_INVOKABLE void createTag(const QString &name, const QString &start, const QString &message);
+    Q_INVOKABLE void renameBranch(const QString &name, const QString &newName);
+    Q_INVOKABLE void switchTo(const QString &id);
+    /// Asks with discardRequested(), and says how many commits would be lost.
+    Q_INVOKABLE void deleteRef(const QString &id);
+
     /// Selects the next (1) or previous (-1) staged file.
     Q_INVOKABLE void selectStaged(int step);
     Q_INVOKABLE void commit();
@@ -114,7 +122,9 @@ Q_SIGNALS:
     void canCommitChanged();
     void errorChanged();
     void commitOptionsChanged();
-    void discardRequested(const QString &question);
+    void discardRequested(const QString &title, const QString &question, const QString &action);
+    /// A branch or tag has its name, or `error` says why not.
+    void named(const QString &error);
     void committed();
 
 private:
@@ -125,7 +135,8 @@ private:
     /// Changes the index, then shows the new status.
     using Change = std::function<git::Expected<void>(const Repository &)>;
     void change(Change work);
-    void requestDiscard(const QString &question, Change work);
+    void requestDiscard(const QString &title, const QString &question, const QString &action, Change work);
+    void name(Change work);
     std::optional<diff::Patch> patch(int start, int end, int side, bool reverse);
     /// The message is kept until it is committed, also if Civi is closed.
     void saveDraft();

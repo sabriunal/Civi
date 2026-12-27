@@ -135,7 +135,7 @@ QVariantList HistoryController::refs() const
                                 {u"isHeader"_s, true}, {u"count"_s, int(count)}, {u"expanded"_s, expanded}});
         for (const Ref &ref : m_refs.list) {
             if (expanded && ref.kind == kind) {
-                list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}});
+                list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}});
             }
         }
     }

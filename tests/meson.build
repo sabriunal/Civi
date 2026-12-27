@@ -52,6 +52,7 @@ if get_option('ui_tests')
     'goingToTheLastFile',
     'longHistory',
     'splitView',
+    'branches',
     'sidebar',
     'recentRepositories',
     'screenshot',

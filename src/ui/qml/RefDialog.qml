@@ -1,0 +1,123 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+
+// Asks for the name of a new branch or tag, or for another name of a branch. It stays open
+// until git has accepted the name.
+Kirigami.Dialog {
+    id: dialog
+
+    /// "branch", "tag" or "rename"
+    property string task
+    /// Where the new one starts, or the branch that is renamed
+    property string subject
+    property bool busy: false
+
+    function ask(task: string, subject: string): void {
+        dialog.task = task;
+        dialog.subject = subject;
+        busy = false;
+        problem.text = "";
+        message.clear();
+        nameField.text = task === "rename" ? subject : "";
+        open();
+        nameField.forceActiveFocus();
+        nameField.selectAll();
+    }
+
+    function submit(): void {
+        const name = nameField.text.trim();
+        if (busy || name === "") {
+            return;
+        }
+        busy = true;
+        if (task === "branch") {
+            repository.createBranch(name, subject, switchBox.checked);
+        } else if (task === "tag") {
+            repository.createTag(name, subject, message.text);
+        } else {
+            repository.renameBranch(subject, name);
+        }
+    }
+
+    objectName: "refDialog"
+    title: ({
+            branch: i18n("New Branch"),
+            tag: i18n("New Tag")
+        })[task] ?? i18n("Rename Branch")
+    preferredWidth: Kirigami.Units.gridUnit * 22
+    padding: Kirigami.Units.largeSpacing
+    standardButtons: Kirigami.Dialog.Cancel
+    customFooterActions: Kirigami.Action {
+        text: dialog.task === "rename" ? i18n("Rename") : i18n("Create")
+        icon.name: "dialog-ok-apply"
+        enabled: !dialog.busy && nameField.text.trim() !== ""
+        onTriggered: dialog.submit()
+    }
+
+    Connections {
+        target: repository
+        enabled: dialog.busy
+        function onNamed(error: string): void {
+            dialog.busy = false;
+            problem.text = error;
+            if (error === "") {
+                dialog.close();
+            }
+        }
+    }
+
+    ColumnLayout {
+        spacing: Kirigami.Units.largeSpacing
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            visible: text !== ""
+            text: problem.text
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: Kirigami.Theme.negativeTextColor
+
+            QtObject {
+                id: problem
+
+                property string text
+            }
+        }
+        QQC2.Label {
+            text: i18n("Name:")
+        }
+        QQC2.TextField {
+            id: nameField
+
+            objectName: "refName"
+            Layout.fillWidth: true
+            Accessible.name: i18n("Name:")
+            onAccepted: dialog.submit()
+        }
+        QQC2.Label {
+            visible: message.visible
+            text: i18n("Message (optional):")
+        }
+        QQC2.TextArea {
+            id: message
+
+            objectName: "tagMessage"
+            Layout.fillWidth: true
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 5
+            visible: dialog.task === "tag"
+            wrapMode: TextEdit.Wrap
+            textFormat: TextEdit.PlainText
+            Accessible.name: i18n("Message (optional):")
+        }
+        QQC2.CheckBox {
+            id: switchBox
+
+            objectName: "switchToBranch"
+            visible: dialog.task === "branch"
+            text: i18n("Switch to the new branch")
+            checked: true
+        }
+    }
+}

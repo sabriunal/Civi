@@ -125,7 +125,9 @@ Kirigami.Page {
 
     Connections {
         target: repository
-        function onDiscardRequested(question: string): void {
+        function onDiscardRequested(title: string, question: string, action: string): void {
+            discardDialog.title = title;
+            discardDialog.action = action;
             discardDialog.subtitle = question;
             discardDialog.open();
         }
@@ -134,10 +136,11 @@ Kirigami.Page {
         id: discardDialog
 
         objectName: "discardDialog"
-        title: i18n("Discard changes")
+        property string action
+
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: Kirigami.Action {
-            text: i18n("Discard")
+            text: discardDialog.action
             icon.name: "edit-delete"
             onTriggered: {
                 repository.confirmDiscard();

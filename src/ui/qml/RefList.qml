@@ -51,6 +51,64 @@ QQC2.ScrollView {
         Keys.onUpPressed: step(-1)
         Keys.onDownPressed: step(1)
 
+        RefDialog {
+            id: dialog
+        }
+        QQC2.Menu {
+            id: menu
+
+            /// Kept, because the list may be another one until something is chosen
+            property var ref: ({})
+
+            component RefItem: QQC2.MenuItem {
+                /// For which kinds this is
+                property list<string> kinds: ["branch", "remote", "tag"]
+
+                visible: kinds.includes(menu.ref.kind)
+                height: visible ? implicitHeight : 0
+            }
+
+            objectName: "refMenu"
+            RefItem {
+                objectName: "switchToRef"
+                kinds: ["branch", "remote"]
+                text: i18n("Switch to Branch")
+                icon.name: "go-jump"
+                enabled: !menu.ref.isCurrent
+                onTriggered: repository.switchTo(menu.ref.id)
+            }
+            RefItem {
+                text: i18n("New Branch Here…")
+                icon.name: "vcs-branch"
+                onTriggered: dialog.ask("branch", menu.ref.hash)
+            }
+            RefItem {
+                kinds: ["branch", "remote"]
+                text: i18n("New Tag Here…")
+                icon.name: "tag-symbolic"
+                onTriggered: dialog.ask("tag", menu.ref.hash)
+            }
+            RefItem {
+                text: i18n("Copy Name")
+                icon.name: "edit-copy"
+                onTriggered: repository.copyText(menu.ref.name)
+            }
+            RefItem {
+                kinds: ["branch"]
+                text: i18n("Rename…")
+                icon.name: "edit-rename"
+                onTriggered: dialog.ask("rename", menu.ref.name)
+            }
+            RefItem {
+                objectName: "deleteRef"
+                kinds: ["branch", "tag"]
+                text: i18n("Delete…")
+                icon.name: "edit-delete"
+                enabled: !menu.ref.isCurrent
+                onTriggered: repository.deleteRef(menu.ref.id)
+            }
+        }
+
         delegate: Delegates.RoundedItemDelegate {
             id: entry
 
@@ -82,6 +140,15 @@ QQC2.ScrollView {
                 }
             }
 
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                enabled: ["branch", "remote", "tag"].includes(entry.modelData.kind) && !entry.modelData.isHeader
+                onTapped: {
+                    menu.ref = entry.modelData;
+                    menu.popup();
+                }
+            }
+
             contentItem: RowLayout {
                 spacing: Kirigami.Units.smallSpacing
 
@@ -93,6 +160,20 @@ QQC2.ScrollView {
                     visible: entry.modelData.isHeader
                     text: entry.modelData.count ?? ""
                     color: Kirigami.Theme.disabledTextColor
+                }
+                QQC2.ToolButton {
+                    objectName: "newBranch"
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                    visible: entry.modelData.isHeader && entry.modelData.kind === "branch"
+                    display: QQC2.AbstractButton.IconOnly
+                    text: i18n("New Branch…")
+                    icon.name: "list-add"
+                    onClicked: dialog.ask("branch", "HEAD")
+
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
             }
 

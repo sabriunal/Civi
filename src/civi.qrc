@@ -18,6 +18,7 @@
     <file alias="HistoryView.qml">ui/qml/HistoryView.qml</file>
     <file alias="MessageHistory.qml">ui/qml/MessageHistory.qml</file>
     <file alias="PeriodFilter.qml">ui/qml/PeriodFilter.qml</file>
+    <file alias="RefDialog.qml">ui/qml/RefDialog.qml</file>
     <file alias="RefList.qml">ui/qml/RefList.qml</file>
     <file alias="SearchBar.qml">ui/qml/SearchBar.qml</file>
     <file alias="SettingsPage.qml">ui/qml/SettingsPage.qml</file>

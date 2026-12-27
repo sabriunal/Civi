@@ -20,7 +20,7 @@ class HistoryController : public QObject
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(QString error READ error NOTIFY loadingChanged)
-    /// Maps with `id`, `name`, `kind` and `isCurrent`. The first one, without an id, is for
+    /// Maps with `id`, `name`, `hash`, `kind` and `isCurrent`. The first one, without an id, is for
     /// all branches and tags. Each kind starts with a header, with `isHeader`, `count` and
     /// `expanded`; the others of a kind that is folded are left out.
     Q_PROPERTY(QVariantList refs READ refs NOTIFY refsChanged)

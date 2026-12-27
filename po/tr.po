@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:58+0300\n"
+"POT-Creation-Date: 2026-12-27 23:10+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -90,19 +90,24 @@ msgstr "Klasör yok"
 msgid "Git failed without a message"
 msgstr "Git ileti vermeden başarısız oldu"
 
-#: src/core/repository.cpp:39
+#: src/core/repository.cpp:38
 msgid "This change is too large to show"
 msgstr "Bu değişiklik gösterilemeyecek kadar büyük"
 
-#: src/core/repository.cpp:166
+#: src/core/repository.cpp:165
 msgid "This change cannot be discarded"
 msgstr "Bu değişiklik gözden çıkarılamaz"
 
-#: src/core/repository.cpp:171
+#: src/core/repository.cpp:170
 msgid "The file could not be moved to the trash"
 msgstr "Dosya çöpe taşınamadı"
 
-#: src/core/repository.cpp:440
+#: src/core/repository.cpp:286
+msgid ""
+"“{name}” cannot be a name. Spaces and some other characters are not allowed."
+msgstr "“{name}” ad olarak kullanılamaz. Boşluk ve bazı başka karakterlere izin verilmez."
+
+#: src/core/repository.cpp:518
 msgid "This file is too large to show"
 msgstr "Bu dosya gösterilemeyecek kadar büyük"
 
@@ -238,14 +243,6 @@ msgstr "Yenile"
 msgid "Close Repository"
 msgstr "Depoyu Kapat"
 
-#: src/ui/qml/CommitPage.qml:137
-msgid "Discard changes"
-msgstr "Değişiklikleri gözden çıkar"
-
-#: src/ui/qml/CommitPage.qml:140
-msgid "Discard"
-msgstr "Gözden Çıkar"
-
 #: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:87
 msgid "Author"
 msgstr "Yazar"
@@ -254,7 +251,7 @@ msgstr "Yazar"
 msgid "Committer"
 msgstr "İşleyen"
 
-#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:151
+#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:154
 msgid "Copy Hash"
 msgstr "SHA Değerini Kopyala"
 
@@ -408,6 +405,7 @@ msgid "Discard Changes…"
 msgstr "Değişiklikleri Gözden Çıkar…"
 
 #: src/ui/qml/FileList.qml:114 src/ui/qml/FileMenu.qml:13
+#: src/ui/qml/RefList.qml:92
 msgid "Copy Name"
 msgstr "Adı Kopyala"
 
@@ -483,19 +481,27 @@ msgstr "Arama yeri"
 msgid "Commits"
 msgstr "İşlemeler"
 
-#: src/ui/qml/HistoryView.qml:156
+#: src/ui/qml/HistoryView.qml:159
 msgid "Copy Message"
 msgstr "İletiyi Kopyala"
 
-#: src/ui/qml/HistoryView.qml:162
+#: src/ui/qml/HistoryView.qml:165
 msgid "Add to Message"
 msgstr "İletiye Ekle"
 
-#: src/ui/qml/HistoryView.qml:275
+#: src/ui/qml/HistoryView.qml:172 src/ui/qml/RefList.qml:81
+msgid "New Branch Here…"
+msgstr "Burada Yeni Dal…"
+
+#: src/ui/qml/HistoryView.qml:177 src/ui/qml/RefList.qml:87
+msgid "New Tag Here…"
+msgstr "Burada Yeni Etiket…"
+
+#: src/ui/qml/HistoryView.qml:289
 msgid "No commits found"
 msgstr "İşleme bulunamadı"
 
-#: src/ui/qml/HistoryView.qml:275
+#: src/ui/qml/HistoryView.qml:289
 msgid "There are no commits yet"
 msgstr "Henüz işleme yok"
 
@@ -588,19 +594,67 @@ msgstr "Tarih aralığı"
 msgid "Date"
 msgstr "Tarih"
 
-#: src/ui/qml/PeriodFilter.qml:47
+#: src/ui/qml/PeriodFilter.qml:48
 msgid "First day"
 msgstr "İlk gün"
 
-#: src/ui/qml/PeriodFilter.qml:53
+#: src/ui/qml/PeriodFilter.qml:54
 msgid "Last day"
 msgstr "Son gün"
+
+#: src/ui/qml/RefDialog.qml:46
+msgid "New Branch"
+msgstr "Yeni Dal"
+
+#: src/ui/qml/RefDialog.qml:47
+msgid "New Tag"
+msgstr "Yeni Etiket"
+
+#: src/ui/qml/RefDialog.qml:48
+msgid "Rename Branch"
+msgstr "Dalı Yeniden Adlandır"
+
+#: src/ui/qml/RefDialog.qml:53
+msgid "Rename"
+msgstr "Yeniden Adlandır"
+
+#: src/ui/qml/RefDialog.qml:53
+msgid "Create"
+msgstr "Oluştur"
+
+#: src/ui/qml/RefDialog.qml:89 src/ui/qml/RefDialog.qml:96
+msgid "Name:"
+msgstr "Ad:"
+
+#: src/ui/qml/RefDialog.qml:101 src/ui/qml/RefDialog.qml:112
+msgid "Message (optional):"
+msgstr "İleti (isteğe bağlı):"
+
+#: src/ui/qml/RefDialog.qml:119
+msgid "Switch to the new branch"
+msgstr "Yeni dala geç"
 
 #: src/ui/qml/RefList.qml:17
 msgid "Branches and tags"
 msgstr "Dallar ve etiketler"
 
-#: src/ui/qml/RefList.qml:99
+#: src/ui/qml/RefList.qml:75
+msgid "Switch to Branch"
+msgstr "Bu Dala Geç"
+
+#: src/ui/qml/RefList.qml:98
+msgid "Rename…"
+msgstr "Yeniden Adlandır…"
+
+#: src/ui/qml/RefList.qml:105
+msgid "Delete…"
+msgstr "Sil…"
+
+#: src/ui/qml/RefList.qml:170
+msgid "New Branch…"
+msgstr "Yeni Dal…"
+
+#: src/ui/qml/RefList.qml:180
 msgid "Current branch: {branch}"
 msgstr "Geçerli dal: {branch}"
 
@@ -636,9 +690,17 @@ msgstr ""
 "Bu satırlar tek başına alınamaz. Değişen satırları seçin; dosyanın sonunda "
 "satır sonu yoksa tümünü seçin."
 
+#: src/ui/repositorycontroller.cpp:358 src/ui/repositorycontroller.cpp:371
+msgid "Discard changes"
+msgstr "Değişiklikleri gözden çıkar"
+
 #: src/ui/repositorycontroller.cpp:358
 msgid "Do you want to permanently discard the selected changes?"
 msgstr "Seçili değişiklikleri kalıcı olarak gözden çıkarmak istiyor musunuz?"
+
+#: src/ui/repositorycontroller.cpp:358 src/ui/repositorycontroller.cpp:371
+msgid "Discard"
+msgstr "Gözden Çıkar"
 
 #: src/ui/repositorycontroller.cpp:369
 msgid "Do you want to move the new file “{file}” to the trash?"
@@ -650,3 +712,27 @@ msgid ""
 msgstr ""
 "“{file}” dosyasının hazırlık dışı tüm değişikliklerini kalıcı olarak gözden "
 "çıkarmak istiyor musunuz?"
+
+#: src/ui/repositorycontroller.cpp:431
+msgid "Do you want to delete the tag “{name}”?"
+msgstr "“{name}” etiketini silmek istiyor musunuz?"
+
+#: src/ui/repositorycontroller.cpp:431
+msgid "Do you want to delete the branch “{name}”?"
+msgstr "“{name}” dalını silmek istiyor musunuz?"
+
+#: src/ui/repositorycontroller.cpp:434
+msgid "Commits that are nowhere else and would be lost: {count}"
+msgstr "Başka hiçbir yerde olmayan ve kaybolacak işleme sayısı: {count}"
+
+#: src/ui/repositorycontroller.cpp:436
+msgid "Delete Tag"
+msgstr "Etiketi Sil"
+
+#: src/ui/repositorycontroller.cpp:436
+msgid "Delete Branch"
+msgstr "Dalı Sil"
+
+#: src/ui/repositorycontroller.cpp:436
+msgid "Delete"
+msgstr "Sil"

@@ -278,6 +278,82 @@ git::Expected<Refs> Repository::refs() const
     return refs;
 }
 
+git::Expected<void> Repository::checkName(const QString &id) const
+{
+    const QString name = id.section(u'/', 2);
+    // A name such as "-f" would be an option.
+    if (name.startsWith(u'-') || !git::run(m_root, {u"check-ref-format"_s, id})) {
+        return std::unexpected(QString(_("“{name}” cannot be a name. Spaces and some other characters are not allowed.")).replace("{name}"_L1, name));
+    }
+    return {};
+}
+
+git::Expected<void> Repository::createBranch(const QString &name, const QString &start, bool switchTo) const
+{
+    if (const auto good = checkName("refs/heads/"_L1 + name); !good) {
+        return good;
+    }
+    // In one step, so that no branch is left behind if git cannot switch.
+    return withoutOutput(git::run(m_root, switchTo ? QStringList{u"switch"_s, u"--quiet"_s, u"--no-track"_s, u"--create"_s, name, start}
+                                                   : QStringList{u"branch"_s, u"--no-track"_s, name, start}));
+}
+
+git::Expected<void> Repository::createTag(const QString &name, const QString &start, const QString &message) const
+{
+    if (const auto good = checkName("refs/tags/"_L1 + name); !good) {
+        return good;
+    }
+    if (message.trimmed().isEmpty()) {
+        return withoutOutput(git::run(m_root, {u"tag"_s, name, start}));
+    }
+    // Lines with # belong to the message.
+    return withoutOutput(git::run(m_root, {u"tag"_s, u"--annotate"_s, u"--cleanup=whitespace"_s, u"--file=-"_s, name, start}, message.toUtf8()));
+}
+
+git::Expected<void> Repository::renameBranch(const QString &name, const QString &newName) const
+{
+    if (const auto good = checkName("refs/heads/"_L1 + newName); !good) {
+        return good;
+    }
+    return withoutOutput(git::run(m_root, {u"branch"_s, u"--move"_s, name, newName}));
+}
+
+git::Expected<void> Repository::switchTo(const QString &id) const
+{
+    const QString name = id.section(u'/', 2);
+    if (id.startsWith("refs/heads/"_L1)) {
+        return withoutOutput(git::run(m_root, {u"switch"_s, u"--quiet"_s, u"--no-guess"_s, name}));
+    }
+    const auto branches = git::run(m_root, {u"for-each-ref"_s, u"--format=%(refname)%00%(upstream)"_s, u"refs/heads"_s});
+    if (!branches) {
+        return std::unexpected(branches.error());
+    }
+    for (const QByteArray &line : branches->split('\n')) {
+        const QList<QByteArray> fields = line.split('\0');
+        if (fields.size() == 2 && QString::fromUtf8(fields[1]) == id) {
+            return switchTo(QString::fromUtf8(fields[0]));
+        }
+    }
+    return withoutOutput(git::run(m_root, {u"switch"_s, u"--quiet"_s, u"--track"_s, name}));
+}
+
+git::Expected<int> Repository::commitsOnlyIn(const QString &id) const
+{
+    return git::run(m_root, {u"rev-list"_s, u"--count"_s, id + "^{commit}"_L1, u"--not"_s, "--exclude="_L1 + id, u"--all"_s})
+        .transform([](const QByteArray &output) {
+            return output.trimmed().toInt();
+        });
+}
+
+git::Expected<void> Repository::deleteRef(const QString &id) const
+{
+    const QString name = id.section(u'/', 2);
+    if (id.startsWith("refs/tags/"_L1)) {
+        return withoutOutput(git::run(m_root, {u"tag"_s, u"--delete"_s, name}));
+    }
+    return withoutOutput(git::run(m_root, {u"branch"_s, u"--delete"_s, u"--force"_s, name}));
+}
+
 git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip, int count) const
 {
     // Without a commit to start from, git would take HEAD.
