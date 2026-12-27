@@ -39,6 +39,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - `git stash` needs `--no-literal-pathspecs`; otherwise new files are stashed and stay, too.
 - Pushing asks first and never forces. If the remote branch has more commits, it says to pull.
   Pulling is fetching and then the same merge as from the menu; `pull.rebase` is not followed.
+- Cherry-picking ends like a merge if there are conflicts: `isMerging` of the controller is true for
+  both. If the branch has the changes already, it is aborted and Civi says so.
 - What needs the network runs in a thread of `RemoteController`, can be cancelled, and stops when
   the repository is closed. Tests must not use the network: a folder can be a remote, and
   `core.sshCommand` a script that asks for a password.

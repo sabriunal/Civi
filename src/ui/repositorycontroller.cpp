@@ -4,6 +4,7 @@
 
 #include <QDesktopServices>
 #include <QDir>
+#include <QSaveFile>
 #include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
@@ -80,7 +81,7 @@ bool RepositoryController::isConflicted(int index) const
 
 bool RepositoryController::canCommit() const
 {
-    return isOpen() && !m_committing && !m_message.trimmed().isEmpty() && (m_amend || stagedCount() > 0 || isMerging()) && conflictCount() == 0;
+    return isOpen() && !m_committing && !m_message.trimmed().isEmpty() && (m_amend || stagedCount() > 0 || m_status.isMerging) && conflictCount() == 0;
 }
 
 void RepositoryController::openPath(const QString &folder)
@@ -149,9 +150,10 @@ void RepositoryController::setStatus(const Status &status)
         const bool hadFile = m_index >= 0;
         const FileChange selected = hadFile ? m_status.files[m_index] : FileChange();
         const bool sameFiles = status.files == m_status.files;
-        const bool mergeStarted = status.isMerging && !m_status.isMerging;
-        const bool mergeEnded = !status.isMerging && m_status.isMerging;
+        const bool wasMerging = isMerging();
         m_status = status;
+        const bool mergeStarted = isMerging() && !wasMerging;
+        const bool mergeEnded = !isMerging() && wasMerging;
         // A reset makes the list jump.
         if (!sameFiles) {
             m_files.setFiles(status.files);
@@ -572,8 +574,85 @@ void RepositoryController::merge(const QString &id, bool asks)
         });
 }
 
+void RepositoryController::pick(const QString &hash, const QString &subject)
+{
+    const auto text = [subject, branch = branch()](const QString &text) {
+        return QString(text).replace("{branch}"_L1, branch).replace("{subject}"_L1, subject);
+    };
+    ask(_("Cherry-Pick"), text(_("Do you want to cherry-pick “{subject}” onto “{branch}”? Its changes become a new commit there.")), _("Cherry-Pick"), u"vcs-commit"_s, [this, hash, text] {
+        run(
+            [hash](const Repository &repository) {
+                return repository.pick(hash);
+            },
+            [this, text](const git::Expected<Repository::Outcome> &result) {
+                finish(result, _("The cherry-pick has conflicts"));
+                if (result == Repository::Outcome::Conflicts) {
+                    suggestMergeMessage(true);
+                } else if (result == Repository::Outcome::Nothing) {
+                    Q_EMIT noticed(text(_("“{branch}” already has the changes of “{subject}”")));
+                } else if (result) {
+                    Q_EMIT noticed(text(_("“{subject}” was cherry-picked onto “{branch}”")));
+                }
+            });
+    });
+}
+
+void RepositoryController::savePatch(const QString &hash, const QUrl &file)
+{
+    run(
+        [hash, path = file.toLocalFile()](const Repository &repository) -> git::Expected<void> {
+            const auto patch = repository.patchOf(hash);
+            if (!patch) {
+                return std::unexpected(patch.error());
+            }
+            QSaveFile file(path);
+            file.setDirectWriteFallback(true); // for a folder where only this file may be written
+            if (!file.open(QIODevice::WriteOnly) || file.write(*patch) != patch->size() || !file.commit()) {
+                return std::unexpected(file.errorString());
+            }
+            return {};
+        },
+        [this, name = file.fileName()](const git::Expected<void> &result) {
+            setError(result ? QString() : result.error());
+            if (result) {
+                Q_EMIT noticed(QString(_("Saved as “{file}”")).replace("{file}"_L1, name));
+            }
+        });
+}
+
+QVariantList RepositoryController::remotes() const
+{
+    QVariantList list;
+    for (const Remote &remote : m_status.remotes) {
+        list.append(QVariantMap{{u"name"_s, remote.name}, {u"url"_s, remote.url}, {u"address"_s, remote.address()}});
+    }
+    return list;
+}
+
+void RepositoryController::setRemoteUrl(const QString &name, const QString &url)
+{
+    this->name([=](const Repository &repository) {
+        return repository.setRemoteUrl(name, url);
+    });
+}
+
+void RepositoryController::removeRemote(const QString &name)
+{
+    requestDiscard(_("Remove Remote Repository"),
+                   QString(_("Do you want to remove “{name}” from this repository? Its branches are no longer listed here, but nothing is deleted there.")).replace("{name}"_L1, name),
+                   _("Remove"), [name](const Repository &repository) {
+                       return repository.removeRemote(name);
+                   });
+}
+
 void RepositoryController::abortMerge()
 {
+    if (isPicking()) {
+        requestDiscard(_("Abort Cherry-Pick"), _("Do you want to abort the cherry-pick? What you have resolved so far is lost."), _("Abort Cherry-Pick"), [](const Repository &repository) {
+            return repository.abortPick();
+        });
+        return;
+    }
     requestDiscard(_("Abort Merge"), _("Do you want to abort the merge? What you have resolved so far is lost."), _("Abort Merge"), [](const Repository &repository) {
         return repository.abortMerge();
     });

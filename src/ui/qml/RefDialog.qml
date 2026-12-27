@@ -3,14 +3,14 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// Asks for the name of a new branch, tag, stash or remote, or for another name of a branch. It stays open
-// until git has accepted the name.
+// Asks for the name of a new branch, tag, stash or remote, for another name of a branch, or for
+// another address of a remote. It stays open until git has accepted it.
 Kirigami.Dialog {
     id: dialog
 
-    /// "branch", "tag", "stash", "remote" or "rename"
+    /// "branch", "tag", "stash", "remote", "address" or "rename"
     property string task
-    /// Where the new one starts, or the branch that is renamed
+    /// Where the new one starts, or the branch or remote that is changed
     property string subject
     property bool busy: false
 
@@ -21,10 +21,16 @@ Kirigami.Dialog {
         problem.text = "";
         message.clear();
         address.clear();
-        nameField.text = task === "rename" ? subject : task === "remote" && repository.remotes.length === 0 ? "origin" : "";
+        nameField.text = task === "rename" || task === "address" ? subject : task === "remote" && repository.remotes.length === 0 ? "origin" : "";
         open();
         nameField.forceActiveFocus();
         nameField.selectAll();
+    }
+    function changeAddress(name: string, url: string): void {
+        ask("address", name);
+        address.text = url;
+        address.forceActiveFocus();
+        address.selectAll();
     }
 
     function submit(): void {
@@ -39,6 +45,8 @@ Kirigami.Dialog {
             repository.createTag(name, subject, message.text);
         } else if (task === "remote") {
             repository.addRemote(name, address.text);
+        } else if (task === "address") {
+            repository.setRemoteUrl(subject, address.text);
         } else if (task === "stash") {
             repository.stash(name, untrackedBox.checked);
         } else {
@@ -51,7 +59,8 @@ Kirigami.Dialog {
             branch: i18n("New Branch"),
             tag: i18n("New Tag"),
             stash: i18n("Stash Changes"),
-            remote: i18n("Add Remote Repository")
+            remote: i18n("Add Remote Repository"),
+            address: i18n("Change Address")
         })[task] ?? i18n("Rename Branch")
     preferredWidth: Kirigami.Units.gridUnit * 22
     padding: Kirigami.Units.largeSpacing
@@ -60,7 +69,8 @@ Kirigami.Dialog {
         text: ({
                 rename: i18n("Rename"),
                 stash: i18n("Stash Away"),
-                remote: i18n("Add")
+                remote: i18n("Add"),
+                address: i18n("Change Address")
             })[dialog.task] ?? i18n("Create")
         icon.name: "dialog-ok-apply"
         enabled: !dialog.busy && (nameField.text.trim() !== "" || dialog.task === "stash")
@@ -106,6 +116,7 @@ Kirigami.Dialog {
 
             objectName: "refName"
             Layout.fillWidth: true
+            enabled: dialog.task !== "address"
             Accessible.name: nameLabel.text
             onAccepted: dialog.submit()
         }
@@ -118,7 +129,7 @@ Kirigami.Dialog {
 
             objectName: "remoteAddress"
             Layout.fillWidth: true
-            visible: dialog.task === "remote"
+            visible: dialog.task === "remote" || dialog.task === "address"
             placeholderText: "https://…"
             Accessible.name: i18n("Address:")
             onAccepted: dialog.submit()

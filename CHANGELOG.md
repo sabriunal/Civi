@@ -18,7 +18,8 @@ What changed for the people who use Civi, newest version first.
 - All files of a commit as a tree, and commits of a certain time
 - Create, rename and delete branches, create and delete tags, and switch to a branch
 - Merge branches and resolve conflicts, and stash changes
-- Fetch, pull, push and clone, and add remote repositories
+- Fetch, pull, push and clone, and add, change and remove remote repositories
+- Cherry-pick commits, and save them as patches
 - Settings with the color themes of Caki, which also color the code
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository

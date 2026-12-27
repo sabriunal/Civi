@@ -152,7 +152,7 @@ void RemoteController::push(const QString &id)
 void RemoteController::clone(const QString &url, const QUrl &parent)
 {
     run(
-        QString(_("Cloning “{url}”…")).replace("{url}"_L1, QUrl(url).toDisplayString().isEmpty() ? url : QUrl(url).toDisplayString()),
+        QString(_("Cloning “{url}”…")).replace("{url}"_L1, Remote{{}, url}.address()),
         [url, folder = parent.toLocalFile()](const Repository &, git::Task &task) {
             return Repository::clone(url, folder, task);
         },

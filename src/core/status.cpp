@@ -1,5 +1,7 @@
 #include "status.h"
 
+#include <QUrl>
+
 using namespace Qt::StringLiterals;
 
 namespace {
@@ -35,6 +37,13 @@ QString pathAfter(const QByteArray &record, int count)
 }
 
 } // namespace
+
+QString civi::Remote::address() const
+{
+    // Something like "host:folder" is no URL, and has no password.
+    const QUrl parsed(url);
+    return parsed.password().isEmpty() ? url : parsed.toDisplayString();
+}
 
 civi::Status civi::parseStatus(const QByteArray &output)
 {

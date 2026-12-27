@@ -54,6 +54,8 @@ if get_option('ui_tests')
     'splitView',
     'branches',
     'mergeWithConflicts',
+    'cherryPick',
+    'remotes',
     'stash',
     'remoteWithPassword',
     'pullAndClone',

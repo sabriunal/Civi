@@ -32,6 +32,7 @@ src/ui/qml/QuestionDialog.qml
 src/ui/qml/RefDialog.qml
 src/ui/qml/RefList.qml
 src/ui/qml/RemoteMessage.qml
+src/ui/qml/RemotesDialog.qml
 src/ui/qml/SettingsPage.qml
 src/ui/qml/TreeFile.qml
 src/ui/qml/WelcomePage.qml

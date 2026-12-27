@@ -24,6 +24,7 @@
     <file alias="RefDialog.qml">ui/qml/RefDialog.qml</file>
     <file alias="RefList.qml">ui/qml/RefList.qml</file>
     <file alias="RemoteMessage.qml">ui/qml/RemoteMessage.qml</file>
+    <file alias="RemotesDialog.qml">ui/qml/RemotesDialog.qml</file>
     <file alias="SearchBar.qml">ui/qml/SearchBar.qml</file>
     <file alias="SettingsPage.qml">ui/qml/SettingsPage.qml</file>
     <file alias="SplitDiff.qml">ui/qml/SplitDiff.qml</file>

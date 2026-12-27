@@ -25,14 +25,16 @@ class RepositoryController : public DiffSource
     Q_PROPERTY(QString branch READ branch NOTIFY statusChanged)
     Q_PROPERTY(bool hasCommits READ hasCommits NOTIFY statusChanged)
     Q_PROPERTY(int stagedCount READ stagedCount NOTIFY statusChanged)
-    /// Whether a merge waits for its commit
+    /// Whether a merge, or a commit that is applied to this branch, waits for its commit
     Q_PROPERTY(bool isMerging READ isMerging NOTIFY statusChanged)
+    Q_PROPERTY(bool isPicking READ isPicking NOTIFY statusChanged)
     Q_PROPERTY(int conflictCount READ conflictCount NOTIFY statusChanged)
     /// What the branch follows, such as "origin/main"; or empty
     Q_PROPERTY(QString upstream READ upstream NOTIFY statusChanged)
     Q_PROPERTY(int ahead READ ahead NOTIFY statusChanged)
     Q_PROPERTY(int behind READ behind NOTIFY statusChanged)
-    Q_PROPERTY(QStringList remotes READ remotes NOTIFY statusChanged)
+    /// Maps with `name`, `url` and `address`, which is the url as it may be shown
+    Q_PROPERTY(QVariantList remotes READ remotes NOTIFY statusChanged)
     Q_PROPERTY(int fileCount READ fileCount NOTIFY statusChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
     /// The row whose diff is shown; -1 if there is none
@@ -60,12 +62,13 @@ public:
     QString branch() const { return m_status.branch; }
     bool hasCommits() const { return m_status.hasCommits; }
     int stagedCount() const;
-    bool isMerging() const { return m_status.isMerging; }
+    bool isMerging() const { return m_status.isMerging || m_status.isPicking; }
+    bool isPicking() const { return m_status.isPicking; }
     int conflictCount() const;
     QString upstream() const { return m_status.upstream; }
     int ahead() const { return m_status.ahead; }
     int behind() const { return m_status.behind; }
-    QStringList remotes() const { return m_status.remotes; }
+    QVariantList remotes() const;
     int fileCount() const { return int(m_status.files.size()); }
     QAbstractItemModel *files() { return &m_files; }
     int currentIndex() const { return m_index; }
@@ -118,12 +121,19 @@ public:
     Q_INVOKABLE void createTag(const QString &name, const QString &start, const QString &message);
     Q_INVOKABLE void renameBranch(const QString &name, const QString &newName);
     Q_INVOKABLE void switchTo(const QString &id);
-    // These three ask first.
+    // These ask first.
     Q_INVOKABLE void merge(const QString &id);
+    /// Applies a commit to the current branch.
+    Q_INVOKABLE void pick(const QString &hash, const QString &subject);
+    /// Or ends pick()
     Q_INVOKABLE void abortMerge();
+    Q_INVOKABLE void removeRemote(const QString &name);
     Q_INVOKABLE void dropStash(const QString &hash, const QString &name);
+    /// Overwrites the file, because the dialog has asked.
+    Q_INVOKABLE void savePatch(const QString &hash, const QUrl &file);
     // These answer with named().
     Q_INVOKABLE void addRemote(const QString &name, const QString &url);
+    Q_INVOKABLE void setRemoteUrl(const QString &name, const QString &url);
     Q_INVOKABLE void stash(const QString &message, bool withUntracked);
     Q_INVOKABLE void applyStash(const QString &hash, bool drop);
     /// Asks with discardRequested(), and says how many commits would be lost.

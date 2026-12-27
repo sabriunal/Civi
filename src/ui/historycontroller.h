@@ -90,6 +90,8 @@ public:
     void setBodyExpanded(bool expanded);
 
     Q_INVOKABLE QString hash(int index) const { return m_commits.commits().value(index).hash; }
+    /// How git would name the file of a patch, but with all letters
+    Q_INVOKABLE QString patchName(int index) const;
     /// Folds or unfolds a kind of `refs`, for all repositories.
     Q_INVOKABLE void toggleRefs(const QString &kind);
     Q_INVOKABLE void setFileExpanded(int row, bool expanded);

@@ -94,12 +94,18 @@ public:
     /// Takes the id of a branch. For a remote one, this is a local branch that follows it,
     /// which is made if there is none. Changes that are not committed are kept, or git refuses.
     git::Expected<void> switchTo(const QString &id) const;
-    enum class Outcome { Done, Conflicts };
+    enum class Outcome { Done, Conflicts, Nothing };
     /// How many commits a merge would bring to the current branch
     git::Expected<int> incomingCommits(const QString &id) const;
     git::Expected<Outcome> merge(const QString &id) const;
     git::Expected<void> abortMerge() const;
-    /// What git suggests as the message of the merge that is not finished
+    /// Applies what a commit has changed to the current branch, as a new commit. The outcome is
+    /// Nothing if all of it is there already.
+    git::Expected<Outcome> pick(const QString &hash) const;
+    git::Expected<void> abortPick() const;
+    /// A commit as a file for `git am`
+    git::Expected<QByteArray> patchOf(const QString &hash) const;
+    /// What git suggests as the message of the merge or picked commit that is not finished
     QString mergeMessage() const;
 
     /// Puts all changes away, the staged ones too.
@@ -115,6 +121,9 @@ public:
     /// What the current branch follows
     git::Expected<Upstream> upstream() const;
     git::Expected<void> addRemote(const QString &name, const QString &url) const;
+    git::Expected<void> setRemoteUrl(const QString &name, const QString &url) const;
+    /// Also forgets its branches here. Nothing changes there.
+    git::Expected<void> removeRemote(const QString &name) const;
     struct PushTarget {
         QString remote;
         QString ref; // there
@@ -148,9 +157,12 @@ private:
 
     git::Expected<void> apply(const QStringList &options, const QByteArray &patch) const;
 
-    QStringList remotes() const;
+    QStringList remoteNames() const;
+    QList<Remote> remotes() const;
+    git::Expected<bool> isMergeCommit(const QString &hash) const;
     git::Expected<QString> stashName(const QString &hash) const;
     bool isMerging() const;
+    bool isPicking() const;
     bool hasConflicts() const;
     git::Expected<void> checkName(const QString &id) const;
 

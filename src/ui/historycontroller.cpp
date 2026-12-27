@@ -2,6 +2,7 @@
 
 #include "core/i18n.h"
 
+#include <QRegularExpression>
 #include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
@@ -140,6 +141,14 @@ QVariantList HistoryController::refs() const
         }
     }
     return list;
+}
+
+QString HistoryController::patchName(int index) const
+{
+    static const QRegularExpression others(u"[^\\w.]+|\\.{2,}"_s, QRegularExpression::UseUnicodePropertiesOption);
+    static const QRegularExpression ends(u"^[-.]+|[-.]+$"_s);
+    const QString name = m_commits.commits().value(index).subject;
+    return "0001-"_L1 + QString(name).replace(others, u"-"_s).left(60).remove(ends) + ".patch"_L1;
 }
 
 void HistoryController::toggleRefs(const QString &kind)

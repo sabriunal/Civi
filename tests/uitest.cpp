@@ -951,6 +951,109 @@ private Q_SLOTS:
         QCOMPARE(test->git({u"log"_s, u"-1"_s, u"--format=%s"_s}).trimmed(), u"Merge branch 'other'"_s);
     }
 
+    void cherryPick()
+    {
+        RepositoryController *repository = backend->repository();
+        HistoryController *history = backend->history();
+        test->git({u"reset"_s, u"--quiet"_s, u"--hard"_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"other"_s});
+        test->write(u"b.txt"_s, "theirs\n");
+        test->commitAll(u"Çok: iyi/güzel.."_s);
+        const QString hash = test->git({u"rev-parse"_s, u"HEAD"_s}).trimmed();
+        test->git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test->write(u"b.txt"_s, "ours\n");
+        test->commitAll(u"Ours"_s);
+        repository->refresh();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        const auto row = [&] {
+            for (int i = 0; i < history->commits()->rowCount(); ++i) {
+                if (history->hash(i) == hash) {
+                    return i;
+                }
+            }
+            return -1;
+        };
+        QTRY_VERIFY(row() >= 0);
+        history->setCurrentIndex(row());
+        QCOMPARE(history->patchName(row()), u"0001-Çok-iyi-güzel.patch"_s);
+        QTRY_COMPARE(history->commit()[u"hash"_s].toString(), hash);
+        auto *menu = root->findChild<QObject *>(u"commitMenu"_s);
+        menu->setProperty("index", row());
+        auto *entry = menu->findChild<QObject *>(u"pickCommit"_s);
+        QTRY_VERIFY(entry->property("enabled").toBool());
+        QCOMPARE(entry->property("text").toString(), u"Cherry-Pick onto “main”…"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QMetaObject::invokeMethod(menu, "popup");
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-pickmenu.png"_L1)));
+            QMetaObject::invokeMethod(menu, "close");
+        }
+
+        const QString patch = settings->filePath(u"a b.patch"_s);
+        repository->savePatch(hash, QUrl::fromLocalFile(patch));
+        QTRY_VERIFY(QFile::exists(patch));
+        repository->savePatch(hash, QUrl::fromLocalFile(settings->filePath(u"none/x.patch"_s)));
+        QTRY_VERIFY(!repository->error().isEmpty());
+
+        auto *question = root->findChild<QObject *>(u"discardDialog"_s);
+        const auto confirm = [&] {
+            QTRY_VERIFY(question->property("opened").toBool());
+            repository->confirmDiscard();
+            QMetaObject::invokeMethod(question, "close");
+            QTRY_VERIFY(!question->property("visible").toBool());
+        };
+        QMetaObject::invokeMethod(entry, "triggered");
+        confirm();
+        QTRY_COMPARE(repository->conflictCount(), 1);
+        QTRY_VERIFY(item(u"conflictMessage"_s));
+        QTRY_COMPARE(repository->message(), u"Çok: iyi/güzel.."_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-pick.png"_L1)));
+        }
+        // With our version, nothing is left to commit.
+        repository->resolve(repository->currentIndex(), true);
+        confirm();
+        QTRY_COMPARE(repository->conflictCount(), 0);
+        QVERIFY(repository->isPicking() && repository->isMerging() && !repository->canCommit());
+        repository->abortMerge();
+        confirm();
+        QTRY_VERIFY(!repository->isMerging());
+        QTRY_VERIFY(!item(u"conflictMessage"_s));
+        QCOMPARE(repository->message(), QString());
+        QCOMPARE(repository->error(), QString());
+    }
+
+    void remotes()
+    {
+        RepositoryController *repository = backend->repository();
+        auto *dialog = root->findChild<QObject *>(u"remotesDialog"_s);
+        QMetaObject::invokeMethod(dialog, "open");
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        repository->addRemote(u"origin"_s, u"https://me:secret@example.org/x.git"_s);
+        QTRY_VERIFY(item(u"changeRemote"_s));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-remotes.png"_L1)));
+        }
+        QMetaObject::invokeMethod(item(u"changeRemote"_s), "clicked");
+        QTRY_VERIFY(item(u"remoteAddress"_s) && item(u"remoteAddress"_s)->hasActiveFocus());
+        QVERIFY(!item(u"refName"_s)->isEnabled());
+        item(u"remoteAddress"_s)->setProperty("text", u"/new"_s);
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(repository->remotes().value(0).toMap()[u"url"_s].toString(), u"/new"_s);
+        QTRY_VERIFY(!item(u"remoteAddress"_s));
+
+        QTRY_VERIFY(item(u"removeRemote"_s));
+        QMetaObject::invokeMethod(item(u"removeRemote"_s), "clicked");
+        auto *question = root->findChild<QObject *>(u"discardDialog"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        QCOMPARE(repository->remotes().size(), 1);
+        repository->confirmDiscard();
+        QTRY_COMPARE(repository->remotes().size(), 0);
+        QCOMPARE(repository->error(), QString());
+    }
+
     void stash()
     {
         RepositoryController *repository = backend->repository();
@@ -1004,7 +1107,7 @@ eval "$last"
         item(u"remoteAddress"_s)->setProperty("text", "ssh://me@host"_L1 + shared);
         item(u"remoteAddress"_s)->forceActiveFocus();
         QTest::keyClick(root, Qt::Key_Return);
-        QTRY_COMPARE(repository->remotes(), QStringList{u"origin"_s});
+        QTRY_COMPARE(repository->remotes().value(0).toMap()[u"name"_s].toString(), u"origin"_s);
         QTRY_VERIFY(!item(u"refName"_s));
 
         // Pushing asks first, then ssh does.

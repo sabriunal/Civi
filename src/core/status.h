@@ -21,14 +21,24 @@ struct FileChange {
     bool operator==(const FileChange &) const = default;
 };
 
+struct Remote {
+    QString name;
+    QString url; // as it is in the configuration
+
+    /// The address to show: without the password that some people have in it
+    QString address() const;
+    bool operator==(const Remote &) const = default;
+};
+
 struct Status {
     QString branch; // empty if HEAD is detached
     bool hasCommits = false;
     bool isMerging = false; // whether a merge waits for its commit; parseStatus() cannot know
+    bool isPicking = false; // the same for a commit that is applied to this branch
     QString upstream; // the branch that this one follows, such as "origin/main"; or empty
     int ahead = 0; // commits that only this branch has
     int behind = 0; // commits that only the upstream has, as far as it was fetched
-    QStringList remotes; // parseStatus() cannot know these either
+    QList<Remote> remotes; // parseStatus() cannot know these either
     QList<FileChange> files; // the staged ones first
 
     bool operator==(const Status &) const = default;

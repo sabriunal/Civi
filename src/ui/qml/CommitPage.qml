@@ -156,10 +156,16 @@ Kirigami.Page {
     Kirigami.Action {
         id: remoteAction
 
-        text: i18n("Add Remote Repository…")
+        text: i18n("Remote Repositories…")
         icon.name: "network-connect"
         displayHint: Kirigami.DisplayHint.AlwaysHide
-        onTriggered: stashDialog.ask("remote", "")
+        onTriggered: remotesDialog.open()
+    }
+    RemotesDialog {
+        id: remotesDialog
+
+        onAddRequested: stashDialog.ask("remote", "")
+        onChangeRequested: (name, url) => stashDialog.changeAddress(name, url)
     }
     RefDialog {
         id: stashDialog

@@ -1,5 +1,7 @@
+import QtCore
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import io.github.sabriunal.civi
 import org.kde.kirigami as Kirigami
@@ -143,9 +145,22 @@ QQC2.SplitView {
                     RefDialog {
                         id: refDialog
                     }
+                    FileDialog {
+                        id: patchDialog
+
+                        property string hash
+
+                        title: i18n("Save Patch")
+                        fileMode: FileDialog.SaveFile
+                        defaultSuffix: "patch"
+                        nameFilters: [i18n("Patches") + " (*.patch)"]
+                        currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+                        onAccepted: repository.savePatch(hash, selectedFile)
+                    }
                     QQC2.Menu {
                         id: commitMenu
 
+                        objectName: "commitMenu"
                         property int index: -1
                         // The message is only known of the commit that is shown.
                         readonly property bool isShown: history.commit.hash === history.hash(index)
@@ -166,6 +181,24 @@ QQC2.SplitView {
                             icon.name: "insert-text"
                             enabled: commitMenu.isShown
                             onTriggered: view.insertRequested(history.commit.message)
+                        }
+                        QQC2.MenuSeparator {}
+                        QQC2.MenuItem {
+                            objectName: "pickCommit"
+                            text: i18n("Cherry-Pick onto “{branch}”…").replace("{branch}", () => repository.branch)
+                            icon.name: "vcs-commit"
+                            enabled: commitMenu.isShown && !history.commit.isMerge && repository.branch !== "" && !repository.isMerging && repository.conflictCount === 0
+                            onTriggered: repository.pick(history.commit.hash, history.commit.subject)
+                        }
+                        QQC2.MenuItem {
+                            text: i18n("Create Patch…")
+                            icon.name: "document-save"
+                            enabled: commitMenu.isShown && !history.commit.isMerge
+                            onTriggered: {
+                                patchDialog.hash = history.commit.hash;
+                                patchDialog.selectedFile = patchDialog.currentFolder + "/" + encodeURIComponent(history.patchName(commitMenu.index));
+                                patchDialog.open();
+                            }
                         }
                         QQC2.MenuSeparator {}
                         QQC2.MenuItem {

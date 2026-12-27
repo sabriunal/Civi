@@ -556,6 +556,73 @@ private Q_SLOTS:
         QCOMPARE(test.read(u"a.txt"_s), "other\n");
     }
 
+    void picking()
+    {
+        using Outcome = Repository::Outcome;
+        const TestRepository test;
+        const auto head = [&](const QString &name) {
+            return test.git({u"rev-parse"_s, name}).trimmed();
+        };
+        test.write(u"a.txt"_s, "one\n");
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        test.git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"other"_s});
+        test.write(u"new.txt"_s, "new\n");
+        test.commitAll(u"New file"_s);
+        const QString clean = head(u"HEAD"_s);
+        test.write(u"a.txt"_s, "theirs\n");
+        test.git({u"commit"_s, u"--quiet"_s, u"--all"_s, u"--author=Else <else@example.org>"_s, u"-m"_s, u"Theirs\n\nWhy"_s});
+        const QString conflicting = head(u"HEAD"_s);
+        test.git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test.write(u"a.txt"_s, "ours\n");
+        test.commitAll(u"Ours"_s);
+
+        QCOMPARE(repository.pick(clean).value(), Outcome::Done);
+        QCOMPARE(test.read(u"new.txt"_s), "new\n");
+        // Again: it is there already, and changes that are not staged stay.
+        const QString before = head(u"HEAD"_s);
+        test.write(u"a.txt"_s, "mine\n");
+        QCOMPARE(repository.pick(clean).value(), Outcome::Nothing);
+        QVERIFY(!repository.status()->isPicking);
+        QCOMPARE(head(u"HEAD"_s), before);
+        QCOMPARE(test.read(u"a.txt"_s), "mine\n");
+        // They stop a commit that would overwrite them.
+        QVERIFY(!repository.pick(conflicting));
+        QVERIFY(!repository.status()->isPicking);
+        test.git({u"checkout"_s, u"--quiet"_s, u"a.txt"_s});
+
+        QCOMPARE(repository.pick(conflicting).value(), Outcome::Conflicts);
+        QVERIFY(repository.status()->isPicking && !repository.status()->isMerging);
+        QCOMPARE(repository.mergeMessage(), u"Theirs\n\nWhy"_s);
+        QVERIFY(!repository.pick(clean) && !repository.merge(u"refs/heads/other"_s));
+        QVERIFY(repository.abortPick());
+        QCOMPARE(test.read(u"a.txt"_s), "ours\n");
+        QCOMPARE(repository.pick(conflicting).value(), Outcome::Conflicts);
+        QVERIFY(repository.resolve({u"a.txt"_s, {}, Kind::Conflicted, false}, false));
+        QVERIFY(repository.commit(repository.mergeMessage(), {}));
+        QVERIFY(!repository.status()->isPicking);
+        QCOMPARE(test.git({u"log"_s, u"-1"_s, u"--format=%an %s"_s}).trimmed(), u"Else Theirs"_s); // still by its author
+
+        // The patch makes the same commit again.
+        const QByteArray patch = repository.patchOf(conflicting).value();
+        const TestRepository target;
+        target.write(u"a.txt"_s, "one\n");
+        target.commitAll(u"First"_s);
+        QVERIFY(git::run(target.path(), {u"am"_s, u"--quiet"_s}, patch));
+        QCOMPARE(target.read(u"a.txt"_s), "theirs\n");
+
+        test.git({u"merge"_s, u"--quiet"_s, u"--no-ff"_s, u"-s"_s, u"ours"_s, u"-m"_s, u"Merge"_s, u"other"_s});
+        QVERIFY(!repository.pick(head(u"HEAD"_s)));
+        QVERIFY(!repository.patchOf(head(u"HEAD"_s)));
+
+        // A rebase that has stopped is not a cherry-pick, which could be aborted.
+        test.git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"rebased"_s, u"other~2"_s});
+        test.write(u"a.txt"_s, "rebased\n");
+        test.commitAll(u"Rebased"_s);
+        QVERIFY(!git::run(test.path(), {u"rebase"_s, u"main"_s}));
+        QVERIFY(!repository.status()->isPicking);
+    }
+
     void stashing()
     {
         using Outcome = Repository::Outcome;
@@ -623,7 +690,17 @@ private Q_SLOTS:
         QVERIFY(!repository.addRemote(u"-x"_s, shared));
         QVERIFY(!repository.addRemote(u"origin"_s, u" "_s));
         QVERIFY(repository.addRemote(u"origin"_s, shared));
-        QCOMPARE(repository.status()->remotes, QStringList{u"origin"_s});
+        QCOMPARE(repository.status()->remotes, (QList<Remote>{{u"origin"_s, shared}}));
+        QVERIFY(repository.addRemote(u"a.b"_s, u"https://me:secret@example.org/x.git"_s));
+        QCOMPARE(repository.status()->remotes[0].address(), u"https://me@example.org/x.git"_s);
+        QCOMPARE((Remote{{}, u"git@example.org:x.git"_s}).address(), u"git@example.org:x.git"_s);
+        QVERIFY(!repository.setRemoteUrl(u"a.b"_s, u" "_s));
+        QVERIFY(!repository.setRemoteUrl(u"none"_s, shared));
+        QVERIFY(repository.setRemoteUrl(u"a.b"_s, u"/other place"_s));
+        QCOMPARE(repository.status()->remotes[0], (Remote{u"a.b"_s, u"/other place"_s}));
+        QVERIFY(repository.removeRemote(u"a.b"_s));
+        QVERIFY(!repository.removeRemote(u"a.b"_s));
+        QCOMPARE(repository.status()->remotes.size(), 1);
 
         git::Task task;
         auto target = repository.pushTarget(main).value();

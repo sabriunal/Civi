@@ -99,6 +99,7 @@ git::Expected<Status> Repository::status() const
     return git::run(m_root, {u"status"_s, u"--porcelain=v2"_s, u"-z"_s, u"--branch"_s, u"--untracked-files=all"_s}).transform([this](const QByteArray &output) {
         Status status = parseStatus(output);
         status.isMerging = isMerging();
+        status.isPicking = isPicking();
         status.remotes = remotes();
         return status;
     });
@@ -407,9 +408,67 @@ git::Expected<int> Repository::incomingCommits(const QString &id) const
     });
 }
 
+bool Repository::isPicking() const
+{
+    // A rebase has this file too, but is another thing.
+    return QFile::exists(m_gitFolder + "/CHERRY_PICK_HEAD"_L1) && !QFile::exists(m_gitFolder + "/rebase-merge"_L1);
+}
+
+git::Expected<bool> Repository::isMergeCommit(const QString &hash) const
+{
+    return git::run(m_root, {u"rev-parse"_s, u"--verify"_s, u"--quiet"_s, hash + "^2"_L1}, {}, 1).transform([](const QByteArray &parent) {
+        return !parent.isEmpty();
+    });
+}
+
+git::Expected<Repository::Outcome> Repository::pick(const QString &hash) const
+{
+    if (isMerging() || isPicking() || hasConflicts()) {
+        return std::unexpected(_("Finish the merge and resolve all conflicts first"));
+    }
+    if (const auto isMerge = isMergeCommit(hash); !isMerge) {
+        return std::unexpected(isMerge.error());
+    } else if (*isMerge) {
+        return std::unexpected(_("A merge cannot be cherry-picked. Take its commits one by one."));
+    }
+    const auto done = git::run(m_root, {u"cherry-pick"_s, hash});
+    if (done) {
+        return Outcome::Done;
+    }
+    if (!isPicking()) {
+        return std::unexpected(done.error()); // It did not start.
+    }
+    if (hasConflicts()) {
+        return Outcome::Conflicts;
+    }
+    // git does not start with staged files, so these would be from the commit.
+    const auto staged = git::run(m_root, {u"diff"_s, u"--cached"_s, u"--name-only"_s});
+    if (staged && staged->isEmpty()) {
+        return abortPick().transform([] {
+            return Outcome::Nothing;
+        });
+    }
+    return std::unexpected(done.error()); // such as from a hook
+}
+
+git::Expected<void> Repository::abortPick() const
+{
+    return withoutOutput(git::run(m_root, {u"cherry-pick"_s, u"--abort"_s}));
+}
+
+git::Expected<QByteArray> Repository::patchOf(const QString &hash) const
+{
+    if (const auto isMerge = isMergeCommit(hash); !isMerge) {
+        return std::unexpected(isMerge.error());
+    } else if (*isMerge) {
+        return std::unexpected(_("There is no patch of a merge. Take its commits one by one."));
+    }
+    return git::run(m_root, {u"format-patch"_s, u"--stdout"_s, u"--no-color"_s, u"-1"_s, hash});
+}
+
 git::Expected<Repository::Outcome> Repository::merge(const QString &id) const
 {
-    if (isMerging() || hasConflicts()) {
+    if (isMerging() || isPicking() || hasConflicts()) {
         return std::unexpected(_("Finish the merge and resolve all conflicts first"));
     }
     // As short as it is clear, because the name goes into the message.
@@ -436,7 +495,7 @@ git::Expected<void> Repository::abortMerge() const
 QString Repository::mergeMessage() const
 {
     QFile file(m_gitFolder + "/MERGE_MSG"_L1);
-    if (!isMerging() || !file.open(QIODevice::ReadOnly)) {
+    if (!(isMerging() || isPicking()) || !file.open(QIODevice::ReadOnly)) {
         return {};
     }
     // The files with conflicts are listed at the end, as comments.
@@ -507,10 +566,48 @@ git::Expected<void> Repository::dropStash(const QString &hash) const
     return name ? withoutOutput(git::run(m_root, stashCommand({u"drop"_s, u"--quiet"_s, *name}))) : std::unexpected(name.error());
 }
 
-QStringList Repository::remotes() const
+QStringList Repository::remoteNames() const
 {
     const auto names = git::run(m_root, {u"remote"_s});
     return names ? QString::fromUtf8(*names).split(u'\n', Qt::SkipEmptyParts) : QStringList();
+}
+
+QList<Remote> Repository::remotes() const
+{
+    QList<Remote> remotes;
+    for (const QString &name : remoteNames()) {
+        remotes.append({name, {}});
+    }
+    if (remotes.isEmpty()) {
+        return remotes;
+    }
+    // Not from "git remote", which already replaces what `url.….insteadOf` says.
+    const auto settings = git::run(m_root, {u"config"_s, u"-z"_s, u"--get-regexp"_s, u"^remote\\..*\\.url$"_s}, {}, 1);
+    for (const QByteArray &setting : settings ? settings->split('\0') : QList<QByteArray>()) {
+        const qsizetype end = setting.indexOf('\n');
+        const QString key = QString::fromUtf8(setting.first(std::max<qsizetype>(end, 0)));
+        const auto remote = std::ranges::find_if(remotes, [&](const Remote &remote) {
+            return key == "remote."_L1 + remote.name + ".url"_L1;
+        });
+        // If there are several, the first one is that to fetch from.
+        if (remote != remotes.end() && remote->url.isEmpty()) {
+            remote->url = QString::fromUtf8(setting.sliced(end + 1));
+        }
+    }
+    return remotes;
+}
+
+git::Expected<void> Repository::setRemoteUrl(const QString &name, const QString &url) const
+{
+    if (url.trimmed().isEmpty()) {
+        return std::unexpected(_("The address is missing"));
+    }
+    return withoutOutput(git::run(m_root, {u"remote"_s, u"set-url"_s, u"--"_s, name, url.trimmed()}));
+}
+
+git::Expected<void> Repository::removeRemote(const QString &name) const
+{
+    return withoutOutput(git::run(m_root, {u"remote"_s, u"remove"_s, u"--"_s, name}));
 }
 
 git::Expected<Repository::Upstream> Repository::upstream() const
@@ -559,7 +656,7 @@ git::Expected<Repository::PushTarget> Repository::pushTarget(const QString &id) 
         }
     }
     if (target.remote.isEmpty()) {
-        const QStringList names = remotes();
+        const QStringList names = remoteNames();
         if (names.isEmpty()) {
             return std::unexpected(_("There is no remote repository yet. Add one first."));
         }
