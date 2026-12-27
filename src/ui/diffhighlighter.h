@@ -1,0 +1,47 @@
+#pragma once
+
+#include <QPointer>
+#include <QQuickTextDocument>
+#include <QSyntaxHighlighter>
+
+namespace civi {
+
+/// Colors the code of a diff after the language of the file. The old and the new text are
+/// read as two texts, because each has its own open comments and strings.
+class DiffHighlighter : public QSyntaxHighlighter
+{
+    Q_OBJECT
+    Q_PROPERTY(QQuickTextDocument *textDocument READ textDocument WRITE setTextDocument NOTIFY textDocumentChanged)
+
+public:
+    explicit DiffHighlighter(QObject *parent = nullptr);
+
+    QQuickTextDocument *textDocument() const { return m_document; }
+    void setTextDocument(QQuickTextDocument *document);
+
+    /// Call before the document gets the diff. Coloring text that is already there takes
+    /// very long, but none while the document changes. Returns whether the colors differ
+    /// from before, so that the same text has to be set again.
+    Q_INVOKABLE bool prepare(const QString &diff, const QString &path, bool dark);
+
+Q_SIGNALS:
+    void textDocumentChanged();
+
+protected:
+    void highlightBlock(const QString &text) override;
+
+private:
+    struct Part {
+        int start = 0;
+        int length = 0;
+        QTextCharFormat format;
+    };
+
+    QPointer<QQuickTextDocument> m_document;
+    QString m_diff;
+    QString m_path;
+    bool m_dark = false;
+    QList<QList<Part>> m_lines;
+};
+
+} // namespace civi

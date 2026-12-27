@@ -1,0 +1,200 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.config as KConfig
+import org.kde.kirigami as Kirigami
+
+// Where the message is written. It has the whole height of the window, and the staged
+// changes are beside it, to look at and to copy from. The main window can still be used.
+QQC2.ApplicationWindow {
+    id: window
+
+    objectName: "commitWindow"
+    // Qt takes a window as active while one that belongs to it is, and would run the
+    // shortcuts of the main window here, too. It would also always cover that window.
+    transientParent: null
+    title: repository.branch ? i18n("Commit to {branch}").replace("{branch}", () => repository.branch) : i18n("Commit")
+    width: Kirigami.Units.gridUnit * 60
+    height: Kirigami.Units.gridUnit * 36
+    minimumWidth: Kirigami.Units.gridUnit * 30
+    minimumHeight: Kirigami.Units.gridUnit * 18
+    color: Kirigami.Theme.backgroundColor
+
+    KConfig.WindowStateSaver {
+        configGroupName: "CommitWindow"
+    }
+
+    function open(): void {
+        repository.loadPastMessages();
+        show();
+        raise();
+        requestActivate();
+        showStaged();
+        editor.focusText();
+    }
+
+    function insert(text: string): void {
+        editor.insert(text);
+    }
+
+    // The windows share the selected file, and only the staged ones matter here.
+    function showStaged(): void {
+        if (!repository.currentIsStaged) {
+            repository.selectStaged(0);
+        }
+    }
+
+    onActiveChanged: {
+        if (active) {
+            showStaged();
+            repository.refresh();
+        }
+    }
+
+    Connections {
+        target: repository
+        function onCommitted(): void {
+            window.close();
+        }
+        function onRepositoryChanged(): void {
+            window.close();
+        }
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Cancel]
+        enabled: !history.visible
+        onActivated: window.close()
+    }
+
+    Kirigami.Action {
+        id: historyAction
+
+        text: i18n("Previous Messages")
+        icon.name: "view-history"
+        shortcut: "Ctrl+H"
+        enabled: repository.pastMessages.length > 0
+        onTriggered: history.open()
+    }
+    Kirigami.Action {
+        id: olderAction
+
+        text: i18n("Previous commit message")
+        icon.name: "go-previous"
+        shortcut: "Ctrl+Shift+PgUp"
+        displayHint: Kirigami.DisplayHint.IconOnly
+        enabled: editor.past + 1 < repository.pastMessages.length
+        onTriggered: editor.usePast(editor.past + 1)
+    }
+    Kirigami.Action {
+        id: newerAction
+
+        text: i18n("Next commit message")
+        icon.name: "go-next"
+        shortcut: "Ctrl+Shift+PgDown"
+        displayHint: Kirigami.DisplayHint.IconOnly
+        enabled: editor.past >= 0
+        onTriggered: editor.usePast(editor.past - 1)
+    }
+    Kirigami.Action {
+        id: previousFile
+
+        text: i18n("Previous Staged File")
+        icon.name: "go-up"
+        shortcut: "Ctrl+PgUp"
+        displayHint: Kirigami.DisplayHint.IconOnly
+        visible: changesAction.checked
+        enabled: repository.stagedCount > 0
+        onTriggered: repository.selectStaged(-1)
+    }
+    Kirigami.Action {
+        id: nextFile
+
+        text: i18n("Next Staged File")
+        icon.name: "go-down"
+        shortcut: "Ctrl+PgDown"
+        displayHint: Kirigami.DisplayHint.IconOnly
+        visible: changesAction.checked
+        enabled: repository.stagedCount > 0
+        onTriggered: repository.selectStaged(1)
+    }
+    Kirigami.Action {
+        id: changesAction
+
+        text: i18n("Show Changes")
+        icon.name: "view-split-left-right"
+        checkable: true
+        checked: true
+    }
+
+    header: ColumnLayout {
+        spacing: 0
+
+        RowLayout {
+            Layout.margins: Kirigami.Units.smallSpacing
+            spacing: 0
+
+            Kirigami.ActionToolBar {
+                Layout.fillWidth: true
+                alignment: Qt.AlignLeft
+                actions: [historyAction, olderAction, newerAction]
+            }
+            Kirigami.ActionToolBar {
+                Layout.fillWidth: true
+                alignment: Qt.AlignRight
+                actions: [previousFile, nextFile, changesAction]
+            }
+        }
+        Kirigami.Separator {
+            Layout.fillWidth: true
+        }
+        ErrorMessage {
+            Layout.fillWidth: true
+        }
+    }
+
+    MessageHistory {
+        id: history
+
+        x: Kirigami.Units.smallSpacing
+        y: Kirigami.Units.smallSpacing
+        width: Math.min(Kirigami.Units.gridUnit * 28, window.width - Kirigami.Units.gridUnit * 2)
+        height: Math.min(Kirigami.Units.gridUnit * 24, window.height - Kirigami.Units.gridUnit * 6)
+        onChosen: index => editor.usePast(index)
+        onClosed: editor.focusText()
+    }
+
+    QQC2.SplitView {
+        anchors.fill: parent
+        orientation: Qt.Horizontal
+
+        MessageEditor {
+            id: editor
+
+            QQC2.SplitView.fillWidth: true
+            QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 14
+            onCloseRequested: window.close()
+        }
+
+        QQC2.SplitView {
+            visible: changesAction.checked
+            QQC2.SplitView.preferredWidth: window.width / 2
+            QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 12
+            orientation: Qt.Vertical
+
+            FileList {
+                objectName: "stagedFiles"
+                stagedOnly: true
+                QQC2.SplitView.preferredHeight: Kirigami.Units.gridUnit * 9
+                QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 4
+                onInsertRequested: text => editor.insert(text)
+            }
+            DiffView {
+                readOnly: true
+                QQC2.SplitView.fillHeight: true
+                QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 6
+                onInsertRequested: text => editor.insert(text)
+            }
+        }
+    }
+}

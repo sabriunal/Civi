@@ -11,6 +11,21 @@
 using namespace Qt::StringLiterals;
 
 namespace civi {
+namespace {
+
+constexpr int MaxPastMessages = 100;
+
+/// Git adds this line when signing off, so it does not make another message.
+QString withoutSignOff(const QString &message)
+{
+    QStringList lines = message.split(u'\n');
+    while (!lines.isEmpty() && (lines.last().trimmed().isEmpty() || lines.last().startsWith("Signed-off-by: "_L1))) {
+        lines.removeLast();
+    }
+    return lines.join(u'\n');
+}
+
+} // namespace
 
 RepositoryController::RepositoryController()
     : m_signOff(m_settings.value("signOff"_L1).toBool())
@@ -92,7 +107,9 @@ void RepositoryController::setRepository(const Repository &repository)
     setError({});
     setAmend(false);
     setSkipHooks(false);
-    setMessage(isOpen() ? m_settings.value(draftKey()).toString() : QString());
+    setMessage(isOpen() ? m_settings.value(settingsKey("drafts"_L1)).toString() : QString());
+    m_pastMessages.clear();
+    Q_EMIT pastMessagesChanged();
     setStatus({});
     Q_EMIT repositoryChanged();
 }
@@ -217,21 +234,17 @@ void RepositoryController::toggle(int index)
     });
 }
 
-void RepositoryController::stageAll()
+void RepositoryController::changeAll(const QList<int> &rows, bool stage)
 {
-    QList<FileChange> files = m_status.files;
-    files.removeIf([](const FileChange &file) {
-        return file.staged || file.kind == FileChange::Kind::Conflicted;
-    });
-    change([files](const Repository &repository) {
-        return repository.stage(files);
-    });
-}
-
-void RepositoryController::unstageAll()
-{
-    change([files = m_status.files.first(stagedCount())](const Repository &repository) {
-        return repository.unstage(files);
+    QList<FileChange> files;
+    for (const int row : rows) {
+        const FileChange file = m_status.files.value(row);
+        if (!file.path.isEmpty() && file.staged != stage && file.kind != FileChange::Kind::Conflicted) {
+            files.append(file);
+        }
+    }
+    change([files, stage](const Repository &repository) {
+        return stage ? repository.stage(files) : repository.unstage(files);
     });
 }
 
@@ -291,6 +304,7 @@ void RepositoryController::commit()
                 setAmend(false);
                 setSkipHooks(false);
                 saveDraft();
+                remember(message);
                 Q_EMIT committed();
             }
             Q_EMIT canCommitChanged();
@@ -445,10 +459,10 @@ void RepositoryController::setSkipHooks(bool skip)
     }
 }
 
-QString RepositoryController::draftKey() const
+QString RepositoryController::settingsKey(QLatin1StringView group) const
 {
     // A slash would make a group.
-    return "drafts/"_L1 + QString::fromLatin1(QUrl::toPercentEncoding(folder()));
+    return group + u'/' + QString::fromLatin1(QUrl::toPercentEncoding(folder()));
 }
 
 void RepositoryController::saveDraft()
@@ -459,10 +473,50 @@ void RepositoryController::saveDraft()
         return;
     }
     if (m_message.trimmed().isEmpty()) {
-        m_settings.remove(draftKey());
+        m_settings.remove(settingsKey("drafts"_L1));
     } else {
-        m_settings.setValue(draftKey(), m_message);
+        m_settings.setValue(settingsKey("drafts"_L1), m_message);
     }
+}
+
+void RepositoryController::remember(const QString &message)
+{
+    // Each entry is the time in seconds, a space and the text.
+    const QString key = settingsKey("messages"_L1);
+    QStringList entries = m_settings.value(key).toStringList();
+    entries.prepend(QString::number(QDateTime::currentSecsSinceEpoch()) + u' ' + message.trimmed());
+    m_settings.setValue(key, entries.first(std::min<qsizetype>(entries.size(), MaxPastMessages)));
+}
+
+void RepositoryController::loadPastMessages()
+{
+    run(
+        [](const Repository &repository) {
+            return repository.pastMessages(MaxPastMessages);
+        },
+        [this](const git::Expected<QList<PastMessage>> &result) {
+            QList<PastMessage> messages;
+            for (const QString &entry : m_settings.value(settingsKey("messages"_L1)).toStringList()) {
+                const qsizetype space = entry.indexOf(u' ');
+                messages.append({QDateTime::fromSecsSinceEpoch(QStringView(entry).first(std::max<qsizetype>(space, 0)).toLongLong()), entry.sliced(space + 1)});
+            }
+            messages += result.value_or(QList<PastMessage>()); // An empty repository has none.
+            std::ranges::stable_sort(messages, std::ranges::greater(), &PastMessage::time);
+
+            QVariantList list;
+            QSet<QString> known;
+            for (const PastMessage &message : std::as_const(messages)) {
+                const QString text = withoutSignOff(message.text);
+                if (!text.isEmpty() && !known.contains(text)) {
+                    known.insert(text);
+                    list.append(QVariantMap{{u"text"_s, text}, {u"subject"_s, text.section(u'\n', 0, 0)}, {u"time"_s, message.time}});
+                }
+            }
+            if (list != m_pastMessages) {
+                m_pastMessages = list;
+                Q_EMIT pastMessagesChanged();
+            }
+        });
 }
 
 } // namespace civi

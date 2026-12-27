@@ -36,6 +36,7 @@
             <li>Move through the staged files without leaving the message</li>
             <li>Copy code from a change without the plus and minus signs</li>
             <li>Add the selected text to the message with one key</li>
+            <li>Use the message of an earlier commit again</li>
             <li>Commit, or amend the previous commit</li>
         </ul>
     </description>

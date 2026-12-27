@@ -7,9 +7,14 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QQuickItem>
+#include <QQuickTextDocument>
 #include <QQuickWindow>
 #include <QStandardPaths>
+#include <QElapsedTimer>
+#include <QTimer>
 #include <QTest>
+#include <QTextBlock>
+#include <QTextLayout>
 
 using namespace civi;
 using namespace Qt::StringLiterals;
@@ -35,9 +40,35 @@ class UiTest : public QObject
     std::unique_ptr<QQmlApplicationEngine> engine;
     QQuickWindow *root = nullptr;
 
+    QQuickWindow *commitWindow() const { return root->findChild<QQuickWindow *>(u"commitWindow"_s); }
+
+    /// An item of the commit window if that is open, or else of the main window
     QQuickItem *item(const QString &name) const
     {
-        QList<QQuickItem *> found{root->contentItem()};
+        QQuickWindow *window = commitWindow();
+        return window && window->isVisible() ? itemOf(window, name) : itemOf(root, name);
+    }
+
+    void openCommitWindow()
+    {
+        // Without a window manager, nothing goes back to the main window by itself.
+        root->requestActivate();
+        QTRY_VERIFY(root->isActive());
+        QTest::keyClick(root, Qt::Key_Return, Qt::ControlModifier);
+        QTRY_VERIFY(commitWindow()->isVisible() && commitWindow()->isActive());
+        QTRY_VERIFY(item(u"message"_s) && item(u"message"_s)->hasActiveFocus());
+    }
+
+    void type(const QString &letters) const
+    {
+        for (const QChar letter : letters) {
+            QTest::keyClick(commitWindow(), letter.toLatin1());
+        }
+    }
+
+    static QQuickItem *itemOf(QQuickWindow *window, const QString &name)
+    {
+        QList<QQuickItem *> found{window->contentItem()};
         for (qsizetype i = 0; i < found.size(); ++i) {
             if (found[i]->objectName() == name && found[i]->isVisible()) {
                 return found[i];
@@ -90,18 +121,20 @@ private Q_SLOTS:
 
     void browsingWhileWriting()
     {
+        openCommitWindow();
+        QVERIFY(!QTest::currentTestFailed());
         QQuickItem *message = item(u"message"_s);
         message->forceActiveFocus();
-        QTest::keyClick(root, Qt::Key_X);
-        QTest::keyClick(root, Qt::Key_PageDown, Qt::ControlModifier);
+        QTest::keyClick(commitWindow(), Qt::Key_X);
+        QTest::keyClick(commitWindow(), Qt::Key_PageDown, Qt::ControlModifier);
         QTRY_VERIFY(diffText().contains("two b.txt"_L1));
         // c.txt is not staged.
-        QTest::keyClick(root, Qt::Key_PageDown, Qt::ControlModifier);
+        QTest::keyClick(commitWindow(), Qt::Key_PageDown, Qt::ControlModifier);
         QTest::qWait(100);
         QVERIFY(diffText().contains("two b.txt"_L1));
-        QTest::keyClick(root, Qt::Key_Y);
+        QTest::keyClick(commitWindow(), Qt::Key_Y);
         QCOMPARE(backend->repository()->message(), u"xy"_s);
-        QTest::keyClick(root, Qt::Key_PageUp, Qt::ControlModifier);
+        QTest::keyClick(commitWindow(), Qt::Key_PageUp, Qt::ControlModifier);
         QTRY_VERIFY(diffText().contains("two a.txt"_L1));
     }
 
@@ -118,6 +151,83 @@ private Q_SLOTS:
         QVERIFY(!diff->property("selectedText").toString().isEmpty());
         backend->repository()->copy(0, int(diffText().size()), true);
         QCOMPARE(QGuiApplication::clipboard()->text(), u"@@ -1 +1 @@\n-one\n+two a.txt\n"_s);
+    }
+
+    void filteringFiles()
+    {
+        RepositoryController *repository = backend->repository();
+        test->write(u"src/other.cpp"_s, "int f(); // new\n");
+        test->write(u"src/b.cpp"_s, "x\n");
+        repository->refresh();
+        QTRY_COMPARE(item(u"files"_s)->property("count").toInt(), 5);
+        item(u"fileSearch"_s)->setProperty("text", u"SRC/"_s);
+        QCOMPARE(item(u"files"_s)->property("count").toInt(), 2);
+        // A click selects the file that is shown at this place.
+        QQuickItem *files = item(u"files"_s);
+        files->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_Down);
+        QTest::keyClick(root, Qt::Key_Down);
+        QTRY_COMPARE(repository->diffPath(), u"src/other.cpp"_s);
+        // The hidden c.txt must not be staged.
+        QTRY_VERIFY(item(u"stageAll"_s));
+        QMetaObject::invokeMethod(item(u"stageAll"_s), "clicked");
+        QTRY_COMPARE(repository->stagedCount(), 4);
+        QCOMPARE(test->git({u"diff"_s, u"--name-only"_s}), u"c.txt\n"_s);
+        QTRY_VERIFY(item(u"unstageAll"_s));
+        QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
+        QTRY_COMPARE(repository->stagedCount(), 2);
+    }
+
+    void coloringCode()
+    {
+        // The comment is open in the new text only.
+        test->write(u"d.cpp"_s, "int a;\nint b;\nint c;\n");
+        test->commitAll(u"Code"_s);
+        test->write(u"d.cpp"_s, "/* int a;\nint b; */\nint c;\n");
+        backend->repository()->refresh();
+        QTRY_VERIFY(diffText().contains("-int b;"_L1));
+        auto *document = item(u"diff"_s)->property("textDocument").value<QQuickTextDocument *>()->textDocument();
+        const auto colorOf = [&](const QString &text, int column) {
+            const QTextBlock block = document->findBlock(diffText().indexOf(text));
+            for (const auto &range : block.layout()->formats()) {
+                if (range.start <= column && column < range.start + range.length) {
+                    return range.format.foreground().color();
+                }
+            }
+            return QColor();
+        };
+        QVERIFY(colorOf(u"-int b;"_s, 1).isValid());
+        QCOMPARE(colorOf(u"-int b;"_s, 1), colorOf(u" int c;"_s, 1)); // a type
+        QCOMPARE(colorOf(u"+int b;"_s, 1), colorOf(u"+/* int a;"_s, 1)); // a comment
+        QCOMPARE_NE(colorOf(u"+int b;"_s, 1), colorOf(u"-int b;"_s, 1));
+    }
+
+    void coloringLongChanges()
+    {
+        // Close to the limit up to which code is colored
+        QByteArray text;
+        while (text.size() < 90'000) {
+            text += "    int value = compute(1, \"two\"); // three\n";
+        }
+        test->write(u"long.cpp"_s, text);
+        backend->repository()->refresh();
+        QTRY_COMPARE(item(u"files"_s)->property("count").toInt(), 4);
+        // The longest time that the window does not answer
+        qint64 longest = 0;
+        QElapsedTimer since;
+        QTimer timer;
+        connect(&timer, &QTimer::timeout, this, [&] {
+            longest = std::max(longest, since.restart());
+        });
+        since.start();
+        timer.start(0);
+        item(u"fileSearch"_s)->setProperty("text", u"long"_s);
+        item(u"files"_s)->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_Down);
+        QTRY_VERIFY(diffText().size() > 90'000);
+        QTest::qWait(300);
+        QTest::setBenchmarkResult(longest, QTest::WalltimeMilliseconds);
+        QVERIFY(longest < 2000);
     }
 
     void stagingLines()
@@ -141,18 +251,20 @@ private Q_SLOTS:
 
     void addingToTheMessage()
     {
+        openCommitWindow();
+        QVERIFY(!QTest::currentTestFailed());
         item(u"message"_s)->setProperty("text", u"Use "_s);
         item(u"message"_s)->setProperty("cursorPosition", 4);
         const int start = int(diffText().indexOf("+two"_L1));
         QMetaObject::invokeMethod(item(u"diff"_s), "select", Q_ARG(int, start), Q_ARG(int, int(diffText().size())));
-        QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
+        QTest::keyClick(commitWindow(), Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
         QCOMPARE(backend->repository()->message(), u"Use two a.txt"_s);
         QVERIFY(item(u"message"_s)->hasActiveFocus());
 
         // Without a selection it is the name of the file.
         backend->repository()->setMessage({});
         QMetaObject::invokeMethod(item(u"diff"_s), "deselect");
-        QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
+        QTest::keyClick(commitWindow(), Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
         QCOMPARE(backend->repository()->message(), u"a.txt"_s);
         // The header of a hunk has no code, so its text is taken as it is.
         QCOMPARE(backend->repository()->code(0, 5), u"@@ -1"_s);
@@ -179,7 +291,9 @@ private Q_SLOTS:
         QTest::mouseRelease(root, Qt::LeftButton, {}, to);
         QCOMPARE(diff->property("selectedText").toString(), u"+two a.txt"_s);
         QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
-        QCOMPARE(backend->repository()->message(), u"two a.txt"_s);
+        // This opens the window with the message.
+        QTRY_COMPARE(backend->repository()->message(), u"two a.txt"_s);
+        QTRY_VERIFY(commitWindow()->isVisible());
     }
 
     void shortcutsAfterTheMenu_data()
@@ -211,7 +325,6 @@ private Q_SLOTS:
             QMetaObject::invokeMethod(menu, "close");
             QTRY_VERIFY(!menu->property("visible").toBool());
         }
-        item(u"message"_s)->forceActiveFocus();
         diff->setProperty("cursorPosition", 0);
         const int second = int(diffText().lastIndexOf("@@ -"_L1));
         QTest::keyClick(root, Qt::Key_Down, Qt::ControlModifier);
@@ -222,6 +335,56 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(diff, "select", Q_ARG(int, start), Q_ARG(int, start + 5));
         QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
         QCOMPARE(backend->repository()->message(), u"last"_s);
+    }
+
+    void messagesOfEarlierCommits()
+    {
+        RepositoryController *repository = backend->repository();
+        const auto text = [this] {
+            return item(u"message"_s)->property("text").toString();
+        };
+        repository->setMessage(u"Second\n\nWith a body"_s);
+        repository->setSignOff(true);
+        repository->commit();
+        QTRY_COMPARE(repository->message(), QString());
+        // The commit is taken back, but its message is not lost.
+        test->git({u"reset"_s, u"--quiet"_s, u"--soft"_s, u"HEAD~"_s});
+        repository->refresh();
+        QTRY_COMPARE(repository->stagedCount(), 2);
+
+        openCommitWindow();
+        QTRY_COMPARE(repository->pastMessages().size(), 2);
+        type(u"new"_s);
+        const auto modifiers = Qt::ControlModifier | Qt::ShiftModifier;
+        QTest::keyClick(commitWindow(), Qt::Key_PageUp, modifiers);
+        QCOMPARE(text(), u"Second\n\nWith a body"_s);
+        QTest::keyClick(commitWindow(), Qt::Key_PageUp, modifiers);
+        QCOMPARE(text(), u"First"_s);
+        QTest::keyClick(commitWindow(), Qt::Key_PageUp, modifiers); // There are no more.
+        QCOMPARE(text(), u"First"_s);
+        QTest::keyClick(commitWindow(), Qt::Key_PageDown, modifiers);
+        QTest::keyClick(commitWindow(), Qt::Key_PageDown, modifiers);
+        QCOMPARE(text(), u"new"_s);
+
+        // From the list, with a search
+        QTest::keyClick(commitWindow(), Qt::Key_H, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"pastMessages"_s));
+        QTRY_COMPARE(item(u"pastMessages"_s)->property("count").toInt(), 2);
+        type(u"body"_s);
+        QTRY_COMPARE(item(u"pastMessages"_s)->property("count").toInt(), 1);
+        QTest::keyClick(commitWindow(), Qt::Key_Down);
+        QTest::keyClick(commitWindow(), Qt::Key_Return);
+        QTRY_COMPARE(text(), u"Second\n\nWith a body"_s);
+        QTRY_VERIFY(!item(u"pastMessages"_s));
+        QMetaObject::invokeMethod(item(u"message"_s), "undo");
+        QMetaObject::invokeMethod(item(u"message"_s), "undo");
+        QCOMPARE(text(), u"new"_s);
+
+        // Closing keeps the message.
+        QTRY_VERIFY(item(u"message"_s)->hasActiveFocus());
+        QTest::keyClick(commitWindow(), Qt::Key_Escape);
+        QTRY_VERIFY(!commitWindow()->isVisible());
+        QCOMPARE(repository->message(), u"new"_s);
     }
 
     void drafts()
@@ -249,15 +412,19 @@ private Q_SLOTS:
         repository->toggle(2);
         QTRY_COMPARE(repository->stagedCount(), 1);
 
+        openCommitWindow();
         QVERIFY(!item(u"commit"_s)->isEnabled());
         item(u"message"_s)->setProperty("text", u"Second"_s);
         QVERIFY(item(u"commit"_s)->isEnabled());
         item(u"message"_s)->forceActiveFocus();
-        QTest::keyClick(root, Qt::Key_Return, Qt::ControlModifier);
-        QTRY_COMPARE(item(u"message"_s)->property("text").toString(), QString());
+        QTest::keyClick(commitWindow(), Qt::Key_Return, Qt::ControlModifier);
+        QTRY_VERIFY(!commitWindow()->isVisible());
+        QCOMPARE(repository->message(), QString());
         QTRY_COMPARE(repository->stagedCount(), 0);
         QCOMPARE(test->git({u"show"_s, u"--format=%s"_s, u"--name-only"_s}), u"Second\n\nc.txt\n"_s);
 
+        openCommitWindow();
+        QVERIFY(!QTest::currentTestFailed());
         repository->setAmend(true);
         QTRY_COMPARE(item(u"message"_s)->property("text").toString(), u"Second"_s);
         QVERIFY(item(u"commit"_s)->isEnabled());
@@ -267,11 +434,12 @@ private Q_SLOTS:
     {
         test->write(u".git/hooks/pre-commit"_s, "#!/bin/sh\necho Not today >&2\nexit 1\n");
         QFile::setPermissions(test->path() + "/.git/hooks/pre-commit"_L1, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        openCommitWindow();
         backend->repository()->setMessage(u"Second"_s);
         backend->repository()->commit();
         QTRY_COMPARE(backend->repository()->error(), u"Not today"_s);
         QCOMPARE(item(u"message"_s)->property("text").toString(), u"Second"_s);
-        QTRY_VERIFY(item(u"errorMessage"_s));
+        QTRY_VERIFY(item(u"errorMessage"_s)); // in the window that is still open
     }
 
     void recentRepositories()
@@ -293,19 +461,23 @@ private Q_SLOTS:
         if (file.isEmpty()) {
             QSKIP("Not asked for");
         }
-        QByteArray text;
-        for (int i = 1; i <= 40; ++i) {
-            text += "Line " + QByteArray::number(i) + "\n";
-        }
-        test->write(u"src/example.txt"_s, text);
+        const QByteArray text = "#include <vector>\n\n/* Adds up\n   all numbers. */\nint sum(const std::vector<int> &numbers)\n{\n"
+                                "    int result = 0;\n    for (int number : numbers) {\n        result += number;\n    }\n    return result; // done\n}\n";
+        test->write(u"src/sum.cpp"_s, text);
         test->commitAll(u"Example"_s);
-        test->write(u"src/example.txt"_s, QByteArray(text).replace("Line 5\n", "The fifth line\nand one more\n").replace("Line 30\n", ""));
+        test->write(u"src/sum.cpp"_s, QByteArray(text).replace("    int result = 0;\n", "    if (numbers.empty()) {\n        return -1; // \"none\"\n    }\n    int result = 0;\n"));
         test->write(u"new.txt"_s, "x\n");
-        test->git({u"add"_s, u"src/example.txt"_s});
+        test->git({u"add"_s, u"src/sum.cpp"_s});
         backend->repository()->refresh();
         backend->repository()->setMessage(u"Replace one with two\n\nThe diff stays in view while this is written."_s);
-        QTest::qWait(700);
+        QTest::qWait(500);
         QVERIFY(root->grabWindow().save(file));
+        openCommitWindow();
+        QTest::qWait(500);
+        QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-commit.png"_L1)));
+        QTest::keyClick(commitWindow(), Qt::Key_H, Qt::ControlModifier);
+        QTest::qWait(500);
+        QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-history.png"_L1)));
     }
 };
 

@@ -28,6 +28,7 @@ class RepositoryController : public QObject
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
     /// The row whose diff is shown; -1 if there is none
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
+    Q_PROPERTY(bool currentIsStaged READ currentIsStaged NOTIFY currentIndexChanged)
     Q_PROPERTY(QString diff READ diff NOTIFY diffChanged)
     Q_PROPERTY(QString diffError READ diffError NOTIFY diffChanged)
     /// The file that `diff` belongs to
@@ -37,6 +38,8 @@ class RepositoryController : public QObject
     Q_PROPERTY(bool canChangeLines READ canChangeLines NOTIFY diffChanged)
     Q_PROPERTY(bool canDiscardLines READ canDiscardLines NOTIFY diffChanged)
     Q_PROPERTY(QString message READ message WRITE setMessage NOTIFY messageChanged)
+    /// Maps with `text`, `subject` and `time`, the newest first; see loadPastMessages()
+    Q_PROPERTY(QVariantList pastMessages READ pastMessages NOTIFY pastMessagesChanged)
     Q_PROPERTY(bool amend READ amend WRITE setAmend NOTIFY amendChanged)
     Q_PROPERTY(bool signOff READ signOff WRITE setSignOff NOTIFY commitOptionsChanged)
     Q_PROPERTY(bool sign READ sign WRITE setSign NOTIFY commitOptionsChanged)
@@ -58,6 +61,7 @@ public:
     QAbstractItemModel *files() { return &m_files; }
     int currentIndex() const { return m_index; }
     void setCurrentIndex(int index);
+    bool currentIsStaged() const { return m_index >= 0 && m_status.files[m_index].staged; }
     QString diff() const;
     QString diffError() const { return m_diffError; }
     QString diffPath() const { return m_diffFile.path; }
@@ -66,6 +70,7 @@ public:
     bool canDiscardLines() const { return canChangeLines() && Repository::canDiscard(m_diffFile); }
     QString message() const { return m_message; }
     void setMessage(const QString &message);
+    QVariantList pastMessages() const { return m_pastMessages; }
     bool amend() const { return m_amend; }
     void setAmend(bool amend);
     bool signOff() const { return m_signOff; }
@@ -83,9 +88,8 @@ public:
     Q_INVOKABLE void refresh();
     /// Stages an unstaged file, or the other way around.
     Q_INVOKABLE void toggle(int index);
-    /// Leaves files with conflicts alone.
-    Q_INVOKABLE void stageAll();
-    Q_INVOKABLE void unstageAll();
+    /// Stages the files in these rows, but not those with conflicts, or unstages them.
+    Q_INVOKABLE void changeAll(const QList<int> &rows, bool stage);
     // Positions in the text of the diff. If nothing is selected, `start` is the same as
     // `end` and the hunk around it is meant.
     /// Stages lines, or unstages them if the diff is that of a staged file.
@@ -108,6 +112,9 @@ public:
     /// Selects the next (1) or previous (-1) staged file.
     Q_INVOKABLE void selectStaged(int step);
     Q_INVOKABLE void commit();
+    /// Those that were committed with Civi, also if the commit is gone, and those of the
+    /// user's other commits
+    Q_INVOKABLE void loadPastMessages();
     Q_INVOKABLE void clearError() { setError({}); }
     /// Copies a part of the diff, given by positions in its text.
     Q_INVOKABLE void copy(int start, int end, bool withSigns) const;
@@ -119,6 +126,7 @@ Q_SIGNALS:
     void currentIndexChanged();
     void diffChanged();
     void messageChanged();
+    void pastMessagesChanged();
     void amendChanged();
     void canCommitChanged();
     void errorChanged();
@@ -138,7 +146,10 @@ private:
     std::optional<diff::Patch> patch(int start, int end, bool reverse);
     /// The message is kept until it is committed, also if Civi is closed.
     void saveDraft();
-    QString draftKey() const;
+    /// Keeps the message of a commit for loadPastMessages().
+    void remember(const QString &message);
+    /// A name in the settings that belongs to this repository
+    QString settingsKey(QLatin1StringView group) const;
     void setRepository(const Repository &repository);
     void setStatus(const Status &status);
     void setDiff(const FileChange &file, const QByteArray &diff, const QString &error);
@@ -161,6 +172,7 @@ private:
     QTimer m_draftTimer;
     QString m_amendedMessage; // that of the last commit, if it was filled in
     Change m_discard;
+    QVariantList m_pastMessages;
     bool m_amend = false;
     bool m_signOff = false;
     bool m_sign = false;

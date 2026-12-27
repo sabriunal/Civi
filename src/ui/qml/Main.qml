@@ -17,6 +17,9 @@ Kirigami.ApplicationWindow {
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
     pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.NoNavigationButtons
 
+    // The window with the message must not stay alone.
+    onClosing: Qt.quit()
+
     // The repository may have changed in a terminal or an editor.
     onActiveChanged: {
         if (active) {
@@ -77,19 +80,7 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    header: Kirigami.InlineMessage {
-        objectName: "errorMessage"
-        type: Kirigami.MessageType.Error
-        position: Kirigami.InlineMessage.Position.Header
-        // The message is read as HTML, but git writes plain text.
-        text: repository.error.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")
-        visible: repository.error !== ""
-        actions: Kirigami.Action {
-            text: i18n("Close")
-            icon.name: "dialog-close"
-            onTriggered: repository.clearError()
-        }
-    }
+    header: ErrorMessage {}
 
     readonly property bool showsRepository: repository.isOpen
     onShowsRepositoryChanged: showPage()

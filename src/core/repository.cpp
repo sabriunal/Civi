@@ -162,4 +162,25 @@ git::Expected<QString> Repository::lastMessage() const
     });
 }
 
+git::Expected<QList<PastMessage>> Repository::pastMessages(int count) const
+{
+    QStringList command{u"log"_s, u"--no-show-signature"_s, u"--no-mailmap"_s, u"--no-merges"_s, u"--max-count=%1"_s.arg(count), u"--format=%at %B%x00"_s};
+    // "Name <address> time zone"; without a name, git cannot tell which are the user's.
+    if (const auto author = git::run(m_root, {u"var"_s, u"GIT_AUTHOR_IDENT"_s})) {
+        const qsizetype start = author->lastIndexOf('<');
+        command += {u"--fixed-strings"_s, "--author="_L1 + QString::fromUtf8(author->sliced(start, author->lastIndexOf('>') + 1 - start))};
+    }
+    return git::run(m_root, command).transform([](const QByteArray &output) {
+        QList<PastMessage> messages;
+        for (const QByteArray &entry : output.split('\0')) {
+            const QByteArray text = entry.trimmed();
+            const qsizetype space = text.indexOf(' ');
+            if (space > 0) {
+                messages.append({QDateTime::fromSecsSinceEpoch(text.first(space).toLongLong()), QString::fromUtf8(text.sliced(space + 1)).trimmed()});
+            }
+        }
+        return messages;
+    });
+}
+
 } // namespace civi

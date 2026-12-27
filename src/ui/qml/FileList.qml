@@ -1,167 +1,233 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import io.github.sabriunal.civi
 import org.kde.kirigami as Kirigami
 
-QQC2.ScrollView {
+Rectangle {
     id: view
+
+    /// Shows only the staged files, and does not change them
+    property bool stagedOnly: false
 
     signal insertRequested(text: string)
 
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
-    background: Rectangle {
-        color: Kirigami.Theme.backgroundColor
+    color: Kirigami.Theme.backgroundColor
+
+    Connections {
+        target: repository
+        function onRepositoryChanged(): void {
+            search.clear();
+        }
     }
 
-    ListView {
-        id: list
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
 
-        objectName: "files"
-        model: repository.files
-        clip: true
-        activeFocusOnTab: true
-        Accessible.name: i18n("Changed files")
+        Kirigami.SearchField {
+            id: search
 
-        // The list sets its own index when the model changes, so it is only told ours.
-        currentIndex: -1
-        function follow(): void {
-            currentIndex = repository.currentIndex;
+            objectName: "fileSearch"
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.smallSpacing
+            visible: !view.stagedOnly
+            placeholderText: i18n("Filter files…")
+            focusSequence: visible ? "Ctrl+F" : ""
+            Keys.onDownPressed: list.forceActiveFocus()
         }
-        Component.onCompleted: follow()
-        Connections {
-            target: repository
-            function onCurrentIndexChanged(): void {
-                list.follow();
-            }
-        }
+        QQC2.ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
 
-        Keys.onUpPressed: repository.currentIndex = Math.max(0, repository.currentIndex - 1)
-        Keys.onDownPressed: repository.currentIndex = Math.min(count - 1, repository.currentIndex + 1)
-        Keys.onSpacePressed: repository.toggle(repository.currentIndex)
+            ListView {
+                id: list
 
-        // Not beside the list: a ScrollView only shows a list that is its only content.
-        QQC2.Menu {
-            id: menu
+                objectName: "files"
+                model: FileFilter {
+                    id: filter
 
-            property int index: -1
-            property bool staged
+                    sourceModel: repository.files
+                    stagedOnly: view.stagedOnly
+                    text: search.text
+                }
+                clip: true
+                activeFocusOnTab: true
+                Accessible.name: i18n("Changed files")
 
-            QQC2.MenuItem {
-                text: menu.staged ? i18n("Unstage") : i18n("Stage")
-                icon.name: menu.staged ? "go-down" : "go-up"
-                onTriggered: repository.toggle(menu.index)
-            }
-            QQC2.MenuItem {
-                text: i18n("Discard Changes…")
-                icon.name: "edit-undo"
-                enabled: !menu.staged && repository.canDiscard(menu.index)
-                onTriggered: repository.discardFile(menu.index)
-            }
-            QQC2.MenuSeparator {}
-            QQC2.MenuItem {
-                text: i18n("Add Name to Message")
-                icon.name: "insert-text"
-                onTriggered: view.insertRequested(repository.path(menu.index))
-            }
-            QQC2.MenuItem {
-                text: i18n("Copy Name")
-                icon.name: "edit-copy"
-                onTriggered: repository.copyText(repository.path(menu.index))
-            }
-            QQC2.MenuItem {
-                text: i18n("Open File")
-                icon.name: "document-open"
-                onTriggered: repository.openFile(menu.index)
-            }
-        }
+                // The list sets its own index when the model changes, so it is only told ours.
+                currentIndex: -1
+                function follow(): void {
+                    currentIndex = filter.placeOf(repository.currentIndex);
+                }
+                Component.onCompleted: follow()
+                onCountChanged: follow()
+                Connections {
+                    target: repository
+                    function onCurrentIndexChanged(): void {
+                        list.follow();
+                    }
+                }
 
-        section.property: "staged"
-        section.delegate: Kirigami.ListSectionHeader {
-            id: header
+                function select(place: int): void {
+                    if (count > 0) {
+                        repository.currentIndex = filter.rowAt(Math.max(0, Math.min(count - 1, place)));
+                    }
+                }
+                Keys.onUpPressed: select(currentIndex - 1)
+                Keys.onDownPressed: select(currentIndex + 1)
+                Keys.onSpacePressed: {
+                    if (!view.stagedOnly && currentIndex >= 0) {
+                        repository.toggle(repository.currentIndex);
+                    }
+                }
 
-            required property string section
-            readonly property bool staged: section === "true"
+                // Not beside the list: a ScrollView only shows a list that is its only content.
+                QQC2.Menu {
+                    id: menu
 
-            width: ListView.view.width
-            text: staged ? i18n("Staged") : i18n("Unstaged")
+                    property int index: -1
+                    property bool staged
 
-            QQC2.ToolButton {
-                objectName: header.staged ? "unstageAll" : "stageAll"
-                text: header.staged ? i18n("Unstage All") : i18n("Stage All")
-                icon.name: header.staged ? "go-down" : "go-up"
-                onClicked: header.staged ? repository.unstageAll() : repository.stageAll()
-            }
-        }
+                    QQC2.MenuItem {
+                        text: menu.staged ? i18n("Unstage") : i18n("Stage")
+                        icon.name: menu.staged ? "go-down" : "go-up"
+                        visible: !view.stagedOnly
+                        onTriggered: repository.toggle(menu.index)
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Discard Changes…")
+                        icon.name: "edit-undo"
+                        visible: !view.stagedOnly
+                        enabled: !menu.staged && repository.canDiscard(menu.index)
+                        onTriggered: repository.discardFile(menu.index)
+                    }
+                    QQC2.MenuSeparator {
+                        visible: !view.stagedOnly
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Add Name to Message")
+                        icon.name: "insert-text"
+                        onTriggered: view.insertRequested(repository.path(menu.index))
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Copy Name")
+                        icon.name: "edit-copy"
+                        onTriggered: repository.copyText(repository.path(menu.index))
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Open File")
+                        icon.name: "document-open"
+                        onTriggered: repository.openFile(menu.index)
+                    }
+                }
 
-        delegate: QQC2.ItemDelegate {
-            id: row
+                section.property: view.stagedOnly ? "" : "staged"
+                section.delegate: Kirigami.ListSectionHeader {
+                    id: header
 
-            required property int index
-            required property string name
-            required property string folder
-            required property string oldPath
-            required property string kind
-            required property string iconName
-            required property bool staged
+                    required property string section
+                    readonly property bool staged: section === "true"
 
-            width: ListView.view.width
-            text: name
-            highlighted: ListView.isCurrentItem
-            Accessible.name: kind + " " + name
-            Accessible.description: folder
-            onClicked: {
-                list.forceActiveFocus();
-                repository.currentIndex = index;
-            }
-            onDoubleClicked: repository.toggle(index)
+                    width: ListView.view.width
+                    text: staged ? i18n("Staged") : i18n("Unstaged")
 
-            TapHandler {
-                acceptedButtons: Qt.RightButton
-                onTapped: {
-                    repository.currentIndex = row.index;
-                    menu.index = row.index;
-                    menu.staged = row.staged;
-                    menu.popup();
+                    QQC2.ToolButton {
+                        objectName: header.staged ? "unstageAll" : "stageAll"
+                        text: {
+                            if (search.text) {
+                                return header.staged ? i18n("Unstage Matching") : i18n("Stage Matching");
+                            }
+                            return header.staged ? i18n("Unstage All") : i18n("Stage All");
+                        }
+                        icon.name: header.staged ? "go-down" : "go-up"
+                        // Only what is shown, never a file that the filter hides
+                        onClicked: repository.changeAll(filter.rows(header.staged), !header.staged)
+                    }
+                }
+
+                delegate: QQC2.ItemDelegate {
+                    id: item
+
+                    required property int row
+                    required property string name
+                    required property string folder
+                    required property string oldPath
+                    required property string kind
+                    required property string iconName
+                    required property bool staged
+
+                    width: ListView.view.width
+                    text: name
+                    highlighted: ListView.isCurrentItem
+                    Accessible.name: kind + " " + name
+                    Accessible.description: folder
+                    onClicked: {
+                        list.forceActiveFocus();
+                        repository.currentIndex = row;
+                    }
+                    onDoubleClicked: {
+                        if (!view.stagedOnly) {
+                            repository.toggle(row);
+                        }
+                    }
+
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: {
+                            repository.currentIndex = item.row;
+                            menu.index = item.row;
+                            menu.staged = item.staged;
+                            menu.popup();
+                        }
+                    }
+
+                    QQC2.ToolTip.text: oldPath ? kind + ": " + oldPath + " → " + (folder ? folder + "/" : "") + name : kind
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+
+                    contentItem: RowLayout {
+                        spacing: Kirigami.Units.smallSpacing
+
+                        QQC2.CheckBox {
+                            visible: !view.stagedOnly
+                            checked: item.staged
+                            // The row moves to the other section once git is done.
+                            nextCheckState: () => checkState
+                            onClicked: repository.toggle(item.row)
+                            focusPolicy: Qt.NoFocus
+                            Accessible.name: item.staged ? i18n("Unstage") : i18n("Stage")
+                        }
+                        Kirigami.Icon {
+                            source: item.iconName
+                            implicitWidth: Kirigami.Units.iconSizes.small
+                            implicitHeight: Kirigami.Units.iconSizes.small
+                        }
+                        Kirigami.TitleSubtitle {
+                            Layout.fillWidth: true
+                            title: item.name
+                            subtitle: item.folder
+                            selected: item.highlighted
+                            elide: Text.ElideMiddle
+                        }
+                    }
+                }
+
+                Kirigami.PlaceholderMessage {
+                    anchors.centerIn: parent
+                    width: parent.width - Kirigami.Units.gridUnit * 2
+                    visible: list.count === 0
+                    icon.name: "vcs-normal"
+                    text: {
+                        if (search.text) {
+                            return i18n("No files found");
+                        }
+                        return view.stagedOnly ? i18n("No staged files") : i18n("No changes");
+                    }
                 }
             }
-
-            QQC2.ToolTip.text: oldPath ? kind + ": " + oldPath + " → " + (folder ? folder + "/" : "") + name : kind
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.smallSpacing
-
-                QQC2.CheckBox {
-                    checked: row.staged
-                    // The row moves to the other section once git is done.
-                    nextCheckState: () => checkState
-                    onClicked: repository.toggle(row.index)
-                    focusPolicy: Qt.NoFocus
-                    Accessible.name: row.staged ? i18n("Unstage") : i18n("Stage")
-                }
-                Kirigami.Icon {
-                    source: row.iconName
-                    implicitWidth: Kirigami.Units.iconSizes.small
-                    implicitHeight: Kirigami.Units.iconSizes.small
-                }
-                Kirigami.TitleSubtitle {
-                    Layout.fillWidth: true
-                    title: row.name
-                    subtitle: row.folder
-                    selected: row.highlighted
-                    elide: Text.ElideMiddle
-                }
-            }
-        }
-
-        Kirigami.PlaceholderMessage {
-            anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.gridUnit * 2
-            visible: list.count === 0
-            icon.name: "vcs-normal"
-            text: i18n("No changes")
         }
     }
 }

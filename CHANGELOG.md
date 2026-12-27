@@ -5,8 +5,13 @@ What changed for the people who use Civi, newest version first.
 ## Unreleased
 
 - Stage, unstage and discard files, hunks and selected lines; new files go to the trash
-- Browse the staged changes and copy from them while writing the commit message
+- Write the commit message in a window of its own, with the staged changes beside it to
+  browse and to copy from
+- Use the message of an earlier commit again, from a list with a search or one after the other
 - Add selected text, or the name of a file, to the message
+- The code of a change has the colors of its language
+- Filter the changed files by name
+- Lines at columns 50 and 72 of the message
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
 - A list of the repositories opened last

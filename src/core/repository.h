@@ -5,7 +5,14 @@
 #include "git.h"
 #include "status.h"
 
+#include <QDateTime>
+
 namespace civi {
+
+struct PastMessage {
+    QDateTime time;
+    QString text;
+};
 
 struct CommitOptions {
     bool amend = false;
@@ -40,6 +47,8 @@ public:
 
     git::Expected<void> commit(const QString &message, const CommitOptions &options) const;
     git::Expected<QString> lastMessage() const;
+    /// Those of the user's own commits on this branch, the newest first
+    git::Expected<QList<PastMessage>> pastMessages(int count) const;
 
 private:
     git::Expected<void> changeIndex(const QStringList &command, const QList<FileChange> &files) const;

@@ -8,8 +8,11 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - C++ and Qt 6 with **Kirigami** and Kirigami Addons, built with Meson. Never use PySide.
 - The source language is English; every visible string is translatable. The name is "Civi" in
   English and "Çivi" in Turkish. Do not go back to the former name, "chivi".
-- **The change and the commit message are always in view together.** This is what Civi is for:
-  never put the message in a dialog that covers the change.
+- The message is written in a **window of its own**, so that there is room for a long one. The
+  **staged changes are in the same window**, to look at and to copy from. This is what Civi
+  is for. (The message was below the change in the main window at first; do not go back.)
+- Messages of earlier commits can be used again: `pastMessages` has those committed with Civi,
+  also if the commit is gone, and those of the user's other commits on the branch.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the
@@ -35,10 +38,13 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/core/diff.cpp` | The text of a diff, what is copied of it, and patches with some of its lines |
 | `src/core/repository.cpp` | `Repository`: every git command that Civi uses |
 | `src/ui/repositorycontroller.cpp` | `RepositoryController`, `repository` in QML: state, background work |
-| `src/ui/filemodel.cpp` | The list of changed files |
+| `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |
+| `src/ui/filemodel.cpp` | The list of changed files; `filefilter.cpp` is what one list shows of it |
 | `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
-| `src/ui/qml/` | `Main`, `WelcomePage`, `CommitPage` with `FileList`, `DiffView`, `MessageEditor` |
+| `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView` |
+| `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
+| `src/ui/qml/` | also `Main`, `WelcomePage`, `ErrorMessage` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core. The version is only in `meson.build`.
@@ -69,6 +75,7 @@ flatpak run io.github.sabriunal.civi
 - The state is read again when the window becomes active and after each change.
 - Paths go to git through stdin and are never patterns (`GIT_LITERAL_PATHSPECS`).
 - An unfinished message is in the settings under `drafts/`, but never that of an amended commit.
+- Both windows share the selected file, `currentIndex`.
 - `DiffView` shows some characters differently, such as `␍` for a carriage return. Each keeps its
   position, and `copy()` reads the original text.
 
@@ -82,9 +89,15 @@ flatpak run io.github.sabriunal.civi
 - Do not use shortcuts with Alt. KDE underlines the letters of all buttons while it is held,
   which looks as if the keys were for these. The keys are those of Kompare: Ctrl+Up/Down for
   hunks and Ctrl+PgUp/PgDown for files.
+- Qt must not keep compiled QML (`QML_DISK_CACHE` in `setupStyle()`). Files in a Flatpak all have
+  the same time, so an update would run with some QML of the version before.
+- `CommitWindow` has no `transientParent`. Qt takes a window as active while one that belongs to
+  it is, so the shortcuts of the main window would run in both.
 - An action must not do nothing without a sign: disable it, or let it work on the current hunk.
-- Caki found that changing the definition or theme of KSyntaxHighlighting's `SyntaxHighlighter`
-  takes quadratic time for long text. Keep that in mind when adding colors for languages.
+- Coloring text that is already in a document takes quadratic time for long text.
+  `DiffHighlighter::prepare()` finds the colors before `DiffView` sets the text.
+  Longer changes than `MaxCharacters` have no colors, so that the window does not stop.
+- "Stage All" works on what the filter shows. It must never touch a hidden file.
 - `DiffView` uses `TextEdit`, because the menu of `TextArea` would copy the signs.
 - In the sandbox `XDG_CONFIG_HOME` is a folder of our own; `git.cpp` gives git the real one.
 - An `actions` list in QML either defines all its actions or names them all.

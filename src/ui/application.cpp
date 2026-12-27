@@ -1,6 +1,8 @@
 #include "application.h"
 
+#include "diffhighlighter.h"
 #include "difflines.h"
+#include "filefilter.h"
 
 #include <QApplication>
 #include <QIcon>
@@ -14,6 +16,12 @@ void civi::setupStyle()
     // The sandbox hides the disks, which Solid reports whenever it looks for them.
     // QT_LOGGING_RULES can still turn the message on.
     QLoggingCategory::setFilterRules(u"kf.solid.backends.udisks2.warning=false"_s);
+    // Qt keeps compiled QML and tells by the time of a file whether it has changed. In a
+    // Flatpak all files have the same time, so after an update the old ones would be used.
+    // What Kirigami and others have compiled in advance is still used.
+    if (qEnvironmentVariableIsEmpty("QML_DISK_CACHE")) {
+        qputenv("QML_DISK_CACHE", "aot");
+    }
     // Plasma sets this by itself; other desktops need the hint.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
         qputenv("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop");
@@ -41,6 +49,8 @@ void civi::setupApplication()
 
 std::unique_ptr<QQmlApplicationEngine> civi::createEngine(Backend &backend)
 {
+    qmlRegisterType<DiffHighlighter>("io.github.sabriunal.civi", 1, 0, "DiffHighlighter");
+    qmlRegisterType<FileFilter>("io.github.sabriunal.civi", 1, 0, "FileFilter");
     qmlRegisterType<DiffLines>("io.github.sabriunal.civi", 1, 0, "DiffLines");
     auto engine = std::make_unique<QQmlApplicationEngine>();
     // The context object provides `repository`, `i18n()` and the rest to every QML file.

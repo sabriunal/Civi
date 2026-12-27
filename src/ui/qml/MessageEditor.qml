@@ -6,7 +6,29 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: editor
 
+    signal closeRequested
+
     spacing: 0
+
+    // Which of the past messages is shown; -1 for the new one, which is kept meanwhile
+    property int past: -1
+    property string newText
+
+    function usePast(index: int): void {
+        if (past < 0) {
+            newText = area.text;
+        }
+        past = index;
+        // Not by setting the text, so that undo brings back what was there.
+        area.remove(0, area.length);
+        area.insert(0, index < 0 ? newText : repository.pastMessages[index].text);
+        area.cursorPosition = 0;
+        focusText();
+    }
+
+    function focusText(): void {
+        area.forceActiveFocus();
+    }
 
     readonly property int subjectLength: area.text.split("\n", 1)[0].length
 
@@ -20,6 +42,9 @@ ColumnLayout {
 
     Connections {
         target: repository
+        function onPastMessagesChanged(): void {
+            editor.past = -1; // The places have changed.
+        }
         function onMessageChanged(): void {
             if (area.text !== repository.message) {
                 area.text = repository.message;
@@ -27,13 +52,46 @@ ColumnLayout {
         }
     }
 
+    TextMetrics {
+        id: subjectColumns
+
+        font: area.font
+        text: "0".repeat(50)
+    }
+    TextMetrics {
+        id: bodyColumns
+
+        font: area.font
+        text: "0".repeat(72)
+    }
+
     QQC2.ScrollView {
+        id: scroll
+
         Layout.fillWidth: true
         Layout.fillHeight: true
         Kirigami.Theme.colorSet: Kirigami.Theme.View
         Kirigami.Theme.inherit: false
         background: Rectangle {
             color: Kirigami.Theme.backgroundColor
+            clip: true
+
+            // Where the first line should end, and where the others should be broken
+            Rectangle {
+                x: area.leftPadding + subjectColumns.advanceWidth
+                y: area.topPadding - scroll.contentItem.contentY
+                width: 1
+                height: subjectColumns.height
+                color: Kirigami.Theme.disabledTextColor
+            }
+            Rectangle {
+                objectName: "bodyGuide"
+                x: area.leftPadding + bodyColumns.advanceWidth
+                width: 1
+                height: parent.height
+                color: Kirigami.Theme.disabledTextColor
+                opacity: 0.4
+            }
         }
 
         // The style checks the spelling.
@@ -118,6 +176,15 @@ ColumnLayout {
             }
             QQC2.ToolTip.text: i18n("Length of the first line; up to 72 is common")
             QQC2.ToolTip.visible: hover.hovered
+        }
+        QQC2.Button {
+            text: i18n("Close")
+            icon.name: "dialog-close"
+            onClicked: editor.closeRequested()
+
+            QQC2.ToolTip.text: i18n("The message is kept")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
         QQC2.Button {
             objectName: "commit"

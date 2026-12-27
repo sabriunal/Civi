@@ -10,7 +10,13 @@ ColumnLayout {
 
     signal insertRequested(text: string)
 
+    /// Whether parts can only be copied, but not staged or discarded
+    property bool readOnly: false
+
     readonly property bool hasSelection: area.selectionStart !== area.selectionEnd
+    readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
+    onDarkChanged: Qt.callLater(show)
+
     property string shownPath
     property bool shownStaged
 
@@ -23,6 +29,9 @@ ColumnLayout {
         const y = same ? flickable.contentY : 0;
         shownPath = repository.diffPath;
         shownStaged = repository.diffIsStaged;
+        if (highlighter.prepare(repository.diff, repository.diffPath, dark)) {
+            area.clear();
+        }
         area.text = repository.diff;
         area.cursorPosition = Math.min(position, area.length);
         flickable.contentX = 0;
@@ -93,7 +102,8 @@ ColumnLayout {
         }
         icon.name: repository.diffIsStaged ? "go-down" : "go-up"
         shortcut: "Ctrl+Shift+S"
-        enabled: repository.canChangeLines
+        visible: !view.readOnly
+        enabled: visible && repository.canChangeLines
         onTriggered: repository.toggleLines(area.selectionStart, area.selectionEnd)
     }
     Kirigami.Action {
@@ -101,7 +111,7 @@ ColumnLayout {
 
         text: view.hasSelection ? i18n("Discard Selection…") : i18n("Discard Hunk…")
         icon.name: "edit-undo"
-        visible: repository.canDiscardLines
+        visible: !view.readOnly && repository.canDiscardLines
         onTriggered: repository.discardLines(area.selectionStart, area.selectionEnd)
     }
 
@@ -234,6 +244,12 @@ ColumnLayout {
                         }
                     }
 
+                    DiffHighlighter {
+                        id: highlighter
+
+                        textDocument: area.textDocument
+                    }
+
                     TapHandler {
                         acceptedButtons: Qt.RightButton
                         onTapped: point => {
@@ -264,7 +280,7 @@ ColumnLayout {
     QQC2.Menu {
         id: menu
 
-        objectName: "diffMenu"
+        objectName: view.readOnly ? "stagedDiffMenu" : "diffMenu"
         QQC2.MenuItem {
             text: i18n("Copy")
             icon.name: "edit-copy"
@@ -288,9 +304,11 @@ ColumnLayout {
         }
         QQC2.MenuItem {
             action: toggleAction
+            visible: !view.readOnly
         }
         QQC2.MenuItem {
             action: discardAction
+            visible: !view.readOnly
             enabled: repository.canDiscardLines
         }
     }

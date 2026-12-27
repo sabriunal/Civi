@@ -318,6 +318,20 @@ private Q_SLOTS:
         QVERIFY(test.git({u"cat-file"_s, u"commit"_s, u"HEAD"_s}).contains("BEGIN SSH SIGNATURE"_L1));
     }
 
+    void pastMessages()
+    {
+        const TestRepository test;
+        const Repository repository = openAt(test.path());
+        QVERIFY(!repository.pastMessages(9));
+        test.git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"First"_s});
+        test.git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"--author=Other <other@example.org>"_s, u"-m"_s, u"Not mine"_s});
+        test.git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"Çivi\n\nTwo\nlines"_s});
+        const auto messages = repository.pastMessages(9).value();
+        QCOMPARE(messages.size(), 2);
+        QCOMPARE(messages[0].text, u"Çivi\n\nTwo\nlines"_s);
+        QVERIFY(messages[0].time.secsTo(QDateTime::currentDateTime()) < 60);
+    }
+
     void lineNumbers()
     {
         const auto lines = diff::lines(u"@@ -4,2 +7,2 @@ f()\n a\n-b\n+c\n\\ No newline"_s);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:22+0300\n"
+"POT-Creation-Date: 2026-12-27 21:24+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: data/io.github.sabriunal.civi.desktop.in:3
-#: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:27
+#: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:35
 #: src/ui/qml/Main.qml:11
 msgid "Civi"
 msgstr ""
@@ -35,7 +35,7 @@ msgstr ""
 msgid "git;commit;stage;diff;history;branch;repository;"
 msgstr ""
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:9 src/ui/application.cpp:27
+#: data/io.github.sabriunal.civi.metainfo.xml.in:9 src/ui/application.cpp:35
 msgid "Write commits with the changes in view"
 msgstr ""
 
@@ -62,6 +62,10 @@ msgid "Add the selected text to the message with one key"
 msgstr ""
 
 #: data/io.github.sabriunal.civi.metainfo.xml.in:39
+msgid "Use the message of an earlier commit again"
+msgstr ""
+
+#: data/io.github.sabriunal.civi.metainfo.xml.in:40
 msgid "Commit, or amend the previous commit"
 msgstr ""
 
@@ -125,192 +129,248 @@ msgstr ""
 msgid "Modified"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:15
+#: src/ui/qml/CommitPage.qml:14
 msgid "{repository} on {branch}"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:25
+#: src/ui/qml/CommitPage.qml:24
+msgid "Commit…"
+msgstr ""
+
+#: src/ui/qml/CommitPage.qml:34 src/ui/qml/CommitWindow.qml:102
 msgid "Previous Staged File"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:35
+#: src/ui/qml/CommitPage.qml:44 src/ui/qml/CommitWindow.qml:113
 msgid "Next Staged File"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:45
+#: src/ui/qml/CommitPage.qml:54
 msgid "Refresh"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:53
+#: src/ui/qml/CommitPage.qml:62
 msgid "Close Repository"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:70
+#: src/ui/qml/CommitPage.qml:79
 msgid "Discard changes"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:73
+#: src/ui/qml/CommitPage.qml:82
 msgid "Discard"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:59
+#: src/ui/qml/CommitWindow.qml:16
+msgid "Commit to {branch}"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:16 src/ui/qml/MessageEditor.qml:191
+msgid "Commit"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:73
+msgid "Previous Messages"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:82
+msgid "Previous commit message"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:92
+msgid "Next commit message"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:124
+msgid "Show Changes"
+msgstr ""
+
+#: src/ui/qml/DiffView.qml:68
 msgid "Previous Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:69
+#: src/ui/qml/DiffView.qml:78
 msgid "Next Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:79
+#: src/ui/qml/DiffView.qml:88
 msgid "Add Selection to Message"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:79 src/ui/qml/FileList.qml:63
+#: src/ui/qml/DiffView.qml:88 src/ui/qml/FileList.qml:111
 msgid "Add Name to Message"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:90
+#: src/ui/qml/DiffView.qml:99
 msgid "Unstage Selection"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:90
+#: src/ui/qml/DiffView.qml:99
 msgid "Unstage Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:92
+#: src/ui/qml/DiffView.qml:101
 msgid "Stage Selection"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:92
+#: src/ui/qml/DiffView.qml:101
 msgid "Stage Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:102
+#: src/ui/qml/DiffView.qml:112
 msgid "Discard Selection…"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:102
+#: src/ui/qml/DiffView.qml:112
 msgid "Discard Hunk…"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:223
+#: src/ui/qml/DiffView.qml:233
 msgid "Change"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:259
+#: src/ui/qml/DiffView.qml:275
 msgid "There are no changes to be committed"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:259
+#: src/ui/qml/DiffView.qml:275
 msgid "The content is empty or has not changed"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:269
+#: src/ui/qml/DiffView.qml:285
 msgid "Copy"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:275
+#: src/ui/qml/DiffView.qml:291
 msgid "Copy with + and − Signs"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:281
+#: src/ui/qml/DiffView.qml:297
 msgid "Select All"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:24
-msgid "Changed files"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:51 src/ui/qml/FileList.qml:142
-msgid "Unstage"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:51 src/ui/qml/FileList.qml:142
-msgid "Stage"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:56
-msgid "Discard Changes…"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:68
-msgid "Copy Name"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:73
-msgid "Open File"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:87
-msgid "Staged"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:87
-msgid "Unstaged"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:91
-msgid "Unstage All"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:91
-msgid "Stage All"
-msgstr ""
-
-#: src/ui/qml/FileList.qml:164
-msgid "No changes"
-msgstr ""
-
-#: src/ui/qml/Main.qml:38
-msgid "Open Repository…"
-msgstr ""
-
-#: src/ui/qml/Main.qml:44
-msgid "About Civi"
-msgstr ""
-
-#: src/ui/qml/Main.qml:53
-msgid "Open Repository"
-msgstr ""
-
-#: src/ui/qml/Main.qml:88
+#: src/ui/qml/ErrorMessage.qml:12 src/ui/qml/MessageEditor.qml:181
 msgid "Close"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:44 src/ui/qml/MessageEditor.qml:45
+#: src/ui/qml/FileList.qml:37
+msgid "Filter files…"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:58
+msgid "Changed files"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:95 src/ui/qml/FileList.qml:201
+msgid "Unstage"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:95 src/ui/qml/FileList.qml:201
+msgid "Stage"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:101
+msgid "Discard Changes…"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:116
+msgid "Copy Name"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:121
+msgid "Open File"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:135
+msgid "Staged"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:135
+msgid "Unstaged"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:141
+msgid "Unstage Matching"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:141
+msgid "Stage Matching"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:143
+msgid "Unstage All"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:143
+msgid "Stage All"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:225
+msgid "No files found"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:227
+msgid "No staged files"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:227
+msgid "No changes"
+msgstr ""
+
+#: src/ui/qml/Main.qml:41
+msgid "Open Repository…"
+msgstr ""
+
+#: src/ui/qml/Main.qml:47
+msgid "About Civi"
+msgstr ""
+
+#: src/ui/qml/Main.qml:56
+msgid "Open Repository"
+msgstr ""
+
+#: src/ui/qml/MessageEditor.qml:102 src/ui/qml/MessageEditor.qml:103
 msgid "Commit message"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:71
+#: src/ui/qml/MessageEditor.qml:129
 msgid "Amend previous commit"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:78
+#: src/ui/qml/MessageEditor.qml:136
 msgid "Options"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:87
+#: src/ui/qml/MessageEditor.qml:145
 msgid "Add Signed-off-by signature"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:93
+#: src/ui/qml/MessageEditor.qml:151
 msgid "Add signature"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:99
+#: src/ui/qml/MessageEditor.qml:157
 msgid "Skip commit hooks once"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:114
+#: src/ui/qml/MessageEditor.qml:172
 msgid "Length of the first line"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:119
+#: src/ui/qml/MessageEditor.qml:177
 msgid "Length of the first line; up to 72 is common"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:124
-msgid "Commit"
+#: src/ui/qml/MessageEditor.qml:185
+msgid "The message is kept"
+msgstr ""
+
+#: src/ui/qml/MessageHistory.qml:44
+msgid "Previous commit messages"
+msgstr ""
+
+#: src/ui/qml/MessageHistory.qml:75
+msgid "No messages found"
 msgstr ""
 
 #: src/ui/qml/WelcomePage.qml:13
@@ -329,21 +389,21 @@ msgstr ""
 msgid "Open a folder with a Git repository to begin."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:354
+#: src/ui/repositorycontroller.cpp:368
 msgid ""
 "These lines cannot be taken alone. Select changed lines, and all of them if "
 "the end of the file has no line break."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:397
+#: src/ui/repositorycontroller.cpp:411
 msgid "Do you want to permanently discard the selected changes?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:408
+#: src/ui/repositorycontroller.cpp:422
 msgid "Do you want to move the new file “{file}” to the trash?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:409
+#: src/ui/repositorycontroller.cpp:423
 msgid ""
 "Do you want to permanently discard all unstaged changes of the file “{file}”?"
 msgstr ""

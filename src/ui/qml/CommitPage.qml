@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-// The files are on the left, the change is above the message: both stay in view
-// while the message is written.
+// The changed files and what has changed in them. The message has a window of its own.
 Kirigami.Page {
     id: page
 
@@ -17,8 +16,18 @@ Kirigami.Page {
     padding: 0
 
     // A list with ids of others cannot also define actions.
-    actions: [previousAction, nextAction, refreshAction, openAction, closeAction, aboutAction]
+    actions: [commitAction, previousAction, nextAction, refreshAction, openAction, closeAction, aboutAction]
 
+    Kirigami.Action {
+        id: commitAction
+
+        text: i18n("Commit…")
+        icon.name: "vcs-commit"
+        shortcut: "Ctrl+Return"
+        // Without staged files, the previous commit can still be amended.
+        enabled: repository.stagedCount > 0 || repository.hasCommits
+        onTriggered: commitWindow.open()
+    }
     Kirigami.Action {
         id: previousAction
 
@@ -80,32 +89,29 @@ Kirigami.Page {
         onRejected: repository.cancelDiscard()
     }
 
+    CommitWindow {
+        id: commitWindow
+    }
+
+    function addToMessage(text: string): void {
+        commitWindow.open();
+        commitWindow.insert(text);
+    }
+
     QQC2.SplitView {
         anchors.fill: parent
         orientation: Qt.Horizontal
 
         FileList {
-            onInsertRequested: text => editor.insert(text)
+            objectName: "allFiles"
             QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
             QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
+            onInsertRequested: text => page.addToMessage(text)
         }
-
-        QQC2.SplitView {
+        DiffView {
             QQC2.SplitView.fillWidth: true
             QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
-            orientation: Qt.Vertical
-
-            DiffView {
-                onInsertRequested: text => editor.insert(text)
-                QQC2.SplitView.fillHeight: true
-                QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 6
-            }
-            MessageEditor {
-                id: editor
-
-                QQC2.SplitView.preferredHeight: Kirigami.Units.gridUnit * 13
-                QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8
-            }
+            onInsertRequested: text => page.addToMessage(text)
         }
     }
 }
