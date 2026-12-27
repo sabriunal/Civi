@@ -17,6 +17,12 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   one family. The branches of the history are in it, too: never two sidebars beside each other.
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds.
+- Search and the views are buttons **to the right of the menu**, as in gitg, and not in the
+  sidebar. The toolbar is therefore the `titleDelegate` of `CommitPage`. A search field takes no
+  place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
+- Changes can be seen unified or split everywhere. In the split view, a line that only one side
+  has stands beside a filler, which is never copied. A selection there stages only the removed or
+  only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the
@@ -53,7 +59,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, or `HistoryView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
-| `src/ui/qml/` | also `Main` (window, sidebar), `RefList`, `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage` |
+| `src/ui/qml/` | also `Main` (window, sidebar), `RefList`, `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core. The version is only in `meson.build`.

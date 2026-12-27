@@ -80,10 +80,12 @@ public:
     Q_INVOKABLE void changeAll(const QList<int> &rows, bool stage);
     // Positions in the text of the diff. If nothing is selected, `start` is the same as
     // `end` and the hunk around it is meant.
+    // `side` is 0 or 1 if they are in the text of one side, see DiffSource. Then only the
+    // removed or only the added lines are meant.
     /// Stages lines, or unstages them if the diff is that of a staged file.
-    Q_INVOKABLE void toggleLines(int start, int end);
+    Q_INVOKABLE void toggleLines(int start, int end, int side = -1);
     /// These ask with discardRequested(); confirmDiscard() then does it.
-    Q_INVOKABLE void discardLines(int start, int end);
+    Q_INVOKABLE void discardLines(int start, int end, int side = -1);
     Q_INVOKABLE void discardFile(int index);
     Q_INVOKABLE void confirmDiscard();
     Q_INVOKABLE void cancelDiscard() { m_discard = nullptr; }
@@ -124,7 +126,7 @@ private:
     using Change = std::function<git::Expected<void>(const Repository &)>;
     void change(Change work);
     void requestDiscard(const QString &question, Change work);
-    std::optional<diff::Patch> patch(int start, int end, bool reverse);
+    std::optional<diff::Patch> patch(int start, int end, int side, bool reverse);
     /// The message is kept until it is committed, also if Civi is closed.
     void saveDraft();
     /// Keeps the message of a commit for loadPastMessages().

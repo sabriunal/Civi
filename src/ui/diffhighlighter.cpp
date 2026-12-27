@@ -10,6 +10,9 @@
 #include <KSyntaxHighlighting/Theme>
 
 #include <QFileInfo>
+#include <QFontMetricsF>
+#include <QTextCursor>
+#include <QTextDocument>
 
 using namespace Qt::StringLiterals;
 
@@ -65,15 +68,16 @@ void DiffHighlighter::setTextDocument(QQuickTextDocument *document)
     }
 }
 
-bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QString &theme, bool dark)
+bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QString &theme, bool dark, int side)
 {
-    if (diff == m_diff && path == m_path && theme == m_theme && dark == m_dark) {
+    if (diff == m_diff && path == m_path && theme == m_theme && dark == m_dark && side == m_side) {
         return false;
     }
     m_diff = diff;
     m_path = path;
     m_theme = theme;
     m_dark = dark;
+    m_side = side;
     m_lines.clear();
     // The diff of a merge has several signs in each line, and is not colored.
     if (!diff.startsWith("@@ "_L1) || diff.size() > MaxCharacters) {
@@ -104,10 +108,11 @@ bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QS
             newState = {};
         } else if (kind != Kind::Note && line.size() <= MaxLineLength) {
             const QStringView code = line.sliced(1);
+            const bool isOld = kind == Kind::Removed || (kind == Kind::Context && side == 0);
             if (kind == Kind::Context) {
-                reader.read(code, oldState);
+                reader.read(code, isOld ? newState : oldState);
             }
-            for (const auto &[start, length, format] : reader.read(code, kind == Kind::Removed ? oldState : newState)) {
+            for (const auto &[start, length, format] : reader.read(code, isOld ? oldState : newState)) {
                 QTextCharFormat text;
                 if (format.hasTextColor(colors)) {
                     text.setForeground(format.textColor(colors));
@@ -119,13 +124,31 @@ bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QS
                     text.setFontItalic(true);
                 }
                 if (!text.isEmpty()) {
-                    parts.append({start + 1, length, text});
+                    parts.append({start + (side < 0 ? 1 : 0), length, text}); // after the sign
                 }
             }
         }
         m_lines.append(parts);
     }
+    if (side >= 0) {
+        QList<QList<Part>> rows;
+        for (const int line : diff::sideOf(diff, side == 0 ? diff::Side::Old : diff::Side::New).lines) {
+            rows.append(line < 0 ? QList<Part>() : m_lines[line]);
+        }
+        m_lines = rows;
+    }
     return true;
+}
+
+void DiffHighlighter::evenLines()
+{
+    if (!document()) {
+        return;
+    }
+    // New lines take over the format of the one where they are added.
+    QTextBlockFormat format;
+    format.setLineHeight(std::ceil(QFontMetricsF(document()->defaultFont()).lineSpacing()), QTextBlockFormat::FixedHeight);
+    QTextCursor(document()).mergeBlockFormat(format);
 }
 
 void DiffHighlighter::highlightBlock(const QString &)

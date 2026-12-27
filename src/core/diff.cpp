@@ -152,6 +152,61 @@ QList<civi::diff::Line> civi::diff::lines(const QString &diff)
     return result;
 }
 
+civi::diff::SideText civi::diff::sideOf(const QString &diff, Side side)
+{
+    using Kind = Line::Kind;
+    const QList<Line> all = lines(diff);
+    const QList<QStringView> texts = QStringView(diff).split(u'\n');
+    SideText result;
+    // Lines that were replaced stand beside those that took their place.
+    QList<int> removed;
+    QList<int> added;
+    const auto finish = [&] {
+        const qsizetype height = std::max(removed.size(), added.size());
+        QList<int> &ours = side == Side::Old ? removed : added;
+        ours.resize(height, -1);
+        result.lines += ours;
+        removed.clear();
+        added.clear();
+    };
+    Kind last = Kind::Context;
+    for (int i = 0; i < all.size(); ++i) {
+        const Kind kind = all[i].kind;
+        if (kind == Kind::Note && i == all.size() - 1 && texts[i].isEmpty()) {
+            break; // only the end of the last line
+        }
+        // That there is no line break belongs to the line before.
+        const Kind place = kind == Kind::Note ? last : kind;
+        if (place == Kind::Removed) {
+            removed.append(i);
+        } else if (place == Kind::Added) {
+            added.append(i);
+        } else {
+            finish();
+            result.lines.append(i);
+        }
+        last = place;
+    }
+    finish();
+    QStringList rows;
+    for (const int line : std::as_const(result.lines)) {
+        const bool hasSign = line >= 0 && all[line].kind != Kind::Header && all[line].kind != Kind::Note;
+        rows.append(line < 0 ? QString() : texts[line].sliced(hasSign ? 1 : 0).toString());
+    }
+    result.text = rows.join(u'\n');
+    return result;
+}
+
+QList<civi::diff::Line> civi::diff::linesOfSide(const QString &diff, Side side)
+{
+    const QList<Line> all = lines(diff);
+    QList<Line> result;
+    for (const int line : sideOf(diff, side).lines) {
+        result.append(line < 0 ? Line{Line::Kind::Filler} : all[line]);
+    }
+    return result;
+}
+
 civi::diff::Range civi::diff::linesOf(const QString &diff, qsizetype start, qsizetype end)
 {
     const auto lineAt = [&](qsizetype position) {
@@ -176,7 +231,7 @@ civi::diff::Range civi::diff::linesOf(const QString &diff, qsizetype start, qsiz
     return range;
 }
 
-std::optional<civi::diff::Patch> civi::diff::patchOf(const QByteArray &diff, Range range, bool reverse)
+std::optional<civi::diff::Patch> civi::diff::patchOf(const QByteArray &diff, Range range, bool reverse, std::optional<Side> side)
 {
     const qsizetype bodyStart = diff.startsWith("@@") ? 0 : diff.indexOf("\n@@") + 1;
     if (bodyStart == 0 || !diff.sliced(bodyStart).startsWith("@@ ")) {
@@ -243,7 +298,7 @@ std::optional<civi::diff::Patch> civi::diff::patchOf(const QByteArray &diff, Ran
         char sign = line.isEmpty() ? ' ' : line[0];
         wasKept = true;
         if (sign != ' ') {
-            if (i >= range.first && i <= range.last) {
+            if (i >= range.first && i <= range.last && (!side || (*side == Side::New) == (sign == '+'))) {
                 hunk.hasChange = true;
             } else {
                 patch.isWhole = false;

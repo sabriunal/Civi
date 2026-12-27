@@ -306,22 +306,24 @@ void RepositoryController::openFile(int index) const
     }
 }
 
-std::optional<diff::Patch> RepositoryController::patch(int start, int end, bool reverse)
+std::optional<diff::Patch> RepositoryController::patch(int start, int end, int side, bool reverse)
 {
-    const auto result = diff::patchOf(m_rawDiff, diff::linesOf(m_diff, start, end), reverse);
+    // Without a selection, it is about the whole hunk.
+    const auto only = side < 0 || start >= end ? std::nullopt : std::optional(side == 0 ? diff::Side::Old : diff::Side::New);
+    const auto result = diff::patchOf(m_rawDiff, linesOf(start, end, side), reverse, only);
     if (!result) {
         setError(_("These lines cannot be taken alone. Select changed lines, and all of them if the end of the file has no line break."));
     }
     return result;
 }
 
-void RepositoryController::toggleLines(int start, int end)
+void RepositoryController::toggleLines(int start, int end, int side)
 {
     if (!hasHunks()) {
         return;
     }
     const bool unstage = m_diffFile.staged;
-    if (const auto part = patch(start, end, unstage)) {
+    if (const auto part = patch(start, end, side, unstage)) {
         change([data = part->data, unstage](const Repository &repository) {
             return unstage ? repository.unstagePatch(data) : repository.stagePatch(data);
         });
@@ -340,12 +342,12 @@ void RepositoryController::requestDiscard(const QString &question, Change work)
     Q_EMIT discardRequested(question);
 }
 
-void RepositoryController::discardLines(int start, int end)
+void RepositoryController::discardLines(int start, int end, int side)
 {
     if (!canDiscardLines()) {
         return;
     }
-    const auto part = patch(start, end, true);
+    const auto part = patch(start, end, side, true);
     if (!part) {
         return;
     }

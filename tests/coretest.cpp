@@ -442,6 +442,36 @@ private Q_SLOTS:
         QCOMPARE(graph.add(commit(u"x"_s, {})).lane, 0);
     }
 
+    void sides()
+    {
+        const QString text = u"@@ -1,4 +1,4 @@ f\n a\n-b\n-c\n\\ No newline at end of file\n+B\n d\n+e\n"_s;
+        const auto left = diff::sideOf(text, diff::Side::Old);
+        const auto right = diff::sideOf(text, diff::Side::New);
+        QCOMPARE(left.text, u"@@ -1,4 +1,4 @@ f\na\nb\nc\n\\ No newline at end of file\nd\n"_s);
+        QCOMPARE(left.lines, QList<int>({0, 1, 2, 3, 4, 6, -1}));
+        QCOMPARE(right.text, u"@@ -1,4 +1,4 @@ f\na\nB\n\n\nd\ne"_s);
+        QCOMPARE(right.lines, QList<int>({0, 1, 5, -1, -1, 6, 7}));
+        QCOMPARE(diff::linesOfSide(text, diff::Side::New)[3].kind, diff::Line::Kind::Filler);
+        QCOMPARE(diff::linesOfSide(text, diff::Side::New)[5].newNumber, 3);
+    }
+
+    void stagingOneSide()
+    {
+        const TestRepository test;
+        test.write(u"a.txt"_s, "1\n2\n3\n");
+        test.commitAll(u"First"_s);
+        test.write(u"a.txt"_s, "1\nx\n3\ny\n");
+        const Repository repository = openAt(test.path());
+        const QByteArray diff = repository.diff({u"a.txt"_s, {}, Kind::Modified, false}).value();
+        const auto patch = diff::patchOf(diff, {0, 99}, false, diff::Side::New);
+        QVERIFY(patch && !patch->isWhole);
+        QVERIFY(repository.stagePatch(patch->data));
+        QCOMPARE(test.git({u"show"_s, u":a.txt"_s}), u"1\n2\nx\n3\ny\n"_s);
+        const auto removed = diff::patchOf(repository.diff({u"a.txt"_s, {}, Kind::Modified, false}).value(), {0, 99}, false, diff::Side::Old);
+        QVERIFY(removed && repository.stagePatch(removed->data));
+        QCOMPARE(test.git({u"show"_s, u":a.txt"_s}), u"1\nx\n3\ny\n"_s);
+    }
+
     void lineNumbers()
     {
         const auto lines = diff::lines(u"@@ -4,2 +7,2 @@ f()\n a\n-b\n+c\n\\ No newline"_s);

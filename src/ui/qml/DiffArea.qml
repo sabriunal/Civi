@@ -9,6 +9,8 @@ TextEdit {
 
     /// A DiffSource
     required property var source
+    /// 0 or 1 for the old or the new text alone, or -1 for the whole diff
+    property int side: -1
 
     readonly property bool hasSelection: selectionStart !== selectionEnd
     readonly property string codeTheme: syntaxTheme
@@ -22,14 +24,32 @@ TextEdit {
     onCodeThemeChanged: Qt.callLater(reloadRequested)
 
     function load(): void {
-        if (highlighter.prepare(source.diff, source.diffPath, codeTheme, dark)) {
+        if (highlighter.prepare(source.diff, source.diffPath, codeTheme, dark, side)) {
             clear();
         }
-        text = source.diff;
+        if (side < 0) {
+            text = source.diff;
+            return;
+        }
+        const sideText = source.sideText(side);
+        if (text !== sideText) {
+            clear();
+            highlighter.evenLines();
+            insert(0, sideText);
+            cursorPosition = 0;
+        }
+    }
+
+    function selectedCode(): string {
+        return side < 0 ? source.code(selectionStart, selectionEnd) : source.sideCode(side, selectionStart, selectionEnd);
     }
 
     function copyPart(withSigns: bool): void {
-        source.copy(selectionStart, selectionEnd, withSigns);
+        if (side < 0) {
+            source.copy(selectionStart, selectionEnd, withSigns);
+        } else {
+            source.copySide(side, selectionStart, selectionEnd, withSigns);
+        }
     }
 
     padding: Kirigami.Units.smallSpacing

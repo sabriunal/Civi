@@ -160,6 +160,10 @@ private Q_SLOTS:
         test->write(u"src/b.cpp"_s, "x\n");
         repository->refresh();
         QTRY_COMPARE(item(u"files"_s)->property("count").toInt(), 5);
+        // The field is only there while it is wanted.
+        QVERIFY(!item(u"fileSearch"_s));
+        QMetaObject::invokeMethod(item(u"searchButton"_s), "click");
+        QTRY_VERIFY(item(u"fileSearch"_s) && item(u"fileSearch"_s)->hasActiveFocus());
         item(u"fileSearch"_s)->setProperty("text", u"SRC/"_s);
         QCOMPARE(item(u"files"_s)->property("count").toInt(), 2);
         // A click selects the file that is shown at this place.
@@ -176,6 +180,13 @@ private Q_SLOTS:
         QTRY_VERIFY(item(u"unstageAll"_s));
         QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
         QTRY_COMPARE(repository->stagedCount(), 2);
+        // Without the field, nothing may be hidden.
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"fileSearch"_s)->hasActiveFocus());
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!item(u"fileSearch"_s));
+        QCOMPARE(files->property("count").toInt(), 5);
+        QVERIFY(files->hasActiveFocus());
     }
 
     void coloringCode()
@@ -221,6 +232,8 @@ private Q_SLOTS:
         });
         since.start();
         timer.start(0);
+        QMetaObject::invokeMethod(item(u"searchButton"_s), "click");
+        QTRY_VERIFY(item(u"fileSearch"_s));
         item(u"fileSearch"_s)->setProperty("text", u"long"_s);
         item(u"files"_s)->forceActiveFocus();
         QTest::keyClick(root, Qt::Key_Down);
@@ -493,7 +506,7 @@ private Q_SLOTS:
 
         // Search, by author too
         QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
-        QTRY_VERIFY(item(u"historySearch"_s)->hasActiveFocus());
+        QTRY_VERIFY(item(u"historySearch"_s) && item(u"historySearch"_s)->hasActiveFocus());
         for (const char letter : "body"_ba) {
             QTest::keyClick(root, letter);
         }
@@ -622,12 +635,82 @@ private Q_SLOTS:
         QCOMPARE(count(), 4500);
     }
 
+    void splitView()
+    {
+        RepositoryController *repository = backend->repository();
+        QByteArray before;
+        QByteArray after;
+        for (int i = 0; i < 60; ++i) {
+            const QByteArray number = QByteArray::number(i);
+            before += "int a" + number + ";\n";
+            after += i == 3 ? "int 漢字😀;\nint more;\n" : i == 50 ? "int far; // " + QByteArray(300, 'x') + '\n' : "int a" + number + ";\n";
+        }
+        test->write(u"s.cpp"_s, before);
+        test->commitAll(u"Code"_s);
+        test->write(u"s.cpp"_s, after);
+        repository->refresh();
+        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("+int more;"_L1));
+
+        QMetaObject::invokeMethod(item(u"split"_s), "click");
+        QTRY_VERIFY(backend->splitDiff() && !item(u"diff"_s));
+        QQuickItem *left = item(u"diffOld"_s);
+        QQuickItem *right = item(u"diffNew"_s);
+        const auto text = [](const QQuickItem *area) {
+            return area->property("text").toString();
+        };
+        QVERIFY(text(left).contains("\nint a2;\nint a3;\n\nint a4;\n"_L1));
+        QVERIFY(text(right).contains(u"\nint a2;\nint 漢字😀;\nint more;\nint a4;\n"_s));
+        QCOMPARE(text(left).count(u'\n'), text(right).count(u'\n'));
+        // The lines stay beside each other, whatever letters they have.
+        QCOMPARE(left->implicitHeight(), right->implicitHeight());
+        QTRY_VERIFY(item(u"splitScrollBar"_s));
+
+        // Keys for the hunks work here, too.
+        root->requestActivate();
+        QTRY_VERIFY(root->isActive());
+        QTest::keyClick(root, Qt::Key_Down, Qt::ControlModifier);
+        QTRY_COMPARE(right->property("cursorPosition").toInt(), text(right).lastIndexOf("@@ -"_L1));
+
+        // Copying leaves out what is only there to fill the place.
+        right->forceActiveFocus();
+        QMetaObject::invokeMethod(right, "selectAll");
+        QTest::keyClick(root, Qt::Key_C, Qt::ControlModifier);
+        QVERIFY(QGuiApplication::clipboard()->text().startsWith(u"int a0;\nint a1;\nint a2;\nint 漢字😀;\nint more;\nint a4;\n"_s));
+        // Only one side has a selection.
+        const int start = int(text(left).indexOf("int a3;"_L1));
+        QMetaObject::invokeMethod(left, "select", Q_ARG(int, start), Q_ARG(int, start + 12));
+        QTRY_VERIFY(right->property("selectedText").toString().isEmpty());
+        left->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), u"int a3;\nint"_s);
+
+        // Only the removed line is staged, but not the ones that replace it.
+        QMetaObject::invokeMethod(left, "select", Q_ARG(int, start), Q_ARG(int, start + 7));
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_VERIFY(test->git({u"diff"_s, u"--cached"_s}).contains("\n-int a3;\n"_L1));
+        QVERIFY(!test->git({u"diff"_s, u"--cached"_s}).contains("\n+int"_L1));
+
+        // The same in the history, and remembered
+        test->git({u"commit"_s, u"--quiet"_s, u"-am"_s, u"Changed"_s});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_COMPARE(backend->history()->files()->rowCount(), 1);
+        backend->history()->setAllExpanded(true);
+        QTRY_VERIFY(item(u"diffOld"_s) && text(item(u"diffNew"_s)).contains("int more;"_L1));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-split.png"_L1)));
+        }
+        QVERIFY(Backend().splitDiff());
+        QMetaObject::invokeMethod(item(u"unified"_s), "click");
+        QTRY_VERIFY(item(u"diff"_s) && !item(u"diffOld"_s));
+    }
+
     void sidebar()
     {
         QVERIFY(item(u"sidebarRepositories"_s) && !item(u"refs"_s));
-        QMetaObject::invokeMethod(item(u"showHistory"_s), "clicked");
+        QMetaObject::invokeMethod(item(u"showHistory"_s), "click");
         QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"sidebarRepositories"_s));
-        QMetaObject::invokeMethod(item(u"showChanges"_s), "clicked");
+        QMetaObject::invokeMethod(item(u"showChanges"_s), "click");
         QTRY_VERIFY(item(u"allFiles"_s));
 
         const std::pair<QString, QString> dialogs[] = {{u"aboutButton"_s, u"aboutPage"_s}, {u"settingsButton"_s, u"settingsPage"_s}};

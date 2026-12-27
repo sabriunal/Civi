@@ -24,6 +24,8 @@ class Backend : public QObject
     Q_PROPERTY(QString colorTheme READ colorTheme WRITE setColorTheme NOTIFY colorThemeChanged)
     /// Empty for the usual one, light or dark as the interface
     Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
+    /// Whether changes are shown with the old text beside the new one
+    Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
     Q_PROPERTY(KAboutData aboutData READ aboutData CONSTANT)
 
 public:
@@ -36,6 +38,8 @@ public:
     QString colorTheme() const { return m_theme; }
     void setColorTheme(const QString &id);
     QString syntaxTheme() const;
+    bool splitDiff() const { return m_splitDiff; }
+    void setSplitDiff(bool split);
     KAboutData aboutData() const { return KAboutData::applicationData(); }
 
     Q_INVOKABLE QString i18n(const QString &text) const;
@@ -44,12 +48,14 @@ public:
 Q_SIGNALS:
     void recentRepositoriesChanged();
     void colorThemeChanged();
+    void splitDiffChanged();
 
 private:
     void setRecentRepositories(const QStringList &folders);
 
     QSettings m_settings;
     QString m_theme;
+    bool m_splitDiff;
     RepositoryController m_repository;
     HistoryController m_history;
 };

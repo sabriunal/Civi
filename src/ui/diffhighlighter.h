@@ -21,9 +21,14 @@ public:
 
     /// Call before the document gets the diff. Coloring text that is already there takes
     /// very long, but none while the document changes. `theme` is one of
-    /// KSyntaxHighlighting, or empty for the usual one. Returns whether the colors differ
+    /// KSyntaxHighlighting, or empty for the usual one. `side`
+    /// is 0 or 1 if the document will get only the old or the new text. Returns whether the colors differ
     /// from before, so that the same text has to be set again.
-    Q_INVOKABLE bool prepare(const QString &diff, const QString &path, const QString &theme, bool dark);
+    Q_INVOKABLE bool prepare(const QString &diff, const QString &path, const QString &theme, bool dark, int side = -1);
+
+    /// Gives all lines that are added to the empty document the same height, whatever
+    /// letters they have.
+    Q_INVOKABLE void evenLines();
 
 Q_SIGNALS:
     void textDocumentChanged();
@@ -43,6 +48,7 @@ private:
     QString m_path;
     QString m_theme;
     bool m_dark = false;
+    int m_side = -1;
     QList<QList<Part>> m_lines;
 };
 

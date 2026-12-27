@@ -19,6 +19,8 @@ class DiffLines : public QQuickPaintedItem
     Q_OBJECT
     Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY changed)
     Q_PROPERTY(QString diff READ diff WRITE setDiff NOTIFY changed)
+    /// 0 or 1 if the document is the old or the new text alone; `diff` is still all of it
+    Q_PROPERTY(int side READ side WRITE setSide NOTIFY changed)
     /// Vertical position of the first line inside this item
     Q_PROPERTY(qreal offset MEMBER m_offset NOTIFY changed)
     Q_PROPERTY(bool numbers MEMBER m_numbers NOTIFY changed)
@@ -41,6 +43,8 @@ public:
     void setDocument(QQuickTextDocument *document);
     QString diff() const { return m_diff; }
     void setDiff(const QString &diff);
+    int side() const { return m_side; }
+    void setSide(int side);
     int digits() const { return m_digits; }
 
     void paint(QPainter *painter) override;
@@ -49,6 +53,7 @@ Q_SIGNALS:
     void changed();
 
 private:
+    void readLines();
     QRectF rect(const QTextBlock &block) const;
     QTextBlock firstVisible() const;
     diff::Range currentHunk() const;
@@ -56,6 +61,7 @@ private:
     QPointer<QQuickTextDocument> m_document;
     QString m_diff;
     QList<diff::Line> m_lines;
+    int m_side = -1;
     int m_digits = 1;
     int m_cursor = 0;
     QColor m_currentColor;

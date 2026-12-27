@@ -24,6 +24,7 @@ Column {
     property real viewHeight: 0
 
     signal insertRequested(text: string)
+    signal modeRequested(split: bool)
     /// Asks to scroll to a part of `item`.
     signal revealRequested(item: Item, place: rect)
 
@@ -93,6 +94,10 @@ Column {
                 textFormat: Text.PlainText
                 elide: Text.ElideMiddle
             }
+            DiffModeSwitch {
+                visible: file.expanded && file.source?.hasHunks === true
+                onChosen: split => file.modeRequested(split)
+            }
         }
     }
 
@@ -125,7 +130,7 @@ Column {
         width: parent.width
         active: file.expanded && file.source?.isLoaded === true
         visible: active
-        sourceComponent: file.source?.hasHunks ? change : note
+        sourceComponent: !file.source?.hasHunks ? note : splitDiff ? splitChange : change
     }
 
     Component {
@@ -203,47 +208,34 @@ Column {
                 }
             }
 
-            Kirigami.Action {
-                id: insertAction
-
-                text: i18n("Add Selection to Message")
-                icon.name: "insert-text"
-                shortcut: "Ctrl+Shift+M"
-                // Several changes may be unfolded; it is about the one with the focus.
-                enabled: area.visible && area.activeFocus && area.hasSelection
-                onTriggered: diffMenu.insert()
-            }
-            QQC2.Menu {
+            DiffMenu {
                 id: diffMenu
 
-                function insert(): void {
-                    file.insertRequested(file.source.code(area.selectionStart, area.selectionEnd));
-                }
+                area: area
+                onInsertRequested: text => file.insertRequested(text)
+            }
+        }
+    }
 
-                QQC2.MenuItem {
-                    text: i18n("Copy")
-                    icon.name: "edit-copy"
-                    enabled: area.hasSelection
-                    onTriggered: area.copyPart(false)
-                }
-                QQC2.MenuItem {
-                    text: i18n("Copy with + and − Signs")
-                    icon.name: "edit-copy"
-                    enabled: area.hasSelection
-                    onTriggered: area.copyPart(true)
-                }
-                QQC2.MenuItem {
-                    text: i18n("Select All")
-                    icon.name: "edit-select-all"
-                    onTriggered: area.selectAll()
-                }
-                QQC2.MenuSeparator {}
-                QQC2.MenuItem {
-                    text: insertAction.text
-                    icon.name: "insert-text"
-                    enabled: area.hasSelection
-                    onTriggered: diffMenu.insert()
-                }
+    Component {
+        id: splitChange
+
+        SplitDiff {
+            id: split
+
+            source: file.source
+            viewTop: file.viewTop - loader.y
+            viewHeight: file.viewHeight
+            Component.onCompleted: load()
+            onReloadRequested: load()
+            onRevealRequested: (item, place) => file.revealRequested(item, place)
+            onMenuRequested: splitMenu.popup()
+
+            DiffMenu {
+                id: splitMenu
+
+                area: split.area
+                onInsertRequested: text => file.insertRequested(text)
             }
         }
     }

@@ -229,6 +229,12 @@ Rectangle {
                             viewTop: flickable.contentY - column.y - list.y - y
                             viewHeight: flickable.height
                             onInsertRequested: text => view.insertRequested(text)
+                            onModeRequested: split => {
+                                // All changes get another height, but this one stays where it is.
+                                const before = file.mapToItem(flickable, 0, 0).y;
+                                splitDiff = split;
+                                Qt.callLater(() => flickable.scrollTo(flickable.contentY + file.mapToItem(flickable, 0, 0).y - before));
+                            }
                             onRevealRequested: (item, place) => flickable.reveal(item, place)
                         }
                     }

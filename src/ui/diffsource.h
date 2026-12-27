@@ -5,6 +5,8 @@
 
 #include <QObject>
 
+#include <array>
+
 namespace civi {
 
 /// The change of one file, as DiffView shows it
@@ -39,6 +41,16 @@ public:
     /// has no code, such as the function in the header of a hunk.
     Q_INVOKABLE QString code(int start, int end) const;
     Q_INVOKABLE void copy(int start, int end, bool withSigns) const;
+
+    // For a view with the old text (side 0) and the new one (side 1) beside each other
+    Q_INVOKABLE QString sideText(int side) const;
+    /// A position in the diff for one in the text of a side, and the other way around. Where
+    /// a side has no such line, it is the one before.
+    Q_INVOKABLE int fromSide(int side, int position) const;
+    Q_INVOKABLE int toSide(int side, int position) const;
+    Q_INVOKABLE QString sideCode(int side, int start, int end) const;
+    Q_INVOKABLE void copySide(int side, int start, int end, bool withSigns) const;
+
     Q_INVOKABLE void copyText(const QString &text) const;
 
 Q_SIGNALS:
@@ -47,11 +59,18 @@ Q_SIGNALS:
 protected:
     void setDiff(const FileChange &file, const QByteArray &diff, const QString &error, const QString &origin);
 
+    /// The lines of the diff that are meant by a selection. `side` is -1 for the diff itself.
+    diff::Range linesOf(int start, int end, int side) const;
+
     FileChange m_diffFile;
     QByteArray m_rawDiff; // with the header, as git wrote it
     QString m_diff;
 
 private:
+    const diff::SideText &side(int side) const;
+    QString partOfSide(int side, int start, int end, bool withSigns) const;
+
+    mutable std::array<std::optional<diff::SideText>, 2> m_sides; // made when they are wanted
     QString m_diffError;
     QString m_diffOrigin;
 };

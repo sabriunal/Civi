@@ -6,6 +6,8 @@
 #include <QTextDocument>
 #include <QTextLayout>
 
+using namespace Qt::StringLiterals;
+
 namespace civi {
 
 DiffLines::DiffLines(QQuickItem *parent)
@@ -39,7 +41,20 @@ void DiffLines::setDiff(const QString &diff)
         return;
     }
     m_diff = diff;
-    m_lines = diff::lines(diff);
+    readLines();
+}
+
+void DiffLines::setSide(int side)
+{
+    if (side != m_side) {
+        m_side = side;
+        readLines();
+    }
+}
+
+void DiffLines::readLines()
+{
+    m_lines = m_side < 0 ? diff::lines(m_diff) : diff::linesOfSide(m_diff, m_side == 0 ? diff::Side::Old : diff::Side::New);
     int highest = 0;
     for (const diff::Line &line : std::as_const(m_lines)) {
         highest = std::max({highest, line.oldNumber, line.newNumber});
@@ -109,7 +124,7 @@ void DiffLines::paint(QPainter *painter)
         const bool isCurrent = block.blockNumber() >= current.first && block.blockNumber() <= current.last;
         if (m_numbers) {
             // The empty line at the end of the text belongs to no hunk.
-            if (isCurrent && block.length() > 1) {
+            if (isCurrent && (m_side >= 0 || block.length() > 1)) {
                 painter->fillRect(QRectF(0, area.top(), 3, area.height()), m_currentColor);
             }
             const qreal half = width() / 2;
@@ -121,12 +136,26 @@ void DiffLines::paint(QPainter *painter)
                     painter->drawText(QRectF(left, area.top(), half - 6, lineHeight), Qt::AlignRight | Qt::AlignVCenter, QString::number(number));
                 }
             };
-            write(line.oldNumber, 0);
-            write(line.newNumber, half);
+            if (m_side < 0) {
+                write(line.oldNumber, 0);
+                write(line.newNumber, half);
+                continue;
+            }
+            // One column, and then the sign that the text does not have
+            const qreal signWidth = QFontMetricsF(m_font).horizontalAdvance(u'+');
+            const int number = m_side == 0 ? line.oldNumber : line.newNumber;
+            if (number > 0) {
+                painter->drawText(QRectF(0, area.top(), width() - signWidth - 10, area.height()), Qt::AlignRight | Qt::AlignVCenter, QString::number(number));
+            }
+            if (line.kind == diff::Line::Kind::Added || line.kind == diff::Line::Kind::Removed) {
+                painter->drawText(QRectF(0, area.top(), width() - 3, area.height()), Qt::AlignRight | Qt::AlignVCenter, line.kind == diff::Line::Kind::Added ? u"+"_s : u"-"_s);
+            }
         } else if (line.kind == diff::Line::Kind::Added) {
             painter->fillRect(area, m_addedColor);
         } else if (line.kind == diff::Line::Kind::Removed) {
             painter->fillRect(area, m_removedColor);
+        } else if (line.kind == diff::Line::Kind::Filler) {
+            painter->fillRect(area, m_headerColor);
         } else if (line.kind == diff::Line::Kind::Header) {
             QColor color = m_currentColor;
             color.setAlphaF(0.25F);

@@ -14,6 +14,7 @@ What changed for the people who use Civi, newest version first.
 - Lines at columns 50 and 72 of the message
 - Browse the history with the lines of its branches, search it by message, hash, author or
   file. The message and the change of each file unfold, and can be copied
+- Changes unified, or split with the old text beside the new one
 - Settings with the color themes of Caki, which also color the code
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository

@@ -12,6 +12,8 @@ Rectangle {
 
     signal insertRequested(text: string)
 
+    readonly property alias search: search
+
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
     color: Kirigami.Theme.backgroundColor
@@ -19,7 +21,7 @@ Rectangle {
     Connections {
         target: repository
         function onRepositoryChanged(): void {
-            search.clear();
+            search.close();
         }
     }
 
@@ -27,16 +29,12 @@ Rectangle {
         anchors.fill: parent
         spacing: 0
 
-        Kirigami.SearchField {
+        SearchBar {
             id: search
 
-            objectName: "fileSearch"
-            Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
-            visible: !view.stagedOnly
+            fieldName: "fileSearch"
+            list: list
             placeholderText: i18n("Filter files…")
-            focusSequences: visible ? [StandardKey.Find] : []
-            Keys.onDownPressed: list.forceActiveFocus()
         }
         QQC2.ScrollView {
             Layout.fillWidth: true

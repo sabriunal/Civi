@@ -49,6 +49,7 @@ if get_option('ui_tests')
     'filesStayUnfolded',
     'goingToTheLastFile',
     'longHistory',
+    'splitView',
     'sidebar',
     'recentRepositories',
     'screenshot',

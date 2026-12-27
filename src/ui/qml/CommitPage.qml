@@ -16,11 +16,63 @@ Kirigami.Page {
         : repository.name
     padding: 0
 
-    /// Chosen in the sidebar
     required property bool showsHistory
+    signal viewRequested(history: bool)
 
-    // A list with ids of others cannot also define actions.
-    actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, refreshAction, openAction, closeAction]
+    readonly property SearchBar search: showsHistory ? historyView.search : files.search
+
+    // All of the toolbar, because Kirigami has no place to the right of the menu. There are the
+    // search and the views, as in gitg.
+    titleDelegate: RowLayout {
+        // The empty toolbar of Kirigami beside this gets nothing.
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.preferredWidth: page.width
+        spacing: Kirigami.Units.smallSpacing
+
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 5
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            text: page.title
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            maximumLineCount: 1
+        }
+        Kirigami.ActionToolBar {
+            Layout.fillWidth: true
+            Layout.preferredWidth: maximumContentWidth
+            Layout.maximumWidth: maximumContentWidth
+            alignment: Qt.AlignRight
+            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, refreshAction, page.openAction, closeAction]
+        }
+        HeaderButton {
+            objectName: "searchButton"
+            text: page.showsHistory ? i18n("Search commits") : i18n("Filter files")
+            icon.name: "search"
+            active: page.search.open
+            onWanted: page.search.open ? page.search.close() : page.search.show()
+        }
+        HeaderButton {
+            objectName: "showChanges"
+            text: i18n("Changes")
+            icon.name: "vcs-diff"
+            active: !page.showsHistory
+            onWanted: page.viewRequested(false)
+        }
+        HeaderButton {
+            objectName: "showHistory"
+            text: i18n("History")
+            icon.name: "view-history"
+            active: page.showsHistory
+            onWanted: page.viewRequested(true)
+        }
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Find]
+        onActivated: page.search.show()
+    }
 
     Kirigami.Action {
         id: commitAction
@@ -112,6 +164,8 @@ Kirigami.Page {
             orientation: Qt.Horizontal
 
             FileList {
+                id: files
+
                 objectName: "allFiles"
                 QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
                 QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10

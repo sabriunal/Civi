@@ -10,6 +10,8 @@ QQC2.SplitView {
 
     signal insertRequested(text: string)
 
+    readonly property alias search: search
+
     // For the toolbar of the page
     property Kirigami.Action previousFile: Kirigami.Action {
         text: i18n("Previous File")
@@ -52,19 +54,21 @@ QQC2.SplitView {
             anchors.fill: parent
             spacing: 0
 
-            RowLayout {
-                Layout.margins: Kirigami.Units.smallSpacing
-                spacing: Kirigami.Units.smallSpacing
+            SearchBar {
+                id: search
 
-                Kirigami.SearchField {
-                    objectName: "historySearch"
-                    Layout.fillWidth: true
-                    placeholderText: i18n("Search commits…")
-                    focusSequences: view.visible ? [StandardKey.Find] : []
-                    text: history.searchText
-                    onTextChanged: history.searchText = text
-                    Keys.onDownPressed: commits.forceActiveFocus()
+                fieldName: "historySearch"
+                list: commits
+                placeholderText: i18n("Search commits…")
+                onTextChanged: history.searchText = text
+
+                Connections {
+                    target: repository
+                    function onRepositoryChanged(): void {
+                        search.close();
+                    }
                 }
+
                 QQC2.ComboBox {
                     objectName: "historySearchField"
                     // In the order of HistoryQuery::Field

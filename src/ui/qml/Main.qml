@@ -130,25 +130,6 @@ Kirigami.ApplicationWindow {
                 }
             }
 
-            Delegates.RoundedItemDelegate {
-                objectName: "showChanges"
-                Layout.fillWidth: true
-                visible: repository.isOpen
-                text: i18n("Changes")
-                icon.name: "vcs-diff"
-                highlighted: !root.showsHistory
-                onClicked: root.show(false)
-            }
-            Delegates.RoundedItemDelegate {
-                objectName: "showHistory"
-                Layout.fillWidth: true
-                visible: repository.isOpen
-                text: i18n("History")
-                icon.name: "view-history"
-                highlighted: root.showsHistory
-                onClicked: root.show(true)
-            }
-
             Kirigami.ListSectionHeader {
                 Layout.fillWidth: true
                 visible: repositories.visible
@@ -262,6 +243,7 @@ Kirigami.ApplicationWindow {
         CommitPage {
             openAction: root.openAction
             showsHistory: root.showsHistory
+            onViewRequested: history => root.show(history)
         }
     }
 }

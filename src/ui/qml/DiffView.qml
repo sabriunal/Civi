@@ -13,6 +13,14 @@ ColumnLayout {
     /// Whether parts can only be copied, but not staged or discarded
     property bool readOnly: false
 
+    readonly property bool split: splitDiff && repository.hasHunks
+    /// The text that is used, and its side; see DiffArea
+    readonly property DiffArea area: split ? sides.area : unified
+    readonly property int side: split ? sides.side : -1
+    /// The cursor, as a position in the whole diff
+    readonly property int position: split ? repository.fromSide(side, area.cursorPosition) : unified.cursorPosition
+    readonly property Flickable scroller: split ? splitFlickable : flickable
+
     readonly property bool hasSelection: area.hasSelection
 
     property string shownPath
@@ -24,17 +32,37 @@ ColumnLayout {
         // After staging a part, stay at the same place of the same file.
         const same = shownPath === repository.diffPath && shownOrigin === repository.diffOrigin;
         const position = same ? area.cursorPosition : 0;
-        const y = same ? flickable.contentY : 0;
+        const y = same ? scroller.contentY : 0;
         shownPath = repository.diffPath;
         shownOrigin = repository.diffOrigin;
-        area.load();
+        load();
         area.cursorPosition = Math.min(position, area.length);
         flickable.contentX = 0;
-        flickable.contentY = Math.max(0, Math.min(y, flickable.contentHeight - flickable.height));
+        scrollTo(y);
     }
 
-    function copy(withSigns: bool): void {
-        area.copyPart(withSigns);
+    function load(): void {
+        if (split) {
+            sides.load();
+        } else {
+            unified.load();
+        }
+    }
+
+    // The other view starts at the same hunk.
+    onSplitChanged: {
+        const position = split ? unified.cursorPosition : repository.fromSide(sides.side, sides.area.cursorPosition);
+        load();
+        goTo(Math.min(position, repository.diff.length));
+    }
+
+    function scrollTo(y: real): void {
+        scroller.contentY = Math.max(0, Math.min(y, scroller.contentHeight - scroller.height));
+    }
+
+    function goTo(position: int): void {
+        area.cursorPosition = split ? repository.toSide(side, position) : position;
+        scrollTo(area.positionToRectangle(area.cursorPosition).y - area.topPadding);
     }
 
     function hasHunk(position: int, step: int): bool {
@@ -42,10 +70,9 @@ ColumnLayout {
     }
 
     function goToHunk(step: int): void {
-        const position = repository.hunkFrom(area.cursorPosition, step);
+        const position = repository.hunkFrom(view.position, step);
         if (position >= 0) {
-            area.cursorPosition = position;
-            flickable.contentY = Math.max(0, Math.min(area.positionToRectangle(position).y - area.topPadding, flickable.contentHeight - flickable.height));
+            goTo(position);
         }
     }
 
@@ -64,7 +91,7 @@ ColumnLayout {
         icon.name: "go-up-skip"
         shortcut: "Ctrl+Up"
         displayHint: Kirigami.DisplayHint.IconOnly
-        enabled: view.visible && view.hasHunk(area.cursorPosition, -1)
+        enabled: view.visible && view.hasHunk(view.position, -1)
         onTriggered: view.goToHunk(-1)
     }
     Kirigami.Action {
@@ -74,7 +101,7 @@ ColumnLayout {
         icon.name: "go-down-skip"
         shortcut: "Ctrl+Down"
         displayHint: Kirigami.DisplayHint.IconOnly
-        enabled: view.visible && view.hasHunk(area.cursorPosition, 1)
+        enabled: view.visible && view.hasHunk(view.position, 1)
         onTriggered: view.goToHunk(1)
     }
     Kirigami.Action {
@@ -84,7 +111,7 @@ ColumnLayout {
         icon.name: "insert-text"
         shortcut: "Ctrl+Shift+M"
         enabled: view.visible && repository.diffPath !== ""
-        onTriggered: view.insertRequested(view.hasSelection ? repository.code(area.selectionStart, area.selectionEnd) : repository.diffPath)
+        onTriggered: view.insertRequested(view.hasSelection ? view.area.selectedCode() : repository.diffPath)
     }
     Kirigami.Action {
         id: toggleAction
@@ -99,7 +126,7 @@ ColumnLayout {
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
         enabled: view.visible && visible && repository.hasHunks
-        onTriggered: repository.toggleLines(area.selectionStart, area.selectionEnd)
+        onTriggered: repository.toggleLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
     Kirigami.Action {
         id: discardAction
@@ -107,7 +134,7 @@ ColumnLayout {
         text: view.hasSelection ? i18n("Discard Selection…") : i18n("Discard Hunk…")
         icon.name: "edit-undo"
         visible: !view.readOnly && repository.canDiscardLines
-        onTriggered: repository.discardLines(area.selectionStart, area.selectionEnd)
+        onTriggered: repository.discardLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
 
     RowLayout {
@@ -131,6 +158,10 @@ ColumnLayout {
             alignment: Qt.AlignRight
             actions: [previousHunk, nextHunk, insertAction, toggleAction, discardAction]
         }
+        DiffModeSwitch {
+            visible: repository.hasHunks
+            onChosen: split => splitDiff = split
+        }
     }
     Kirigami.Separator {
         Layout.fillWidth: true
@@ -147,13 +178,14 @@ ColumnLayout {
 
         DiffLines {
             anchors.fill: parent
-            document: area.textDocument
-            diff: area.text
+            visible: !view.split
+            document: unified.textDocument
+            diff: unified.text
             offset: gutter.offset
             addedColor: Kirigami.Theme.positiveBackgroundColor
             removedColor: Kirigami.Theme.negativeBackgroundColor
             headerColor: Kirigami.Theme.alternateBackgroundColor
-            cursor: area.cursorPosition
+            cursor: unified.cursorPosition
             currentColor: Kirigami.Theme.highlightColor
         }
         DiffLines {
@@ -164,23 +196,24 @@ ColumnLayout {
                 bottom: parent.bottom
                 left: parent.left
             }
-            visible: repository.hasHunks
+            visible: repository.hasHunks && !view.split
             width: visible ? 2 * (metrics.advanceWidth("9") * Math.max(2, digits) + 12) : 0
-            document: area.textDocument
-            diff: area.text
-            offset: area.topPadding - flickable.contentY
+            document: unified.textDocument
+            diff: unified.text
+            offset: unified.topPadding - flickable.contentY
             numbers: true
-            cursor: area.cursorPosition
+            cursor: unified.cursorPosition
             currentColor: Kirigami.Theme.highlightColor
-            font: area.font
+            font: unified.font
             color: Kirigami.Theme.disabledTextColor
         }
         FontMetrics {
             id: metrics
-            font: area.font
+            font: unified.font
         }
 
         QQC2.ScrollView {
+            visible: !view.split
             anchors {
                 fill: parent
                 leftMargin: gutter.width
@@ -189,8 +222,8 @@ ColumnLayout {
             Flickable {
                 id: flickable
 
-                contentWidth: Math.max(width, area.implicitWidth)
-                contentHeight: Math.max(height, area.implicitHeight)
+                contentWidth: Math.max(width, unified.implicitWidth)
+                contentHeight: Math.max(height, unified.implicitHeight)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
 
@@ -208,13 +241,17 @@ ColumnLayout {
                 }
 
                 DiffArea {
-                    id: area
+                    id: unified
 
                     objectName: "diff"
                     source: repository
                     width: flickable.contentWidth
                     height: flickable.contentHeight
-                    onReloadRequested: view.show()
+                    onReloadRequested: {
+                        if (!view.split) {
+                            view.show();
+                        }
+                    }
                     onMenuRequested: menu.popup()
 
                     onCursorRectangleChanged: {
@@ -226,10 +263,49 @@ ColumnLayout {
             }
         }
 
+        QQC2.ScrollView {
+            anchors.fill: parent
+            visible: view.split
+            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
+
+            Flickable {
+                id: splitFlickable
+
+                contentWidth: width
+                contentHeight: Math.max(height, sides.implicitHeight)
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+
+                SplitDiff {
+                    id: sides
+
+                    source: repository
+                    width: splitFlickable.contentWidth
+                    height: splitFlickable.contentHeight
+                    viewTop: splitFlickable.contentY
+                    viewHeight: splitFlickable.height
+                    marksHunk: true
+                    onReloadRequested: {
+                        if (view.split) {
+                            view.show();
+                        }
+                    }
+                    onMenuRequested: menu.popup()
+                    onRevealRequested: (item, place) => {
+                        if (place.y < splitFlickable.contentY) {
+                            view.scrollTo(place.y);
+                        } else if (place.y + place.height > splitFlickable.contentY + splitFlickable.height) {
+                            view.scrollTo(place.y + place.height - splitFlickable.height);
+                        }
+                    }
+                }
+            }
+        }
+
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: area.length === 0
+            visible: repository.diff === ""
             text: {
                 if (repository.diffError) {
                     return repository.diffError;
@@ -247,18 +323,18 @@ ColumnLayout {
             text: i18n("Copy")
             icon.name: "edit-copy"
             enabled: view.hasSelection
-            onTriggered: view.copy(false)
+            onTriggered: view.area.copyPart(false)
         }
         QQC2.MenuItem {
             text: i18n("Copy with + and − Signs")
             icon.name: "edit-copy"
             enabled: view.hasSelection
-            onTriggered: view.copy(true)
+            onTriggered: view.area.copyPart(true)
         }
         QQC2.MenuItem {
             text: i18n("Select All")
             icon.name: "edit-select-all"
-            onTriggered: area.selectAll()
+            onTriggered: view.area.selectAll()
         }
         QQC2.MenuSeparator {}
         QQC2.MenuItem {

@@ -11,6 +11,7 @@ namespace civi {
 
 Backend::Backend()
     : m_theme(m_settings.value("theme"_L1).toString())
+    , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
 {
     if (theme::exists(m_theme)) {
         theme::apply(qApp, m_theme);
@@ -95,6 +96,15 @@ void Backend::setColorTheme(const QString &id)
 QString Backend::syntaxTheme() const
 {
     return theme::syntaxTheme(m_theme);
+}
+
+void Backend::setSplitDiff(bool split)
+{
+    if (split != m_splitDiff) {
+        m_splitDiff = split;
+        m_settings.setValue("splitDiff"_L1, split);
+        Q_EMIT splitDiffChanged();
+    }
 }
 
 QString Backend::i18n(const QString &text) const
