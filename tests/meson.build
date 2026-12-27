@@ -55,6 +55,8 @@ if get_option('ui_tests')
     'branches',
     'mergeWithConflicts',
     'stash',
+    'remoteWithPassword',
+    'pullAndClone',
     'sidebar',
     'recentRepositories',
     'screenshot',

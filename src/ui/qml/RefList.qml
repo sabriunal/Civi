@@ -85,6 +85,14 @@ QQC2.ScrollView {
                 onTriggered: repository.merge(menu.ref.id)
             }
             RefItem {
+                objectName: "pushRef"
+                kinds: ["branch", "tag"]
+                text: i18n("Push…")
+                icon.name: "vcs-push"
+                enabled: repository.remotes.length > 0 && !remote.busy
+                onTriggered: remote.push(menu.ref.id)
+            }
+            RefItem {
                 objectName: "popStash"
                 kinds: ["stash"]
                 text: i18n("Bring Back")

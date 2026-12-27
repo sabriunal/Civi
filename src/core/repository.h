@@ -108,6 +108,28 @@ public:
     git::Expected<Outcome> applyStash(const QString &hash, bool drop) const;
     git::Expected<void> dropStash(const QString &hash) const;
 
+    struct Upstream {
+        QString remote;
+        QString id; // such as "refs/remotes/origin/main"
+    };
+    /// What the current branch follows
+    git::Expected<Upstream> upstream() const;
+    git::Expected<void> addRemote(const QString &name, const QString &url) const;
+    struct PushTarget {
+        QString remote;
+        QString ref; // there
+        bool isNew = false; // whether the branch follows nothing yet
+        int commits = 0; // that the remote does not have, as far as it was fetched
+    };
+    git::Expected<PushTarget> pushTarget(const QString &id) const;
+
+    // These need the network and take long. A remote branch is never overwritten.
+    /// Fetches from all remotes if none is given.
+    git::Expected<void> fetch(const QString &remote, git::Task &task) const;
+    git::Expected<void> push(const QString &id, const PushTarget &target, git::Task &task) const;
+    /// Makes a folder in `parent` with the name of the repository, and returns its path.
+    static git::Expected<QString> clone(const QString &url, const QString &parent, git::Task &task);
+
     /// How many commits could no longer be reached without this branch or tag
     git::Expected<int> commitsOnlyIn(const QString &id) const;
     /// Deletes a local branch or a tag, even if commits are lost.
@@ -126,6 +148,7 @@ private:
 
     git::Expected<void> apply(const QStringList &options, const QByteArray &patch) const;
 
+    QStringList remotes() const;
     git::Expected<QString> stashName(const QString &hash) const;
     bool isMerging() const;
     bool hasConflicts() const;

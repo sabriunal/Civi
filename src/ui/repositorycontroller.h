@@ -28,6 +28,11 @@ class RepositoryController : public DiffSource
     /// Whether a merge waits for its commit
     Q_PROPERTY(bool isMerging READ isMerging NOTIFY statusChanged)
     Q_PROPERTY(int conflictCount READ conflictCount NOTIFY statusChanged)
+    /// What the branch follows, such as "origin/main"; or empty
+    Q_PROPERTY(QString upstream READ upstream NOTIFY statusChanged)
+    Q_PROPERTY(int ahead READ ahead NOTIFY statusChanged)
+    Q_PROPERTY(int behind READ behind NOTIFY statusChanged)
+    Q_PROPERTY(QStringList remotes READ remotes NOTIFY statusChanged)
     Q_PROPERTY(int fileCount READ fileCount NOTIFY statusChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
     /// The row whose diff is shown; -1 if there is none
@@ -57,6 +62,10 @@ public:
     int stagedCount() const;
     bool isMerging() const { return m_status.isMerging; }
     int conflictCount() const;
+    QString upstream() const { return m_status.upstream; }
+    int ahead() const { return m_status.ahead; }
+    int behind() const { return m_status.behind; }
+    QStringList remotes() const { return m_status.remotes; }
     int fileCount() const { return int(m_status.files.size()); }
     QAbstractItemModel *files() { return &m_files; }
     int currentIndex() const { return m_index; }
@@ -113,7 +122,8 @@ public:
     Q_INVOKABLE void merge(const QString &id);
     Q_INVOKABLE void abortMerge();
     Q_INVOKABLE void dropStash(const QString &hash, const QString &name);
-    /// Answers with named().
+    // These answer with named().
+    Q_INVOKABLE void addRemote(const QString &name, const QString &url);
     Q_INVOKABLE void stash(const QString &message, bool withUntracked);
     Q_INVOKABLE void applyStash(const QString &hash, bool drop);
     /// Asks with discardRequested(), and says how many commits would be lost.
@@ -126,6 +136,13 @@ public:
     /// user's other commits
     Q_INVOKABLE void loadPastMessages();
     Q_INVOKABLE void clearError() { setError({}); }
+
+    // For RemoteController
+    /// Merges without a question, or says that there is nothing to merge.
+    void mergeNow(const QString &id);
+    /// Asks with discardRequested(); `work` is done by confirmDiscard().
+    void ask(const QString &title, const QString &question, const QString &action, const QString &icon, std::function<void()> work);
+    void setError(const QString &error);
 
 Q_SIGNALS:
     void opened(const QString &folder);
@@ -158,7 +175,7 @@ private:
     using Change = std::function<git::Expected<void>(const Repository &)>;
     void change(Change work);
     void requestDiscard(const QString &title, const QString &question, const QString &action, Change work);
-    void ask(const QString &title, const QString &question, const QString &action, const QString &icon, std::function<void()> work);
+    void merge(const QString &id, bool asks);
     /// Shows what came of a merge or a stash.
     void finish(const git::Expected<Repository::Outcome> &result, const QString &conflictNotice);
     /// Uses the message that git suggests for a merge.
@@ -173,7 +190,6 @@ private:
     QString settingsKey(QLatin1StringView group) const;
     void setRepository(const Repository &repository);
     void setStatus(const Status &status);
-    void setError(const QString &error);
     void loadDiff();
 
     QThreadPool m_pool;

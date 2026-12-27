@@ -44,7 +44,7 @@ Kirigami.Page {
             Layout.preferredWidth: maximumContentWidth
             Layout.maximumWidth: maximumContentWidth
             alignment: Qt.AlignRight
-            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, refreshAction, page.openAction, stashAction, closeAction]
+            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, pullAction, pushAction, refreshAction, fetchAction, page.openAction, stashAction, remoteAction, closeAction]
         }
         HeaderButton {
             objectName: "searchButton"
@@ -122,6 +122,44 @@ Kirigami.Page {
         displayHint: Kirigami.DisplayHint.AlwaysHide
         enabled: repository.fileCount > 0 && repository.hasCommits && repository.conflictCount === 0 && !repository.isMerging
         onTriggered: stashDialog.ask("stash", "")
+    }
+    Kirigami.Action {
+        id: pullAction
+
+        text: repository.behind > 0 ? i18n("Pull ({count})").replace("{count}", repository.behind) : i18n("Pull")
+        tooltip: i18n("Gets the commits of {name} and merges them").replace("{name}", () => repository.upstream)
+        icon.name: "vcs-pull"
+        visible: repository.upstream !== ""
+        enabled: visible && !remote.busy && !repository.isMerging && repository.conflictCount === 0
+        onTriggered: remote.pull()
+    }
+    Kirigami.Action {
+        id: pushAction
+
+        text: repository.ahead > 0 ? i18n("Push ({count})…").replace("{count}", repository.ahead) : i18n("Push…")
+        icon.name: "vcs-push"
+        visible: repository.remotes.length > 0
+        enabled: visible && !remote.busy && repository.branch !== "" && repository.hasCommits
+        onTriggered: remote.pushCurrent()
+    }
+    Kirigami.Action {
+        id: fetchAction
+
+        text: i18n("Fetch")
+        tooltip: i18n("Gets what is new in all remotes, but changes no branch of yours")
+        icon.name: "download"
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        visible: repository.remotes.length > 0
+        enabled: visible && !remote.busy
+        onTriggered: remote.fetch()
+    }
+    Kirigami.Action {
+        id: remoteAction
+
+        text: i18n("Add Remote Repository…")
+        icon.name: "network-connect"
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        onTriggered: stashDialog.ask("remote", "")
     }
     RefDialog {
         id: stashDialog

@@ -219,7 +219,38 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    header: ErrorMessage {}
+    header: Item {
+        id: messages
+
+        implicitHeight: messageColumn.implicitHeight
+
+        ColumnLayout {
+            id: messageColumn
+
+            // Kirigami moves the header to the left by the width of the sidebar.
+            x: -messages.x
+            width: root.width
+            spacing: 0
+
+            ErrorMessage {
+                Layout.fillWidth: true
+            }
+            RemoteMessage {
+                Layout.fillWidth: true
+            }
+        }
+    }
+
+    QuestionDialog {}
+    CloneDialog {
+        id: cloneDialog
+    }
+    property Kirigami.Action cloneAction: Kirigami.Action {
+        text: i18n("Clone Repository…")
+        icon.name: "download"
+        enabled: !remote.busy
+        onTriggered: cloneDialog.open()
+    }
 
     readonly property bool showsRepository: repository.isOpen
     onShowsRepositoryChanged: showPage()
@@ -238,6 +269,7 @@ Kirigami.ApplicationWindow {
 
         WelcomePage {
             openAction: root.openAction
+            cloneAction: root.cloneAction
         }
     }
     Component {

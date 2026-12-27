@@ -1,4 +1,5 @@
 #include "ui/application.h"
+#include "ui/askpass.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -8,6 +9,9 @@
 
 int main(int argc, char **argv)
 {
+    if (const auto code = civi::Askpass::runAsClient(argc, argv)) {
+        return *code;
+    }
     civi::setupStyle();
     // The org.kde.desktop style draws with QStyle, so QGuiApplication is not enough.
     QApplication app(argc, argv);

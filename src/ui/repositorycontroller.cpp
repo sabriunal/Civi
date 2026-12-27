@@ -521,11 +521,21 @@ void RepositoryController::suggestMergeMessage(bool replace)
 
 void RepositoryController::merge(const QString &id)
 {
+    merge(id, true);
+}
+
+void RepositoryController::mergeNow(const QString &id)
+{
+    merge(id, false);
+}
+
+void RepositoryController::merge(const QString &id, bool asks)
+{
     run(
         [id](const Repository &repository) {
             return repository.incomingCommits(id);
         },
-        [this, id](const git::Expected<int> &count) {
+        [this, id, asks](const git::Expected<int> &count) {
             const QString name = id.section(u'/', 2);
             if (!count) {
                 setError(count.error());
@@ -538,9 +548,7 @@ void RepositoryController::merge(const QString &id)
                 Q_EMIT noticed(text(_("“{branch}” already has everything of “{name}”")));
                 return;
             }
-            const QString question = text(_("Do you want to merge “{name}” into “{branch}”?")) + "\n\n"_L1
-                + QString(_("Commits that come with it: {count}")).replace("{count}"_L1, QString::number(*count));
-            ask(_("Merge"), question, _("Merge"), u"vcs-merge"_s, [this, id, text] {
+            const auto work = [this, id, text] {
                 run(
                     [id](const Repository &repository) {
                         return repository.merge(id);
@@ -553,7 +561,14 @@ void RepositoryController::merge(const QString &id)
                             Q_EMIT noticed(text(_("“{name}” was merged into “{branch}”")));
                         }
                     });
-            });
+            };
+            if (!asks) {
+                work();
+                return;
+            }
+            const QString question = text(_("Do you want to merge “{name}” into “{branch}”?")) + "\n\n"_L1
+                + QString(_("Commits that come with it: {count}")).replace("{count}"_L1, QString::number(*count));
+            ask(_("Merge"), question, _("Merge"), u"vcs-merge"_s, work);
         });
 }
 
@@ -561,6 +576,13 @@ void RepositoryController::abortMerge()
 {
     requestDiscard(_("Abort Merge"), _("Do you want to abort the merge? What you have resolved so far is lost."), _("Abort Merge"), [](const Repository &repository) {
         return repository.abortMerge();
+    });
+}
+
+void RepositoryController::addRemote(const QString &name, const QString &url)
+{
+    this->name([=](const Repository &repository) {
+        return repository.addRemote(name, url);
     });
 }
 

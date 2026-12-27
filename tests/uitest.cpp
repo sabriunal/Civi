@@ -3,6 +3,7 @@
 #include "testrepository.h"
 
 #include "ui/application.h"
+#include "ui/askpass.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -976,6 +977,143 @@ private Q_SLOTS:
         QTRY_VERIFY(!item(u"refs-stash"_s));
     }
 
+    void remoteWithPassword()
+    {
+        // Instead of ssh: asks as ssh does, and then runs the command here.
+        const QString ssh = settings->filePath(u"ssh"_s);
+        QFile script(ssh);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write(R"sh(#!/bin/sh
+[ "$1" = -G ] && exit 1
+"$SSH_ASKPASS" "Are you sure you want to continue connecting (yes/no/[fingerprint])? " | grep -qx yes || { echo Unknown host >&2; exit 1; }
+[ "$("$SSH_ASKPASS" "me@host's password: ")" = "s3 crët" ] || { echo Permission denied >&2; exit 1; }
+for last; do :; done
+eval "$last"
+)sh");
+        script.close();
+        script.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        const QString shared = settings->filePath(u"shared.git"_s);
+        test->git({u"init"_s, u"--quiet"_s, u"--bare"_s, u"--initial-branch=main"_s, shared});
+        test->git({u"config"_s, u"core.sshCommand"_s, ssh});
+
+        RepositoryController *repository = backend->repository();
+        RemoteController *remote = backend->remote();
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"stashDialog"_s), "ask", Q_ARG(QString, u"remote"_s), Q_ARG(QString, QString()));
+        QTRY_VERIFY(item(u"refName"_s) && item(u"remoteAddress"_s));
+        QCOMPARE(item(u"refName"_s)->property("text").toString(), u"origin"_s);
+        item(u"remoteAddress"_s)->setProperty("text", "ssh://me@host"_L1 + shared);
+        item(u"remoteAddress"_s)->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(repository->remotes(), QStringList{u"origin"_s});
+        QTRY_VERIFY(!item(u"refName"_s));
+
+        // Pushing asks first, then ssh does.
+        auto *confirmation = root->findChild<QObject *>(u"discardDialog"_s);
+        const auto push = [&] {
+            remote->pushCurrent();
+            QTRY_VERIFY(confirmation->property("opened").toBool());
+            QVERIFY(!remote->busy());
+            repository->confirmDiscard();
+            QMetaObject::invokeMethod(confirmation, "close");
+            QVERIFY(remote->busy());
+        };
+        push();
+        QTRY_VERIFY(item(u"question"_s));
+        QCOMPARE(remote->questionKind(), 2);
+        QVERIFY(!item(u"answer"_s) && item(u"remoteMessage"_s));
+        const QQuickItem *bar = item(u"remoteMessage"_s);
+        QTRY_COMPARE(bar->width(), root->width());
+        QCOMPARE(bar->mapToScene({}).x(), 0.0);
+        const QQuickItem *cancel = item(u"cancelRemote"_s);
+        QTRY_VERIFY(cancel->mapToScene(QPointF(cancel->width(), 0)).x() > root->width() - 20);
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"questionDialog"_s), "submit");
+        QTRY_VERIFY(item(u"answer"_s) && item(u"answer"_s)->hasActiveFocus());
+        QCOMPARE(item(u"question"_s)->property("text").toString(), u"Password for me@host"_s);
+        QCOMPARE(item(u"answer"_s)->property("echoMode").toInt(), 2); // TextInput.Password
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-password.png"_L1)));
+        }
+        // It keeps the focus once the dialog has come up.
+        auto *dialog = root->findChild<QObject *>(u"questionDialog"_s);
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        QTest::qWait(100);
+        QVERIFY(item(u"answer"_s)->hasActiveFocus());
+        item(u"answer"_s)->setProperty("text", u"wrong"_s);
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_VERIFY(!remote->busy());
+        QVERIFY2(repository->error().contains("Permission denied"_L1), qPrintable(repository->error()));
+        QTRY_VERIFY(!item(u"question"_s));
+
+        push();
+        QTRY_COMPARE(remote->questionKind(), 2);
+        QTRY_VERIFY(item(u"question"_s));
+        remote->answer(u"yes"_s);
+        QTRY_COMPARE(remote->questionKind(), 1);
+        remote->answer(u"s3 crët"_s);
+        QTRY_VERIFY(!remote->busy());
+        QCOMPARE(repository->error(), QString());
+        QTRY_COMPARE(repository->upstream(), u"origin/main"_s);
+
+        // Without an answer, it ends.
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        remote->fetch();
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        QMetaObject::invokeMethod(dialog, "close");
+        QTRY_VERIFY(!remote->busy());
+        QVERIFY(!repository->error().isEmpty());
+        remote->fetch();
+        QTRY_VERIFY(item(u"question"_s) && !remote->question().isEmpty());
+        remote->cancel();
+        QTRY_VERIFY(!remote->busy());
+        QCOMPARE(repository->error(), QString());
+        QTRY_VERIFY(!item(u"question"_s));
+    }
+
+    void pullAndClone()
+    {
+        RepositoryController *repository = backend->repository();
+        RemoteController *remote = backend->remote();
+        const QString shared = settings->filePath(u"shared.git"_s);
+        test->git({u"init"_s, u"--quiet"_s, u"--bare"_s, u"--initial-branch=main"_s, shared});
+        test->git({u"remote"_s, u"add"_s, u"origin"_s, shared});
+        test->git({u"push"_s, u"--quiet"_s, u"--set-upstream"_s, u"origin"_s, u"main"_s});
+        const TestRepository other;
+        other.git({u"pull"_s, u"--quiet"_s, shared, u"main"_s});
+        other.write(u"theirs.txt"_s, "theirs\n");
+        other.commitAll(u"Theirs"_s);
+        other.git({u"push"_s, u"--quiet"_s, shared, u"HEAD:main"_s});
+        repository->refresh();
+        QTRY_COMPARE(repository->upstream(), u"origin/main"_s);
+        const int files = repository->fileCount();
+        remote->fetch();
+        QTRY_COMPARE(repository->behind(), 1);
+        QTRY_VERIFY(!remote->busy());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-pull.png"_L1)));
+        }
+        remote->pull();
+        QTRY_VERIFY(QFile::exists(test->path() + "/theirs.txt"_L1));
+        QTRY_COMPARE(repository->behind(), 0);
+        QCOMPARE(repository->fileCount(), files); // Changes stay.
+        QCOMPARE(repository->error(), QString());
+
+        repository->close();
+        QTRY_VERIFY(item(u"welcomePage"_s));
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"cloneDialog"_s), "open");
+        QTRY_VERIFY(item(u"cloneAddress"_s) && item(u"cloneAddress"_s)->hasActiveFocus());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-clone.png"_L1)));
+        }
+        root->findChild<QObject *>(u"cloneDialog"_s)->setProperty("parentFolder", QUrl::fromLocalFile(settings->path()));
+        item(u"cloneAddress"_s)->setProperty("text", shared);
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(repository->name(), u"shared"_s);
+        QTRY_COMPARE(repository->branch(), u"main"_s);
+    }
+
     void sidebar()
     {
         QVERIFY(item(u"sidebarRepositories"_s) && !item(u"refs"_s));
@@ -1071,6 +1209,10 @@ private Q_SLOTS:
 
 int main(int argc, char **argv)
 {
+    // git and ssh start this program to ask for a password, as they start Civi.
+    if (const auto code = Askpass::runAsClient(argc, argv)) {
+        return *code;
+    }
     setupStyle();
     QApplication app(argc, argv);
     setupApplication();

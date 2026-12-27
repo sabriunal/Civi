@@ -26,6 +26,7 @@ core_dep = declare_dependency(link_with: core, include_directories: source_dir, 
 ui = static_library(
   'civi-ui',
   'ui/application.cpp',
+  'ui/askpass.cpp',
   'ui/backend.cpp',
   'ui/commitfilemodel.cpp',
   'ui/commitgraph.cpp',
@@ -37,10 +38,12 @@ ui = static_library(
   'ui/filefilter.cpp',
   'ui/filemodel.cpp',
   'ui/historycontroller.cpp',
+  'ui/remotecontroller.cpp',
   'ui/repositorycontroller.cpp',
   'ui/theme.cpp',
   qt.compile_moc(
     headers: [
+      'ui/askpass.h',
       'ui/backend.h',
       'ui/commitfilemodel.h',
       'ui/commitgraph.h',
@@ -52,6 +55,7 @@ ui = static_library(
       'ui/filefilter.h',
       'ui/filemodel.h',
       'ui/historycontroller.h',
+      'ui/remotecontroller.h',
       'ui/repositorycontroller.h',
     ],
     dependencies: qt_ui,

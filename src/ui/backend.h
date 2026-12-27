@@ -1,6 +1,7 @@
 #pragma once
 
 #include "historycontroller.h"
+#include "remotecontroller.h"
 #include "repositorycontroller.h"
 
 #include <KAboutData>
@@ -15,6 +16,7 @@ class Backend : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(civi::RepositoryController *repository READ repository CONSTANT)
+    Q_PROPERTY(civi::RemoteController *remote READ remote CONSTANT)
     Q_PROPERTY(civi::HistoryController *history READ history CONSTANT)
     /// Folders, the one opened last first
     Q_PROPERTY(QStringList recentRepositories READ recentRepositories NOTIFY recentRepositoriesChanged)
@@ -32,6 +34,7 @@ public:
     Backend();
 
     RepositoryController *repository() { return &m_repository; }
+    RemoteController *remote() { return &m_remote; }
     HistoryController *history() { return &m_history; }
     QStringList recentRepositories() const;
     QVariantList colorThemes() const;
@@ -57,6 +60,7 @@ private:
     QString m_theme;
     bool m_splitDiff;
     RepositoryController m_repository;
+    RemoteController m_remote{m_repository};
     HistoryController m_history;
 };
 

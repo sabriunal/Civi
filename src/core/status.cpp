@@ -48,6 +48,13 @@ civi::Status civi::parseStatus(const QByteArray &output)
         } else if (record.startsWith("# branch.head ")) {
             const QString name = pathAfter(record, 2);
             status.branch = name == "(detached)"_L1 ? QString() : name;
+        } else if (record.startsWith("# branch.upstream ")) {
+            status.upstream = pathAfter(record, 2);
+        } else if (record.startsWith("# branch.ab ")) {
+            // "+1 -2"; missing if the upstream is gone
+            const QList<QByteArray> fields = record.split(' ');
+            status.ahead = fields.value(2).toInt();
+            status.behind = -fields.value(3).toInt();
         } else if (record.startsWith("? ")) {
             unstaged.append({pathAfter(record, 1), {}, Kind::Untracked, false});
         } else if (record.startsWith("u ")) {

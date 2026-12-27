@@ -2,6 +2,7 @@
 <RCC version="1.0">
   <qresource prefix="/qml">
     <file alias="CommitPage.qml">ui/qml/CommitPage.qml</file>
+    <file alias="CloneDialog.qml">ui/qml/CloneDialog.qml</file>
     <file alias="CommitFile.qml">ui/qml/CommitFile.qml</file>
     <file alias="CommitView.qml">ui/qml/CommitView.qml</file>
     <file alias="CommitWindow.qml">ui/qml/CommitWindow.qml</file>
@@ -19,8 +20,10 @@
     <file alias="HistoryView.qml">ui/qml/HistoryView.qml</file>
     <file alias="MessageHistory.qml">ui/qml/MessageHistory.qml</file>
     <file alias="PeriodFilter.qml">ui/qml/PeriodFilter.qml</file>
+    <file alias="QuestionDialog.qml">ui/qml/QuestionDialog.qml</file>
     <file alias="RefDialog.qml">ui/qml/RefDialog.qml</file>
     <file alias="RefList.qml">ui/qml/RefList.qml</file>
+    <file alias="RemoteMessage.qml">ui/qml/RemoteMessage.qml</file>
     <file alias="SearchBar.qml">ui/qml/SearchBar.qml</file>
     <file alias="SettingsPage.qml">ui/qml/SettingsPage.qml</file>
     <file alias="SplitDiff.qml">ui/qml/SplitDiff.qml</file>

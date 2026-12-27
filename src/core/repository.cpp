@@ -99,6 +99,7 @@ git::Expected<Status> Repository::status() const
     return git::run(m_root, {u"status"_s, u"--porcelain=v2"_s, u"-z"_s, u"--branch"_s, u"--untracked-files=all"_s}).transform([this](const QByteArray &output) {
         Status status = parseStatus(output);
         status.isMerging = isMerging();
+        status.remotes = remotes();
         return status;
     });
 }
@@ -504,6 +505,134 @@ git::Expected<void> Repository::dropStash(const QString &hash) const
 {
     const auto name = stashName(hash);
     return name ? withoutOutput(git::run(m_root, stashCommand({u"drop"_s, u"--quiet"_s, *name}))) : std::unexpected(name.error());
+}
+
+QStringList Repository::remotes() const
+{
+    const auto names = git::run(m_root, {u"remote"_s});
+    return names ? QString::fromUtf8(*names).split(u'\n', Qt::SkipEmptyParts) : QStringList();
+}
+
+git::Expected<Repository::Upstream> Repository::upstream() const
+{
+    const auto head = git::run(m_root, {u"symbolic-ref"_s, u"--quiet"_s, u"HEAD"_s}, {}, 1);
+    if (!head) {
+        return std::unexpected(head.error());
+    }
+    if (!head->isEmpty()) {
+        const auto names = git::run(m_root, {u"for-each-ref"_s, u"--format=%(upstream:remotename)%00%(upstream)"_s, QString::fromUtf8(head->trimmed())});
+        const QList<QByteArray> fields = names ? names->trimmed().split('\0') : QList<QByteArray>();
+        if (fields.size() == 2 && !fields[0].isEmpty() && !fields[1].isEmpty()) {
+            return Upstream{QString::fromUtf8(fields[0]), QString::fromUtf8(fields[1])};
+        }
+    }
+    return std::unexpected(_("This branch does not follow a remote branch"));
+}
+
+git::Expected<void> Repository::addRemote(const QString &name, const QString &url) const
+{
+    if (const auto good = checkName("refs/remotes/"_L1 + name); !good) {
+        return good;
+    }
+    if (url.trimmed().isEmpty()) {
+        return std::unexpected(_("The address is missing"));
+    }
+    return withoutOutput(git::run(m_root, {u"remote"_s, u"add"_s, u"--"_s, name, url.trimmed()}));
+}
+
+git::Expected<Repository::PushTarget> Repository::pushTarget(const QString &id) const
+{
+    PushTarget target{.ref = id, .isNew = true};
+    QString known; // what was fetched of the target
+    if (id.startsWith("refs/heads/"_L1)) {
+        const auto names = git::run(m_root, {u"for-each-ref"_s, u"--format=%(upstream:remotename)%00%(upstream:remoteref)%00%(upstream)"_s, id});
+        if (!names) {
+            return std::unexpected(names.error());
+        }
+        const QList<QByteArray> fields = names->trimmed().split('\0');
+        // A branch can also follow a local one; the remote is a dot then.
+        if (fields.size() == 3 && !fields[0].isEmpty() && fields[0] != "." && !fields[1].isEmpty()) {
+            target.remote = QString::fromUtf8(fields[0]);
+            target.ref = QString::fromUtf8(fields[1]);
+            known = QString::fromUtf8(fields[2]);
+            target.isNew = false;
+        }
+    }
+    if (target.remote.isEmpty()) {
+        const QStringList names = remotes();
+        if (names.isEmpty()) {
+            return std::unexpected(_("There is no remote repository yet. Add one first."));
+        }
+        const auto wanted = git::run(m_root, {u"config"_s, u"--get"_s, u"remote.pushDefault"_s}, {}, 1);
+        const QString byDefault = wanted ? QString::fromUtf8(wanted->trimmed()) : QString();
+        target.remote = names.contains(byDefault) ? byDefault : names.contains("origin"_L1) ? u"origin"_s : names.first();
+    }
+    const auto count = git::run(m_root, {u"rev-list"_s, u"--count"_s, id, u"--not"_s, "--remotes="_L1 + target.remote});
+    if (!count) {
+        return std::unexpected(count.error());
+    }
+    target.commits = count->trimmed().toInt();
+    if (!target.isNew) {
+        // Another branch there may have the commits already.
+        const auto missing = git::run(m_root, {u"rev-list"_s, u"--count"_s, id, u"--not"_s, known, u"--"_s});
+        if (missing) {
+            target.commits = missing->trimmed().toInt();
+        } else {
+            target.isNew = true; // It was deleted there.
+        }
+    }
+    return target;
+}
+
+git::Expected<void> Repository::fetch(const QString &remote, git::Task &task) const
+{
+    return withoutOutput(git::run(m_root, {u"fetch"_s, u"--progress"_s, remote.isEmpty() ? u"--all"_s : remote}, task));
+}
+
+git::Expected<void> Repository::push(const QString &id, const PushTarget &target, git::Task &task) const
+{
+    QStringList command{u"push"_s, u"--progress"_s, u"--porcelain"_s};
+    if (target.isNew && id.startsWith("refs/heads/"_L1)) {
+        command += u"--set-upstream"_s;
+    }
+    const auto output = git::run(m_root, command + QStringList{target.remote, id + u':' + target.ref}, task, 1);
+    if (!output) {
+        return std::unexpected(output.error());
+    }
+    // "!\tfrom:to\t[rejected] (fetch first)"
+    for (const QByteArray &line : output->split('\n')) {
+        if (line.startsWith("!\t")) {
+            if (line.endsWith("(fetch first)") || line.endsWith("(non-fast-forward)")) {
+                return std::unexpected(_("The remote branch has commits that you do not have. Pull first, then push again."));
+            }
+            return std::unexpected(task.messages.isEmpty() ? QString::fromUtf8(line.sliced(2)) : task.messages);
+        }
+    }
+    // Without a line for the branch, it did not come that far.
+    if (!output->contains("\nDone") && !output->startsWith("Done")) {
+        return std::unexpected(task.messages.isEmpty() ? _("Git failed without a message") : task.messages);
+    }
+    return {};
+}
+
+git::Expected<QString> Repository::clone(const QString &url, const QString &parent, git::Task &task)
+{
+    // As git names it: "https://host/some/name.git/" and "host:name"
+    QString name = url.trimmed();
+    while (name.endsWith(u'/')) {
+        name.chop(1);
+    }
+    if (name.endsWith(".git"_L1)) {
+        name.chop(4);
+    }
+    name = name.sliced(std::max(name.lastIndexOf(u'/'), name.lastIndexOf(u':')) + 1);
+    if (name.isEmpty() || name.startsWith(u'.')) {
+        return std::unexpected(_("The address has no name of a repository at its end"));
+    }
+    const QString folder = QDir(parent).filePath(name);
+    return git::run(parent, {u"clone"_s, u"--progress"_s, u"--"_s, url.trimmed(), folder}, task).transform([&](const QByteArray &) {
+        return folder;
+    });
 }
 
 git::Expected<int> Repository::commitsOnlyIn(const QString &id) const

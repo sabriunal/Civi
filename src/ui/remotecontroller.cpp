@@ -1,0 +1,189 @@
+#include "remotecontroller.h"
+
+#include "core/i18n.h"
+#include "repositorycontroller.h"
+
+#include <QtConcurrentRun>
+
+using namespace Qt::StringLiterals;
+
+namespace civi {
+
+RemoteController::RemoteController(RepositoryController &repository)
+    : m_repository(repository)
+{
+    m_pool.setMaxThreadCount(1);
+    connect(&m_askpass, &Askpass::asked, this, &RemoteController::setQuestion);
+    connect(&m_askpass, &Askpass::ended, this, [this] {
+        setQuestion({}, Askpass::Kind::Text);
+    });
+    // It belongs to the repository that is not there any more.
+    connect(&repository, &RepositoryController::repositoryChanged, this, &RemoteController::cancel);
+}
+
+RemoteController::~RemoteController()
+{
+    disconnect(&m_askpass, nullptr, this, nullptr);
+    cancel();
+    m_pool.waitForDone();
+}
+
+template<typename Work, typename Done>
+void RemoteController::run(const QString &text, Work work, Done done)
+{
+    if (busy()) {
+        return;
+    }
+    const auto task = std::make_shared<git::Task>();
+    task->environment = m_askpass.start();
+    task->progress = [this, weak = std::weak_ptr(task)](int percent) {
+        QMetaObject::invokeMethod(this, [this, weak, percent] {
+            if (m_task && weak.lock() == m_task && percent != m_percent) {
+                m_percent = percent;
+                Q_EMIT percentChanged();
+            }
+        }, Qt::QueuedConnection);
+    };
+    m_task = task;
+    m_text = text;
+    m_percent = -1;
+    m_repository.clearError();
+    Q_EMIT busyChanged();
+    Q_EMIT percentChanged();
+    QtConcurrent::run(&m_pool, [work, task, repository = m_repository.repository()] {
+        return work(repository, *task);
+    }).then(this, [this, done, task, folder = m_repository.folder()](const std::invoke_result_t<Work, const Repository &, git::Task &> &result) {
+        m_askpass.stop();
+        m_task = nullptr;
+        Q_EMIT busyChanged();
+        if (folder != m_repository.folder()) {
+            return;
+        }
+        if (result) {
+            done(*result);
+        } else if (!task->isCancelled) {
+            m_repository.setError(result.error());
+        }
+        m_repository.refresh();
+    });
+}
+
+void RemoteController::fetch()
+{
+    run(
+        _("Fetching from all remotes…"),
+        [](const Repository &repository, git::Task &task) {
+            return repository.fetch({}, task).transform([] {
+                return true;
+            });
+        },
+        [this](bool) {
+            Q_EMIT m_repository.noticed(_("Everything new was fetched"));
+        });
+}
+
+void RemoteController::pull()
+{
+    run(
+        QString(_("Pulling from “{name}”…")).replace("{name}"_L1, m_repository.upstream()),
+        [](const Repository &repository, git::Task &task) -> git::Expected<QString> {
+            const auto upstream = repository.upstream();
+            if (!upstream) {
+                return std::unexpected(upstream.error());
+            }
+            if (const auto done = repository.fetch(upstream->remote, task); !done) {
+                return std::unexpected(done.error());
+            }
+            return upstream->id;
+        },
+        [this](const QString &id) {
+            m_repository.mergeNow(id);
+        });
+}
+
+void RemoteController::pushCurrent()
+{
+    if (!m_repository.branch().isEmpty()) {
+        push("refs/heads/"_L1 + m_repository.branch());
+    }
+}
+
+void RemoteController::push(const QString &id)
+{
+    if (busy()) {
+        return;
+    }
+    const auto target = m_repository.repository().pushTarget(id); // only reads, and at once
+    if (!target) {
+        m_repository.setError(target.error());
+        return;
+    }
+    const QString name = id.section(u'/', 2);
+    const bool isTag = id.startsWith("refs/tags/"_L1);
+    const QString place = isTag ? target->remote : target->remote + u'/' + target->ref.section(u'/', 2);
+    const auto text = [name, place](const QString &text) {
+        return QString(text).replace("{name}"_L1, name).replace("{place}"_L1, place);
+    };
+    if (!isTag && !target->isNew && target->commits == 0) {
+        Q_EMIT m_repository.noticed(text(_("“{place}” already has everything of “{name}”")));
+        return;
+    }
+    QString question = text(isTag ? _("Do you want to push the tag “{name}” to “{place}”?") : _("Do you want to push “{name}” to “{place}”?"));
+    if (!isTag) {
+        question += "\n\n"_L1 + QString(_("Commits to push: {count}")).replace("{count}"_L1, QString::number(target->commits));
+        if (target->isNew) {
+            question += u'\n' + QString(_("The branch does not exist there yet."));
+        }
+    }
+    m_repository.ask(_("Push"), question, _("Push"), u"vcs-push"_s, [this, id, target = *target, text] {
+        run(
+            text(_("Pushing “{name}” to “{place}”…")),
+            [id, target](const Repository &repository, git::Task &task) {
+                return repository.push(id, target, task).transform([] {
+                    return true;
+                });
+            },
+            [this, text](bool) {
+                Q_EMIT m_repository.noticed(text(_("“{name}” was pushed to “{place}”")));
+            });
+    });
+}
+
+void RemoteController::clone(const QString &url, const QUrl &parent)
+{
+    run(
+        QString(_("Cloning “{url}”…")).replace("{url}"_L1, QUrl(url).toDisplayString().isEmpty() ? url : QUrl(url).toDisplayString()),
+        [url, folder = parent.toLocalFile()](const Repository &, git::Task &task) {
+            return Repository::clone(url, folder, task);
+        },
+        [this](const QString &folder) {
+            m_repository.openPath(folder);
+        });
+}
+
+void RemoteController::cancel()
+{
+    if (m_task) {
+        m_task->isCancelled = true;
+        m_askpass.stop();
+    }
+}
+
+void RemoteController::answer(const QString &text)
+{
+    m_askpass.answer(text);
+}
+
+void RemoteController::refuse()
+{
+    m_askpass.refuse();
+}
+
+void RemoteController::setQuestion(const QString &question, Askpass::Kind kind)
+{
+    m_question = question;
+    m_questionKind = kind;
+    Q_EMIT questionChanged();
+}
+
+} // namespace civi

@@ -10,6 +10,8 @@ finish-args:
   - --device=dri
   # Repositories can be anywhere, and git reads ~/.gitconfig.
   - --filesystem=host
+  # Fetching from remote repositories and pushing to them, with the SSH keys below
+  - --share=network
   # Signing commits with SSH or GPG
   - --socket=ssh-auth
   - --socket=gpg-agent

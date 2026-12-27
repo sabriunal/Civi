@@ -37,6 +37,13 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - A file that still has the marks of a conflict is not staged without a question.
 - A stash is found by its hash, because its number changes, and is kept if it has conflicts.
 - `git stash` needs `--no-literal-pathspecs`; otherwise new files are stashed and stay, too.
+- Pushing asks first and never forces. If the remote branch has more commits, it says to pull.
+  Pulling is fetching and then the same merge as from the menu; `pull.rebase` is not followed.
+- What needs the network runs in a thread of `RemoteController`, can be cancelled, and stops when
+  the repository is closed. Tests must not use the network: a folder can be a remote, and
+  `core.sshCommand` a script that asks for a password.
+- git and ssh ask for passwords by starting Civi again, see `askpass.h`. Answers are never kept,
+  logged or put into an error. Someone who wants them kept can set `credential.helper`.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the
@@ -69,6 +76,8 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |
 | `src/ui/theme.cpp` | Color themes, the same as in Caki; change both |
 | `src/ui/committreemodel.cpp` | All files of a commit as a tree; folders are read when they unfold |
+| `src/ui/remotecontroller.cpp` | Fetch, pull, push and clone |
+| `src/ui/askpass.cpp` | Questions of git and ssh, such as for a password |
 | `src/ui/filemodel.cpp` | The list of changed files; `filefilter.cpp` is what one list shows of it |
 | `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |

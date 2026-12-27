@@ -7,10 +7,11 @@ Kirigami.ScrollablePage {
     id: page
 
     required property Kirigami.Action openAction
+    required property Kirigami.Action cloneAction
 
     objectName: "welcomePage"
     title: i18n("Repositories")
-    actions: [openAction]
+    actions: [openAction, cloneAction]
 
     ListView {
         id: list

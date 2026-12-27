@@ -5,8 +5,12 @@
 #include "core/diff.h"
 #include "core/repository.h"
 
+#include <QElapsedTimer>
+#include <QThread>
 #include <QProcess>
 #include <QTest>
+
+#include <thread>
 
 using namespace civi;
 using namespace Qt::StringLiterals;
@@ -602,6 +606,95 @@ private Q_SLOTS:
         QVERIFY(!stashes().contains(first));
         QCOMPARE(stashes().size(), 1);
         QVERIFY(!repository.dropStash(first));
+    }
+
+    void remotes()
+    {
+        QTemporaryDir folder;
+        const QString shared = folder.filePath(u"shared.git"_s);
+        QVERIFY(git::run(folder.path(), {u"init"_s, u"--quiet"_s, u"--bare"_s, u"--initial-branch=main"_s, shared}));
+        const TestRepository test;
+        test.write(u"a.txt"_s, "one\n");
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        const QString main = u"refs/heads/main"_s;
+        QVERIFY(!repository.pushTarget(main)); // There is no remote yet.
+        QVERIFY(!repository.upstream());
+        QVERIFY(!repository.addRemote(u"-x"_s, shared));
+        QVERIFY(!repository.addRemote(u"origin"_s, u" "_s));
+        QVERIFY(repository.addRemote(u"origin"_s, shared));
+        QCOMPARE(repository.status()->remotes, QStringList{u"origin"_s});
+
+        git::Task task;
+        auto target = repository.pushTarget(main).value();
+        QCOMPARE(target.remote, u"origin"_s);
+        QVERIFY(target.isNew && target.commits == 1);
+        QVERIFY(repository.push(main, target, task));
+        QCOMPARE(repository.status()->upstream, u"origin/main"_s);
+        QCOMPARE(repository.upstream()->id, u"refs/remotes/origin/main"_s);
+        QCOMPARE(repository.pushTarget(main)->commits, 0);
+
+        // Somebody else pushes.
+        const auto path = Repository::clone(shared, folder.path(), task);
+        QCOMPARE(path.value(), folder.filePath(u"shared"_s));
+        QVERIFY(!Repository::clone(shared, folder.path(), task)); // The folder exists.
+        QVERIFY(QFile::exists(folder.filePath(u"shared/a.txt"_s)));
+        QVERIFY(!Repository::clone(u"https://"_s, folder.path(), task));
+        const Repository other = openAt(*path);
+        QVERIFY(git::run(*path, {u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"Theirs"_s}));
+        QVERIFY(other.push(main, other.pushTarget(main).value(), task));
+
+        // Their commit is never overwritten.
+        test.write(u"b.txt"_s, "b\n");
+        test.commitAll(u"Ours"_s);
+        target = repository.pushTarget(main).value();
+        QVERIFY(!target.isNew && target.commits == 1);
+        const auto rejected = repository.push(main, target, task);
+        QVERIFY(!rejected);
+        QVERIFY2(rejected.error().contains("Pull first"_L1), qPrintable(rejected.error()));
+        QVERIFY(repository.fetch({}, task));
+        QCOMPARE(repository.status()->ahead, 1);
+        QCOMPARE(repository.status()->behind, 1);
+        QCOMPARE(repository.merge(repository.upstream()->id).value(), Repository::Outcome::Done);
+        QVERIFY(repository.push(main, repository.pushTarget(main).value(), task));
+        QCOMPARE(repository.status()->ahead, 0);
+
+        // A branch that starts at another one is pushed under its own name, and a tag too.
+        QVERIFY(repository.createBranch(u"feature/x"_s, u"origin/main"_s, false));
+        target = repository.pushTarget(u"refs/heads/feature/x"_s).value();
+        QCOMPARE(target.ref, u"refs/heads/feature/x"_s);
+        QVERIFY(target.isNew && target.commits == 0);
+        QVERIFY(repository.push(u"refs/heads/feature/x"_s, target, task));
+        QVERIFY(repository.createTag(u"v1"_s, u"HEAD"_s, {}));
+        QVERIFY(repository.push(u"refs/tags/v1"_s, repository.pushTarget(u"refs/tags/v1"_s).value(), task));
+        const QString there = QString::fromUtf8(git::run(shared, {u"for-each-ref"_s, u"--format=%(refname)"_s}).value());
+        QCOMPARE(there, u"refs/heads/feature/x\nrefs/heads/main\nrefs/tags/v1\n"_s);
+
+        // An error of git is shown without the progress.
+        test.git({u"remote"_s, u"set-url"_s, u"origin"_s, folder.filePath(u"gone"_s)});
+        const auto failed = repository.fetch(u"origin"_s, task);
+        QVERIFY(!failed && failed.error().contains("gone"_L1));
+        const auto notPushed = repository.push(main, {u"origin"_s, main}, task);
+        QVERIFY(!notPushed && notPushed.error().contains("gone"_L1));
+    }
+
+    void cancelling()
+    {
+        const TestRepository test;
+        test.git({u"remote"_s, u"add"_s, u"origin"_s, u"ssh://nowhere/x"_s});
+        test.git({u"config"_s, u"core.sshCommand"_s, u"sleep 30 #"_s});
+        const Repository repository = openAt(test.path());
+        git::Task task;
+        QElapsedTimer timer;
+        timer.start();
+        std::thread stop([&] {
+            QThread::msleep(300);
+            task.isCancelled = true;
+        });
+        const auto result = repository.fetch(u"origin"_s, task);
+        stop.join();
+        QVERIFY(!result);
+        QVERIFY2(timer.elapsed() < 5000, qPrintable(QString::number(timer.elapsed())));
     }
 
     void switchingToARemoteBranch()

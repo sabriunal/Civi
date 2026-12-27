@@ -5,10 +5,12 @@ src/core/git.cpp
 src/core/repository.cpp
 src/main.cpp
 src/ui/application.cpp
+src/ui/askpass.cpp
 src/ui/backend.cpp
 src/ui/commitfilemodel.cpp
 src/ui/filemodel.cpp
 src/ui/historycontroller.cpp
+src/ui/qml/CloneDialog.qml
 src/ui/qml/CommitFile.qml
 src/ui/qml/CommitPage.qml
 src/ui/qml/CommitView.qml
@@ -26,9 +28,12 @@ src/ui/qml/Main.qml
 src/ui/qml/MessageEditor.qml
 src/ui/qml/MessageHistory.qml
 src/ui/qml/PeriodFilter.qml
+src/ui/qml/QuestionDialog.qml
 src/ui/qml/RefDialog.qml
 src/ui/qml/RefList.qml
+src/ui/qml/RemoteMessage.qml
 src/ui/qml/SettingsPage.qml
 src/ui/qml/TreeFile.qml
 src/ui/qml/WelcomePage.qml
+src/ui/remotecontroller.cpp
 src/ui/repositorycontroller.cpp
