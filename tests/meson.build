@@ -53,6 +53,8 @@ if get_option('ui_tests')
     'longHistory',
     'splitView',
     'branches',
+    'mergeWithConflicts',
+    'stash',
     'sidebar',
     'recentRepositories',
     'screenshot',

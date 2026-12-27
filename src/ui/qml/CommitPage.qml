@@ -44,7 +44,7 @@ Kirigami.Page {
             Layout.preferredWidth: maximumContentWidth
             Layout.maximumWidth: maximumContentWidth
             alignment: Qt.AlignRight
-            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, refreshAction, page.openAction, closeAction]
+            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, refreshAction, page.openAction, stashAction, closeAction]
         }
         HeaderButton {
             objectName: "searchButton"
@@ -81,7 +81,7 @@ Kirigami.Page {
         icon.name: "vcs-commit"
         shortcut: "Ctrl+Return"
         // Without staged files, the previous commit can still be amended.
-        enabled: repository.stagedCount > 0 || repository.hasCommits
+        enabled: (repository.stagedCount > 0 || repository.hasCommits) && repository.conflictCount === 0
         onTriggered: commitWindow.open()
     }
     Kirigami.Action {
@@ -115,6 +115,20 @@ Kirigami.Page {
         onTriggered: repository.refresh()
     }
     Kirigami.Action {
+        id: stashAction
+
+        text: i18n("Stash Changes…")
+        icon.name: "vcs-stash"
+        displayHint: Kirigami.DisplayHint.AlwaysHide
+        enabled: repository.fileCount > 0 && repository.hasCommits && repository.conflictCount === 0 && !repository.isMerging
+        onTriggered: stashDialog.ask("stash", "")
+    }
+    RefDialog {
+        id: stashDialog
+
+        objectName: "stashDialog"
+    }
+    Kirigami.Action {
         id: closeAction
 
         text: i18n("Close Repository")
@@ -125,11 +139,15 @@ Kirigami.Page {
 
     Connections {
         target: repository
-        function onDiscardRequested(title: string, question: string, action: string): void {
+        function onDiscardRequested(title: string, question: string, action: string, icon: string): void {
+            discardDialog.actionIcon = icon;
             discardDialog.title = title;
             discardDialog.action = action;
             discardDialog.subtitle = question;
             discardDialog.open();
+        }
+        function onConflicted(): void {
+            page.viewRequested(false);
         }
     }
     Kirigami.PromptDialog {
@@ -137,11 +155,12 @@ Kirigami.Page {
 
         objectName: "discardDialog"
         property string action
+        property string actionIcon
 
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: Kirigami.Action {
             text: discardDialog.action
-            icon.name: "edit-delete"
+            icon.name: discardDialog.actionIcon
             onTriggered: {
                 repository.confirmDiscard();
                 discardDialog.close();
@@ -159,31 +178,41 @@ Kirigami.Page {
         commitWindow.insert(text);
     }
 
-    StackLayout {
+    ColumnLayout {
         anchors.fill: parent
-        currentIndex: page.showsHistory ? 1 : 0
+        spacing: 0
 
-        QQC2.SplitView {
-            orientation: Qt.Horizontal
-
-            FileList {
-                id: files
-
-                objectName: "allFiles"
-                QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
-                QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
-                onInsertRequested: text => page.addToMessage(text)
-            }
-            DiffView {
-                QQC2.SplitView.fillWidth: true
-                QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
-                onInsertRequested: text => page.addToMessage(text)
-            }
+        ConflictMessage {
+            Layout.fillWidth: true
+            onCommitRequested: commitWindow.open()
         }
-        HistoryView {
-            id: historyView
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: page.showsHistory ? 1 : 0
 
-            onInsertRequested: text => page.addToMessage(text)
+            QQC2.SplitView {
+                orientation: Qt.Horizontal
+
+                FileList {
+                    id: files
+
+                    objectName: "allFiles"
+                    QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
+                    QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
+                    onInsertRequested: text => page.addToMessage(text)
+                }
+                DiffView {
+                    QQC2.SplitView.fillWidth: true
+                    QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
+                    onInsertRequested: text => page.addToMessage(text)
+                }
+            }
+            HistoryView {
+                id: historyView
+
+                onInsertRequested: text => page.addToMessage(text)
+            }
         }
     }
 }

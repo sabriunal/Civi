@@ -13,6 +13,7 @@ src/ui/qml/CommitFile.qml
 src/ui/qml/CommitPage.qml
 src/ui/qml/CommitView.qml
 src/ui/qml/CommitWindow.qml
+src/ui/qml/ConflictMessage.qml
 src/ui/qml/DiffArea.qml
 src/ui/qml/DiffMenu.qml
 src/ui/qml/DiffModeSwitch.qml

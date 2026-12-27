@@ -23,6 +23,7 @@ struct FileChange {
 struct Status {
     QString branch; // empty if HEAD is detached
     bool hasCommits = false;
+    bool isMerging = false; // whether a merge waits for its commit; parseStatus() cannot know
     QList<FileChange> files; // the staged ones first
 
     bool operator==(const Status &) const = default;

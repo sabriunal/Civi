@@ -78,6 +78,33 @@ QQC2.ScrollView {
                 onTriggered: repository.switchTo(menu.ref.id)
             }
             RefItem {
+                objectName: "mergeRef"
+                text: i18n("Merge into “{branch}”…").replace("{branch}", () => repository.branch)
+                icon.name: "vcs-merge"
+                enabled: !menu.ref.isCurrent && repository.branch !== "" && !repository.isMerging && repository.conflictCount === 0
+                onTriggered: repository.merge(menu.ref.id)
+            }
+            RefItem {
+                objectName: "popStash"
+                kinds: ["stash"]
+                text: i18n("Bring Back")
+                icon.name: "vcs-stash-pop"
+                onTriggered: repository.applyStash(menu.ref.hash, true)
+            }
+            RefItem {
+                kinds: ["stash"]
+                text: i18n("Bring Back and Keep in Stash")
+                icon.name: "vcs-stash"
+                onTriggered: repository.applyStash(menu.ref.hash, false)
+            }
+            RefItem {
+                objectName: "dropStash"
+                kinds: ["stash"]
+                text: i18n("Delete…")
+                icon.name: "edit-delete"
+                onTriggered: repository.dropStash(menu.ref.hash, menu.ref.name)
+            }
+            RefItem {
                 text: i18n("New Branch Here…")
                 icon.name: "vcs-branch"
                 onTriggered: dialog.ask("branch", menu.ref.hash)
@@ -142,7 +169,7 @@ QQC2.ScrollView {
 
             TapHandler {
                 acceptedButtons: Qt.RightButton
-                enabled: ["branch", "remote", "tag"].includes(entry.modelData.kind) && !entry.modelData.isHeader
+                enabled: entry.modelData.kind !== "" && !entry.modelData.isHeader
                 onTapped: {
                     menu.ref = entry.modelData;
                     menu.popup();

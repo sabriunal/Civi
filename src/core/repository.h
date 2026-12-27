@@ -69,6 +69,12 @@ public:
     git::Expected<void> stagePatch(const QByteArray &patch) const;
     git::Expected<void> unstagePatch(const QByteArray &patch) const;
 
+    /// Whether a file still has the marks that git puts around a conflict
+    bool hasConflictMarks(const FileChange &file) const;
+    /// Ends a conflict with the file of the current branch or the other one, even if it is
+    /// deleted there.
+    git::Expected<void> resolve(const FileChange &file, bool withOurs) const;
+
     static bool canDiscard(const FileChange &file);
     /// Brings a file back to what is in the index. New files go to the trash.
     git::Expected<void> discard(const FileChange &file) const;
@@ -88,6 +94,20 @@ public:
     /// Takes the id of a branch. For a remote one, this is a local branch that follows it,
     /// which is made if there is none. Changes that are not committed are kept, or git refuses.
     git::Expected<void> switchTo(const QString &id) const;
+    enum class Outcome { Done, Conflicts };
+    /// How many commits a merge would bring to the current branch
+    git::Expected<int> incomingCommits(const QString &id) const;
+    git::Expected<Outcome> merge(const QString &id) const;
+    git::Expected<void> abortMerge() const;
+    /// What git suggests as the message of the merge that is not finished
+    QString mergeMessage() const;
+
+    /// Puts all changes away, the staged ones too.
+    git::Expected<void> stash(const QString &message, bool withUntracked) const;
+    /// Brings them back, given the hash of the stash. It is only dropped if there are no conflicts.
+    git::Expected<Outcome> applyStash(const QString &hash, bool drop) const;
+    git::Expected<void> dropStash(const QString &hash) const;
+
     /// How many commits could no longer be reached without this branch or tag
     git::Expected<int> commitsOnlyIn(const QString &id) const;
     /// Deletes a local branch or a tag, even if commits are lost.
@@ -106,9 +126,13 @@ private:
 
     git::Expected<void> apply(const QStringList &options, const QByteArray &patch) const;
 
+    git::Expected<QString> stashName(const QString &hash) const;
+    bool isMerging() const;
+    bool hasConflicts() const;
     git::Expected<void> checkName(const QString &id) const;
 
     QString m_root;
+    QString m_gitFolder; // that of this working tree
 };
 
 } // namespace civi

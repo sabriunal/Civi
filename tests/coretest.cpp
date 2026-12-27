@@ -493,6 +493,117 @@ private Q_SLOTS:
         QCOMPARE(test.git({u"tag"_s}), QString());
     }
 
+    void merging()
+    {
+        using Outcome = Repository::Outcome;
+        const TestRepository test;
+        test.write(u"a.txt"_s, "one\n");
+        test.write(u"gone.txt"_s, "one\n");
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        test.git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"feature/x"_s});
+        test.write(u"a.txt"_s, "theirs\n");
+        test.remove(u"gone.txt"_s);
+        test.write(u"new.txt"_s, "new\n");
+        test.commitAll(u"Theirs"_s);
+        test.git({u"branch"_s, u"clean"_s, u"main"_s});
+        test.git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test.write(u"a.txt"_s, "ours\n");
+        test.write(u"gone.txt"_s, "changed\n");
+        test.commitAll(u"Ours"_s);
+
+        const QString id = u"refs/heads/feature/x"_s;
+        QCOMPARE(repository.incomingCommits(id).value(), 1);
+        QCOMPARE(repository.incomingCommits(u"refs/heads/clean"_s).value(), 0);
+        QCOMPARE(repository.merge(id).value(), Outcome::Conflicts);
+        QVERIFY(repository.status()->isMerging);
+        QCOMPARE(repository.mergeMessage(), u"Merge branch 'feature/x'"_s);
+        QVERIFY(!repository.merge(id)); // one at a time
+
+        QVERIFY(repository.abortMerge());
+        QVERIFY(!repository.status()->isMerging);
+        QCOMPARE(test.read(u"a.txt"_s), "ours\n");
+
+        QCOMPARE(repository.merge(id).value(), Outcome::Conflicts);
+        const FileChange a{u"a.txt"_s, {}, Kind::Conflicted, false};
+        const FileChange gone{u"gone.txt"_s, {}, Kind::Conflicted, false};
+        QVERIFY(repository.hasConflictMarks(a));
+        QVERIFY(!repository.hasConflictMarks(gone));
+        QVERIFY(repository.resolve(a, true));
+        QCOMPARE(test.read(u"a.txt"_s), "ours\n");
+        QVERIFY(!repository.resolve(a, false)); // It is resolved.
+        QVERIFY(repository.resolve(gone, false)); // They have deleted it.
+        QVERIFY(!QFile::exists(test.path() + "/gone.txt"_L1));
+        QVERIFY(repository.commit(repository.mergeMessage(), {}));
+        QVERIFY(!repository.status()->isMerging);
+        QCOMPARE(test.git({u"log"_s, u"-1"_s, u"--format=%P"_s}).split(u' ').size(), 2);
+
+        // Changes that would be overwritten stop it before it starts.
+        test.git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"other"_s});
+        test.write(u"a.txt"_s, "other\n");
+        test.commitAll(u"Other"_s);
+        test.git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test.write(u"a.txt"_s, "mine\n");
+        QVERIFY(!repository.merge(u"refs/heads/other"_s));
+        QVERIFY(!repository.status()->isMerging);
+        QCOMPARE(test.read(u"a.txt"_s), "mine\n");
+        test.git({u"checkout"_s, u"--quiet"_s, u"a.txt"_s});
+        QCOMPARE(repository.merge(u"refs/heads/other"_s).value(), Outcome::Done);
+        QCOMPARE(test.read(u"a.txt"_s), "other\n");
+    }
+
+    void stashing()
+    {
+        using Outcome = Repository::Outcome;
+        const TestRepository test;
+        test.write(u"a.txt"_s, "one\n");
+        test.write(u"b.txt"_s, "one\n");
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        const auto stashes = [&] {
+            QStringList hashes;
+            for (const Ref &ref : repository.refs()->list) {
+                if (ref.kind == Ref::Kind::Stash) {
+                    hashes.append(ref.hash);
+                }
+            }
+            return hashes;
+        };
+        test.write(u"a.txt"_s, "two\n");
+        test.git({u"add"_s, u"a.txt"_s});
+        test.write(u"b.txt"_s, "two\n");
+        test.write(u"new.txt"_s, "new\n");
+        const auto before = repository.status()->files;
+        QVERIFY(repository.stash(u"-my work"_s, false));
+        QVERIFY(QFile::exists(test.path() + "/new.txt"_L1));
+        QCOMPARE(repository.applyStash(stashes().first(), true).value(), Outcome::Done);
+        QCOMPARE(repository.status()->files, before); // The staged file is staged again.
+        QVERIFY(stashes().isEmpty());
+
+        QVERIFY(repository.stash({}, true));
+        QVERIFY(repository.status()->files.isEmpty());
+        const QString first = stashes().first();
+        test.write(u"b.txt"_s, "other\n");
+        QVERIFY(repository.stash({}, true));
+        QCOMPARE(stashes().size(), 2);
+
+        // Changes in the way are not touched.
+        test.write(u"b.txt"_s, "mine\n");
+        QVERIFY(!repository.applyStash(first, true));
+        QCOMPARE(test.read(u"b.txt"_s), "mine\n");
+        QCOMPARE(stashes().size(), 2);
+        // With conflicts, the stash stays.
+        test.commitAll(u"Mine"_s);
+        QCOMPARE(repository.applyStash(first, true).value(), Outcome::Conflicts);
+        QCOMPARE(stashes().size(), 2);
+        QVERIFY(!repository.status()->isMerging);
+        // The older one is meant, whatever its number is.
+        QVERIFY(repository.dropStash(first));
+        QVERIFY(!stashes().contains(first));
+        QCOMPARE(stashes().size(), 1);
+        QVERIFY(!repository.dropStash(first));
+    }
+
     void switchingToARemoteBranch()
     {
         const TestRepository origin;

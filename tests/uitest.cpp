@@ -81,6 +81,22 @@ class UiTest : public QObject
 
     QString diffText() const { return item(u"diff"_s)->property("text").toString(); }
 
+    /// Chooses an entry from the menu of a branch or stash in the sidebar.
+    void choose(const QString &kind, const QString &name, const QString &entry)
+    {
+        QObject *menu = root->findChild<QObject *>(u"refMenu"_s);
+        QVERIFY(menu);
+        for (const QVariant &ref : backend->history()->refs()) {
+            const QVariantMap map = ref.toMap();
+            if (map[u"kind"_s] == kind && !map[u"isHeader"_s].toBool() && (name.isEmpty() || map[u"name"_s] == name)) {
+                menu->setProperty("ref", ref);
+                QMetaObject::invokeMethod(menu->findChild<QObject *>(entry), "triggered");
+                return;
+            }
+        }
+        QFAIL(qPrintable("There is no "_L1 + name));
+    }
+
 private Q_SLOTS:
     void init()
     {
@@ -849,18 +865,8 @@ private Q_SLOTS:
         QCOMPARE(repository->stagedCount(), 2); // Changes come along.
 
         // The menu of a branch
-        QObject *menu = root->findChild<QObject *>(u"refMenu"_s);
-        QVERIFY(menu);
-        const auto choose = [&](const QString &name, const QString &entry) {
-            for (const QVariant &ref : backend->history()->refs()) {
-                if (ref.toMap().value(u"name"_s) == name) {
-                    menu->setProperty("ref", ref);
-                }
-            }
-            QMetaObject::invokeMethod(menu->findChild<QObject *>(entry), "triggered");
-        };
         QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
-        choose(main, u"switchToRef"_s);
+        choose(u"branch"_s, main, u"switchToRef"_s);
         QTRY_COMPARE(repository->branch(), main);
 
         // Deleting asks, and says what would be lost.
@@ -870,7 +876,7 @@ private Q_SLOTS:
         repository->refresh();
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
         auto *question = root->findChild<QObject *>(u"discardDialog"_s);
-        choose(u"new"_s, u"deleteRef"_s);
+        choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         QVERIFY(question->property("subtitle").toString().contains("lost: 1"_L1));
         QCOMPARE(question->property("title").toString(), u"Delete Branch"_s);
@@ -883,11 +889,91 @@ private Q_SLOTS:
         repository->confirmDiscard(); // Nothing is left to confirm.
         QTest::qWait(200);
         QVERIFY(!test->git({u"branch"_s, u"--list"_s, u"new"_s}).isEmpty());
-        choose(u"new"_s, u"deleteRef"_s);
+        choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         repository->confirmDiscard();
         QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 3);
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
+    }
+
+    void mergeWithConflicts()
+    {
+        RepositoryController *repository = backend->repository();
+        test->git({u"reset"_s, u"--quiet"_s, u"--hard"_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"other"_s});
+        test->write(u"b.txt"_s, "theirs\n");
+        test->write(u"a.txt"_s, "theirs\n");
+        test->commitAll(u"Theirs"_s);
+        test->git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test->write(u"b.txt"_s, "ours\n");
+        test->commitAll(u"Ours"_s);
+        repository->refresh();
+        repository->setMessage(u"My draft"_s);
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 4);
+        auto *question = root->findChild<QObject *>(u"discardDialog"_s);
+        choose(u"branch"_s, u"other"_s, u"mergeRef"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        QVERIFY(question->property("subtitle").toString().contains(u"“other” into “main”"_s));
+        QVERIFY(!repository->isMerging());
+        repository->confirmDiscard();
+        QMetaObject::invokeMethod(question, "close");
+
+        // The file with the conflict is shown.
+        QTRY_COMPARE(repository->conflictCount(), 1);
+        QTRY_VERIFY(item(u"allFiles"_s) && item(u"conflictMessage"_s));
+        QTRY_COMPARE(repository->diffPath(), u"b.txt"_s);
+        QTRY_COMPARE(repository->message(), u"Merge branch 'other'"_s);
+        QTRY_COMPARE(repository->pastMessages().value(0).toMap().value(u"text"_s).toString(), u"My draft"_s);
+        QVERIFY(!repository->canCommit());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTRY_VERIFY(!question->property("visible").toBool());
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-conflict.png"_L1)));
+        }
+
+        // With the marks in it, the file is not staged without a question.
+        repository->toggle(repository->currentIndex());
+        QTRY_VERIFY(question->property("opened").toBool());
+        QMetaObject::invokeMethod(question, "reject");
+        QTRY_VERIFY(!question->property("visible").toBool());
+        QCOMPARE(repository->conflictCount(), 1);
+        test->write(u"b.txt"_s, "ours\n");
+        repository->toggle(repository->currentIndex());
+        QTRY_COMPARE(repository->conflictCount(), 0);
+        QVERIFY(repository->isMerging() && item(u"conflictMessage"_s));
+        QTRY_VERIFY(repository->canCommit());
+        repository->commit();
+        QTRY_VERIFY(!repository->isMerging());
+        QTRY_VERIFY(!item(u"conflictMessage"_s));
+        QCOMPARE(repository->error(), QString());
+        QCOMPARE(test->git({u"log"_s, u"-1"_s, u"--format=%s"_s}).trimmed(), u"Merge branch 'other'"_s);
+    }
+
+    void stash()
+    {
+        RepositoryController *repository = backend->repository();
+        const int files = repository->fileCount();
+        auto *dialog = root->findChild<QObject *>(u"stashDialog"_s);
+        QVERIFY(dialog && files == 3);
+        QMetaObject::invokeMethod(dialog, "ask", Q_ARG(QString, u"stash"_s), Q_ARG(QString, QString()));
+        QTRY_VERIFY(item(u"refName"_s) && item(u"refName"_s)->hasActiveFocus());
+        for (const char letter : "work"_ba) {
+            QTest::keyClick(root, letter);
+        }
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-stash.png"_L1)));
+        }
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(repository->fileCount(), 0);
+        QTRY_VERIFY(!item(u"refName"_s));
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"refs-stash"_s));
+        choose(u"stash"_s, {}, u"popStash"_s);
+        QTRY_COMPARE(repository->fileCount(), files);
+        QCOMPARE(repository->stagedCount(), 2);
+        QTRY_VERIFY(!item(u"refs-stash"_s));
     }
 
     void sidebar()

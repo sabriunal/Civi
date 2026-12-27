@@ -86,6 +86,9 @@ Kirigami.ApplicationWindow {
         function onRepositoryChanged(): void {
             root.showsHistory = false;
         }
+        function onNoticed(text: string): void {
+            root.showPassiveNotification(text);
+        }
     }
     Shortcut {
         sequence: "Ctrl+1"

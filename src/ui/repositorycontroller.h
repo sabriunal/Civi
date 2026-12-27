@@ -25,6 +25,10 @@ class RepositoryController : public DiffSource
     Q_PROPERTY(QString branch READ branch NOTIFY statusChanged)
     Q_PROPERTY(bool hasCommits READ hasCommits NOTIFY statusChanged)
     Q_PROPERTY(int stagedCount READ stagedCount NOTIFY statusChanged)
+    /// Whether a merge waits for its commit
+    Q_PROPERTY(bool isMerging READ isMerging NOTIFY statusChanged)
+    Q_PROPERTY(int conflictCount READ conflictCount NOTIFY statusChanged)
+    Q_PROPERTY(int fileCount READ fileCount NOTIFY statusChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
     /// The row whose diff is shown; -1 if there is none
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
@@ -51,6 +55,9 @@ public:
     QString branch() const { return m_status.branch; }
     bool hasCommits() const { return m_status.hasCommits; }
     int stagedCount() const;
+    bool isMerging() const { return m_status.isMerging; }
+    int conflictCount() const;
+    int fileCount() const { return int(m_status.files.size()); }
     QAbstractItemModel *files() { return &m_files; }
     int currentIndex() const { return m_index; }
     void setCurrentIndex(int index);
@@ -74,7 +81,8 @@ public:
     Q_INVOKABLE void openPath(const QString &folder);
     Q_INVOKABLE void close();
     Q_INVOKABLE void refresh();
-    /// Stages an unstaged file, or the other way around.
+    /// Stages an unstaged file, or the other way around. Asks if it still has the marks of a
+    /// conflict.
     Q_INVOKABLE void toggle(int index);
     /// Stages the files in these rows, but not those with conflicts, or unstages them.
     Q_INVOKABLE void changeAll(const QList<int> &rows, bool stage);
@@ -90,6 +98,9 @@ public:
     Q_INVOKABLE void confirmDiscard();
     Q_INVOKABLE void cancelDiscard() { m_discard = nullptr; }
     Q_INVOKABLE bool canDiscard(int index) const;
+    Q_INVOKABLE bool isConflicted(int index) const;
+    /// Takes the file of the current branch, or that of the other one. Asks first.
+    Q_INVOKABLE void resolve(int index, bool withOurs);
     Q_INVOKABLE QString path(int index) const;
     Q_INVOKABLE void openFile(int index) const;
 
@@ -98,6 +109,13 @@ public:
     Q_INVOKABLE void createTag(const QString &name, const QString &start, const QString &message);
     Q_INVOKABLE void renameBranch(const QString &name, const QString &newName);
     Q_INVOKABLE void switchTo(const QString &id);
+    // These three ask first.
+    Q_INVOKABLE void merge(const QString &id);
+    Q_INVOKABLE void abortMerge();
+    Q_INVOKABLE void dropStash(const QString &hash, const QString &name);
+    /// Answers with named().
+    Q_INVOKABLE void stash(const QString &message, bool withUntracked);
+    Q_INVOKABLE void applyStash(const QString &hash, bool drop);
     /// Asks with discardRequested(), and says how many commits would be lost.
     Q_INVOKABLE void deleteRef(const QString &id);
 
@@ -122,7 +140,11 @@ Q_SIGNALS:
     void canCommitChanged();
     void errorChanged();
     void commitOptionsChanged();
-    void discardRequested(const QString &title, const QString &question, const QString &action);
+    void discardRequested(const QString &title, const QString &question, const QString &action, const QString &icon);
+    /// Something is done, or there was nothing to do.
+    void noticed(const QString &text);
+    /// A merge or a stash has left conflicts.
+    void conflicted();
     /// A branch or tag has its name, or `error` says why not.
     void named(const QString &error);
     void committed();
@@ -136,6 +158,11 @@ private:
     using Change = std::function<git::Expected<void>(const Repository &)>;
     void change(Change work);
     void requestDiscard(const QString &title, const QString &question, const QString &action, Change work);
+    void ask(const QString &title, const QString &question, const QString &action, const QString &icon, std::function<void()> work);
+    /// Shows what came of a merge or a stash.
+    void finish(const git::Expected<Repository::Outcome> &result, const QString &conflictNotice);
+    /// Uses the message that git suggests for a merge.
+    void suggestMergeMessage(bool replace);
     void name(Change work);
     std::optional<diff::Patch> patch(int start, int end, int side, bool reverse);
     /// The message is kept until it is committed, also if Civi is closed.
@@ -160,7 +187,9 @@ private:
     QSettings m_settings;
     QTimer m_draftTimer;
     QString m_amendedMessage; // that of the last commit, if it was filled in
-    Change m_discard;
+    std::function<void()> m_discard;
+    QString m_mergeMessage; // that of git, if it was filled in
+    bool m_selectConflict = false; // as soon as the files are known
     QVariantList m_pastMessages;
     bool m_amend = false;
     bool m_signOff = false;

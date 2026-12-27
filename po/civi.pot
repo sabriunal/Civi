@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:10+0300\n"
+"POT-Creation-Date: 2026-12-27 23:15+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 
 #: data/io.github.sabriunal.civi.desktop.in:3
 #: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:36
-#: src/ui/qml/Main.qml:13 src/ui/qml/Main.qml:129
+#: src/ui/qml/Main.qml:13 src/ui/qml/Main.qml:132
 msgid "Civi"
 msgstr ""
 
@@ -89,20 +89,32 @@ msgstr ""
 msgid "This change is too large to show"
 msgstr ""
 
-#: src/core/repository.cpp:165
+#: src/core/repository.cpp:190
+msgid "This file has no conflict any more"
+msgstr ""
+
+#: src/core/repository.cpp:209
 msgid "This change cannot be discarded"
 msgstr ""
 
-#: src/core/repository.cpp:170
+#: src/core/repository.cpp:214
 msgid "The file could not be moved to the trash"
 msgstr ""
 
-#: src/core/repository.cpp:286
+#: src/core/repository.cpp:330
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 
-#: src/core/repository.cpp:518
+#: src/core/repository.cpp:405 src/core/repository.cpp:470
+msgid "Finish the merge and resolve all conflicts first"
+msgstr ""
+
+#: src/core/repository.cpp:458
+msgid "This stash does not exist any more"
+msgstr ""
+
+#: src/core/repository.cpp:675
 msgid "This file is too large to show"
 msgstr ""
 
@@ -162,7 +174,8 @@ msgstr ""
 msgid "New file"
 msgstr ""
 
-#: src/ui/filemodel.cpp:46
+#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:257
+#: src/ui/repositorycontroller.cpp:484
 msgid "Conflict"
 msgstr ""
 
@@ -218,7 +231,7 @@ msgstr ""
 msgid "History"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:80
+#: src/ui/qml/CommitPage.qml:80 src/ui/qml/ConflictMessage.qml:21
 msgid "Commit…"
 msgstr ""
 
@@ -235,6 +248,10 @@ msgid "Refresh"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:120
+msgid "Stash Changes…"
+msgstr ""
+
+#: src/ui/qml/CommitPage.qml:134
 msgid "Close Repository"
 msgstr ""
 
@@ -306,6 +323,26 @@ msgstr ""
 msgid "Show Changes"
 msgstr ""
 
+#: src/ui/qml/ConflictMessage.qml:14
+msgid ""
+"A merge is not finished yet. There are no conflicts left; commit to finish "
+"it."
+msgstr ""
+
+#: src/ui/qml/ConflictMessage.qml:16
+msgid ""
+"A merge is not finished yet. Files with conflicts: {count}. Resolve them, "
+"then stage them."
+msgstr ""
+
+#: src/ui/qml/ConflictMessage.qml:16
+msgid "Files with conflicts: {count}. Resolve them, then stage them."
+msgstr ""
+
+#: src/ui/qml/ConflictMessage.qml:27
+msgid "Abort Merge…"
+msgstr ""
+
 #: src/ui/qml/DiffArea.qml:66
 msgid "Change"
 msgstr ""
@@ -342,7 +379,7 @@ msgstr ""
 msgid "Next Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:110 src/ui/qml/FileList.qml:109
+#: src/ui/qml/DiffView.qml:110 src/ui/qml/FileList.qml:126
 #: src/ui/qml/FileMenu.qml:18
 msgid "Add Name to Message"
 msgstr ""
@@ -387,60 +424,73 @@ msgstr ""
 msgid "Changed files"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:93 src/ui/qml/FileList.qml:199
+#: src/ui/qml/FileList.qml:96 src/ui/qml/FileList.qml:216
 msgid "Unstage"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:93 src/ui/qml/FileList.qml:199
+#: src/ui/qml/FileList.qml:96
+msgid "Mark as Resolved"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:96 src/ui/qml/FileList.qml:216
+#: src/ui/repositorycontroller.cpp:258
 msgid "Stage"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:99
+#: src/ui/qml/FileList.qml:102
 msgid "Discard Changes…"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:114 src/ui/qml/FileMenu.qml:13
-#: src/ui/qml/RefList.qml:92
+#: src/ui/qml/FileList.qml:109
+msgid "Use Version of This Branch…"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:116
+msgid "Use Incoming Version…"
+msgstr ""
+
+#: src/ui/qml/FileList.qml:131 src/ui/qml/FileMenu.qml:13
+#: src/ui/qml/RefList.qml:119
 msgid "Copy Name"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:119
+#: src/ui/qml/FileList.qml:136
 msgid "Open File"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:133
+#: src/ui/qml/FileList.qml:150
 msgid "Staged"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:133
+#: src/ui/qml/FileList.qml:150
 msgid "Unstaged"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:139
+#: src/ui/qml/FileList.qml:156
 msgid "Unstage Matching"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:139
+#: src/ui/qml/FileList.qml:156
 msgid "Stage Matching"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:141
+#: src/ui/qml/FileList.qml:158
 msgid "Unstage All"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:141
+#: src/ui/qml/FileList.qml:158
 msgid "Stage All"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:223
+#: src/ui/qml/FileList.qml:240
 msgid "No files found"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:225
+#: src/ui/qml/FileList.qml:242
 msgid "No staged files"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:225
+#: src/ui/qml/FileList.qml:242
 msgid "No changes"
 msgstr ""
 
@@ -484,11 +534,11 @@ msgstr ""
 msgid "Add to Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:172 src/ui/qml/RefList.qml:81
+#: src/ui/qml/HistoryView.qml:172 src/ui/qml/RefList.qml:108
 msgid "New Branch Here…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:177 src/ui/qml/RefList.qml:87
+#: src/ui/qml/HistoryView.qml:177 src/ui/qml/RefList.qml:114
 msgid "New Tag Here…"
 msgstr ""
 
@@ -508,16 +558,16 @@ msgstr ""
 msgid "Open Repository"
 msgstr ""
 
-#: src/ui/qml/Main.qml:136 src/ui/qml/Main.qml:151
+#: src/ui/qml/Main.qml:139 src/ui/qml/Main.qml:154
 #: src/ui/qml/WelcomePage.qml:12
 msgid "Repositories"
 msgstr ""
 
-#: src/ui/qml/Main.qml:187 src/ui/qml/SettingsPage.qml:13
+#: src/ui/qml/Main.qml:190 src/ui/qml/SettingsPage.qml:13
 msgid "Settings"
 msgstr ""
 
-#: src/ui/qml/Main.qml:194
+#: src/ui/qml/Main.qml:197
 msgid "About Civi"
 msgstr ""
 
@@ -597,36 +647,49 @@ msgstr ""
 msgid "Last day"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:46
+#: src/ui/qml/RefDialog.qml:48
 msgid "New Branch"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:47
+#: src/ui/qml/RefDialog.qml:49
 msgid "New Tag"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:48
+#: src/ui/qml/RefDialog.qml:50
+msgid "Stash Changes"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:51
 msgid "Rename Branch"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:53
+#: src/ui/qml/RefDialog.qml:57
 msgid "Rename"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:53
+#: src/ui/qml/RefDialog.qml:58
+msgid "Stash Away"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:59
 msgid "Create"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:89 src/ui/qml/RefDialog.qml:96
-msgid "Name:"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:101 src/ui/qml/RefDialog.qml:112
+#: src/ui/qml/RefDialog.qml:97 src/ui/qml/RefDialog.qml:109
+#: src/ui/qml/RefDialog.qml:120
 msgid "Message (optional):"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:119
+#: src/ui/qml/RefDialog.qml:97
+msgid "Name:"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:127
 msgid "Switch to the new branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:135
+msgid "New files, too"
 msgstr ""
 
 #: src/ui/qml/RefList.qml:17
@@ -637,19 +700,31 @@ msgstr ""
 msgid "Switch to Branch"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:98
-msgid "Rename…"
+#: src/ui/qml/RefList.qml:82
+msgid "Merge into “{branch}”…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:105
+#: src/ui/qml/RefList.qml:90
+msgid "Bring Back"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:96
+msgid "Bring Back and Keep in Stash"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:103 src/ui/qml/RefList.qml:132
 msgid "Delete…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:170
+#: src/ui/qml/RefList.qml:125
+msgid "Rename…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:197
 msgid "New Branch…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:180
+#: src/ui/qml/RefList.qml:207
 msgid "Current branch: {branch}"
 msgstr ""
 
@@ -677,53 +752,119 @@ msgstr ""
 msgid "Open a folder with a Git repository to begin."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:315
+#: src/ui/repositorycontroller.cpp:257
+msgid ""
+"The file “{file}” still has lines that mark a conflict. Do you want to stage "
+"it with them?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:365
 msgid ""
 "These lines cannot be taken alone. Select changed lines, and all of them if "
 "the end of the file has no line break."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:358 src/ui/repositorycontroller.cpp:371
+#: src/ui/repositorycontroller.cpp:415 src/ui/repositorycontroller.cpp:428
 msgid "Discard changes"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:358
+#: src/ui/repositorycontroller.cpp:415
 msgid "Do you want to permanently discard the selected changes?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:358 src/ui/repositorycontroller.cpp:371
+#: src/ui/repositorycontroller.cpp:415 src/ui/repositorycontroller.cpp:428
 msgid "Discard"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:369
+#: src/ui/repositorycontroller.cpp:426
 msgid "Do you want to move the new file “{file}” to the trash?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:370
+#: src/ui/repositorycontroller.cpp:427
 msgid ""
 "Do you want to permanently discard all unstaged changes of the file “{file}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:431
+#: src/ui/repositorycontroller.cpp:482
+msgid ""
+"Do you want to use the version of this branch for the file “{file}”? "
+"Everything else in it is lost."
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:483
+msgid ""
+"Do you want to use the incoming version of the file “{file}”? Everything "
+"else in it is lost."
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:484
+msgid "Use"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:538
+msgid "“{branch}” already has everything of “{name}”"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:541
+msgid "Do you want to merge “{name}” into “{branch}”?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:542
+msgid "Commits that come with it: {count}"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:543
+msgid "Merge"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:549
+msgid "The merge has conflicts"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:553
+msgid "“{name}” was merged into “{branch}”"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:562
+msgid "Abort Merge"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:562
+msgid "Do you want to abort the merge? What you have resolved so far is lost."
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:581
+msgid "The changes have conflicts. The stash was kept."
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:587
+msgid "Delete Stash"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:587
+msgid "Do you want to permanently delete the stashed changes “{name}”?"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:587 src/ui/repositorycontroller.cpp:610
+msgid "Delete"
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:605
 msgid "Do you want to delete the tag “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:431
+#: src/ui/repositorycontroller.cpp:605
 msgid "Do you want to delete the branch “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:434
+#: src/ui/repositorycontroller.cpp:608
 msgid "Commits that are nowhere else and would be lost: {count}"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:436
+#: src/ui/repositorycontroller.cpp:610
 msgid "Delete Tag"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:436
+#: src/ui/repositorycontroller.cpp:610
 msgid "Delete Branch"
-msgstr ""
-
-#: src/ui/repositorycontroller.cpp:436
-msgid "Delete"
 msgstr ""

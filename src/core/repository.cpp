@@ -40,6 +40,13 @@ git::Expected<QByteArray> notTooLarge(git::Expected<QByteArray> diff)
     return diff;
 }
 
+/// Git itself uses a pattern to take new files away. With GIT_LITERAL_PATHSPECS, which run()
+/// sets, they would be in the stash and stay in the folder, too.
+QStringList stashCommand(const QStringList &arguments)
+{
+    return QStringList{u"--no-literal-pathspecs"_s, u"stash"_s} + arguments;
+}
+
 /// Compares a commit with its first parent, or with nothing.
 QStringList compare(const Commit &commit)
 {
@@ -75,13 +82,25 @@ git::Expected<Repository> Repository::open(const QString &folder)
         return std::unexpected(output.error());
     }
     Repository repository;
-    repository.m_root = QString::fromUtf8(output->endsWith('\n') ? output->chopped(1) : *output);
+    const auto path = [](const QByteArray &line) {
+        return QString::fromUtf8(line.endsWith('\n') ? line.chopped(1) : line);
+    };
+    repository.m_root = path(*output);
+    const auto gitFolder = git::run(folder, {u"rev-parse"_s, u"--absolute-git-dir"_s});
+    if (!gitFolder) {
+        return std::unexpected(gitFolder.error());
+    }
+    repository.m_gitFolder = path(*gitFolder);
     return repository;
 }
 
 git::Expected<Status> Repository::status() const
 {
-    return git::run(m_root, {u"status"_s, u"--porcelain=v2"_s, u"-z"_s, u"--branch"_s, u"--untracked-files=all"_s}).transform(parseStatus);
+    return git::run(m_root, {u"status"_s, u"--porcelain=v2"_s, u"-z"_s, u"--branch"_s, u"--untracked-files=all"_s}).transform([this](const QByteArray &output) {
+        Status status = parseStatus(output);
+        status.isMerging = isMerging();
+        return status;
+    });
 }
 
 git::Expected<QByteArray> Repository::diff(const FileChange &file) const
@@ -150,6 +169,38 @@ git::Expected<void> Repository::unstagePatch(const QByteArray &patch) const
 git::Expected<void> Repository::discardPatch(const QByteArray &patch) const
 {
     return apply({u"--reverse"_s}, patch);
+}
+
+bool Repository::hasConflictMarks(const FileChange &file) const
+{
+    QFile content(QDir(m_root).filePath(file.path));
+    if (!content.open(QIODevice::ReadOnly)) {
+        return false; // It may be deleted.
+    }
+    while (!content.atEnd()) {
+        const QByteArray line = content.readLine();
+        if (line.startsWith("<<<<<<< ") || line.startsWith(">>>>>>> ")) {
+            return true;
+        }
+    }
+    return false;
+}
+
+git::Expected<void> Repository::resolve(const FileChange &file, bool withOurs) const
+{
+    // "mode hash stage\tpath"; a side that has deleted the file is not there.
+    const auto sides = git::run(m_root, {u"ls-files"_s, u"--unmerged"_s, u"-z"_s, u"--"_s, file.path});
+    if (!sides) {
+        return std::unexpected(sides.error());
+    }
+    if (sides->isEmpty()) {
+        return std::unexpected(_("This file has no conflict any more"));
+    }
+    if (!sides->contains(withOurs ? " 2\t" : " 3\t")) {
+        return withoutOutput(git::run(m_root, {u"rm"_s, u"--quiet"_s, u"--force"_s, u"--"_s, file.path}));
+    }
+    const auto done = git::run(m_root, {u"checkout"_s, u"--quiet"_s, withOurs ? u"--ours"_s : u"--theirs"_s, u"--"_s, file.path});
+    return done ? stage({file}) : withoutOutput(done);
 }
 
 bool Repository::canDiscard(const FileChange &file)
@@ -335,6 +386,124 @@ git::Expected<void> Repository::switchTo(const QString &id) const
         }
     }
     return withoutOutput(git::run(m_root, {u"switch"_s, u"--quiet"_s, u"--track"_s, name}));
+}
+
+bool Repository::isMerging() const
+{
+    return QFile::exists(m_gitFolder + "/MERGE_HEAD"_L1);
+}
+
+bool Repository::hasConflicts() const
+{
+    const auto files = git::run(m_root, {u"ls-files"_s, u"--unmerged"_s, u"-z"_s});
+    return files && !files->isEmpty();
+}
+
+git::Expected<int> Repository::incomingCommits(const QString &id) const
+{
+    return git::run(m_root, {u"rev-list"_s, u"--count"_s, "HEAD.."_L1 + id}).transform([](const QByteArray &output) {
+        return output.trimmed().toInt();
+    });
+}
+
+git::Expected<Repository::Outcome> Repository::merge(const QString &id) const
+{
+    if (isMerging() || hasConflicts()) {
+        return std::unexpected(_("Finish the merge and resolve all conflicts first"));
+    }
+    // As short as it is clear, because the name goes into the message.
+    const auto name = git::run(m_root, {u"for-each-ref"_s, u"--format=%(refname:short)"_s, id});
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    const auto done = git::run(m_root, {u"merge"_s, u"--quiet"_s, u"--no-edit"_s, QString::fromUtf8(name->trimmed())});
+    if (done) {
+        return Outcome::Done;
+    }
+    // A hook may also have stopped it.
+    if (isMerging() && hasConflicts()) {
+        return Outcome::Conflicts;
+    }
+    return std::unexpected(done.error());
+}
+
+git::Expected<void> Repository::abortMerge() const
+{
+    return withoutOutput(git::run(m_root, {u"merge"_s, u"--abort"_s}));
+}
+
+QString Repository::mergeMessage() const
+{
+    QFile file(m_gitFolder + "/MERGE_MSG"_L1);
+    if (!isMerging() || !file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    // The files with conflicts are listed at the end, as comments.
+    QStringList lines = QString::fromUtf8(file.readAll()).split(u'\n');
+    while (!lines.isEmpty() && (lines.last().isEmpty() || lines.last().startsWith(u'#'))) {
+        lines.removeLast();
+    }
+    return lines.join(u'\n');
+}
+
+git::Expected<void> Repository::stash(const QString &message, bool withUntracked) const
+{
+    QStringList command = stashCommand({u"push"_s, u"--quiet"_s});
+    if (withUntracked) {
+        command += u"--include-untracked"_s;
+    }
+    if (!message.trimmed().isEmpty()) {
+        command += "--message="_L1 + message.trimmed();
+    }
+    return withoutOutput(git::run(m_root, command));
+}
+
+git::Expected<QString> Repository::stashName(const QString &hash) const
+{
+    // The numbers change when a stash comes or goes.
+    const auto list = git::run(m_root, {u"stash"_s, u"list"_s, u"--no-show-signature"_s, u"--format=%H"_s});
+    if (!list) {
+        return std::unexpected(list.error());
+    }
+    const qsizetype number = list->split('\n').indexOf(hash.toLatin1());
+    if (hash.isEmpty() || number < 0) {
+        return std::unexpected(_("This stash does not exist any more"));
+    }
+    return u"stash@{%1}"_s.arg(number);
+}
+
+git::Expected<Repository::Outcome> Repository::applyStash(const QString &hash, bool drop) const
+{
+    const auto name = stashName(hash);
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    if (hasConflicts()) {
+        return std::unexpected(_("Finish the merge and resolve all conflicts first"));
+    }
+    const QStringList command = stashCommand({drop ? u"pop"_s : u"apply"_s, u"--quiet"_s});
+    // What was staged is staged again, if that is possible.
+    const auto done = git::run(m_root, command + QStringList{u"--index"_s, *name});
+    if (done) {
+        return Outcome::Done;
+    }
+    if (hasConflicts()) {
+        return Outcome::Conflicts;
+    }
+    const auto withoutIndex = git::run(m_root, command + QStringList{*name});
+    if (withoutIndex) {
+        return Outcome::Done;
+    }
+    if (hasConflicts()) {
+        return Outcome::Conflicts;
+    }
+    return std::unexpected(done.error().contains("--index"_L1) ? withoutIndex.error() : done.error());
+}
+
+git::Expected<void> Repository::dropStash(const QString &hash) const
+{
+    const auto name = stashName(hash);
+    return name ? withoutOutput(git::run(m_root, stashCommand({u"drop"_s, u"--quiet"_s, *name}))) : std::unexpected(name.error());
 }
 
 git::Expected<int> Repository::commitsOnlyIn(const QString &id) const

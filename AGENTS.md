@@ -31,6 +31,12 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - Whatever cannot be undone asks first, through `requestDiscard()`. Before a branch or tag is
   deleted, `commitsOnlyIn()` counts what would be lost; "not merged", as git says it, is less clear.
 - Switching to a branch never forces. Git keeps changes that are not committed, or refuses.
+- A merge asks first, because Civi cannot take a commit back. With conflicts, `ConflictMessage`
+  stays until the merge is committed or aborted, also for one that was started in a terminal.
+  The message of git replaces a draft only after that was put among the previous messages.
+- A file that still has the marks of a conflict is not staged without a question.
+- A stash is found by its hash, because its number changes, and is kept if it has conflicts.
+- `git stash` needs `--no-literal-pathspecs`; otherwise new files are stashed and stay, too.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the

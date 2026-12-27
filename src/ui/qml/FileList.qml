@@ -88,9 +88,12 @@ Rectangle {
 
                     property int index: -1
                     property bool staged
+                    property bool conflicted: false
+
+                    onAboutToShow: conflicted = repository.isConflicted(index)
 
                     QQC2.MenuItem {
-                        text: menu.staged ? i18n("Unstage") : i18n("Stage")
+                        text: menu.staged ? i18n("Unstage") : menu.conflicted ? i18n("Mark as Resolved") : i18n("Stage")
                         icon.name: menu.staged ? "go-down" : "go-up"
                         visible: !view.stagedOnly
                         onTriggered: repository.toggle(menu.index)
@@ -101,6 +104,20 @@ Rectangle {
                         visible: !view.stagedOnly
                         enabled: !menu.staged && repository.canDiscard(menu.index)
                         onTriggered: repository.discardFile(menu.index)
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Use Version of This Branch…")
+                        icon.name: "go-home"
+                        visible: menu.conflicted
+                        height: visible ? implicitHeight : 0
+                        onTriggered: repository.resolve(menu.index, true)
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Use Incoming Version…")
+                        icon.name: "vcs-merge"
+                        visible: menu.conflicted
+                        height: visible ? implicitHeight : 0
+                        onTriggered: repository.resolve(menu.index, false)
                     }
                     QQC2.MenuSeparator {
                         visible: !view.stagedOnly

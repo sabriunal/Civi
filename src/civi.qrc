@@ -6,6 +6,7 @@
     <file alias="CommitView.qml">ui/qml/CommitView.qml</file>
     <file alias="CommitWindow.qml">ui/qml/CommitWindow.qml</file>
     <file alias="DiffArea.qml">ui/qml/DiffArea.qml</file>
+    <file alias="ConflictMessage.qml">ui/qml/ConflictMessage.qml</file>
     <file alias="DiffMenu.qml">ui/qml/DiffMenu.qml</file>
     <file alias="DiffModeSwitch.qml">ui/qml/DiffModeSwitch.qml</file>
     <file alias="DiffView.qml">ui/qml/DiffView.qml</file>

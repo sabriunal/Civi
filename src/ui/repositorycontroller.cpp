@@ -68,9 +68,19 @@ int RepositoryController::stagedCount() const
     return int(std::ranges::count(m_status.files, true, &FileChange::staged));
 }
 
+int RepositoryController::conflictCount() const
+{
+    return int(std::ranges::count(m_status.files, FileChange::Kind::Conflicted, &FileChange::kind));
+}
+
+bool RepositoryController::isConflicted(int index) const
+{
+    return index >= 0 && index < m_status.files.size() && m_status.files[index].kind == FileChange::Kind::Conflicted;
+}
+
 bool RepositoryController::canCommit() const
 {
-    return isOpen() && !m_committing && !m_message.trimmed().isEmpty() && (m_amend || stagedCount() > 0);
+    return isOpen() && !m_committing && !m_message.trimmed().isEmpty() && (m_amend || stagedCount() > 0 || isMerging()) && conflictCount() == 0;
 }
 
 void RepositoryController::openPath(const QString &folder)
@@ -101,6 +111,8 @@ void RepositoryController::setRepository(const Repository &repository)
     ++m_generation;
     m_repository = repository;
     m_discard = nullptr;
+    m_mergeMessage.clear();
+    m_selectConflict = false;
     m_committing = false;
     setError({});
     setAmend(false);
@@ -137,6 +149,8 @@ void RepositoryController::setStatus(const Status &status)
         const bool hadFile = m_index >= 0;
         const FileChange selected = hadFile ? m_status.files[m_index] : FileChange();
         const bool sameFiles = status.files == m_status.files;
+        const bool mergeStarted = status.isMerging && !m_status.isMerging;
+        const bool mergeEnded = !status.isMerging && m_status.isMerging;
         m_status = status;
         // A reset makes the list jump.
         if (!sameFiles) {
@@ -150,6 +164,22 @@ void RepositoryController::setStatus(const Status &status)
             Q_EMIT currentIndexChanged();
         }
         Q_EMIT statusChanged();
+        if (mergeStarted) {
+            setAmend(false); // which git does not do now
+            suggestMergeMessage(false);
+        } else if (mergeEnded && !m_mergeMessage.isEmpty()) {
+            if (m_message == m_mergeMessage) {
+                setMessage({});
+            }
+            m_mergeMessage.clear();
+        }
+    }
+    if (std::exchange(m_selectConflict, false)) {
+        const auto conflict = std::ranges::find(m_status.files, FileChange::Kind::Conflicted, &FileChange::kind);
+        if (conflict != m_status.files.end()) {
+            m_index = int(conflict - m_status.files.begin());
+            Q_EMIT currentIndexChanged();
+        }
     }
     loadDiff(); // The content may be another one, although the status is the same.
 }
@@ -209,6 +239,26 @@ void RepositoryController::change(Change work)
 void RepositoryController::toggle(int index)
 {
     if (index < 0 || index >= m_status.files.size()) {
+        return;
+    }
+    if (isConflicted(index)) {
+        run(
+            [file = m_status.files[index]](const Repository &repository) {
+                return repository.hasConflictMarks(file);
+            },
+            [this, file = m_status.files[index]](bool hasMarks) {
+                const Change work = [file](const Repository &repository) {
+                    return repository.stage({file});
+                };
+                if (!hasMarks) {
+                    change(work);
+                    return;
+                }
+                ask(_("Conflict"), QString(_("The file “{file}” still has lines that mark a conflict. Do you want to stage it with them?")).replace("{file}"_L1, file.path),
+                    _("Stage"), u"go-up"_s, [this, work] {
+                        change(work);
+                    });
+            });
         return;
     }
     change([file = m_status.files[index]](const Repository &repository) {
@@ -337,9 +387,16 @@ bool RepositoryController::canDiscard(int index) const
 
 void RepositoryController::requestDiscard(const QString &title, const QString &question, const QString &action, Change work)
 {
+    ask(title, question, action, u"edit-delete"_s, [this, work = std::move(work)] {
+        change(work);
+    });
+}
+
+void RepositoryController::ask(const QString &title, const QString &question, const QString &action, const QString &icon, std::function<void()> work)
+{
     // What was asked for is kept, because another file may be selected by the answer.
     m_discard = std::move(work);
-    Q_EMIT discardRequested(title, question, action);
+    Q_EMIT discardRequested(title, question, action, icon);
 }
 
 void RepositoryController::discardLines(int start, int end, int side)
@@ -376,7 +433,7 @@ void RepositoryController::discardFile(int index)
 void RepositoryController::confirmDiscard()
 {
     if (m_discard) {
-        change(std::exchange(m_discard, nullptr));
+        std::exchange(m_discard, nullptr)();
     }
 }
 
@@ -414,6 +471,123 @@ void RepositoryController::switchTo(const QString &id)
     change([id](const Repository &repository) {
         return repository.switchTo(id);
     });
+}
+
+void RepositoryController::resolve(int index, bool withOurs)
+{
+    if (!isConflicted(index)) {
+        return;
+    }
+    const FileChange file = m_status.files[index];
+    const QString question = withOurs ? _("Do you want to use the version of this branch for the file “{file}”? Everything else in it is lost.")
+                                      : _("Do you want to use the incoming version of the file “{file}”? Everything else in it is lost.");
+    ask(_("Conflict"), QString(question).replace("{file}"_L1, file.path), _("Use"), u"dialog-ok-apply"_s, [this, file, withOurs] {
+        change([file, withOurs](const Repository &repository) {
+            return repository.resolve(file, withOurs);
+        });
+    });
+}
+
+void RepositoryController::finish(const git::Expected<Repository::Outcome> &result, const QString &conflictNotice)
+{
+    setError(result ? QString() : result.error());
+    if (result == Repository::Outcome::Conflicts) {
+        m_selectConflict = true;
+        Q_EMIT conflicted();
+        Q_EMIT noticed(conflictNotice);
+    }
+    refresh();
+}
+
+void RepositoryController::suggestMergeMessage(bool replace)
+{
+    run(
+        [](const Repository &repository) {
+            return repository.mergeMessage();
+        },
+        [this, replace](const QString &message) {
+            const bool isEmpty = m_message.trimmed().isEmpty();
+            if (message.isEmpty() || message == m_message || (!isEmpty && !replace)) {
+                return;
+            }
+            if (!isEmpty) {
+                remember(m_message); // so that it is found among the previous messages
+                loadPastMessages();
+            }
+            m_mergeMessage = message;
+            setMessage(message);
+        });
+}
+
+void RepositoryController::merge(const QString &id)
+{
+    run(
+        [id](const Repository &repository) {
+            return repository.incomingCommits(id);
+        },
+        [this, id](const git::Expected<int> &count) {
+            const QString name = id.section(u'/', 2);
+            if (!count) {
+                setError(count.error());
+                return;
+            }
+            const auto text = [name, branch = branch()](const QString &text) {
+                return QString(text).replace("{name}"_L1, name).replace("{branch}"_L1, branch);
+            };
+            if (*count == 0) {
+                Q_EMIT noticed(text(_("“{branch}” already has everything of “{name}”")));
+                return;
+            }
+            const QString question = text(_("Do you want to merge “{name}” into “{branch}”?")) + "\n\n"_L1
+                + QString(_("Commits that come with it: {count}")).replace("{count}"_L1, QString::number(*count));
+            ask(_("Merge"), question, _("Merge"), u"vcs-merge"_s, [this, id, text] {
+                run(
+                    [id](const Repository &repository) {
+                        return repository.merge(id);
+                    },
+                    [this, text](const git::Expected<Repository::Outcome> &result) {
+                        finish(result, _("The merge has conflicts"));
+                        if (result == Repository::Outcome::Conflicts) {
+                            suggestMergeMessage(true);
+                        } else if (result) {
+                            Q_EMIT noticed(text(_("“{name}” was merged into “{branch}”")));
+                        }
+                    });
+            });
+        });
+}
+
+void RepositoryController::abortMerge()
+{
+    requestDiscard(_("Abort Merge"), _("Do you want to abort the merge? What you have resolved so far is lost."), _("Abort Merge"), [](const Repository &repository) {
+        return repository.abortMerge();
+    });
+}
+
+void RepositoryController::stash(const QString &message, bool withUntracked)
+{
+    this->name([=](const Repository &repository) {
+        return repository.stash(message, withUntracked);
+    });
+}
+
+void RepositoryController::applyStash(const QString &hash, bool drop)
+{
+    run(
+        [hash, drop](const Repository &repository) {
+            return repository.applyStash(hash, drop);
+        },
+        [this](const git::Expected<Repository::Outcome> &result) {
+            finish(result, _("The changes have conflicts. The stash was kept."));
+        });
+}
+
+void RepositoryController::dropStash(const QString &hash, const QString &name)
+{
+    requestDiscard(_("Delete Stash"), QString(_("Do you want to permanently delete the stashed changes “{name}”?")).replace("{name}"_L1, name), _("Delete"),
+                   [hash](const Repository &repository) {
+                       return repository.dropStash(hash);
+                   });
 }
 
 void RepositoryController::deleteRef(const QString &id)

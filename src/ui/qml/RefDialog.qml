@@ -3,12 +3,12 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// Asks for the name of a new branch or tag, or for another name of a branch. It stays open
+// Asks for the name of a new branch, tag or stash, or for another name of a branch. It stays open
 // until git has accepted the name.
 Kirigami.Dialog {
     id: dialog
 
-    /// "branch", "tag" or "rename"
+    /// "branch", "tag", "stash" or "rename"
     property string task
     /// Where the new one starts, or the branch that is renamed
     property string subject
@@ -28,7 +28,7 @@ Kirigami.Dialog {
 
     function submit(): void {
         const name = nameField.text.trim();
-        if (busy || name === "") {
+        if (busy || (name === "" && task !== "stash")) {
             return;
         }
         busy = true;
@@ -36,6 +36,8 @@ Kirigami.Dialog {
             repository.createBranch(name, subject, switchBox.checked);
         } else if (task === "tag") {
             repository.createTag(name, subject, message.text);
+        } else if (task === "stash") {
+            repository.stash(name, untrackedBox.checked);
         } else {
             repository.renameBranch(subject, name);
         }
@@ -44,15 +46,19 @@ Kirigami.Dialog {
     objectName: "refDialog"
     title: ({
             branch: i18n("New Branch"),
-            tag: i18n("New Tag")
+            tag: i18n("New Tag"),
+            stash: i18n("Stash Changes")
         })[task] ?? i18n("Rename Branch")
     preferredWidth: Kirigami.Units.gridUnit * 22
     padding: Kirigami.Units.largeSpacing
     standardButtons: Kirigami.Dialog.Cancel
     customFooterActions: Kirigami.Action {
-        text: dialog.task === "rename" ? i18n("Rename") : i18n("Create")
+        text: ({
+                rename: i18n("Rename"),
+                stash: i18n("Stash Away")
+            })[dialog.task] ?? i18n("Create")
         icon.name: "dialog-ok-apply"
-        enabled: !dialog.busy && nameField.text.trim() !== ""
+        enabled: !dialog.busy && (nameField.text.trim() !== "" || dialog.task === "stash")
         onTriggered: dialog.submit()
     }
 
@@ -86,14 +92,16 @@ Kirigami.Dialog {
             }
         }
         QQC2.Label {
-            text: i18n("Name:")
+            id: nameLabel
+
+            text: dialog.task === "stash" ? i18n("Message (optional):") : i18n("Name:")
         }
         QQC2.TextField {
             id: nameField
 
             objectName: "refName"
             Layout.fillWidth: true
-            Accessible.name: i18n("Name:")
+            Accessible.name: nameLabel.text
             onAccepted: dialog.submit()
         }
         QQC2.Label {
@@ -117,6 +125,14 @@ Kirigami.Dialog {
             objectName: "switchToBranch"
             visible: dialog.task === "branch"
             text: i18n("Switch to the new branch")
+            checked: true
+        }
+        QQC2.CheckBox {
+            id: untrackedBox
+
+            objectName: "stashUntracked"
+            visible: dialog.task === "stash"
+            text: i18n("New files, too")
             checked: true
         }
     }
