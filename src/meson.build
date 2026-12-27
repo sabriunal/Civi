@@ -1,0 +1,42 @@
+add_project_arguments(
+  '-DAPP_ID="@0@"'.format(app_id),
+  '-DVERSION="@0@"'.format(meson.project_version()),
+  '-DLOCALEDIR="@0@"'.format(get_option('prefix') / get_option('localedir')),
+  '-DQT_NO_KEYWORDS',
+  '-DQT_NO_CAST_FROM_BYTEARRAY',
+  language: 'cpp',
+)
+
+source_dir = include_directories('.')
+resources = qt.compile_resources(sources: 'civi.qrc')
+
+# Everything that needs no interface
+core = static_library(
+  'civi-core',
+  'core/diff.cpp',
+  'core/git.cpp',
+  'core/i18n.cpp',
+  'core/repository.cpp',
+  'core/status.cpp',
+  dependencies: qt_core,
+)
+core_dep = declare_dependency(link_with: core, include_directories: source_dir, dependencies: qt_core)
+
+ui = static_library(
+  'civi-ui',
+  'ui/application.cpp',
+  'ui/backend.cpp',
+  'ui/difflines.cpp',
+  'ui/filemodel.cpp',
+  'ui/repositorycontroller.cpp',
+  qt.compile_moc(
+    headers: ['ui/backend.h', 'ui/difflines.h', 'ui/filemodel.h', 'ui/repositorycontroller.h'],
+    dependencies: qt_ui,
+    include_directories: source_dir,
+  ),
+  include_directories: source_dir,
+  dependencies: [qt_ui, kde],
+)
+ui_dep = declare_dependency(link_with: ui, sources: resources, dependencies: [core_dep, qt_ui, kde])
+
+executable('civi', 'main.cpp', dependencies: ui_dep, install: true)

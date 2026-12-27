@@ -1,0 +1,73 @@
+#include "status.h"
+
+using namespace Qt::StringLiterals;
+
+namespace {
+
+using Kind = civi::FileChange::Kind;
+
+Kind kindOf(char letter)
+{
+    switch (letter) {
+    case 'A':
+        return Kind::Added;
+    case 'D':
+        return Kind::Deleted;
+    case 'R':
+        return Kind::Renamed;
+    case 'C':
+        return Kind::Copied;
+    case 'T':
+        return Kind::TypeChanged;
+    default:
+        return Kind::Modified;
+    }
+}
+
+/// What follows after `count` fields; only the path at the end may have spaces.
+QString pathAfter(const QByteArray &record, int count)
+{
+    qsizetype start = 0;
+    for (int i = 0; i < count; ++i) {
+        start = record.indexOf(' ', start) + 1;
+    }
+    return QString::fromUtf8(record.sliced(start));
+}
+
+} // namespace
+
+civi::Status civi::parseStatus(const QByteArray &output)
+{
+    Status status;
+    QList<FileChange> unstaged;
+    const QList<QByteArray> records = output.split('\0');
+    for (qsizetype i = 0; i < records.size(); ++i) {
+        const QByteArray &record = records[i];
+        if (record.startsWith("# branch.oid ")) {
+            status.hasCommits = !record.endsWith("(initial)");
+        } else if (record.startsWith("# branch.head ")) {
+            const QString name = pathAfter(record, 2);
+            status.branch = name == "(detached)"_L1 ? QString() : name;
+        } else if (record.startsWith("? ")) {
+            unstaged.append({pathAfter(record, 1), {}, Kind::Untracked, false});
+        } else if (record.startsWith("u ")) {
+            unstaged.append({pathAfter(record, 10), {}, Kind::Conflicted, false});
+        } else if (record.startsWith("1 ") || record.startsWith("2 ")) {
+            const bool renamed = record.startsWith("2 ");
+            const QString path = pathAfter(record, renamed ? 9 : 8);
+            const QString oldPath = renamed && i + 1 < records.size() ? QString::fromUtf8(records[++i]) : QString();
+            const auto change = [&](char letter, bool staged) {
+                const bool moved = letter == 'R' || letter == 'C';
+                return FileChange{path, moved ? oldPath : QString(), kindOf(letter), staged};
+            };
+            if (record[2] != '.') {
+                status.files.append(change(record[2], true));
+            }
+            if (record[3] != '.') {
+                unstaged.append(change(record[3], false));
+            }
+        }
+    }
+    status.files += unstaged;
+    return status;
+}

@@ -1,0 +1,95 @@
+# Development notes
+
+Notes for everyone who works on Civi, people and coding agents alike. Civi follows the
+structure and conventions of its sibling Caki. Update this file when a change makes a line untrue.
+
+## Decisions to keep
+
+- C++ and Qt 6 with **Kirigami** and Kirigami Addons, built with Meson. Never use PySide.
+- The source language is English; every visible string is translatable. The name is "Civi" in
+  English and "Çivi" in Turkish. Do not go back to the former name, "chivi".
+- **The change and the commit message are always in view together.** This is what Civi is for:
+  never put the message in a dialog that covers the change.
+- Copying from a change gives the code alone, without signs and headers; the menu also offers
+  the text with signs.
+- Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the
+  user's configuration work as in a terminal. The KDE runtime has no git, so the Flatpak
+  bundles it.
+- The Turkish translation uses the terms of gitg's: *işle/işleme* (commit), *hazırlama alanı*
+  (staging area), *Hazır* / *Hazırlık Dışı* (staged/unstaged), *hazırlık dışı tut* (unstage),
+  *gözden çıkar* (discard), *düzelt* (amend), *kanca* (hook). A hunk is a *parça*.
+- Nothing is discarded without asking, and new files go to the trash, because git has no copy.
+- gitg is an inspiration for features only. Do not copy its code: it accepts no code written
+  with AI, and Civi is to stay independent of it.
+
+## Changelog
+
+Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/core/git.cpp` | Runs git; the environment it gets is decided here |
+| `src/core/status.cpp` | Reads `git status --porcelain=v2 -z` |
+| `src/core/diff.cpp` | The text of a diff, what is copied of it, and patches with some of its lines |
+| `src/core/repository.cpp` | `Repository`: every git command that Civi uses |
+| `src/ui/repositorycontroller.cpp` | `RepositoryController`, `repository` in QML: state, background work |
+| `src/ui/filemodel.cpp` | The list of changed files |
+| `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
+| `src/ui/backend.cpp` | `Backend`, the context object of QML |
+| `src/ui/qml/` | `Main`, `WelcomePage`, `CommitPage` with `FileList`, `DiffView`, `MessageEditor` |
+| `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
+
+`src/core/` has no interface and only needs Qt Core. The version is only in `meson.build`.
+
+## Building and testing
+
+```sh
+flatpak run --filesystem="$PWD" --command=bash --devel org.kde.Sdk//6.11
+meson setup build -Dui_tests=true
+meson compile -C build
+meson test -C build
+```
+
+`CIVI_SCREENSHOT=/some/file.png build/tests/uitest screenshot` saves a picture of the window;
+set the environment that `tests/meson.build` sets, too.
+
+As a Flatpak:
+
+```sh
+flatpak-builder --user --install --force-clean build-dir io.github.sabriunal.civi.yml
+flatpak run io.github.sabriunal.civi
+```
+
+## How it works
+
+- Every git command runs in one background thread, in the order of the calls. Results for a
+  repository that was closed meanwhile are dropped (`m_generation`), and so are old diffs.
+- The state is read again when the window becomes active and after each change.
+- Paths go to git through stdin and are never patterns (`GIT_LITERAL_PATHSPECS`).
+- An unfinished message is in the settings under `drafts/`, but never that of an amended commit.
+- `DiffView` shows some characters differently, such as `␍` for a carriage return. Each keeps its
+  position, and `copy()` reads the original text.
+
+## Pitfalls
+
+- `git reset` without a path ends a merge. `Repository::unstage()` always gives paths.
+- `diff::patchOf()` works on the bytes that git wrote. The text on the screen has lost those
+  that are not UTF-8, and would change them in the index.
+- `Repository::diff()` sets prefixes and context itself, because `diff.noprefix` and
+  `diff.context` of the user would make patches that `git apply` refuses or puts elsewhere.
+- Do not use shortcuts with Alt. KDE underlines the letters of all buttons while it is held,
+  which looks as if the keys were for these. The keys are those of Kompare: Ctrl+Up/Down for
+  hunks and Ctrl+PgUp/PgDown for files.
+- An action must not do nothing without a sign: disable it, or let it work on the current hunk.
+- Caki found that changing the definition or theme of KSyntaxHighlighting's `SyntaxHighlighter`
+  takes quadratic time for long text. Keep that in mind when adding colors for languages.
+- `DiffView` uses `TextEdit`, because the menu of `TextArea` would copy the signs.
+- In the sandbox `XDG_CONFIG_HOME` is a folder of our own; `git.cpp` gives git the real one.
+- An `actions` list in QML either defines all its actions or names them all.
+
+## Translating
+
+After changing strings run `po/update.sh`, then translate the new ones. New files with strings go
+to `po/POTFILES`, sorted by name.

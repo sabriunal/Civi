@@ -1,0 +1,45 @@
+id: io.github.sabriunal.civi
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: civi
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Repositories can be anywhere, and git reads ~/.gitconfig.
+  - --filesystem=host
+  # Signing commits with SSH or GPG
+  - --socket=ssh-auth
+  - --socket=gpg-agent
+cleanup:
+  - /share/man
+  - /share/gitweb
+  - /share/bash-completion
+modules:
+  # The runtime does not have git, only the SDK has it.
+  - name: git
+    buildsystem: simple
+    build-commands:
+      - make -j$FLATPAK_BUILDER_N_JOBS prefix=/app $GIT_OPTIONS all
+      - make prefix=/app $GIT_OPTIONS install
+    build-options:
+      env:
+        GIT_OPTIONS: NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 NO_RUST=1 NO_GETTEXT=1 INSTALL_SYMLINKS=1
+    sources:
+      - type: archive
+        url: https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz
+        sha256: e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+  - name: civi
+    buildsystem: meson
+    run-tests: true
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - .git
+          - .flatpak-builder
+          - build
+          - build-dir
+          - repo

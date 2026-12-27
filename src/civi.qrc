@@ -1,0 +1,11 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/qml">
+    <file alias="CommitPage.qml">ui/qml/CommitPage.qml</file>
+    <file alias="DiffView.qml">ui/qml/DiffView.qml</file>
+    <file alias="FileList.qml">ui/qml/FileList.qml</file>
+    <file alias="Main.qml">ui/qml/Main.qml</file>
+    <file alias="MessageEditor.qml">ui/qml/MessageEditor.qml</file>
+    <file alias="WelcomePage.qml">ui/qml/WelcomePage.qml</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+    <id>io.github.sabriunal.civi</id>
+
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>GPL-3.0-or-later</project_license>
+
+    <name>Civi</name>
+    <summary>Write commits with the changes in view</summary>
+
+    <developer id="io.github.sabriunal">
+        <name translate="no">Sabri Ünal</name>
+    </developer>
+
+    <url type="homepage">https://github.com/sabriunal/Civi</url>
+    <launchable type="desktop-id">io.github.sabriunal.civi.desktop</launchable>
+    <content_rating type="oars-1.1"/>
+    <translation type="gettext">civi</translation>
+
+    <provides>
+        <binary>civi</binary>
+    </provides>
+    <recommends>
+        <display_length compare="ge">768</display_length>
+        <control>keyboard</control>
+        <control>pointing</control>
+    </recommends>
+
+    <description>
+        <p>
+            Civi is a small Git client. The commit message is written beside the staged
+            changes, so that you can browse them and copy from them while you write.
+        </p>
+        <ul>
+            <li>Stage, unstage and discard files, hunks and single lines</li>
+            <li>Move through the staged files without leaving the message</li>
+            <li>Copy code from a change without the plus and minus signs</li>
+            <li>Add the selected text to the message with one key</li>
+            <li>Commit, or amend the previous commit</li>
+        </ul>
+    </description>
+</component>

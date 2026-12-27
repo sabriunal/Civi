@@ -1,0 +1,24 @@
+project(
+  'civi',
+  'cpp',
+  version: '0.1.0',
+  license: 'GPL-3.0-or-later',
+  meson_version: '>= 1.3.0',
+  default_options: ['cpp_std=c++23', 'warning_level=2', 'buildtype=debugoptimized'],
+)
+
+app_id = 'io.github.sabriunal.civi'
+i18n = import('i18n')
+qt = import('qt6')
+
+qt_core = dependency('qt6', modules: ['Core'])
+qt_ui = dependency('qt6', modules: ['Core', 'Concurrent', 'Gui', 'Widgets', 'Qml', 'Quick'])
+# KDE Frameworks only come with files for CMake.
+kde = [dependency('KF6CoreAddons', method: 'cmake', modules: ['KF6::CoreAddons'])]
+
+install_data('LICENSE', install_dir: get_option('datadir') / 'licenses' / 'civi')
+
+subdir('data')
+subdir('src')
+subdir('tests')
+subdir('po')

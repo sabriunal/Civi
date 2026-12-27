@@ -1,0 +1,15 @@
+# Files with translatable strings, sorted by name
+data/io.github.sabriunal.civi.desktop.in
+data/io.github.sabriunal.civi.metainfo.xml.in
+src/core/git.cpp
+src/core/repository.cpp
+src/main.cpp
+src/ui/application.cpp
+src/ui/filemodel.cpp
+src/ui/qml/CommitPage.qml
+src/ui/qml/DiffView.qml
+src/ui/qml/FileList.qml
+src/ui/qml/Main.qml
+src/ui/qml/MessageEditor.qml
+src/ui/qml/WelcomePage.qml
+src/ui/repositorycontroller.cpp
