@@ -1,13 +1,26 @@
 #include "backend.h"
 
 #include "core/i18n.h"
+#include "theme.h"
+
+#include <QApplication>
 
 using namespace Qt::StringLiterals;
 
 namespace civi {
 
 Backend::Backend()
+    : m_theme(m_settings.value("theme"_L1).toString())
 {
+    if (theme::exists(m_theme)) {
+        theme::apply(qApp, m_theme);
+    } else {
+        m_theme = u"system"_s;
+    }
+    connect(&m_repository, &RepositoryController::repositoryChanged, this, [this] {
+        m_history.setRepository(m_repository.repository());
+    });
+    connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::opened, this, [this](const QString &folder) {
         QStringList folders = recentRepositories();
         folders.removeAll(folder);
@@ -32,6 +45,56 @@ void Backend::forgetRepository(const QString &folder)
     QStringList folders = recentRepositories();
     folders.removeAll(folder);
     setRecentRepositories(folders);
+}
+
+QVariantList Backend::colorThemes() const
+{
+    if (!theme::isAvailable()) {
+        return {};
+    }
+    const auto choice = [](const QString &value, const QString &text, const QStringList &previews) {
+        QVariantList colors;
+        for (const QString &id : previews) {
+            colors.append(theme::preview(id));
+        }
+        return QVariantMap{{u"value"_s, value}, {u"text"_s, text}, {u"previews"_s, colors}};
+    };
+    const auto group = [](const QString &title, const QVariantList &themes) {
+        return QVariantMap{{u"title"_s, title}, {u"themes"_s, themes}};
+    };
+
+    QVariantList dark;
+    QVariantList light;
+    for (const theme::Theme &theme : theme::themes()) {
+        const QString name = theme.name.first(1).toUpper() + theme.name.sliced(1);
+        const bool isDark = theme::preview(theme.id)[u"dark"_s].toBool();
+        (isDark ? dark : light).append(choice(theme.id, name, {theme.id}));
+    }
+    return {
+        group(_("Color Theme"),
+              {
+                  choice(u"system"_s, _("Follow System"), {u"light"_s, u"dark"_s}),
+                  choice(u"light"_s, _("Light"), {u"light"_s}),
+                  choice(u"dark"_s, _("Dark"), {u"dark"_s}),
+              }),
+        group(_("Dark Themes"), dark),
+        group(_("Light Themes"), light),
+    };
+}
+
+void Backend::setColorTheme(const QString &id)
+{
+    if (id != m_theme) {
+        m_theme = id;
+        m_settings.setValue("theme"_L1, id);
+        theme::apply(qApp, id);
+        Q_EMIT colorThemeChanged();
+    }
+}
+
+QString Backend::syntaxTheme() const
+{
+    return theme::syntaxTheme(m_theme);
 }
 
 QString Backend::i18n(const QString &text) const

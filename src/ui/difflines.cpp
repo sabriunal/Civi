@@ -4,6 +4,7 @@
 #include <QPainter>
 #include <QTextBlock>
 #include <QTextDocument>
+#include <QTextLayout>
 
 namespace civi {
 
@@ -74,6 +75,9 @@ diff::Range DiffLines::currentHunk() const
     const auto isHeader = [this](qsizetype line) {
         return m_lines[line].kind == diff::Line::Kind::Header;
     };
+    if (m_cursor < 0) {
+        return {0, -1};
+    }
     diff::Range range{std::clamp<qsizetype>(m_document->textDocument()->findBlock(m_cursor).blockNumber(), 0, m_lines.size() - 1), 0};
     while (range.first > 0 && !isHeader(range.first)) {
         --range.first;
@@ -109,9 +113,12 @@ void DiffLines::paint(QPainter *painter)
                 painter->fillRect(QRectF(0, area.top(), 3, area.height()), m_currentColor);
             }
             const qreal half = width() / 2;
+            // A long line may be wrapped.
+            const QTextLayout *layout = block.layout();
+            const qreal lineHeight = layout && layout->lineCount() > 1 ? layout->lineAt(0).height() : area.height();
             const auto write = [&](int number, qreal left) {
                 if (number > 0) {
-                    painter->drawText(QRectF(left, area.top(), half - 6, area.height()), Qt::AlignRight | Qt::AlignVCenter, QString::number(number));
+                    painter->drawText(QRectF(left, area.top(), half - 6, lineHeight), Qt::AlignRight | Qt::AlignVCenter, QString::number(number));
                 }
             };
             write(line.oldNumber, 0);

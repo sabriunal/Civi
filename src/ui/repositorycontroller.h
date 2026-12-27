@@ -1,8 +1,8 @@
 #pragma once
 
 #include "core/repository.h"
+#include "diffsource.h"
 #include "filemodel.h"
-#include "core/diff.h"
 
 #include <QSettings>
 #include <QThreadPool>
@@ -15,7 +15,7 @@ namespace civi {
 
 /// The open repository, for QML. Runs git in one background thread, in the order
 /// of the calls.
-class RepositoryController : public QObject
+class RepositoryController : public DiffSource
 {
     Q_OBJECT
     Q_PROPERTY(bool isOpen READ isOpen NOTIFY repositoryChanged)
@@ -29,14 +29,6 @@ class RepositoryController : public QObject
     /// The row whose diff is shown; -1 if there is none
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool currentIsStaged READ currentIsStaged NOTIFY currentIndexChanged)
-    Q_PROPERTY(QString diff READ diff NOTIFY diffChanged)
-    Q_PROPERTY(QString diffError READ diffError NOTIFY diffChanged)
-    /// The file that `diff` belongs to
-    Q_PROPERTY(QString diffPath READ diffPath NOTIFY diffChanged)
-    Q_PROPERTY(bool diffIsStaged READ diffIsStaged NOTIFY diffChanged)
-    /// Whether a part of the diff can be staged or unstaged, and discarded
-    Q_PROPERTY(bool canChangeLines READ canChangeLines NOTIFY diffChanged)
-    Q_PROPERTY(bool canDiscardLines READ canDiscardLines NOTIFY diffChanged)
     Q_PROPERTY(QString message READ message WRITE setMessage NOTIFY messageChanged)
     /// Maps with `text`, `subject` and `time`, the newest first; see loadPastMessages()
     Q_PROPERTY(QVariantList pastMessages READ pastMessages NOTIFY pastMessagesChanged)
@@ -52,6 +44,7 @@ public:
     RepositoryController();
     ~RepositoryController() override;
 
+    const Repository &repository() const { return m_repository; }
     bool isOpen() const { return !m_repository.isNull(); }
     QString folder() const { return m_repository.root(); }
     QString name() const;
@@ -62,12 +55,7 @@ public:
     int currentIndex() const { return m_index; }
     void setCurrentIndex(int index);
     bool currentIsStaged() const { return m_index >= 0 && m_status.files[m_index].staged; }
-    QString diff() const;
-    QString diffError() const { return m_diffError; }
-    QString diffPath() const { return m_diffFile.path; }
-    bool diffIsStaged() const { return m_diffFile.staged; }
-    bool canChangeLines() const { return m_diff.startsWith(QLatin1String("@@ ")); }
-    bool canDiscardLines() const { return canChangeLines() && Repository::canDiscard(m_diffFile); }
+    bool canDiscardLines() const override { return hasHunks() && Repository::canDiscard(m_diffFile); }
     QString message() const { return m_message; }
     void setMessage(const QString &message);
     QVariantList pastMessages() const { return m_pastMessages; }
@@ -100,14 +88,8 @@ public:
     Q_INVOKABLE void confirmDiscard();
     Q_INVOKABLE void cancelDiscard() { m_discard = nullptr; }
     Q_INVOKABLE bool canDiscard(int index) const;
-    /// Where the next (1) or previous (-1) hunk starts; -1 if there is none
-    Q_INVOKABLE int hunkFrom(int position, int step) const;
-    /// The code in a part of the diff, without signs, or the text as it is if the part
-    /// has no code, such as the function in the header of a hunk.
-    Q_INVOKABLE QString code(int start, int end) const;
     Q_INVOKABLE QString path(int index) const;
     Q_INVOKABLE void openFile(int index) const;
-    Q_INVOKABLE void copyText(const QString &text) const;
 
     /// Selects the next (1) or previous (-1) staged file.
     Q_INVOKABLE void selectStaged(int step);
@@ -116,15 +98,14 @@ public:
     /// user's other commits
     Q_INVOKABLE void loadPastMessages();
     Q_INVOKABLE void clearError() { setError({}); }
-    /// Copies a part of the diff, given by positions in its text.
-    Q_INVOKABLE void copy(int start, int end, bool withSigns) const;
 
 Q_SIGNALS:
     void opened(const QString &folder);
     void repositoryChanged();
     void statusChanged();
     void currentIndexChanged();
-    void diffChanged();
+    /// The state was read again, whether it is another one or not.
+    void refreshed();
     void messageChanged();
     void pastMessagesChanged();
     void amendChanged();
@@ -152,7 +133,6 @@ private:
     QString settingsKey(QLatin1StringView group) const;
     void setRepository(const Repository &repository);
     void setStatus(const Status &status);
-    void setDiff(const FileChange &file, const QByteArray &diff, const QString &error);
     void setError(const QString &error);
     void loadDiff();
 
@@ -163,10 +143,6 @@ private:
     Status m_status;
     FileModel m_files;
     int m_index = -1;
-    FileChange m_diffFile;
-    QByteArray m_rawDiff; // with the header, as git wrote it
-    QString m_diff;
-    QString m_diffError;
     QString m_message;
     QSettings m_settings;
     QTimer m_draftTimer;

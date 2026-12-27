@@ -24,7 +24,8 @@ class DiffLines : public QQuickPaintedItem
     Q_PROPERTY(bool numbers MEMBER m_numbers NOTIFY changed)
     /// The number of digits that each column needs
     Q_PROPERTY(int digits READ digits NOTIFY changed)
-    /// A position in the text; the hunk around it is marked with `currentColor`.
+    /// A position in the text; the hunk around it is marked with `currentColor`, unless it
+    /// is negative.
     Q_PROPERTY(int cursor MEMBER m_cursor NOTIFY changed)
     Q_PROPERTY(QColor currentColor MEMBER m_currentColor NOTIFY changed)
     Q_PROPERTY(QFont font MEMBER m_font NOTIFY changed)

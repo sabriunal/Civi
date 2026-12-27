@@ -35,7 +35,7 @@ Rectangle {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !view.stagedOnly
             placeholderText: i18n("Filter files…")
-            focusSequence: visible ? "Ctrl+F" : ""
+            focusSequences: visible ? [StandardKey.Find] : []
             Keys.onDownPressed: list.forceActiveFocus()
         }
         QQC2.ScrollView {

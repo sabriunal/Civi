@@ -2,13 +2,20 @@
 <RCC version="1.0">
   <qresource prefix="/qml">
     <file alias="CommitPage.qml">ui/qml/CommitPage.qml</file>
+    <file alias="CommitFile.qml">ui/qml/CommitFile.qml</file>
+    <file alias="CommitView.qml">ui/qml/CommitView.qml</file>
     <file alias="CommitWindow.qml">ui/qml/CommitWindow.qml</file>
+    <file alias="DiffArea.qml">ui/qml/DiffArea.qml</file>
     <file alias="DiffView.qml">ui/qml/DiffView.qml</file>
     <file alias="ErrorMessage.qml">ui/qml/ErrorMessage.qml</file>
     <file alias="FileList.qml">ui/qml/FileList.qml</file>
     <file alias="Main.qml">ui/qml/Main.qml</file>
     <file alias="MessageEditor.qml">ui/qml/MessageEditor.qml</file>
+    <file alias="HistoryView.qml">ui/qml/HistoryView.qml</file>
     <file alias="MessageHistory.qml">ui/qml/MessageHistory.qml</file>
+    <file alias="RefList.qml">ui/qml/RefList.qml</file>
+    <file alias="SettingsPage.qml">ui/qml/SettingsPage.qml</file>
+    <file alias="ThemeCard.qml">ui/qml/ThemeCard.qml</file>
     <file alias="WelcomePage.qml">ui/qml/WelcomePage.qml</file>
   </qresource>
 </RCC>

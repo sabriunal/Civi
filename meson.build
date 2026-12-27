@@ -15,6 +15,8 @@ qt_core = dependency('qt6', modules: ['Core'])
 qt_ui = dependency('qt6', modules: ['Core', 'Concurrent', 'Gui', 'Widgets', 'Qml', 'Quick'])
 # KDE Frameworks only come with files for CMake.
 kde = [
+  dependency('KF6ColorScheme', method: 'cmake', modules: ['KF6::ColorScheme']),
+  dependency('KF6Config', method: 'cmake', modules: ['KF6::ConfigCore']),
   dependency('KF6CoreAddons', method: 'cmake', modules: ['KF6::CoreAddons']),
   dependency('KF6SyntaxHighlighting', method: 'cmake', modules: ['KF6::SyntaxHighlighting']),
 ]

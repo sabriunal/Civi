@@ -20,9 +20,10 @@ public:
     void setTextDocument(QQuickTextDocument *document);
 
     /// Call before the document gets the diff. Coloring text that is already there takes
-    /// very long, but none while the document changes. Returns whether the colors differ
+    /// very long, but none while the document changes. `theme` is one of
+    /// KSyntaxHighlighting, or empty for the usual one. Returns whether the colors differ
     /// from before, so that the same text has to be set again.
-    Q_INVOKABLE bool prepare(const QString &diff, const QString &path, bool dark);
+    Q_INVOKABLE bool prepare(const QString &diff, const QString &path, const QString &theme, bool dark);
 
 Q_SIGNALS:
     void textDocumentChanged();
@@ -40,6 +41,7 @@ private:
     QPointer<QQuickTextDocument> m_document;
     QString m_diff;
     QString m_path;
+    QString m_theme;
     bool m_dark = false;
     QList<QList<Part>> m_lines;
 };

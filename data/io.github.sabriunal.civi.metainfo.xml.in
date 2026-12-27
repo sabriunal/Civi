@@ -13,6 +13,8 @@
     </developer>
 
     <url type="homepage">https://github.com/sabriunal/Civi</url>
+    <url type="bugtracker">https://github.com/sabriunal/Civi/issues</url>
+    <url type="vcs-browser">https://github.com/sabriunal/Civi</url>
     <launchable type="desktop-id">io.github.sabriunal.civi.desktop</launchable>
     <content_rating type="oars-1.1"/>
     <translation type="gettext">civi</translation>
@@ -37,6 +39,7 @@
             <li>Copy code from a change without the plus and minus signs</li>
             <li>Add the selected text to the message with one key</li>
             <li>Use the message of an earlier commit again</li>
+            <li>Browse and search the history, with the lines of its branches</li>
             <li>Commit, or amend the previous commit</li>
         </ul>
     </description>

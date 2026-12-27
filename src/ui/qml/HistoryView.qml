@@ -1,0 +1,272 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import io.github.sabriunal.civi
+import org.kde.kirigami as Kirigami
+
+// The commits, and what each of them changed. The branches are in the sidebar.
+QQC2.SplitView {
+    id: view
+
+    signal insertRequested(text: string)
+
+    // For the toolbar of the page
+    property Kirigami.Action previousFile: Kirigami.Action {
+        text: i18n("Previous File")
+        icon.name: "go-up"
+        shortcut: "Ctrl+PgUp"
+        displayHint: Kirigami.DisplayHint.IconOnly
+        visible: view.visible
+        enabled: visible && commitView.currentFile > 0
+        onTriggered: commitView.goToFile(commitView.currentFile - 1)
+    }
+    property Kirigami.Action nextFile: Kirigami.Action {
+        text: i18n("Next File")
+        icon.name: "go-down"
+        shortcut: "Ctrl+PgDown"
+        displayHint: Kirigami.DisplayHint.IconOnly
+        visible: view.visible
+        enabled: visible && commitView.currentFile + 1 < commitView.fileCount
+        onTriggered: commitView.goToFile(commitView.currentFile + 1)
+    }
+
+    orientation: Qt.Vertical
+
+    Binding {
+        target: history
+        property: "active"
+        value: view.visible
+    }
+
+    component Pane: Rectangle {
+        Kirigami.Theme.colorSet: Kirigami.Theme.View
+        Kirigami.Theme.inherit: false
+        color: Kirigami.Theme.backgroundColor
+    }
+
+    Pane {
+        QQC2.SplitView.preferredHeight: view.height * 0.42
+        QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 7
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+
+            RowLayout {
+                Layout.margins: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.smallSpacing
+
+                Kirigami.SearchField {
+                    objectName: "historySearch"
+                    Layout.fillWidth: true
+                    placeholderText: i18n("Search commits…")
+                    focusSequences: view.visible ? [StandardKey.Find] : []
+                    text: history.searchText
+                    onTextChanged: history.searchText = text
+                    Keys.onDownPressed: commits.forceActiveFocus()
+                }
+                QQC2.ComboBox {
+                    objectName: "historySearchField"
+                    // In the order of HistoryQuery::Field
+                    model: [i18n("Message or hash"), i18n("Author"), i18n("File or folder")]
+                    currentIndex: history.searchField
+                    onActivated: index => history.searchField = index
+                    Accessible.name: i18n("Search in")
+                }
+            }
+
+            QQC2.ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
+
+                ListView {
+                    id: commits
+
+                    objectName: "commits"
+                    model: history.commits
+                    clip: true
+                    activeFocusOnTab: true
+                    reuseItems: true
+                    Accessible.name: i18n("Commits")
+
+                    currentIndex: -1
+                    function follow(): void {
+                        currentIndex = history.currentIndex;
+                        positionViewAtIndex(currentIndex, ListView.Contain);
+                    }
+                    Component.onCompleted: follow()
+                    Connections {
+                        target: history
+                        function onCurrentIndexChanged(): void {
+                            commits.follow();
+                        }
+                    }
+                    function select(place: int): void {
+                        if (count > 0) {
+                            history.currentIndex = Math.max(0, Math.min(count - 1, place));
+                        }
+                    }
+                    readonly property int page: Math.max(1, Math.floor(height / (currentItem?.height ?? height)) - 1)
+                    Keys.onPressed: event => {
+                        const step = ({
+                                [Qt.Key_Up]: -1,
+                                [Qt.Key_Down]: 1,
+                                [Qt.Key_PageUp]: -page,
+                                [Qt.Key_PageDown]: page,
+                                [Qt.Key_Home]: -count,
+                                [Qt.Key_End]: count
+                            })[event.key];
+                        if (step && !(event.modifiers & Qt.ControlModifier)) {
+                            select(currentIndex + step);
+                            event.accepted = true;
+                        }
+                    }
+
+                    QQC2.Menu {
+                        id: commitMenu
+
+                        property int index: -1
+                        // The message is only known of the commit that is shown.
+                        readonly property bool isShown: history.commit.hash === history.hash(index)
+
+                        QQC2.MenuItem {
+                            text: i18n("Copy Hash")
+                            icon.name: "edit-copy"
+                            onTriggered: repository.copyText(history.hash(commitMenu.index))
+                        }
+                        QQC2.MenuItem {
+                            text: i18n("Copy Message")
+                            icon.name: "edit-copy"
+                            enabled: commitMenu.isShown
+                            onTriggered: repository.copyText(history.commit.message)
+                        }
+                        QQC2.MenuItem {
+                            text: i18n("Add to Message")
+                            icon.name: "insert-text"
+                            enabled: commitMenu.isShown
+                            onTriggered: view.insertRequested(history.commit.message)
+                        }
+                    }
+
+                    delegate: QQC2.ItemDelegate {
+                        id: row
+
+                        required property int index
+                        required property string subject
+                        required property string author
+                        required property date time
+                        required property var refs
+                        required property int lane
+                        required property int laneColor
+                        required property int lanes
+                        required property var lines
+
+                        width: ListView.view.width
+                        height: Math.round(Kirigami.Units.gridUnit * 1.6)
+                        topPadding: 0
+                        bottomPadding: 0
+                        text: subject
+                        highlighted: ListView.isCurrentItem
+                        Accessible.description: author
+                        onClicked: {
+                            commits.forceActiveFocus();
+                            history.currentIndex = index;
+                        }
+
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: {
+                                history.currentIndex = row.index;
+                                commitMenu.index = row.index;
+                                commitMenu.popup();
+                            }
+                        }
+
+                        contentItem: RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+
+                            CommitGraph {
+                                // Very many lines must not push the text away.
+                                Layout.preferredWidth: Math.min(row.lanes, 16) * laneWidth
+                                Layout.fillHeight: true
+                                clip: true
+                                lane: row.lane
+                                laneColor: row.laneColor
+                                lines: row.lines
+                            }
+                            Repeater {
+                                model: row.refs
+
+                                delegate: Rectangle {
+                                    id: badge
+
+                                    required property var modelData
+
+                                    implicitWidth: Math.min(name.implicitWidth, Kirigami.Units.gridUnit * 10) + Kirigami.Units.largeSpacing
+                                    implicitHeight: name.implicitHeight + 2
+                                    radius: Kirigami.Units.cornerRadius
+                                    color: ({
+                                            branch: Kirigami.Theme.positiveBackgroundColor,
+                                            tag: Kirigami.Theme.neutralBackgroundColor
+                                        })[modelData.kind] ?? Kirigami.Theme.activeBackgroundColor
+
+                                    QQC2.Label {
+                                        id: name
+
+                                        anchors.centerIn: parent
+                                        width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10)
+                                        text: badge.modelData.name
+                                        textFormat: Text.PlainText
+                                        elide: Text.ElideMiddle
+                                        font.bold: badge.modelData.isCurrent
+                                    }
+                                }
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: Kirigami.Units.gridUnit * 6
+                                text: row.subject
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                            }
+                            QQC2.Label {
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 8
+                                text: row.author
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
+                            }
+                            QQC2.Label {
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 7
+                                horizontalAlignment: Text.AlignRight
+                                text: row.time.toLocaleString(Qt.locale(), Locale.ShortFormat)
+                                color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
+                            }
+                        }
+                    }
+
+                    QQC2.BusyIndicator {
+                        anchors.centerIn: parent
+                        visible: history.loading && commits.count === 0
+                    }
+                    Kirigami.PlaceholderMessage {
+                        anchors.centerIn: parent
+                        width: parent.width - Kirigami.Units.gridUnit * 4
+                        visible: !history.loading && commits.count === 0
+                        text: history.error || (history.searchText ? i18n("No commits found") : i18n("There are no commits yet"))
+                    }
+                }
+            }
+        }
+    }
+
+    CommitView {
+        id: commitView
+
+        QQC2.SplitView.fillHeight: true
+        QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8
+        onInsertRequested: text => view.insertRequested(text)
+    }
+}

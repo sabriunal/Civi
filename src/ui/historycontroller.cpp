@@ -1,0 +1,396 @@
+#include "historycontroller.h"
+
+#include "core/i18n.h"
+
+#include <QtConcurrentRun>
+
+using namespace Qt::StringLiterals;
+
+namespace civi {
+namespace {
+
+constexpr int PageSize = 1000;
+// So that going through the commits does not stop at a very large one
+constexpr int MaxExpandedLines = 3000;
+
+} // namespace
+
+HistoryController::HistoryController()
+    : m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
+    , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
+    // There may be hundreds of these.
+    , m_foldedRefs(m_settings.value("foldedRefs"_L1, QStringList{u"remote"_s, u"tag"_s}).toStringList())
+{
+    m_pool.setMaxThreadCount(1);
+    // Not for every letter, nor for every commit while an arrow key is held
+    m_searchTimer.setSingleShot(true);
+    m_searchTimer.setInterval(300);
+    connect(&m_searchTimer, &QTimer::timeout, this, &HistoryController::load);
+    m_commitTimer.setSingleShot(true);
+    m_commitTimer.setInterval(50);
+    connect(&m_commitTimer, &QTimer::timeout, this, &HistoryController::loadCommit);
+    connect(&m_commits, &CommitModel::moreWanted, this, &HistoryController::loadMore);
+    connect(&m_files, &CommitFileModel::diffWanted, this, &HistoryController::loadDiff);
+}
+
+HistoryController::~HistoryController()
+{
+    m_pool.clear();
+    m_pool.waitForDone();
+}
+
+template<typename Work, typename Done>
+void HistoryController::run(Work work, Done done)
+{
+    QtConcurrent::run(&m_pool, [work, repository = m_repository] {
+        return work(repository);
+    }).then(this, [this, done, generation = m_generation](const std::invoke_result_t<Work, const Repository &> &result) {
+        if (generation == m_generation) {
+            done(result);
+        }
+    });
+}
+
+void HistoryController::setRepository(const Repository &repository)
+{
+    ++m_generation;
+    m_repository = repository;
+    m_refs = {};
+    m_ref.clear();
+    m_searchText.clear();
+    m_searchTimer.stop();
+    m_query = {};
+    m_commits.reset({}, true, false);
+    m_commits.setRefs({});
+    select(-1);
+    setLoading(false);
+    Q_EMIT refsChanged();
+    Q_EMIT refChanged();
+    Q_EMIT searchChanged();
+    refresh();
+}
+
+void HistoryController::setActive(bool active)
+{
+    if (active != m_active) {
+        m_active = active;
+        Q_EMIT activeChanged();
+        refresh();
+    }
+}
+
+void HistoryController::refresh()
+{
+    if (!m_active || m_repository.isNull()) {
+        return;
+    }
+    if (m_commits.rowCount() == 0) {
+        setLoading(true);
+    }
+    run(
+        [](const Repository &repository) {
+            return repository.refs();
+        },
+        [this](const git::Expected<Refs> &result) {
+            if (!result) {
+                setLoading(false, result.error());
+                return;
+            }
+            if (*result != m_refs) {
+                m_refs = *result;
+                m_commits.setRefs(m_refs);
+                Q_EMIT refsChanged();
+                if (!std::ranges::contains(m_refs.list, m_ref, &Ref::id) && !m_ref.isEmpty()) {
+                    m_ref.clear();
+                    Q_EMIT refChanged();
+                }
+            }
+            load();
+        });
+}
+
+QVariantList HistoryController::refs() const
+{
+    QVariantList list{QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("All Commits")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}}};
+    const std::tuple<Ref::Kind, QString, QString> kinds[] = {
+        {Ref::Kind::Branch, u"branch"_s, _("Branches")},
+        {Ref::Kind::RemoteBranch, u"remote"_s, _("Remote Branches")},
+        {Ref::Kind::Tag, u"tag"_s, _("Tags")},
+        {Ref::Kind::Stash, u"stash"_s, _("Stash")},
+    };
+    for (const auto &[kind, name, title] : kinds) {
+        const auto count = std::ranges::count(m_refs.list, kind, &Ref::kind);
+        if (count == 0) {
+            continue;
+        }
+        const bool expanded = !m_foldedRefs.contains(name);
+        list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, title}, {u"kind"_s, name}, {u"isCurrent"_s, false},
+                                {u"isHeader"_s, true}, {u"count"_s, int(count)}, {u"expanded"_s, expanded}});
+        for (const Ref &ref : m_refs.list) {
+            if (expanded && ref.kind == kind) {
+                list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}});
+            }
+        }
+    }
+    return list;
+}
+
+void HistoryController::toggleRefs(const QString &kind)
+{
+    if (!m_foldedRefs.removeOne(kind)) {
+        m_foldedRefs.append(kind);
+    }
+    m_settings.setValue("foldedRefs"_L1, m_foldedRefs);
+    Q_EMIT refsChanged();
+}
+
+void HistoryController::setRef(const QString &ref)
+{
+    if (ref != m_ref) {
+        m_ref = ref;
+        Q_EMIT refChanged();
+        load();
+    }
+}
+
+void HistoryController::setSearchText(const QString &text)
+{
+    if (text != m_searchText) {
+        m_searchText = text;
+        Q_EMIT searchChanged();
+        m_searchTimer.start();
+    }
+}
+
+void HistoryController::setSearchField(int field)
+{
+    if (field != searchField() && field >= 0 && field <= int(HistoryQuery::Field::Path)) {
+        m_searchField = HistoryQuery::Field(field);
+        Q_EMIT searchChanged();
+        load();
+    }
+}
+
+HistoryQuery HistoryController::query() const
+{
+    HistoryQuery query;
+    // Hashes instead of names, so that all pages belong together
+    for (const Ref &ref : m_refs.list) {
+        if (m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref) {
+            query.tips.append(ref.hash);
+            query.firstParentOnly = ref.kind == Ref::Kind::Stash; // The others are not for people.
+        }
+    }
+    if (m_ref.isEmpty() && !m_refs.head.isEmpty()) {
+        query.tips.append(m_refs.head); // which may have no name
+    }
+    query.tips.sort();
+    query.tips.removeDuplicates();
+    query.text = m_searchText.trimmed();
+    if (!query.text.isEmpty()) {
+        query.field = m_searchField;
+        // Folders are often written with a slash at the end.
+        while (query.field == HistoryQuery::Field::Path && query.text.endsWith(u'/')) {
+            query.text.chop(1);
+        }
+    }
+    return query;
+}
+
+void HistoryController::load()
+{
+    m_searchTimer.stop();
+    if (!m_active || m_repository.isNull()) {
+        return;
+    }
+    const HistoryQuery query = this->query();
+    const int request = ++m_logRequest; // Also stops an older one.
+    if (query == m_query && m_error.isEmpty()) {
+        setLoading(false);
+        return;
+    }
+    // After a new commit, the list keeps its length and its place. Another list starts anew.
+    const bool sameList = query.text == m_query.text && query.field == m_query.field && m_commits.rowCount() > 0;
+    const int count = std::max(PageSize, sameList ? m_commits.rowCount() : 0);
+    const bool wasFirst = m_index <= 0;
+    setLoading(true);
+    run(
+        [query, count](const Repository &repository) {
+            return repository.log(query, 0, count);
+        },
+        [this, request, query, count, sameList, wasFirst](const git::Expected<QList<Commit>> &result) {
+            if (request != m_logRequest) {
+                return;
+            }
+            const QString selected = hash(m_index);
+            m_query = query;
+            const auto commits = result.value_or(QList<Commit>());
+            m_commits.reset(commits, query.text.isEmpty(), commits.size() == count);
+            setLoading(false, result ? QString() : result.error());
+            const auto same = std::ranges::find(commits, selected, &Commit::hash);
+            // Someone who looks at the newest commit wants to see the new one.
+            const bool keep = same != commits.end() && !(sameList && wasFirst);
+            select(commits.isEmpty() ? -1 : keep ? int(same - commits.begin()) : 0);
+        });
+}
+
+void HistoryController::loadMore()
+{
+    run(
+        [query = m_query, skip = m_commits.rowCount()](const Repository &repository) {
+            return repository.log(query, skip, PageSize);
+        },
+        [this, query = m_query, skip = m_commits.rowCount()](const git::Expected<QList<Commit>> &result) {
+            if (query == m_query && skip == m_commits.rowCount()) {
+                const auto commits = result.value_or(QList<Commit>());
+                m_commits.append(commits, commits.size() == PageSize);
+            }
+        });
+}
+
+void HistoryController::setLoading(bool loading, const QString &error)
+{
+    if (loading != m_loading || error != m_error) {
+        m_loading = loading;
+        m_error = error;
+        Q_EMIT loadingChanged();
+    }
+}
+
+void HistoryController::setCurrentIndex(int index)
+{
+    if (index != m_index && index >= 0 && index < m_commits.rowCount()) {
+        select(index);
+    }
+}
+
+void HistoryController::select(int index)
+{
+    m_index = index;
+    Q_EMIT currentIndexChanged(); // also if it is the same, because the list was reset
+    ++m_commitRequest;
+    if (index < 0) {
+        m_commitTimer.stop();
+        m_shown = {};
+        showCommit({}, {});
+    } else if (hash(index) != m_shown.hash) {
+        m_commitTimer.start();
+    } else {
+        m_commitTimer.stop();
+    }
+}
+
+void HistoryController::loadCommit()
+{
+    const Commit commit = m_commits.commits().value(m_index);
+    run(
+        [commit](const Repository &repository) {
+            return repository.details(commit);
+        },
+        [this, commit, request = ++m_commitRequest](const git::Expected<CommitDetails> &result) {
+            if (request != m_commitRequest) {
+                return;
+            }
+            m_shown = commit;
+            const CommitDetails details = result.value_or(CommitDetails());
+            const QString message = result ? details.message : result.error();
+            // As git does it, the subject goes up to the first empty line.
+            const qsizetype end = message.indexOf("\n\n"_L1);
+            showCommit({{u"hash"_s, commit.hash},
+                        {u"author"_s, commit.author},
+                        {u"email"_s, commit.email},
+                        {u"time"_s, commit.time},
+                        {u"isMerge"_s, commit.parents.size() > 1},
+                        {u"committer"_s, details.committer},
+                        {u"committerEmail"_s, details.committerEmail},
+                        {u"commitTime"_s, details.commitTime},
+                        {u"isCommittedLater"_s,
+                         result && (details.committer != commit.author || details.committerEmail != commit.email || details.commitTime != commit.time)},
+                        {u"subject"_s, message.first(end < 0 ? message.size() : end).simplified()},
+                        {u"body"_s, end < 0 ? QString() : message.sliced(end).trimmed()},
+                        {u"message"_s, message}},
+                       details.files);
+        });
+}
+
+void HistoryController::showCommit(const QVariantMap &commit, const QList<CommitFile> &files)
+{
+    m_commit = commit;
+    Q_EMIT commitChanged();
+    m_files.setFiles(files);
+    expandAsWanted();
+    Q_EMIT filesChanged();
+}
+
+void HistoryController::expandAsWanted()
+{
+    int lines = 0;
+    for (int row = 0; m_filesExpanded && row < m_files.rowCount(); ++row) {
+        const CommitFile &file = m_files.files()[row];
+        if (lines + file.added + file.removed <= MaxExpandedLines) {
+            lines += file.added + file.removed;
+            m_files.setExpanded(row, true);
+        }
+    }
+}
+
+bool HistoryController::allExpanded() const
+{
+    for (int row = 0; row < m_files.rowCount(); ++row) {
+        if (!m_files.isExpanded(row)) {
+            return false;
+        }
+    }
+    return m_files.rowCount() > 0;
+}
+
+void HistoryController::setFileExpanded(int row, bool expanded)
+{
+    m_files.setExpanded(row, expanded);
+    Q_EMIT filesChanged();
+}
+
+void HistoryController::setAllExpanded(bool expanded)
+{
+    m_filesExpanded = expanded;
+    m_settings.setValue("filesExpanded"_L1, expanded);
+    for (int row = 0; row < m_files.rowCount(); ++row) {
+        m_files.setExpanded(row, expanded);
+    }
+    Q_EMIT filesChanged();
+}
+
+void HistoryController::showMoreFiles()
+{
+    const int before = m_files.rowCount();
+    m_files.showMore();
+    if (m_filesExpanded && before < m_files.rowCount()) {
+        expandAsWanted();
+    }
+    Q_EMIT filesChanged();
+}
+
+void HistoryController::setBodyExpanded(bool expanded)
+{
+    if (expanded != m_bodyExpanded) {
+        m_bodyExpanded = expanded;
+        m_settings.setValue("bodyExpanded"_L1, expanded);
+        Q_EMIT bodyExpandedChanged();
+    }
+}
+
+void HistoryController::loadDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file)
+{
+    const std::weak_ptr<FileDiff> target = diff; // Another commit may be shown by then.
+    run(
+        [commit = m_shown, file, target](const Repository &repository) -> git::Expected<QByteArray> {
+            return target.expired() ? QByteArray() : repository.diff(commit, file);
+        },
+        [target, file, hash = m_shown.hash](const git::Expected<QByteArray> &result) {
+            if (const auto diff = target.lock()) {
+                diff->set(file, result, hash);
+            }
+        });
+}
+
+} // namespace civi

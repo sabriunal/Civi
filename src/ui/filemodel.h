@@ -16,6 +16,7 @@ public:
 
     using QAbstractListModel::QAbstractListModel;
 
+    static QString describe(FileChange::Kind kind);
     const QList<FileChange> &files() const { return m_files; }
     void setFiles(const QList<FileChange> &files);
 

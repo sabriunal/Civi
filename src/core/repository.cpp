@@ -4,6 +4,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QRegularExpression>
 
 using namespace Qt::StringLiterals;
 
@@ -19,6 +20,47 @@ git::Expected<void> withoutOutput(const git::Expected<QByteArray> &result)
         return std::unexpected(result.error());
     }
     return {};
+}
+
+QStringList diffOptions()
+{
+    // Programs that the repository's configuration names must not run just for looking.
+    // The user's settings for the look of a diff would make patches that git cannot read.
+    return {u"--no-color"_s, u"--no-ext-diff"_s, u"--no-textconv"_s, u"--unified=3"_s, u"--src-prefix=a/"_s, u"--dst-prefix=b/"_s, u"--submodule=short"_s};
+}
+
+git::Expected<QByteArray> notTooLarge(git::Expected<QByteArray> diff)
+{
+    if (diff && diff->size() > MaxDiff) {
+        return std::unexpected(_("This change is too large to show"));
+    }
+    return diff;
+}
+
+/// Compares a commit with its first parent, or with nothing.
+QStringList compare(const Commit &commit)
+{
+    QStringList command{u"diff-tree"_s, u"-r"_s, u"-M"_s, u"--no-commit-id"_s};
+    return commit.parents.isEmpty() ? command + QStringList{u"--root"_s, commit.hash} : command + QStringList{commit.parents.first(), commit.hash};
+}
+
+FileChange::Kind kindOf(char letter)
+{
+    using Kind = FileChange::Kind;
+    switch (letter) {
+    case 'A':
+        return Kind::Added;
+    case 'D':
+        return Kind::Deleted;
+    case 'R':
+        return Kind::Renamed;
+    case 'C':
+        return Kind::Copied;
+    case 'T':
+        return Kind::TypeChanged;
+    default:
+        return Kind::Modified;
+    }
 }
 
 } // namespace
@@ -41,10 +83,7 @@ git::Expected<Status> Repository::status() const
 
 git::Expected<QByteArray> Repository::diff(const FileChange &file) const
 {
-    // Programs that the repository's configuration names must not run just for looking.
-    // The user's settings for the look of a diff would make patches that git cannot read.
-    QStringList command{u"diff"_s, u"--no-color"_s, u"--no-ext-diff"_s, u"--no-textconv"_s, u"--unified=3"_s,
-                        u"--src-prefix=a/"_s, u"--dst-prefix=b/"_s, u"--submodule=short"_s};
+    QStringList command = QStringList{u"diff"_s} + diffOptions();
     int highestGoodCode = 0;
     if (file.kind == FileChange::Kind::Untracked) {
         command += {u"--no-index"_s, u"--"_s, u"/dev/null"_s, file.path};
@@ -58,11 +97,7 @@ git::Expected<QByteArray> Repository::diff(const FileChange &file) const
             command += file.oldPath;
         }
     }
-    auto output = git::run(m_root, command, {}, highestGoodCode);
-    if (output && output->size() > MaxDiff) {
-        return std::unexpected(_("This change is too large to show"));
-    }
-    return output;
+    return notTooLarge(git::run(m_root, command, {}, highestGoodCode));
 }
 
 git::Expected<void> Repository::changeIndex(const QStringList &command, const QList<FileChange> &files) const
@@ -181,6 +216,153 @@ git::Expected<QList<PastMessage>> Repository::pastMessages(int count) const
         }
         return messages;
     });
+}
+
+git::Expected<Refs> Repository::refs() const
+{
+    Refs refs;
+    const auto head = git::run(m_root, {u"rev-parse"_s, u"--verify"_s, u"--quiet"_s, u"HEAD^{commit}"_s}, {}, 1);
+    if (!head) {
+        return std::unexpected(head.error());
+    }
+    refs.head = QString::fromLatin1(head->trimmed());
+
+    const auto add = [&](const QStringList &options) -> git::Expected<void> {
+        const auto output = git::run(m_root,
+                                     QStringList{u"for-each-ref"_s,
+                                                 u"--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)%00%(HEAD)%00%(symref)"_s}
+                                         + options);
+        if (!output) {
+            return std::unexpected(output.error());
+        }
+        for (const QByteArray &line : output->split('\n')) {
+            const QList<QByteArray> fields = line.split('\0');
+            // Another name for a branch, such as origin/HEAD, says nothing new.
+            if (fields.size() != 7 || !fields[6].isEmpty()) {
+                continue;
+            }
+            // An annotated tag is an object of its own. Few tags are of something else than a commit.
+            const bool isTagObject = fields[1] == "tag";
+            if (fields[isTagObject ? 3 : 1] != "commit") {
+                continue;
+            }
+            Ref ref;
+            ref.id = QString::fromUtf8(fields[0]);
+            ref.hash = QString::fromLatin1(fields[isTagObject ? 4 : 2]);
+            ref.isCurrent = fields[5] == "*";
+            ref.kind = ref.id.startsWith("refs/heads/"_L1) ? Ref::Kind::Branch : ref.id.startsWith("refs/tags/"_L1) ? Ref::Kind::Tag : Ref::Kind::RemoteBranch;
+            ref.name = ref.id.section(u'/', 2);
+            refs.list.append(ref);
+        }
+        return {};
+    };
+    if (const auto done = add({u"refs/heads"_s, u"refs/remotes"_s}); !done) {
+        return std::unexpected(done.error());
+    }
+    if (const auto done = add({u"--sort=-creatordate"_s, u"refs/tags"_s}); !done) {
+        return std::unexpected(done.error());
+    }
+
+    const auto stashes = git::run(m_root, {u"stash"_s, u"list"_s, u"-z"_s, u"--no-show-signature"_s, u"--encoding=UTF-8"_s, u"--format=%H%x00%gs"_s});
+    if (!stashes) {
+        return std::unexpected(stashes.error());
+    }
+    const QList<QByteArray> fields = stashes->split('\0');
+    for (qsizetype i = 0; i + 2 <= fields.size(); i += 2) {
+        const QString hash = QString::fromLatin1(fields[i]);
+        refs.list.append({Ref::Kind::Stash, QString::fromUtf8(fields[i + 1]), "stash/"_L1 + hash, hash, false});
+    }
+    return refs;
+}
+
+git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip, int count) const
+{
+    // Without a commit to start from, git would take HEAD.
+    if (query.tips.isEmpty()) {
+        return QList<Commit>();
+    }
+    const QStringList common{u"log"_s, u"-z"_s, u"--no-show-signature"_s, u"--no-color"_s, u"--encoding=UTF-8"_s, QString::fromLatin1(LogFormat)};
+    QStringList command = common + QStringList{u"--date-order"_s, u"--skip=%1"_s.arg(skip), u"--max-count=%1"_s.arg(count), u"--stdin"_s};
+    if (query.firstParentOnly) {
+        command += u"--first-parent"_s;
+    }
+    if (!query.text.isEmpty()) {
+        switch (query.field) {
+        case HistoryQuery::Field::Message: {
+            static const QRegularExpression hash(u"^[0-9a-fA-F]{4,64}$"_s);
+            if (hash.match(query.text).hasMatch()) {
+                const auto found = git::run(m_root, common + QStringList{u"--no-walk"_s, query.text + "^{commit}"_L1, u"--"_s});
+                if (found) {
+                    return skip > 0 ? QList<Commit>() : parseLog(*found);
+                }
+            }
+            command += {u"--fixed-strings"_s, u"--regexp-ignore-case"_s, "--grep="_L1 + query.text};
+            break;
+        }
+        case HistoryQuery::Field::Author:
+            command += {u"--fixed-strings"_s, u"--regexp-ignore-case"_s, "--author="_L1 + query.text};
+            break;
+        case HistoryQuery::Field::Path:
+            command += {u"--"_s, query.text};
+            break;
+        }
+    }
+    return git::run(m_root, command, query.tips.join(u'\n').toLatin1() + '\n').transform(parseLog);
+}
+
+git::Expected<CommitDetails> Repository::details(const Commit &commit) const
+{
+    const auto text = git::run(m_root, {u"log"_s, u"--no-walk"_s, u"--no-show-signature"_s, u"--encoding=UTF-8"_s,
+                                        u"--format=%cn%x00%ce%x00%ct%x00%B"_s, commit.hash, u"--"_s});
+    if (!text) {
+        return std::unexpected(text.error());
+    }
+    const auto names = git::run(m_root, compare(commit) + QStringList{u"-z"_s, u"--name-status"_s});
+    if (!names) {
+        return std::unexpected(names.error());
+    }
+    const auto counts = git::run(m_root, compare(commit) + QStringList{u"-z"_s, u"--numstat"_s});
+    if (!counts) {
+        return std::unexpected(counts.error());
+    }
+    const QList<QByteArray> parts = text->split('\0');
+    CommitDetails details{
+        .committer = QString::fromUtf8(parts.value(0)),
+        .committerEmail = QString::fromUtf8(parts.value(1)),
+        .commitTime = QDateTime::fromSecsSinceEpoch(parts.value(2).toLongLong()),
+        .message = QString::fromUtf8(parts.value(3)).trimmed(),
+        .files = {},
+    };
+    // Both list the same files in the same order. A renamed file has its two names in fields
+    // of their own.
+    const QList<QByteArray> fields = names->split('\0');
+    const QList<QByteArray> numbers = counts->split('\0');
+    qsizetype number = 0;
+    for (qsizetype i = 0; i + 1 < fields.size() && !fields[i].isEmpty();) {
+        CommitFile file;
+        file.change.kind = kindOf(fields[i++].front());
+        const bool hasTwoNames = file.change.kind == FileChange::Kind::Renamed || file.change.kind == FileChange::Kind::Copied;
+        if (hasTwoNames) {
+            file.change.oldPath = QString::fromUtf8(fields[i++]);
+        }
+        file.change.path = QString::fromUtf8(fields.value(i++));
+        const QList<QByteArray> columns = numbers.value(number).split('\t');
+        number += hasTwoNames ? 3 : 1;
+        file.isBinary = columns.first() == "-";
+        file.added = columns.first().toInt();
+        file.removed = columns.value(1).toInt();
+        details.files.append(file);
+    }
+    return details;
+}
+
+git::Expected<QByteArray> Repository::diff(const Commit &commit, const FileChange &file) const
+{
+    QStringList command = compare(commit) + QStringList{u"-p"_s} + diffOptions() + QStringList{u"--"_s, file.path};
+    if (!file.oldPath.isEmpty()) {
+        command += file.oldPath;
+    }
+    return notTooLarge(git::run(m_root, command));
 }
 
 } // namespace civi

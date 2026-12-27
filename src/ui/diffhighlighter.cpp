@@ -65,13 +65,14 @@ void DiffHighlighter::setTextDocument(QQuickTextDocument *document)
     }
 }
 
-bool DiffHighlighter::prepare(const QString &diff, const QString &path, bool dark)
+bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QString &theme, bool dark)
 {
-    if (diff == m_diff && path == m_path && dark == m_dark) {
+    if (diff == m_diff && path == m_path && theme == m_theme && dark == m_dark) {
         return false;
     }
     m_diff = diff;
     m_path = path;
+    m_theme = theme;
     m_dark = dark;
     m_lines.clear();
     // The diff of a merge has several signs in each line, and is not colored.
@@ -83,10 +84,11 @@ bool DiffHighlighter::prepare(const QString &diff, const QString &path, bool dar
     if (!definition.isValid()) {
         return true;
     }
-    const auto theme = repository.defaultTheme(dark ? KSyntaxHighlighting::Repository::DarkTheme : KSyntaxHighlighting::Repository::LightTheme);
+    const auto named = repository.theme(theme);
+    const auto colors = named.isValid() ? named : repository.defaultTheme(dark ? KSyntaxHighlighting::Repository::DarkTheme : KSyntaxHighlighting::Repository::LightTheme);
     Reader reader;
     reader.setDefinition(definition);
-    reader.setTheme(theme);
+    reader.setTheme(colors);
 
     using Kind = diff::Line::Kind;
     const QList<diff::Line> kinds = diff::lines(diff);
@@ -107,13 +109,13 @@ bool DiffHighlighter::prepare(const QString &diff, const QString &path, bool dar
             }
             for (const auto &[start, length, format] : reader.read(code, kind == Kind::Removed ? oldState : newState)) {
                 QTextCharFormat text;
-                if (format.hasTextColor(theme)) {
-                    text.setForeground(format.textColor(theme));
+                if (format.hasTextColor(colors)) {
+                    text.setForeground(format.textColor(colors));
                 }
-                if (format.isBold(theme)) {
+                if (format.isBold(colors)) {
                     text.setFontWeight(QFont::Bold);
                 }
-                if (format.isItalic(theme)) {
+                if (format.isItalic(colors)) {
                     text.setFontItalic(true);
                 }
                 if (!text.isEmpty()) {

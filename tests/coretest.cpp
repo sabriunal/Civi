@@ -332,6 +332,116 @@ private Q_SLOTS:
         QVERIFY(messages[0].time.secsTo(QDateTime::currentDateTime()) < 60);
     }
 
+    void history()
+    {
+        const TestRepository test;
+        const Repository repository = openAt(test.path());
+        QCOMPARE(repository.refs().value(), Refs());
+        QVERIFY(repository.log({}, 0, 9).value().isEmpty());
+
+        test.write(u"a.txt"_s, numbers(1, 20));
+        test.commitAll(u"Birinci işleme"_s);
+        test.git({u"tag"_s, u"-m"_s, u"annotated"_s, u"v1"_s});
+        test.git({u"tag"_s, u"tree"_s, u"HEAD^{tree}"_s}); // not of a commit
+        test.git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"feature/x"_s});
+        test.git({u"mv"_s, u"a.txt"_s, u"ç d.txt"_s});
+        test.git({u"commit"_s, u"--quiet"_s, u"--author=Other <other@example.org>"_s, u"-m"_s, u"Rename\n\nBody with 100%"_s});
+        test.git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test.write(u"b.txt"_s, "b\n");
+        test.commitAll(u"Add b"_s);
+        test.git({u"merge"_s, u"--quiet"_s, u"-m"_s, u"Merge it"_s, u"feature/x"_s});
+        test.write(u"b.txt"_s, "stashed\n");
+        test.git({u"stash"_s, u"push"_s, u"--quiet"_s, u"-m"_s, u"later"_s});
+
+        const Refs refs = repository.refs().value();
+        QStringList names;
+        for (const Ref &ref : refs.list) {
+            names.append(ref.name);
+        }
+        QCOMPARE(names, QStringList({u"feature/x"_s, u"main"_s, u"v1"_s, u"On main: later"_s}));
+        QVERIFY(refs.list[1].isCurrent && !refs.list[0].isCurrent);
+        QCOMPARE(refs.list[1].hash, refs.head);
+
+        const HistoryQuery all{.tips = {refs.head}};
+        const auto commits = repository.log(all, 0, 9).value();
+        QCOMPARE(commits.size(), 4);
+        QCOMPARE(commits[0].subject, u"Merge it"_s);
+        QCOMPARE(commits[0].parents.size(), 2);
+        QCOMPARE(commits[3].subject, u"Birinci işleme"_s);
+        QCOMPARE(refs.list[2].hash, commits[3].hash); // the commit, not the tag
+        QCOMPARE(repository.log(all, 1, 2).value().size(), 2);
+        QCOMPARE(repository.log(all, 1, 2).value()[1].hash, commits[2].hash);
+
+        // Compared with the first parent, the merge brought the new name.
+        const CommitDetails merge = repository.details(commits[0]).value();
+        QCOMPARE(merge.files, QList<CommitFile>({{{u"ç d.txt"_s, u"a.txt"_s, Kind::Renamed, false}, 0, 0, false}}));
+        const CommitDetails first = repository.details(commits[3]).value();
+        QCOMPARE(first.files, QList<CommitFile>({{{u"a.txt"_s, {}, Kind::Added, false}, 20, 0, false}}));
+        QVERIFY(textOf(repository.diff(commits[3], first.files[0].change)).startsWith("@@ -0,0 +1,20 @@\n+1\n"_L1));
+
+        const auto search = [&](HistoryQuery::Field field, const QString &text) {
+            const auto found = repository.log({{refs.head}, false, field, text}, 0, 9);
+            QStringList subjects;
+            for (const Commit &commit : found.value()) {
+                subjects.append(commit.subject);
+            }
+            return subjects;
+        };
+        using Field = HistoryQuery::Field;
+        QCOMPARE(search(Field::Message, u"body WITH 100%"_s), QStringList(u"Rename"_s));
+        QCOMPARE(search(Field::Message, commits[3].hash.first(8)), QStringList(u"Birinci işleme"_s));
+        QCOMPARE(search(Field::Message, u"beef"_s), QStringList()); // no such commit
+        QCOMPARE(search(Field::Author, u"other@"_s), QStringList(u"Rename"_s));
+        QCOMPARE(search(Field::Path, u"b.txt"_s), QStringList(u"Add b"_s));
+        QCOMPARE(search(Field::Path, u"--all"_s), QStringList());
+
+        // The numbers belong to the right files, also after a renamed one.
+        test.git({u"mv"_s, u"ç d.txt"_s, u"b1.txt"_s});
+        test.write(u"a.bin"_s, QByteArray("\0x", 2));
+        test.write(u"z.txt"_s, "1\n2\n");
+        test.git({u"add"_s, u"--all"_s});
+        test.git({u"commit"_s, u"--quiet"_s, u"--author=Other <other@example.org>"_s, u"-m"_s, u"More"_s});
+        const auto more = repository.log({.tips = {repository.refs().value().head}}, 0, 1).value();
+        const CommitDetails mixed = repository.details(more[0]).value();
+        QCOMPARE(mixed.files.size(), 3);
+        QVERIFY(mixed.files[0].isBinary);
+        QCOMPARE(mixed.files[1].change.kind, Kind::Renamed);
+        QCOMPARE(mixed.files[2], (CommitFile{{u"z.txt"_s, {}, Kind::Added, false}, 2, 0, false}));
+        QCOMPARE(more[0].author, u"Other"_s);
+        QCOMPARE(mixed.committer, u"Test"_s);
+
+        // A stash is a merge of its own kind.
+        const HistoryQuery stash{.tips = {refs.list[3].hash}, .firstParentOnly = true};
+        const auto stashed = repository.log(stash, 0, 1).value();
+        QCOMPARE(repository.details(stashed[0]).value().files, QList<CommitFile>({{{u"b.txt"_s, {}, Kind::Modified, false}, 1, 1, false}}));
+    }
+
+    void graph()
+    {
+        const auto commit = [](const QString &hash, const QStringList &parents) {
+            return Commit{.hash = hash, .parents = parents, .author = {}, .email = {}, .time = {}, .subject = {}};
+        };
+        using Line = GraphRow::Line;
+        Graph graph;
+        // m merges b into a; both come from r.
+        const GraphRow m = graph.add(commit(u"m"_s, {u"a"_s, u"b"_s}));
+        QCOMPARE(m.lane, 0);
+        QCOMPARE(m.width, 2);
+        QCOMPARE(m.lines, QList<Line>({{0, 0, true, 0}, {0, 1, true, 1}}));
+        const GraphRow b = graph.add(commit(u"b"_s, {u"r"_s}));
+        QCOMPARE(b.lane, 1);
+        QCOMPARE(b.lines, QList<Line>({{0, 0, false, 0}, {0, 0, true, 0}, {1, 1, false, 1}, {1, 1, true, 1}}));
+        // The line of a joins that of b.
+        const GraphRow a = graph.add(commit(u"a"_s, {u"r"_s}));
+        QCOMPARE(a.lane, 0);
+        QCOMPARE(a.lines, QList<Line>({{1, 1, false, 1}, {1, 1, true, 1}, {0, 0, false, 0}, {0, 1, true, 0}}));
+        const GraphRow r = graph.add(commit(u"r"_s, {}));
+        QCOMPARE(r.lane, 1);
+        QCOMPARE(r.lines, QList<Line>({{1, 1, false, 1}}));
+        // Another root starts at the left again.
+        QCOMPARE(graph.add(commit(u"x"_s, {})).lane, 0);
+    }
+
     void lineNumbers()
     {
         const auto lines = diff::lines(u"@@ -4,2 +7,2 @@ f()\n a\n-b\n+c\n\\ No newline"_s);

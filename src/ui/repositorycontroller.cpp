@@ -2,10 +2,8 @@
 
 #include "core/i18n.h"
 
-#include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
-#include <QGuiApplication>
 #include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
@@ -129,6 +127,7 @@ void RepositoryController::refresh()
             } else {
                 setError(result.error());
             }
+            Q_EMIT refreshed();
         });
 }
 
@@ -177,7 +176,7 @@ void RepositoryController::loadDiff()
 {
     const int request = ++m_diffRequest;
     if (m_index < 0) {
-        setDiff({}, {}, {});
+        setDiff({}, {}, {}, {});
         return;
     }
     run(
@@ -186,26 +185,9 @@ void RepositoryController::loadDiff()
         },
         [this, request, file = m_status.files[m_index]](const git::Expected<QByteArray> &result) {
             if (request == m_diffRequest) {
-                setDiff(file, result.value_or(QByteArray()), result ? QString() : result.error());
+                setDiff(file, result.value_or(QByteArray()), result ? QString() : result.error(), file.staged ? u"staged"_s : QString());
             }
         });
-}
-
-QString RepositoryController::diff() const
-{
-    return diff::toDisplay(m_diff);
-}
-
-void RepositoryController::setDiff(const FileChange &file, const QByteArray &diff, const QString &error)
-{
-    // Setting the same text again would drop the selection.
-    if (file != m_diffFile || diff != m_rawDiff || error != m_diffError) {
-        m_diffFile = file;
-        m_rawDiff = diff;
-        m_diff = diff::withoutHeader(QString::fromUtf8(diff));
-        m_diffError = error;
-        Q_EMIT diffChanged();
-    }
 }
 
 void RepositoryController::setError(const QString &error)
@@ -312,25 +294,6 @@ void RepositoryController::commit()
         });
 }
 
-QString RepositoryController::code(int start, int end) const
-{
-    const QString text = diff::codeIn(m_diff, start, end);
-    return text.isEmpty() ? m_diff.sliced(start, end - start) : text;
-}
-
-void RepositoryController::copy(int start, int end, bool withSigns) const
-{
-    // From m_diff, because the text in the view has other characters for some.
-    copyText(withSigns ? m_diff.sliced(start, end - start) : code(start, end));
-}
-
-void RepositoryController::copyText(const QString &text) const
-{
-    if (!text.isEmpty()) {
-        QGuiApplication::clipboard()->setText(text);
-    }
-}
-
 QString RepositoryController::path(int index) const
 {
     return m_status.files.value(index).path;
@@ -341,24 +304,6 @@ void RepositoryController::openFile(int index) const
     if (const QString file = path(index); !file.isEmpty()) {
         QDesktopServices::openUrl(QUrl::fromLocalFile(QDir(folder()).filePath(file)));
     }
-}
-
-int RepositoryController::hunkFrom(int position, int step) const
-{
-    int previous = -1;
-    for (qsizetype start = 0; start >= 0 && start < m_diff.size();) {
-        if (QStringView(m_diff).sliced(start).startsWith("@@"_L1)) {
-            if (step > 0 && start > position) {
-                return int(start);
-            }
-            if (step < 0 && start < position) {
-                previous = int(start);
-            }
-        }
-        const qsizetype newline = m_diff.indexOf(u'\n', start);
-        start = newline < 0 ? -1 : newline + 1;
-    }
-    return previous;
 }
 
 std::optional<diff::Patch> RepositoryController::patch(int start, int end, bool reverse)
@@ -372,7 +317,7 @@ std::optional<diff::Patch> RepositoryController::patch(int start, int end, bool 
 
 void RepositoryController::toggleLines(int start, int end)
 {
-    if (!canChangeLines()) {
+    if (!hasHunks()) {
         return;
     }
     const bool unstage = m_diffFile.staged;

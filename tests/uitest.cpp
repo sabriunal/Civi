@@ -442,6 +442,222 @@ private Q_SLOTS:
         QTRY_VERIFY(item(u"errorMessage"_s)); // in the window that is still open
     }
 
+    void history()
+    {
+        HistoryController *history = backend->history();
+        QVERIFY(item(u"allFiles"_s));
+        test->git({u"commit"_s, u"--quiet"_s, u"-m"_s, u"Second\n\nWith a body"_s});
+        test->git({u"tag"_s, u"v1"_s});
+        root->requestActivate();
+        QTRY_VERIFY(root->isActive());
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(!item(u"allFiles"_s) && item(u"commits"_s));
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
+        const auto subject = [this] {
+            return item(u"commitSubject"_s) ? item(u"commitSubject"_s)->property("text").toString() : QString();
+        };
+        QTRY_COMPARE(subject(), u"Second"_s);
+        QCOMPARE(history->files()->rowCount(), 2);
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 4); // all, two headers and main
+        QTRY_VERIFY(item(u"refs-tag"_s)); // Tags are folded at first.
+        QMetaObject::invokeMethod(item(u"refs-tag"_s), "clicked");
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
+        QTRY_VERIFY(item(u"refs-branch"_s));
+        QMetaObject::invokeMethod(item(u"refs-branch"_s), "clicked");
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        QVERIFY(!item(u"diff"_s)); // All files are folded.
+
+        // The body can be folded, too.
+        QCOMPARE(item(u"commitBody"_s)->property("text").toString(), u"With a body"_s);
+        QMetaObject::invokeMethod(item(u"foldBody"_s), "clicked");
+        QTRY_VERIFY(!item(u"commitBody"_s));
+
+        // The keys of the other view work on the files of the commit.
+        QTest::keyClick(root, Qt::Key_PageDown, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("+two a.txt"_L1));
+        QTest::keyClick(root, Qt::Key_PageDown, Qt::ControlModifier);
+        QTRY_VERIFY(history->allExpanded());
+        QMetaObject::invokeMethod(item(u"expandAll"_s), "clicked");
+        QTRY_VERIFY(!item(u"diff"_s));
+        QTest::mouseClick(root, Qt::LeftButton, {}, item(u"commitFile"_s)->mapToScene(QPointF(60, 8)).toPoint());
+        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("+two a.txt"_L1));
+        QMetaObject::invokeMethod(item(u"diff"_s), "selectAll");
+        item(u"diff"_s)->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), u"one\ntwo a.txt\n"_s);
+
+        item(u"commits"_s)->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_Down);
+        QTRY_COMPARE(subject(), u"First"_s);
+        QCOMPARE(history->files()->rowCount(), 3);
+
+        // Search, by author too
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"historySearch"_s)->hasActiveFocus());
+        for (const char letter : "body"_ba) {
+            QTest::keyClick(root, letter);
+        }
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
+        history->setSearchField(1);
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 0);
+        item(u"historySearch"_s)->setProperty("text", QString());
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
+
+        // A commit from outside appears.
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"Third"_s});
+        backend->repository()->refresh();
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 3);
+        QTRY_COMPARE(subject(), u"Third"_s);
+        history->setRef(u"refs/tags/v1"_s);
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
+
+        // Back, where the same keys are for the staged files again
+        QTest::keyClick(root, Qt::Key_1, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"allFiles"_s) && !item(u"commits"_s));
+        QTRY_VERIFY(diffText().contains("+two\n"_L1));
+    }
+
+    void filesStayUnfolded()
+    {
+        QByteArray large;
+        for (int i = 0; i < 4000; ++i) {
+            large += "x\n";
+        }
+        test->write(u"large.txt"_s, large);
+        test->write(u"small.txt"_s, "small\n");
+        test->git({u"add"_s, u"large.txt"_s, u"small.txt"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"-m"_s, u"Second"_s, u"--"_s, u"large.txt"_s, u"small.txt"_s});
+        HistoryController *history = backend->history();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_COMPARE(history->files()->rowCount(), 2);
+        const auto expanded = [history] {
+            int count = 0;
+            for (int row = 0; row < history->files()->rowCount(); ++row) {
+                count += history->files()->index(row, 0).data(CommitFileModel::ExpandedRole).toBool();
+            }
+            return count;
+        };
+        history->setCurrentIndex(1);
+        QTRY_COMPARE(history->files()->rowCount(), 3);
+        QCOMPARE(expanded(), 0);
+        QMetaObject::invokeMethod(item(u"expandAll"_s), "clicked");
+        QCOMPARE(expanded(), 3);
+        // The next commit follows, but for a file that is too long.
+        history->setCurrentIndex(0);
+        QTRY_COMPARE(history->files()->rowCount(), 2);
+        QCOMPARE(expanded(), 1);
+        // Folding a single file is not a wish for all.
+        history->setCurrentIndex(1);
+        QTRY_COMPARE(history->files()->rowCount(), 3);
+        QCOMPARE(expanded(), 3);
+        history->setFileExpanded(0, false);
+        history->setCurrentIndex(0);
+        QTRY_COMPARE(history->files()->rowCount(), 2);
+        QCOMPARE(expanded(), 1);
+        history->setAllExpanded(false);
+        history->setCurrentIndex(1);
+        QTRY_COMPARE(history->files()->rowCount(), 3);
+        QCOMPARE(expanded(), 0);
+        history->setAllExpanded(true);
+        QVERIFY(QSettings().value("filesExpanded"_L1).toBool());
+    }
+
+    void goingToTheLastFile()
+    {
+        QByteArray text;
+        for (int i = 0; i < 300; ++i) {
+            text += "line " + QByteArray::number(i) + '\n';
+        }
+        for (int i = 0; i < 30; ++i) {
+            test->write(u"many/%1.txt"_s.arg(i, 2, 10, QChar(u'0')), text);
+        }
+        test->git({u"add"_s, u"many"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"-m"_s, u"Many"_s, u"--"_s, u"many"_s});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_COMPARE(backend->history()->files()->rowCount(), 30);
+        for (int i = 0; i < 30; ++i) {
+            QTest::keyClick(root, Qt::Key_PageDown, Qt::ControlModifier);
+        }
+        QTRY_VERIFY(backend->history()->allExpanded());
+        // The last file is at the top of the view, with its change below it.
+        QQuickItem *view = item(u"commitView"_s);
+        const auto place = [&] {
+            QQuickItem *header = nullptr;
+            QList<QQuickItem *> found{view};
+            for (qsizetype i = 0; i < found.size(); ++i) {
+                if (found[i]->objectName() == "commitFile"_L1 && found[i]->property("text") == u"many/29.txt"_s) {
+                    header = found[i];
+                }
+                found += found[i]->childItems();
+            }
+            return header ? header->mapToItem(view, QPointF()).y() : -1000;
+        };
+        QTRY_COMPARE(qRound(place()), 0);
+    }
+
+    void longHistory()
+    {
+        QByteArray stream;
+        for (int i = 0; i < 4500; ++i) {
+            stream += "commit refs/heads/long\ncommitter T <t@example.org> " + QByteArray::number(1'700'000'000 + i) + " +0000\ndata 1\nx\n";
+        }
+        QVERIFY(git::run(test->path(), {u"fast-import"_s, u"--quiet"_s}, stream));
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"commits"_s));
+        backend->history()->setRef(u"refs/heads/long"_s);
+        const auto count = [this] {
+            return item(u"commits"_s)->property("count").toInt();
+        };
+        QTRY_VERIFY(count() >= 1000);
+        // The list asks for one page ahead, but not for all of them.
+        QTest::qWait(500);
+        QVERIFY(count() <= 2000);
+        item(u"commits"_s)->forceActiveFocus();
+        for (int i = 0; i < 6 && count() < 4500; ++i) {
+            const int before = count();
+            QTest::keyClick(root, Qt::Key_End);
+            QCOMPARE(backend->history()->currentIndex(), before - 1);
+            QTRY_VERIFY(count() > before);
+        }
+        QCOMPARE(count(), 4500);
+    }
+
+    void sidebar()
+    {
+        QVERIFY(item(u"sidebarRepositories"_s) && !item(u"refs"_s));
+        QMetaObject::invokeMethod(item(u"showHistory"_s), "clicked");
+        QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"sidebarRepositories"_s));
+        QMetaObject::invokeMethod(item(u"showChanges"_s), "clicked");
+        QTRY_VERIFY(item(u"allFiles"_s));
+
+        const std::pair<QString, QString> dialogs[] = {{u"aboutButton"_s, u"aboutPage"_s}, {u"settingsButton"_s, u"settingsPage"_s}};
+        for (const auto &[button, name] : dialogs) {
+            QMetaObject::invokeMethod(item(button), "clicked");
+            QTRY_VERIFY(root->findChild<QQuickItem *>(name));
+            auto *page = root->findChild<QQuickItem *>(name);
+            QTRY_VERIFY(page->window() && page->window() != root && page->window()->isVisible());
+            if (name == "settingsPage"_L1) {
+                QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s));
+                QVERIFY(!backend->repository()->signOff());
+                QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
+                QVERIFY(backend->repository()->signOff());
+                QMetaObject::invokeMethod(itemOf(page->window(), u"theme-dracula"_s), "click");
+                QTRY_COMPARE(item(u"diff"_s)->property("codeTheme").toString(), u"Dracula"_s);
+                QTRY_VERIFY(item(u"diff"_s)->property("dark").toBool());
+                const Backend other;
+                QCOMPARE(other.colorTheme(), u"dracula"_s);
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-dark.png"_L1)));
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settings.png"_L1)));
+                }
+                backend->setColorTheme(u"system"_s);
+            }
+            page->window()->close();
+            QTRY_VERIFY(!root->findChild<QQuickItem *>(name));
+        }
+    }
+
     void recentRepositories()
     {
         QCOMPARE(backend->recentRepositories(), QStringList{test->path()});
@@ -472,6 +688,24 @@ private Q_SLOTS:
         backend->repository()->setMessage(u"Replace one with two\n\nThe diff stays in view while this is written."_s);
         QTest::qWait(500);
         QVERIFY(root->grabWindow().save(file));
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"feature"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"-m"_s, u"Return early without numbers\n\nThe loop is not needed then."_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"Meanwhile on main"_s});
+        test->git({u"merge"_s, u"--quiet"_s, u"-m"_s, u"Merge the branch feature"_s, u"feature"_s});
+        test->git({u"tag"_s, u"v1.0"_s});
+        test->write(u"src/sum.cpp"_s, text);
+        test->git({u"add"_s, u"src/sum.cpp"_s});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTest::qWait(1000);
+        QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-log.png"_L1)));
+        backend->history()->setCurrentIndex(2);
+        QTest::qWait(500);
+        backend->history()->setAllExpanded(true);
+        QTest::qWait(500);
+        QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-log2.png"_L1)));
+        QTest::keyClick(root, Qt::Key_1, Qt::ControlModifier);
+        backend->repository()->refresh();
         openCommitWindow();
         QTest::qWait(500);
         QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-commit.png"_L1)));

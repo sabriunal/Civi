@@ -13,33 +13,28 @@ ColumnLayout {
     /// Whether parts can only be copied, but not staged or discarded
     property bool readOnly: false
 
-    readonly property bool hasSelection: area.selectionStart !== area.selectionEnd
-    readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
-    onDarkChanged: Qt.callLater(show)
+    readonly property bool hasSelection: area.hasSelection
 
     property string shownPath
-    property bool shownStaged
+    property string shownOrigin
 
     spacing: 0
 
     function show(): void {
         // After staging a part, stay at the same place of the same file.
-        const same = shownPath === repository.diffPath && shownStaged === repository.diffIsStaged;
+        const same = shownPath === repository.diffPath && shownOrigin === repository.diffOrigin;
         const position = same ? area.cursorPosition : 0;
         const y = same ? flickable.contentY : 0;
         shownPath = repository.diffPath;
-        shownStaged = repository.diffIsStaged;
-        if (highlighter.prepare(repository.diff, repository.diffPath, dark)) {
-            area.clear();
-        }
-        area.text = repository.diff;
+        shownOrigin = repository.diffOrigin;
+        area.load();
         area.cursorPosition = Math.min(position, area.length);
         flickable.contentX = 0;
         flickable.contentY = Math.max(0, Math.min(y, flickable.contentHeight - flickable.height));
     }
 
     function copy(withSigns: bool): void {
-        repository.copy(area.selectionStart, area.selectionEnd, withSigns);
+        area.copyPart(withSigns);
     }
 
     function hasHunk(position: int, step: int): bool {
@@ -69,7 +64,7 @@ ColumnLayout {
         icon.name: "go-up-skip"
         shortcut: "Ctrl+Up"
         displayHint: Kirigami.DisplayHint.IconOnly
-        enabled: view.hasHunk(area.cursorPosition, -1)
+        enabled: view.visible && view.hasHunk(area.cursorPosition, -1)
         onTriggered: view.goToHunk(-1)
     }
     Kirigami.Action {
@@ -79,7 +74,7 @@ ColumnLayout {
         icon.name: "go-down-skip"
         shortcut: "Ctrl+Down"
         displayHint: Kirigami.DisplayHint.IconOnly
-        enabled: view.hasHunk(area.cursorPosition, 1)
+        enabled: view.visible && view.hasHunk(area.cursorPosition, 1)
         onTriggered: view.goToHunk(1)
     }
     Kirigami.Action {
@@ -88,7 +83,7 @@ ColumnLayout {
         text: view.hasSelection ? i18n("Add Selection to Message") : i18n("Add Name to Message")
         icon.name: "insert-text"
         shortcut: "Ctrl+Shift+M"
-        enabled: repository.diffPath !== ""
+        enabled: view.visible && repository.diffPath !== ""
         onTriggered: view.insertRequested(view.hasSelection ? repository.code(area.selectionStart, area.selectionEnd) : repository.diffPath)
     }
     Kirigami.Action {
@@ -103,7 +98,7 @@ ColumnLayout {
         icon.name: repository.diffIsStaged ? "go-down" : "go-up"
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
-        enabled: visible && repository.canChangeLines
+        enabled: view.visible && visible && repository.hasHunks
         onTriggered: repository.toggleLines(area.selectionStart, area.selectionEnd)
     }
     Kirigami.Action {
@@ -169,7 +164,7 @@ ColumnLayout {
                 bottom: parent.bottom
                 left: parent.left
             }
-            visible: repository.canChangeLines
+            visible: repository.hasHunks
             width: visible ? 2 * (metrics.advanceWidth("9") * Math.max(2, digits) + 12) : 0
             document: area.textDocument
             diff: area.text
@@ -212,52 +207,19 @@ ColumnLayout {
                     }
                 }
 
-                // Not a TextArea, whose menu would copy the signs, too
-                TextEdit {
+                DiffArea {
                     id: area
 
                     objectName: "diff"
+                    source: repository
                     width: flickable.contentWidth
                     height: flickable.contentHeight
-                    padding: Kirigami.Units.smallSpacing
-                    readOnly: true
-                    selectByMouse: true
-                    selectByKeyboard: true
-                    persistentSelection: true
-                    activeFocusOnTab: true
-                    textFormat: TextEdit.PlainText
-                    font: Kirigami.Theme.fixedWidthFont
-                    color: Kirigami.Theme.textColor
-                    selectionColor: Kirigami.Theme.highlightColor
-                    selectedTextColor: Kirigami.Theme.highlightedTextColor
-                    Accessible.name: i18n("Change")
+                    onReloadRequested: view.show()
+                    onMenuRequested: menu.popup()
 
                     onCursorRectangleChanged: {
                         if (activeFocus) {
                             flickable.reveal(cursorRectangle);
-                        }
-                    }
-                    Keys.onPressed: event => {
-                        if (event.matches(StandardKey.Copy)) {
-                            view.copy(false);
-                            event.accepted = true;
-                        }
-                    }
-
-                    DiffHighlighter {
-                        id: highlighter
-
-                        textDocument: area.textDocument
-                    }
-
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: point => {
-                            // Without a selection, the menu is about the hunk under the mouse.
-                            if (!view.hasSelection) {
-                                area.cursorPosition = area.positionAt(point.position.x, point.position.y);
-                            }
-                            menu.popup();
                         }
                     }
                 }
@@ -272,7 +234,7 @@ ColumnLayout {
                 if (repository.diffError) {
                     return repository.diffError;
                 }
-                return repository.currentIndex < 0 ? i18n("There are no changes to be committed") : i18n("The content is empty or has not changed");
+                return repository.diffPath === "" ? i18n("There are no changes to be committed") : i18n("The content is empty or has not changed");
             }
         }
     }
@@ -280,7 +242,7 @@ ColumnLayout {
     QQC2.Menu {
         id: menu
 
-        objectName: view.readOnly ? "stagedDiffMenu" : "diffMenu"
+        objectName: view.readOnly ? "readOnlyDiffMenu" : "diffMenu"
         QQC2.MenuItem {
             text: i18n("Copy")
             icon.name: "edit-copy"

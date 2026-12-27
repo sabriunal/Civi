@@ -13,6 +13,10 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   is for. (The message was below the change in the main window at first; do not go back.)
 - Messages of earlier commits can be used again: `pastMessages` has those committed with Civi,
   also if the commit is gone, and those of the user's other commits on the branch.
+- The sidebar is that of Caki, with **Settings and About at its bottom**, so that both feel like
+  one family. The branches of the history are in it, too: never two sidebars beside each other.
+- The kinds of branches and tags fold. Remote branches and tags are folded at first, because
+  there may be hundreds.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the
@@ -37,14 +41,19 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/core/status.cpp` | Reads `git status --porcelain=v2 -z` |
 | `src/core/diff.cpp` | The text of a diff, what is copied of it, and patches with some of its lines |
 | `src/core/repository.cpp` | `Repository`: every git command that Civi uses |
+| `src/core/history.cpp` | Commits, branches and tags, and the lanes of the lines between commits |
 | `src/ui/repositorycontroller.cpp` | `RepositoryController`, `repository` in QML: state, background work |
+| `src/ui/historycontroller.cpp` | `HistoryController`, `history` in QML; `commitmodel.cpp` is its list |
+| `src/ui/commitgraph.cpp` | Paints the lines and the dot of one commit |
+| `src/ui/diffsource.cpp` | `DiffSource`: what `DiffView` shows and copies, the base of `RepositoryController` and `FileDiff` |
 | `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |
+| `src/ui/theme.cpp` | Color themes, the same as in Caki; change both |
 | `src/ui/filemodel.cpp` | The list of changed files; `filefilter.cpp` is what one list shows of it |
 | `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
-| `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView` |
+| `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, or `HistoryView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
-| `src/ui/qml/` | also `Main`, `WelcomePage`, `ErrorMessage` |
+| `src/ui/qml/` | also `Main` (window, sidebar), `RefList`, `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core. The version is only in `meson.build`.
@@ -72,6 +81,14 @@ flatpak run io.github.sabriunal.civi
 
 - Every git command runs in one background thread, in the order of the calls. Results for a
   repository that was closed meanwhile are dropped (`m_generation`), and so are old diffs.
+- The history has a thread and a controller of its own, and is only read while it is shown.
+  It asks git for hashes, not names, so that all pages of the list belong together.
+- The selected commit is one page that scrolls (`CommitView`), with a body and files that fold,
+  as in gitg. Do not go back to separate panes for message, files and change.
+- "Expand All" is remembered for the commits that are selected next. Files beyond
+  `MaxExpandedLines` stay folded then, so that the window does not stop.
+- Each file of a commit has a `DiffSource` of its own, `FileDiff`, read when it is unfolded.
+- Merges and stashes are compared with their first parent.
 - The state is read again when the window becomes active and after each change.
 - Paths go to git through stdin and are never patterns (`GIT_LITERAL_PATHSPECS`).
 - An unfinished message is in the settings under `drafts/`, but never that of an amended commit.
@@ -91,6 +108,8 @@ flatpak run io.github.sabriunal.civi
   hunks and Ctrl+PgUp/PgDown for files.
 - Qt must not keep compiled QML (`QML_DISK_CACHE` in `setupStyle()`). Files in a Flatpak all have
   the same time, so an update would run with some QML of the version before.
+- Hidden views keep their shortcuts, and a key that two actions have does nothing. Enable them
+  only while `view.visible`. `SearchField` always has Ctrl+F; set `focusSequences`, not `focusSequence`.
 - `CommitWindow` has no `transientParent`. Qt takes a window as active while one that belongs to
   it is, so the shortcuts of the main window would run in both.
 - An action must not do nothing without a sign: disable it, or let it work on the current hunk.
@@ -98,7 +117,8 @@ flatpak run io.github.sabriunal.civi
   `DiffHighlighter::prepare()` finds the colors before `DiffView` sets the text.
   Longer changes than `MaxCharacters` have no colors, so that the window does not stop.
 - "Stage All" works on what the filter shows. It must never touch a hidden file.
-- `DiffView` uses `TextEdit`, because the menu of `TextArea` would copy the signs.
+- `DiffLines` is a picture: never make it as high as a long diff, only as what is seen of it.
+- `DiffArea` is a `TextEdit`, because the menu of `TextArea` would copy the signs.
 - In the sandbox `XDG_CONFIG_HOME` is a folder of our own; `git.cpp` gives git the real one.
 - An `actions` list in QML either defines all its actions or names them all.
 

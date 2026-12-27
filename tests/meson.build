@@ -45,6 +45,11 @@ if get_option('ui_tests')
     'drafts',
     'stagingAndCommitting',
     'failedCommitKeepsTheMessage',
+    'history',
+    'filesStayUnfolded',
+    'goingToTheLastFile',
+    'longHistory',
+    'sidebar',
     'recentRepositories',
     'screenshot',
   ]

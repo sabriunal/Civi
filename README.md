@@ -9,6 +9,11 @@ Turkish for nail, and in Turkish the application is called Çivi.
 The features take their inspiration from [gitg](https://gitlab.gnome.org/GNOME/gitg). No code
 of gitg is used.
 
+## Contributing
+
+The source code is at [github.com/sabriunal/Civi](https://github.com/sabriunal/Civi). Please
+open a request in the [issue tracker](https://github.com/sabriunal/Civi/issues).
+
 ## Made with AI
 
 This application is written with [Claude Code](https://claude.com/claude-code), Anthropic's

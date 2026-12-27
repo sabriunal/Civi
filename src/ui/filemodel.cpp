@@ -8,7 +8,26 @@ namespace {
 
 using Kind = civi::FileChange::Kind;
 
-QString describe(Kind kind)
+QString iconOf(Kind kind)
+{
+    switch (kind) {
+    case Kind::Added:
+    case Kind::Copied:
+        return u"vcs-added"_s;
+    case Kind::Deleted:
+        return u"vcs-removed"_s;
+    case Kind::Untracked:
+        return u"vcs-update-required"_s;
+    case Kind::Conflicted:
+        return u"vcs-conflicting"_s;
+    default:
+        return u"vcs-locally-modified"_s;
+    }
+}
+
+} // namespace
+
+QString civi::FileModel::describe(Kind kind)
 {
     switch (kind) {
     case Kind::Added:
@@ -30,25 +49,6 @@ QString describe(Kind kind)
     }
     return civi::_("Modified");
 }
-
-QString iconOf(Kind kind)
-{
-    switch (kind) {
-    case Kind::Added:
-    case Kind::Copied:
-        return u"vcs-added"_s;
-    case Kind::Deleted:
-        return u"vcs-removed"_s;
-    case Kind::Untracked:
-        return u"vcs-update-required"_s;
-    case Kind::Conflicted:
-        return u"vcs-conflicting"_s;
-    default:
-        return u"vcs-locally-modified"_s;
-    }
-}
-
-} // namespace
 
 void civi::FileModel::setFiles(const QList<FileChange> &files)
 {

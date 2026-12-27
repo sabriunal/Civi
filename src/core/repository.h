@@ -3,6 +3,7 @@
 #pragma once
 
 #include "git.h"
+#include "history.h"
 #include "status.h"
 
 #include <QDateTime>
@@ -12,6 +13,23 @@ namespace civi {
 struct PastMessage {
     QDateTime time;
     QString text;
+};
+
+struct CommitFile {
+    FileChange change;
+    int added = 0; // lines
+    int removed = 0;
+    bool isBinary = false;
+
+    bool operator==(const CommitFile &) const = default;
+};
+
+struct CommitDetails {
+    QString committer; // who may be another one than the author, such as after a rebase
+    QString committerEmail;
+    QDateTime commitTime;
+    QString message;
+    QList<CommitFile> files; // compared with the first parent
 };
 
 struct CommitOptions {
@@ -49,6 +67,13 @@ public:
     git::Expected<QString> lastMessage() const;
     /// Those of the user's own commits on this branch, the newest first
     git::Expected<QList<PastMessage>> pastMessages(int count) const;
+
+    git::Expected<Refs> refs() const;
+    /// Children come before their parents, and otherwise the newest first.
+    git::Expected<QList<Commit>> log(const HistoryQuery &query, int skip, int count) const;
+    git::Expected<CommitDetails> details(const Commit &commit) const;
+    /// What a commit changed in one of its files, compared with the first parent
+    git::Expected<QByteArray> diff(const Commit &commit, const FileChange &file) const;
 
 private:
     git::Expected<void> changeIndex(const QStringList &command, const QList<FileChange> &files) const;
