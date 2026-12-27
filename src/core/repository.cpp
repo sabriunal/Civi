@@ -2,9 +2,12 @@
 
 #include "i18n.h"
 
+#include <QCollator>
 #include <QDir>
 #include <QFile>
 #include <QRegularExpression>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -282,7 +285,13 @@ git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip
         return QList<Commit>();
     }
     const QStringList common{u"log"_s, u"-z"_s, u"--no-show-signature"_s, u"--no-color"_s, u"--encoding=UTF-8"_s, QString::fromLatin1(LogFormat)};
-    QStringList command = common + QStringList{u"--date-order"_s, u"--skip=%1"_s.arg(skip), u"--max-count=%1"_s.arg(count), u"--stdin"_s};
+    QStringList command = common + QStringList{u"--date-order"_s, u"--stdin"_s};
+    const bool hasDates = query.since.isValid() || query.until.isValid();
+    if (hasDates) {
+        command += u"--format=%H %at"_s;
+    } else {
+        command += {u"--skip=%1"_s.arg(skip), u"--max-count=%1"_s.arg(count)};
+    }
     if (query.firstParentOnly) {
         command += u"--first-parent"_s;
     }
@@ -290,6 +299,7 @@ git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip
         switch (query.field) {
         case HistoryQuery::Field::Message: {
             static const QRegularExpression hash(u"^[0-9a-fA-F]{4,64}$"_s);
+            // Who asks for a certain commit gets it, whatever its date.
             if (hash.match(query.text).hasMatch()) {
                 const auto found = git::run(m_root, common + QStringList{u"--no-walk"_s, query.text + "^{commit}"_L1, u"--"_s});
                 if (found) {
@@ -307,7 +317,33 @@ git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip
             break;
         }
     }
-    return git::run(m_root, command, query.tips.join(u'\n').toLatin1() + '\n').transform(parseLog);
+    const auto found = git::run(m_root, command, query.tips.join(u'\n').toLatin1() + '\n');
+    if (!hasDates || !found) {
+        return found.transform(parseLog);
+    }
+    // git only knows limits for the time of the last change to a commit, such as a rebase. The
+    // list shows when it was written.
+    QByteArray wanted;
+    int place = 0;
+    for (const QByteArray &line : found->split('\0')) {
+        const qsizetype space = line.indexOf(' ');
+        if (space < 0) {
+            continue;
+        }
+        const QDate day = QDateTime::fromSecsSinceEpoch(line.sliced(space + 1).toLongLong()).date();
+        if ((query.since.isValid() && day < query.since) || (query.until.isValid() && day > query.until)) {
+            continue;
+        }
+        if (place >= skip && place < skip + count) {
+            wanted += line.first(space);
+            wanted += '\n';
+        }
+        ++place;
+    }
+    if (wanted.isEmpty()) {
+        return QList<Commit>();
+    }
+    return git::run(m_root, common + QStringList{u"--no-walk=unsorted"_s, u"--stdin"_s}, wanted).transform(parseLog);
 }
 
 git::Expected<CommitDetails> Repository::details(const Commit &commit) const
@@ -363,6 +399,49 @@ git::Expected<QByteArray> Repository::diff(const Commit &commit, const FileChang
         command += file.oldPath;
     }
     return notTooLarge(git::run(m_root, command));
+}
+
+git::Expected<QList<TreeEntry>> Repository::tree(const QString &hash) const
+{
+    const auto output = git::run(m_root, {u"ls-tree"_s, u"-z"_s, u"--full-tree"_s, hash});
+    if (!output) {
+        return std::unexpected(output.error());
+    }
+    QList<TreeEntry> entries;
+    for (const QByteArray &line : output->split('\0')) {
+        // "100644 blob <hash>\t<name>"
+        const qsizetype tab = line.indexOf('\t');
+        if (tab < 0) {
+            continue;
+        }
+        const QList<QByteArray> fields = line.first(tab).split(' ');
+        const QByteArray &mode = fields.first();
+        using Kind = TreeEntry::Kind;
+        const Kind kind = mode == "040000" ? Kind::Folder : mode == "120000" ? Kind::Link : mode == "160000" ? Kind::Submodule : Kind::File;
+        entries.append({kind, QString::fromUtf8(line.sliced(tab + 1)), QString::fromLatin1(fields.last())});
+    }
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::ranges::stable_sort(entries, [&](const TreeEntry &a, const TreeEntry &b) {
+        const bool aIsFolder = a.kind == TreeEntry::Kind::Folder;
+        const bool bIsFolder = b.kind == TreeEntry::Kind::Folder;
+        return aIsFolder != bIsFolder ? aIsFolder : collator.compare(a.name, b.name) < 0;
+    });
+    return entries;
+}
+
+git::Expected<QByteArray> Repository::content(const TreeEntry &file) const
+{
+    // Asked before, because it may not even fit into the memory
+    const auto size = git::run(m_root, {u"cat-file"_s, u"-s"_s, file.hash});
+    if (!size) {
+        return size;
+    }
+    if (size->trimmed().toLongLong() > MaxDiff) {
+        return std::unexpected(_("This file is too large to show"));
+    }
+    return git::run(m_root, {u"cat-file"_s, u"blob"_s, file.hash});
 }
 
 } // namespace civi

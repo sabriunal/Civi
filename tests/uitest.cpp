@@ -530,6 +530,121 @@ private Q_SLOTS:
         QTRY_VERIFY(diffText().contains("+two\n"_L1));
     }
 
+    void treeOfACommit()
+    {
+        test->write(u"src/deep/code.cpp"_s, "int first;\n\nint " + QByteArray(400, 'x') + ";\n");
+        test->write(u"zero.bin"_s, QByteArray("a\0b", 3));
+        test->commitAll(u"Code"_s);
+        test->write(u"src/deep/code.cpp"_s, "int second;\n");
+        test->commitAll(u"Later"_s);
+        HistoryController *history = backend->history();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"showCommitFiles"_s) && history->files()->rowCount() == 1);
+        QMetaObject::invokeMethod(item(u"showCommitFiles"_s), "click");
+        QAbstractItemModel *tree = history->tree();
+        const auto names = [tree] {
+            QStringList list;
+            for (int row = 0; row < tree->rowCount(); ++row) {
+                list.append(tree->index(row, 0).data(CommitTreeModel::NameRole).toString());
+            }
+            return list;
+        };
+        QTRY_COMPARE(names(), QStringList({u"src"_s, u"a.txt"_s, u"b.txt"_s, u"c.txt"_s, u"zero.bin"_s}));
+        QVERIFY(!item(u"commitFile"_s));
+        QTRY_VERIFY(item(u"treeFile"_s));
+        QMetaObject::invokeMethod(item(u"treeFile"_s), "clicked");
+        QTRY_COMPARE(tree->rowCount(), 6);
+        history->toggleTree(1);
+        QTRY_COMPARE(names().mid(0, 4), QStringList({u"src"_s, u"deep"_s, u"code.cpp"_s, u"a.txt"_s}));
+        history->toggleTree(2);
+        const auto text = [this] {
+            return item(u"diffNew"_s) ? item(u"diffNew"_s)->property("text").toString() : QString();
+        };
+        QTRY_VERIFY(text().endsWith("@@\nint second;"_L1));
+
+        // Another commit shows the same file, as it was then.
+        history->setCurrentIndex(1);
+        QTRY_VERIFY(text().contains("int first;"_L1));
+        QTRY_VERIFY(item(u"splitScrollBar"_s)); // for the long line
+        item(u"diffNew"_s)->forceActiveFocus();
+        QMetaObject::invokeMethod(item(u"diffNew"_s), "selectAll");
+        QTest::keyClick(root, Qt::Key_C, Qt::ControlModifier);
+        QVERIFY(QGuiApplication::clipboard()->text().startsWith("int first;\n\nint xxx"_L1));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-tree.png"_L1)));
+        }
+
+        // Folding a folder takes all that is in it away, and brings it back.
+        history->toggleTree(0);
+        QCOMPARE(tree->rowCount(), 5);
+        history->toggleTree(0);
+        QTRY_VERIFY(text().contains("int first;"_L1));
+        const int last = tree->rowCount() - 1;
+        history->toggleTree(last);
+        auto *content = tree->index(last, 0).data(CommitTreeModel::ContentRole).value<FileDiff *>();
+        QVERIFY(content);
+        QTRY_VERIFY(content->isLoaded());
+        QCOMPARE(content->property("diffError").toString(), u"This is a binary file"_s);
+
+        QMetaObject::invokeMethod(item(u"showCommitChanges"_s), "click");
+        QTRY_VERIFY(item(u"commitFile"_s) && !item(u"treeFile"_s));
+        QCOMPARE(tree->rowCount(), 0);
+    }
+
+    void periodOfTheHistory()
+    {
+        HistoryController *history = backend->history();
+        const auto count = [this] {
+            return item(u"commits"_s) ? item(u"commits"_s)->property("count").toInt() : -1;
+        };
+        test->git({u"commit"_s, u"--quiet"_s, u"-m"_s, u"Old"_s, u"--date"_s, u"2020-01-05T12:00:00"_s});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_COMPARE(count(), 2);
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"historyPeriod"_s) && !item(u"historySince"_s));
+        history->setPeriod(1);
+        QTRY_COMPARE(count(), 1);
+        history->setPeriod(4);
+        QTRY_VERIFY(item(u"historySince"_s) && item(u"historyUntil"_s));
+        // The order does not matter.
+        history->setDays(QDate(2020, 1, 6).startOfDay(), QDate(2020, 1, 5).startOfDay());
+        QTRY_COMPARE(history->commit().value(u"subject"_s).toString(), u"Old"_s);
+        QCOMPARE(count(), 1);
+        QMetaObject::invokeMethod(item(u"historySince"_s), "clicked");
+        const auto calendar = [this] {
+            return root->findChild<QObject *>(u"calendar"_s);
+        };
+        QTRY_VERIFY(calendar() && calendar()->property("opened").toBool());
+        QCOMPARE(calendar()->property("contentItem").value<QQuickItem *>()->property("selectedDate").toDateTime().toLocalTime().date(), QDate(2020, 1, 5));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(1000);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-dates.png"_L1)));
+        }
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!calendar());
+        QTRY_VERIFY(item(u"historySearch"_s));
+        // A day that is picked in the calendar
+        QMetaObject::invokeMethod(item(u"historyUntil"_s), "clicked");
+        QTRY_VERIFY(calendar() && calendar()->property("opened").toBool());
+        QMetaObject::invokeMethod(calendar()->property("contentItem").value<QQuickItem *>(), "datePicked", Q_ARG(QDateTime, QDate(2020, 1, 9).startOfDay()));
+        QTRY_COMPARE(history->until().date(), QDate(2020, 1, 9));
+        QTRY_VERIFY(!calendar());
+        // Closing the search shows all commits again.
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"historySearch"_s)->hasActiveFocus());
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!item(u"historySearch"_s));
+        QCOMPARE(history->period(), 0);
+        QTRY_COMPARE(count(), 2);
+
+        // A search from elsewhere is seen in the field.
+        history->setSearchField(2);
+        history->setSearchText(u"b.txt"_s);
+        QTRY_VERIFY(item(u"historySearch"_s));
+        QCOMPARE(item(u"historySearch"_s)->property("text").toString(), u"b.txt"_s);
+    }
+
     void filesStayUnfolded()
     {
         QByteArray large;

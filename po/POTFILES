@@ -6,6 +6,7 @@ src/core/repository.cpp
 src/main.cpp
 src/ui/application.cpp
 src/ui/backend.cpp
+src/ui/commitfilemodel.cpp
 src/ui/filemodel.cpp
 src/ui/historycontroller.cpp
 src/ui/qml/CommitFile.qml
@@ -18,11 +19,14 @@ src/ui/qml/DiffModeSwitch.qml
 src/ui/qml/DiffView.qml
 src/ui/qml/ErrorMessage.qml
 src/ui/qml/FileList.qml
+src/ui/qml/FileMenu.qml
 src/ui/qml/HistoryView.qml
 src/ui/qml/Main.qml
 src/ui/qml/MessageEditor.qml
 src/ui/qml/MessageHistory.qml
+src/ui/qml/PeriodFilter.qml
 src/ui/qml/RefList.qml
 src/ui/qml/SettingsPage.qml
+src/ui/qml/TreeFile.qml
 src/ui/qml/WelcomePage.qml
 src/ui/repositorycontroller.cpp

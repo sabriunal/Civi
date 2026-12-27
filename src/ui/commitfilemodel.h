@@ -18,6 +18,8 @@ class FileDiff : public DiffSource
 public:
     bool isLoaded() const { return m_isLoaded; }
     void set(const FileChange &file, const git::Expected<QByteArray> &diff, const QString &hash);
+    /// Shows all of a file instead, as a single hunk without changes.
+    void setContent(const QString &path, const git::Expected<QByteArray> &content, const QString &hash);
 
 Q_SIGNALS:
     void loaded();

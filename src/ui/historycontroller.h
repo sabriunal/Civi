@@ -2,6 +2,7 @@
 
 #include "commitfilemodel.h"
 #include "commitmodel.h"
+#include "committreemodel.h"
 #include "core/repository.h"
 
 #include <QSettings>
@@ -28,6 +29,10 @@ class HistoryController : public QObject
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchChanged)
     /// 0: message or hash, 1: author, 2: file or folder
     Q_PROPERTY(int searchField READ searchField WRITE setSearchField NOTIFY searchChanged)
+    /// A Period. For Days, these are from `since` to `until`.
+    Q_PROPERTY(int period READ period WRITE setPeriod NOTIFY searchChanged)
+    Q_PROPERTY(QDateTime since READ since NOTIFY searchChanged)
+    Q_PROPERTY(QDateTime until READ until NOTIFY searchChanged)
     Q_PROPERTY(QAbstractItemModel *commits READ commits CONSTANT)
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     /// The selected commit: a map with `hash`, `author`, `email`, `time`, the same of the
@@ -35,6 +40,9 @@ class HistoryController : public QObject
     /// there is none.
     Q_PROPERTY(QVariantMap commit READ commit NOTIFY commitChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
+    /// Whether all files of the commit are shown as a tree, instead of the changed ones
+    Q_PROPERTY(bool showsTree READ showsTree WRITE setShowsTree NOTIFY showsTreeChanged)
+    Q_PROPERTY(QAbstractItemModel *tree READ tree CONSTANT)
     /// How many files of the commit are not in the list; see showMoreFiles()
     Q_PROPERTY(int hiddenFiles READ hiddenFiles NOTIFY filesChanged)
     Q_PROPERTY(bool allExpanded READ allExpanded NOTIFY filesChanged)
@@ -42,6 +50,8 @@ class HistoryController : public QObject
     Q_PROPERTY(bool bodyExpanded READ bodyExpanded WRITE setBodyExpanded NOTIFY bodyExpandedChanged)
 
 public:
+    enum class Period { Any, Week, Month, Year, Days };
+
     HistoryController();
     ~HistoryController() override;
 
@@ -60,11 +70,20 @@ public:
     void setSearchText(const QString &text);
     int searchField() const { return int(m_searchField); }
     void setSearchField(int field);
+    int period() const { return int(m_period); }
+    void setPeriod(int period);
+    QDateTime since() const { return m_since.startOfDay(); }
+    QDateTime until() const { return m_until.startOfDay(); }
+    Q_INVOKABLE void setDays(const QDateTime &since, const QDateTime &until);
     QAbstractItemModel *commits() { return &m_commits; }
     int currentIndex() const { return m_index; }
     void setCurrentIndex(int index);
     QVariantMap commit() const { return m_commit; }
     QAbstractItemModel *files() { return &m_files; }
+    bool showsTree() const { return m_showsTree; }
+    void setShowsTree(bool shows);
+    QAbstractItemModel *tree() { return &m_tree; }
+    Q_INVOKABLE void toggleTree(int row) { m_tree.toggle(row); }
     int hiddenFiles() const { return int(m_files.files().size()) - m_files.rowCount(); }
     bool allExpanded() const;
     bool bodyExpanded() const { return m_bodyExpanded; }
@@ -87,6 +106,7 @@ Q_SIGNALS:
     void currentIndexChanged();
     void commitChanged();
     void filesChanged();
+    void showsTreeChanged();
     void bodyExpandedChanged();
 
 private:
@@ -102,6 +122,8 @@ private:
     /// Unfolds the files if the user wants that, but not more than can be shown at once.
     void expandAsWanted();
     void loadDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file);
+    void loadFolder(const QString &path, const QString &hash, int generation);
+    void loadContent(const std::shared_ptr<FileDiff> &content, const QString &path, const QString &hash);
     void setLoading(bool loading, const QString &error = {});
 
     QThreadPool m_pool;
@@ -114,6 +136,9 @@ private:
     QString m_ref;
     QString m_searchText;
     HistoryQuery::Field m_searchField = HistoryQuery::Field::Message;
+    Period m_period = Period::Any;
+    QDate m_since; // only for Period::Days
+    QDate m_until;
     QTimer m_searchTimer;
     HistoryQuery m_query; // that of the commits in the list
     int m_logRequest = 0;
@@ -124,9 +149,11 @@ private:
     QVariantMap m_commit;
     Commit m_shown; // the commit that the files belong to
     CommitFileModel m_files;
+    CommitTreeModel m_tree;
     QSettings m_settings;
     bool m_bodyExpanded;
     bool m_filesExpanded;
+    bool m_showsTree;
     QStringList m_foldedRefs;
 };
 

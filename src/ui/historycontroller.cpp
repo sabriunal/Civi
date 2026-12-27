@@ -18,6 +18,7 @@ constexpr int MaxExpandedLines = 3000;
 HistoryController::HistoryController()
     : m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
     , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
+    , m_showsTree(m_settings.value("showsTree"_L1, false).toBool())
     // There may be hundreds of these.
     , m_foldedRefs(m_settings.value("foldedRefs"_L1, QStringList{u"remote"_s, u"tag"_s}).toStringList())
 {
@@ -31,6 +32,8 @@ HistoryController::HistoryController()
     connect(&m_commitTimer, &QTimer::timeout, this, &HistoryController::loadCommit);
     connect(&m_commits, &CommitModel::moreWanted, this, &HistoryController::loadMore);
     connect(&m_files, &CommitFileModel::diffWanted, this, &HistoryController::loadDiff);
+    connect(&m_tree, &CommitTreeModel::folderWanted, this, &HistoryController::loadFolder);
+    connect(&m_tree, &CommitTreeModel::contentWanted, this, &HistoryController::loadContent);
 }
 
 HistoryController::~HistoryController()
@@ -58,6 +61,10 @@ void HistoryController::setRepository(const Repository &repository)
     m_refs = {};
     m_ref.clear();
     m_searchText.clear();
+    m_period = Period::Any;
+    m_since = {};
+    m_until = {};
+    m_tree.forget();
     m_searchTimer.stop();
     m_query = {};
     m_commits.reset({}, true, false);
@@ -171,6 +178,31 @@ void HistoryController::setSearchField(int field)
     }
 }
 
+void HistoryController::setPeriod(int period)
+{
+    if (period == this->period() || period < 0 || period > int(Period::Days)) {
+        return;
+    }
+    m_period = Period(period);
+    if (m_period == Period::Days && !m_since.isValid()) {
+        m_until = QDate::currentDate();
+        m_since = m_until.addMonths(-1);
+    }
+    Q_EMIT searchChanged();
+    load();
+}
+
+void HistoryController::setDays(const QDateTime &since, const QDateTime &until)
+{
+    if (since.isValid() && until.isValid()) {
+        m_since = std::min(since, until).toLocalTime().date();
+        m_until = std::max(since, until).toLocalTime().date();
+        m_period = Period::Days;
+        Q_EMIT searchChanged();
+        load();
+    }
+}
+
 HistoryQuery HistoryController::query() const
 {
     HistoryQuery query;
@@ -194,6 +226,24 @@ HistoryQuery HistoryController::query() const
             query.text.chop(1);
         }
     }
+    const QDate today = QDate::currentDate();
+    switch (m_period) {
+    case Period::Any:
+        break;
+    case Period::Week:
+        query.since = today.addDays(-6);
+        break;
+    case Period::Month:
+        query.since = today.addDays(-29);
+        break;
+    case Period::Year:
+        query.since = today.addYears(-1);
+        break;
+    case Period::Days:
+        query.since = m_since;
+        query.until = m_until;
+        break;
+    }
     return query;
 }
 
@@ -210,7 +260,7 @@ void HistoryController::load()
         return;
     }
     // After a new commit, the list keeps its length and its place. Another list starts anew.
-    const bool sameList = query.text == m_query.text && query.field == m_query.field && m_commits.rowCount() > 0;
+    const bool sameList = query.text == m_query.text && query.field == m_query.field && query.since == m_query.since && query.until == m_query.until && m_commits.rowCount() > 0;
     const int count = std::max(PageSize, sameList ? m_commits.rowCount() : 0);
     const bool wasFirst = m_index <= 0;
     setLoading(true);
@@ -225,7 +275,7 @@ void HistoryController::load()
             const QString selected = hash(m_index);
             m_query = query;
             const auto commits = result.value_or(QList<Commit>());
-            m_commits.reset(commits, query.text.isEmpty(), commits.size() == count);
+            m_commits.reset(commits, !query.isFiltered(), commits.size() == count);
             setLoading(false, result ? QString() : result.error());
             const auto same = std::ranges::find(commits, selected, &Commit::hash);
             // Someone who looks at the newest commit wants to see the new one.
@@ -318,6 +368,7 @@ void HistoryController::showCommit(const QVariantMap &commit, const QList<Commit
     m_commit = commit;
     Q_EMIT commitChanged();
     m_files.setFiles(files);
+    m_tree.setCommit(m_showsTree ? m_shown.hash : QString());
     expandAsWanted();
     Q_EMIT filesChanged();
 }
@@ -377,6 +428,41 @@ void HistoryController::setBodyExpanded(bool expanded)
         m_settings.setValue("bodyExpanded"_L1, expanded);
         Q_EMIT bodyExpandedChanged();
     }
+}
+
+void HistoryController::setShowsTree(bool shows)
+{
+    if (shows != m_showsTree) {
+        m_showsTree = shows;
+        m_settings.setValue("showsTree"_L1, shows);
+        m_tree.setCommit(shows ? m_shown.hash : QString());
+        Q_EMIT showsTreeChanged();
+    }
+}
+
+void HistoryController::loadFolder(const QString &path, const QString &hash, int generation)
+{
+    run(
+        [hash](const Repository &repository) {
+            return repository.tree(hash);
+        },
+        [this, path, generation](const git::Expected<QList<TreeEntry>> &result) {
+            m_tree.setFolder(path, generation, result.value_or(QList<TreeEntry>()));
+        });
+}
+
+void HistoryController::loadContent(const std::shared_ptr<FileDiff> &content, const QString &path, const QString &hash)
+{
+    const std::weak_ptr<FileDiff> target = content; // It may be folded by then.
+    run(
+        [hash, target](const Repository &repository) -> git::Expected<QByteArray> {
+            return target.expired() ? QByteArray() : repository.content({.hash = hash});
+        },
+        [target, path, hash](const git::Expected<QByteArray> &result) {
+            if (const auto content = target.lock()) {
+                content->setContent(path, result, hash);
+            }
+        });
 }
 
 void HistoryController::loadDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file)

@@ -44,6 +44,12 @@ struct HistoryQuery {
     bool firstParentOnly = false;
     Field field = Field::Message;
     QString text; // to search for; empty for all commits
+    // The first and the last day on which commits were written; invalid for no limit
+    QDate since;
+    QDate until;
+
+    /// Whether some commits may be left out, so that the others do not belong together
+    bool isFiltered() const { return !text.isEmpty() || since.isValid() || until.isValid(); }
 
     bool operator==(const HistoryQuery &) const = default;
 };

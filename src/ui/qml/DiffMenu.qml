@@ -7,6 +7,7 @@ QQC2.Menu {
     id: menu
 
     required property DiffArea area
+    property bool hasSigns: true
 
     signal insertRequested(text: string)
 
@@ -27,6 +28,8 @@ QQC2.Menu {
     }
     QQC2.MenuItem {
         text: i18n("Copy with + and − Signs")
+        visible: menu.hasSigns
+        height: visible ? implicitHeight : 0
         icon.name: "edit-copy"
         enabled: menu.area.hasSelection
         onTriggered: menu.area.copyPart(true)

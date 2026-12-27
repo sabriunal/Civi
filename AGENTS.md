@@ -23,6 +23,11 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
+- All files of a commit are a tree on the same page as its changes, unfolded in place, and not in
+  panes of their own. `FileDiff::setContent()` shows a file as one hunk without changes, so that
+  colors, numbers and copying are those of a change.
+- The history is filtered by the day on which a commit was written, because the list shows that
+  one. `git log --since` is about the last change to the commit, so `Repository::log()` compares.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers
   the text with signs.
 - Civi runs the `git` program instead of using libgit2, so that hooks, signing, filters and the
@@ -54,6 +59,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/diffsource.cpp` | `DiffSource`: what `DiffView` shows and copies, the base of `RepositoryController` and `FileDiff` |
 | `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |
 | `src/ui/theme.cpp` | Color themes, the same as in Caki; change both |
+| `src/ui/committreemodel.cpp` | All files of a commit as a tree; folders are read when they unfold |
 | `src/ui/filemodel.cpp` | The list of changed files; `filefilter.cpp` is what one list shows of it |
 | `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |

@@ -442,6 +442,55 @@ private Q_SLOTS:
         QCOMPARE(graph.add(commit(u"x"_s, {})).lane, 0);
     }
 
+    void filesOfACommit()
+    {
+        const TestRepository test;
+        test.write(u"b10.txt"_s, "x\n");
+        test.write(u"B9.txt"_s, "content\n");
+        test.write(u"z/über \"a\".txt"_s, "in a folder\n");
+        QVERIFY(QFile::link(u"B9.txt"_s, test.path() + "/link"_L1));
+        test.commitAll(u"First"_s);
+        const Repository repository = openAt(test.path());
+        const auto entries = repository.tree(test.git({u"rev-parse"_s, u"HEAD"_s}).trimmed()).value();
+        QStringList names;
+        for (const TreeEntry &entry : entries) {
+            names.append(entry.name);
+        }
+        QCOMPARE(names, QStringList({u"z"_s, u"B9.txt"_s, u"b10.txt"_s, u"link"_s}));
+        QCOMPARE(entries[0].kind, TreeEntry::Kind::Folder);
+        QCOMPARE(entries[3].kind, TreeEntry::Kind::Link);
+        QCOMPARE(repository.content(entries[1]).value(), "content\n");
+        const auto inFolder = repository.tree(entries[0].hash).value();
+        QCOMPARE(inFolder.size(), 1);
+        QCOMPARE(inFolder[0].name, u"über \"a\".txt"_s);
+    }
+
+    void commitsOfSomeDays()
+    {
+        const TestRepository test;
+        // The time of the last change is that of now for all.
+        for (const QString &day : {u"2020-01-01"_s, u"2020-01-05"_s, u"2020-01-03"_s, u"2020-01-09"_s}) {
+            test.git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, day, u"--date"_s, day + "T23:30:00"_L1});
+        }
+        const Repository repository = openAt(test.path());
+        HistoryQuery query{.tips = {test.git({u"rev-parse"_s, u"HEAD"_s}).trimmed()}};
+        const auto subjects = [&](int skip = 0, int count = 10) {
+            QStringList list;
+            for (const Commit &commit : repository.log(query, skip, count).value()) {
+                list.append(commit.subject);
+            }
+            return list;
+        };
+        query.since = QDate(2020, 1, 3);
+        QCOMPARE(subjects(), QStringList({u"2020-01-09"_s, u"2020-01-03"_s, u"2020-01-05"_s}));
+        QCOMPARE(subjects(1, 1), QStringList({u"2020-01-03"_s}));
+        QCOMPARE(subjects(3), QStringList());
+        query.until = QDate(2020, 1, 5);
+        QCOMPARE(subjects(), QStringList({u"2020-01-03"_s, u"2020-01-05"_s}));
+        query.text = u"-05"_s;
+        QCOMPARE(subjects(), QStringList({u"2020-01-05"_s}));
+    }
+
     void sides()
     {
         const QString text = u"@@ -1,4 +1,4 @@ f\n a\n-b\n-c\n\\ No newline at end of file\n+B\n d\n+e\n"_s;

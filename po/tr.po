@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:51+0300\n"
+"POT-Creation-Date: 2026-12-27 22:58+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -90,17 +90,21 @@ msgstr "Klasör yok"
 msgid "Git failed without a message"
 msgstr "Git ileti vermeden başarısız oldu"
 
-#: src/core/repository.cpp:35
+#: src/core/repository.cpp:39
 msgid "This change is too large to show"
 msgstr "Bu değişiklik gösterilemeyecek kadar büyük"
 
-#: src/core/repository.cpp:162
+#: src/core/repository.cpp:166
 msgid "This change cannot be discarded"
 msgstr "Bu değişiklik gözden çıkarılamaz"
 
-#: src/core/repository.cpp:167
+#: src/core/repository.cpp:171
 msgid "The file could not be moved to the trash"
 msgstr "Dosya çöpe taşınamadı"
+
+#: src/core/repository.cpp:440
+msgid "This file is too large to show"
+msgstr "Bu dosya gösterilemeyecek kadar büyük"
 
 #: src/main.cpp:25
 msgid "Folder of the repository to open"
@@ -129,6 +133,10 @@ msgstr "Koyu Temalar"
 #: src/ui/backend.cpp:82
 msgid "Light Themes"
 msgstr "Açık Temalar"
+
+#: src/ui/commitfilemodel.cpp:26
+msgid "This is a binary file"
+msgstr "Bu bir ikili dosya"
 
 #: src/ui/filemodel.cpp:34
 msgid "Added"
@@ -162,23 +170,23 @@ msgstr "Çakışma"
 msgid "Modified"
 msgstr "Değiştirildi"
 
-#: src/ui/historycontroller.cpp:114
+#: src/ui/historycontroller.cpp:121
 msgid "All Commits"
 msgstr "Tüm İşlemeler"
 
-#: src/ui/historycontroller.cpp:116
+#: src/ui/historycontroller.cpp:123
 msgid "Branches"
 msgstr "Dallar"
 
-#: src/ui/historycontroller.cpp:117
+#: src/ui/historycontroller.cpp:124
 msgid "Remote Branches"
 msgstr "Uzak Dallar"
 
-#: src/ui/historycontroller.cpp:118
+#: src/ui/historycontroller.cpp:125
 msgid "Tags"
 msgstr "Etiketler"
 
-#: src/ui/historycontroller.cpp:119
+#: src/ui/historycontroller.cpp:126
 msgid "Stash"
 msgstr "Zula"
 
@@ -186,20 +194,7 @@ msgstr "Zula"
 msgid "{added} lines added, {removed} removed"
 msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 
-#: src/ui/qml/CommitFile.qml:108 src/ui/qml/FileList.qml:114
-msgid "Copy Name"
-msgstr "Adı Kopyala"
-
-#: src/ui/qml/CommitFile.qml:113 src/ui/qml/DiffView.qml:110
-#: src/ui/qml/FileList.qml:109
-msgid "Add Name to Message"
-msgstr "Adı İletiye Ekle"
-
-#: src/ui/qml/CommitFile.qml:118
-msgid "Show History of File"
-msgstr "Dosyanın Geçmişini Göster"
-
-#: src/ui/qml/CommitFile.qml:147 src/ui/qml/DiffView.qml:313
+#: src/ui/qml/CommitFile.qml:131 src/ui/qml/DiffView.qml:313
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -215,7 +210,7 @@ msgstr "İşlemelerde ara"
 msgid "Filter files"
 msgstr "Dosyaları süz"
 
-#: src/ui/qml/CommitPage.qml:58
+#: src/ui/qml/CommitPage.qml:58 src/ui/qml/CommitView.qml:237
 msgid "Changes"
 msgstr "Değişiklikler"
 
@@ -251,43 +246,47 @@ msgstr "Değişiklikleri gözden çıkar"
 msgid "Discard"
 msgstr "Gözden Çıkar"
 
-#: src/ui/qml/CommitView.qml:145 src/ui/qml/HistoryView.qml:75
+#: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:87
 msgid "Author"
 msgstr "Yazar"
 
-#: src/ui/qml/CommitView.qml:153
+#: src/ui/qml/CommitView.qml:167
 msgid "Committer"
 msgstr "İşleyen"
 
-#: src/ui/qml/CommitView.qml:168 src/ui/qml/HistoryView.qml:138
+#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:151
 msgid "Copy Hash"
 msgstr "SHA Değerini Kopyala"
 
-#: src/ui/qml/CommitView.qml:186
+#: src/ui/qml/CommitView.qml:200
 msgid "Message body"
 msgstr "İleti gövdesi"
 
-#: src/ui/qml/CommitView.qml:203
+#: src/ui/qml/CommitView.qml:217
 msgid "A merge. The changes are those compared with its first parent."
 msgstr "Bir birleştirme. Değişiklikler ilk üst işlemesine göredir."
 
-#: src/ui/qml/CommitView.qml:211
+#: src/ui/qml/CommitView.qml:228
 msgid "Collapse All"
 msgstr "Tümünü Daralt"
 
-#: src/ui/qml/CommitView.qml:211
+#: src/ui/qml/CommitView.qml:228
 msgid "Expand All"
 msgstr "Tümünü Genişlet"
 
-#: src/ui/qml/CommitView.qml:244
+#: src/ui/qml/CommitView.qml:242
+msgid "Files"
+msgstr "Dosyalar"
+
+#: src/ui/qml/CommitView.qml:294 src/ui/qml/TreeFile.qml:35
 msgid "Show more files ({count})"
 msgstr "Daha fazla dosya göster ({count})"
 
-#: src/ui/qml/CommitView.qml:249
+#: src/ui/qml/CommitView.qml:299
 msgid "This commit changes no files"
 msgstr "Bu işleme hiçbir dosyayı değiştirmiyor"
 
-#: src/ui/qml/CommitView.qml:260
+#: src/ui/qml/CommitView.qml:310
 msgid "No commit is selected"
 msgstr "İşleme seçilmedi"
 
@@ -319,19 +318,19 @@ msgstr "Değişiklikleri Göster"
 msgid "Change"
 msgstr "Değişiklik"
 
-#: src/ui/qml/DiffMenu.qml:14 src/ui/qml/DiffView.qml:110
+#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:110
 msgid "Add Selection to Message"
 msgstr "Seçimi İletiye Ekle"
 
-#: src/ui/qml/DiffMenu.qml:23 src/ui/qml/DiffView.qml:323
+#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:323
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:29 src/ui/qml/DiffView.qml:329
+#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:329
 msgid "Copy with + and − Signs"
 msgstr "+ ve − İmleriyle Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:35 src/ui/qml/DiffView.qml:335
+#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:335
 msgid "Select All"
 msgstr "Tümünü Seç"
 
@@ -350,6 +349,11 @@ msgstr "Önceki Parça"
 #: src/ui/qml/DiffView.qml:100
 msgid "Next Hunk"
 msgstr "Sonraki Parça"
+
+#: src/ui/qml/DiffView.qml:110 src/ui/qml/FileList.qml:109
+#: src/ui/qml/FileMenu.qml:18
+msgid "Add Name to Message"
+msgstr "Adı İletiye Ekle"
 
 #: src/ui/qml/DiffView.qml:121
 msgid "Unstage Selection"
@@ -403,6 +407,10 @@ msgstr "Hazırla"
 msgid "Discard Changes…"
 msgstr "Değişiklikleri Gözden Çıkar…"
 
+#: src/ui/qml/FileList.qml:114 src/ui/qml/FileMenu.qml:13
+msgid "Copy Name"
+msgstr "Adı Kopyala"
+
 #: src/ui/qml/FileList.qml:119
 msgid "Open File"
 msgstr "Dosyayı Aç"
@@ -443,6 +451,10 @@ msgstr "Hazır dosya yok"
 msgid "No changes"
 msgstr "Değişiklik yok"
 
+#: src/ui/qml/FileMenu.qml:23
+msgid "Show History of File"
+msgstr "Dosyanın Geçmişini Göster"
+
 #: src/ui/qml/HistoryView.qml:17
 msgid "Previous File"
 msgstr "Önceki Dosya"
@@ -455,35 +467,35 @@ msgstr "Sonraki Dosya"
 msgid "Search commits…"
 msgstr "İşlemelerde ara…"
 
-#: src/ui/qml/HistoryView.qml:75
+#: src/ui/qml/HistoryView.qml:87
 msgid "Message or hash"
 msgstr "İleti ya da SHA"
 
-#: src/ui/qml/HistoryView.qml:75
+#: src/ui/qml/HistoryView.qml:87
 msgid "File or folder"
 msgstr "Dosya ya da klasör"
 
-#: src/ui/qml/HistoryView.qml:78
+#: src/ui/qml/HistoryView.qml:90
 msgid "Search in"
 msgstr "Arama yeri"
 
-#: src/ui/qml/HistoryView.qml:95 src/ui/qml/SettingsPage.qml:16
+#: src/ui/qml/HistoryView.qml:108 src/ui/qml/SettingsPage.qml:16
 msgid "Commits"
 msgstr "İşlemeler"
 
-#: src/ui/qml/HistoryView.qml:143
+#: src/ui/qml/HistoryView.qml:156
 msgid "Copy Message"
 msgstr "İletiyi Kopyala"
 
-#: src/ui/qml/HistoryView.qml:149
+#: src/ui/qml/HistoryView.qml:162
 msgid "Add to Message"
 msgstr "İletiye Ekle"
 
-#: src/ui/qml/HistoryView.qml:262
+#: src/ui/qml/HistoryView.qml:275
 msgid "No commits found"
 msgstr "İşleme bulunamadı"
 
-#: src/ui/qml/HistoryView.qml:262
+#: src/ui/qml/HistoryView.qml:275
 msgid "There are no commits yet"
 msgstr "Henüz işleme yok"
 
@@ -552,6 +564,38 @@ msgstr "Önceki işleme iletileri"
 msgid "No messages found"
 msgstr "İleti bulunamadı"
 
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Any time"
+msgstr "Herhangi bir zaman"
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Last 7 days"
+msgstr "Son 7 gün"
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Last 30 days"
+msgstr "Son 30 gün"
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Last year"
+msgstr "Son 1 yıl"
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "From – to"
+msgstr "Tarih aralığı"
+
+#: src/ui/qml/PeriodFilter.qml:19
+msgid "Date"
+msgstr "Tarih"
+
+#: src/ui/qml/PeriodFilter.qml:47
+msgid "First day"
+msgstr "İlk gün"
+
+#: src/ui/qml/PeriodFilter.qml:53
+msgid "Last day"
+msgstr "Son gün"
+
 #: src/ui/qml/RefList.qml:17
 msgid "Branches and tags"
 msgstr "Dallar ve etiketler"
@@ -567,6 +611,10 @@ msgstr "Her iletinin sonunda adınızın olduğu bir satır"
 #: src/ui/qml/SettingsPage.qml:29
 msgid "With the key from the configuration of Git"
 msgstr "Git yapılandırmasındaki anahtarla"
+
+#: src/ui/qml/TreeFile.qml:111
+msgid "The file is empty"
+msgstr "Dosya boş"
 
 #: src/ui/qml/WelcomePage.qml:36
 msgid "Remove from List"

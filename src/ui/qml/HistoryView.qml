@@ -61,6 +61,18 @@ QQC2.SplitView {
                 list: commits
                 placeholderText: i18n("Search commits…")
                 onTextChanged: history.searchText = text
+                onClosed: history.period = 0
+
+                // Such as from the menu of a file. What is searched for must be seen.
+                Connections {
+                    target: history
+                    function onSearchChanged(): void {
+                        if (history.searchText !== search.text) {
+                            search.open = history.searchText !== "";
+                            search.text = history.searchText;
+                        }
+                    }
+                }
 
                 Connections {
                     target: repository
@@ -77,6 +89,7 @@ QQC2.SplitView {
                     onActivated: index => history.searchField = index
                     Accessible.name: i18n("Search in")
                 }
+                PeriodFilter {}
             }
 
             QQC2.ScrollView {
@@ -259,7 +272,7 @@ QQC2.SplitView {
                         anchors.centerIn: parent
                         width: parent.width - Kirigami.Units.gridUnit * 4
                         visible: !history.loading && commits.count === 0
-                        text: history.error || (history.searchText ? i18n("No commits found") : i18n("There are no commits yet"))
+                        text: history.error || (history.searchText || history.period > 0 ? i18n("No commits found") : i18n("There are no commits yet"))
                     }
                 }
             }

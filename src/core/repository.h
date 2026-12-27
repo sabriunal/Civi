@@ -24,6 +24,17 @@ struct CommitFile {
     bool operator==(const CommitFile &) const = default;
 };
 
+/// A file or folder of a commit, whether it was changed or not
+struct TreeEntry {
+    enum class Kind { Folder, File, Link, Submodule };
+
+    Kind kind = Kind::File;
+    QString name; // without the folder
+    QString hash; // of its content
+
+    bool operator==(const TreeEntry &) const = default;
+};
+
 struct CommitDetails {
     QString committer; // who may be another one than the author, such as after a rebase
     QString committerEmail;
@@ -74,6 +85,9 @@ public:
     git::Expected<CommitDetails> details(const Commit &commit) const;
     /// What a commit changed in one of its files, compared with the first parent
     git::Expected<QByteArray> diff(const Commit &commit, const FileChange &file) const;
+    /// What is in a folder, given by its hash or that of a commit; folders come first.
+    git::Expected<QList<TreeEntry>> tree(const QString &hash) const;
+    git::Expected<QByteArray> content(const TreeEntry &file) const;
 
 private:
     git::Expected<void> changeIndex(const QStringList &command, const QList<FileChange> &files) const;

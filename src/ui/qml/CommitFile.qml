@@ -101,27 +101,11 @@ Column {
         }
     }
 
-    QQC2.Menu {
+    FileMenu {
         id: fileMenu
 
-        QQC2.MenuItem {
-            text: i18n("Copy Name")
-            icon.name: "edit-copy"
-            onTriggered: repository.copyText(file.path)
-        }
-        QQC2.MenuItem {
-            text: i18n("Add Name to Message")
-            icon.name: "insert-text"
-            onTriggered: file.insertRequested(file.path)
-        }
-        QQC2.MenuItem {
-            text: i18n("Show History of File")
-            icon.name: "view-history"
-            onTriggered: {
-                history.searchField = 2;
-                history.searchText = file.path;
-            }
-        }
+        path: file.path
+        onInsertRequested: text => file.insertRequested(text)
     }
 
     Loader {

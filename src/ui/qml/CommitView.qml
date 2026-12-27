@@ -11,7 +11,7 @@ Rectangle {
     signal insertRequested(text: string)
 
     readonly property var commit: history.commit
-    readonly property int fileCount: files.count
+    readonly property int fileCount: history.showsTree ? 0 : files.count
     /// The one that was unfolded last with goToFile()
     property int currentFile: -1
 
@@ -87,6 +87,20 @@ Rectangle {
         icon.name: expanded ? "arrow-down" : "arrow-right"
         icon.width: Kirigami.Units.iconSizes.small
         icon.height: Kirigami.Units.iconSizes.small
+    }
+
+    component ModeButton: QQC2.Button {
+        id: mode
+
+        required property bool tree
+
+        checkable: true
+        checked: history.showsTree === tree
+        focusPolicy: Qt.TabFocus
+        onClicked: {
+            history.showsTree = tree;
+            checked = Qt.binding(() => history.showsTree === mode.tree); // the click has replaced it
+        }
     }
 
     QQC2.ScrollView {
@@ -205,17 +219,35 @@ Rectangle {
                     color: Kirigami.Theme.disabledTextColor
                 }
 
-                Fold {
-                    objectName: "expandAll"
-                    visible: files.count > 0
-                    text: expanded ? i18n("Collapse All") : i18n("Expand All")
-                    expanded: history.allExpanded
-                    onClicked: history.setAllExpanded(!expanded)
+                RowLayout {
+                    spacing: 0
+
+                    Fold {
+                        objectName: "expandAll"
+                        visible: view.fileCount > 0
+                        text: expanded ? i18n("Collapse All") : i18n("Expand All")
+                        expanded: history.allExpanded
+                        onClicked: history.setAllExpanded(!expanded)
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                    ModeButton {
+                        objectName: "showCommitChanges"
+                        text: i18n("Changes")
+                        tree: false
+                    }
+                    ModeButton {
+                        objectName: "showCommitFiles"
+                        text: i18n("Files")
+                        tree: true
+                    }
                 }
                 Column {
                     id: list
 
                     Layout.fillWidth: true
+                    visible: !history.showsTree
 
                     Repeater {
                         id: files
@@ -239,13 +271,31 @@ Rectangle {
                         }
                     }
                 }
+                Column {
+                    id: tree
+
+                    Layout.fillWidth: true
+                    visible: history.showsTree
+
+                    Repeater {
+                        model: history.tree
+
+                        delegate: TreeFile {
+                            width: tree.width
+                            viewTop: flickable.contentY - column.y - tree.y - y
+                            viewHeight: flickable.height
+                            onInsertRequested: text => view.insertRequested(text)
+                            onRevealRequested: (item, place) => flickable.reveal(item, place)
+                        }
+                    }
+                }
                 QQC2.Button {
-                    visible: history.hiddenFiles > 0
+                    visible: !history.showsTree && history.hiddenFiles > 0
                     text: i18n("Show more files ({count})").replace("{count}", history.hiddenFiles)
                     onClicked: history.showMoreFiles()
                 }
                 QQC2.Label {
-                    visible: files.count === 0
+                    visible: !history.showsTree && files.count === 0
                     text: i18n("This commit changes no files")
                     color: Kirigami.Theme.disabledTextColor
                 }

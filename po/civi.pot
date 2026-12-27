@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:51+0300\n"
+"POT-Creation-Date: 2026-12-27 22:58+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,16 +85,20 @@ msgstr ""
 msgid "Git failed without a message"
 msgstr ""
 
-#: src/core/repository.cpp:35
+#: src/core/repository.cpp:39
 msgid "This change is too large to show"
 msgstr ""
 
-#: src/core/repository.cpp:162
+#: src/core/repository.cpp:166
 msgid "This change cannot be discarded"
 msgstr ""
 
-#: src/core/repository.cpp:167
+#: src/core/repository.cpp:171
 msgid "The file could not be moved to the trash"
+msgstr ""
+
+#: src/core/repository.cpp:440
+msgid "This file is too large to show"
 msgstr ""
 
 #: src/main.cpp:25
@@ -123,6 +127,10 @@ msgstr ""
 
 #: src/ui/backend.cpp:82
 msgid "Light Themes"
+msgstr ""
+
+#: src/ui/commitfilemodel.cpp:26
+msgid "This is a binary file"
 msgstr ""
 
 #: src/ui/filemodel.cpp:34
@@ -157,23 +165,23 @@ msgstr ""
 msgid "Modified"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:114
+#: src/ui/historycontroller.cpp:121
 msgid "All Commits"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:116
+#: src/ui/historycontroller.cpp:123
 msgid "Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:117
+#: src/ui/historycontroller.cpp:124
 msgid "Remote Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:118
+#: src/ui/historycontroller.cpp:125
 msgid "Tags"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:119
+#: src/ui/historycontroller.cpp:126
 msgid "Stash"
 msgstr ""
 
@@ -181,20 +189,7 @@ msgstr ""
 msgid "{added} lines added, {removed} removed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:108 src/ui/qml/FileList.qml:114
-msgid "Copy Name"
-msgstr ""
-
-#: src/ui/qml/CommitFile.qml:113 src/ui/qml/DiffView.qml:110
-#: src/ui/qml/FileList.qml:109
-msgid "Add Name to Message"
-msgstr ""
-
-#: src/ui/qml/CommitFile.qml:118
-msgid "Show History of File"
-msgstr ""
-
-#: src/ui/qml/CommitFile.qml:147 src/ui/qml/DiffView.qml:313
+#: src/ui/qml/CommitFile.qml:131 src/ui/qml/DiffView.qml:313
 msgid "The content is empty or has not changed"
 msgstr ""
 
@@ -210,7 +205,7 @@ msgstr ""
 msgid "Filter files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:58
+#: src/ui/qml/CommitPage.qml:58 src/ui/qml/CommitView.qml:237
 msgid "Changes"
 msgstr ""
 
@@ -246,43 +241,47 @@ msgstr ""
 msgid "Discard"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:145 src/ui/qml/HistoryView.qml:75
+#: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:87
 msgid "Author"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:153
+#: src/ui/qml/CommitView.qml:167
 msgid "Committer"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:168 src/ui/qml/HistoryView.qml:138
+#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:151
 msgid "Copy Hash"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:186
+#: src/ui/qml/CommitView.qml:200
 msgid "Message body"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:203
+#: src/ui/qml/CommitView.qml:217
 msgid "A merge. The changes are those compared with its first parent."
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:211
+#: src/ui/qml/CommitView.qml:228
 msgid "Collapse All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:211
+#: src/ui/qml/CommitView.qml:228
 msgid "Expand All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:244
+#: src/ui/qml/CommitView.qml:242
+msgid "Files"
+msgstr ""
+
+#: src/ui/qml/CommitView.qml:294 src/ui/qml/TreeFile.qml:35
 msgid "Show more files ({count})"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:249
+#: src/ui/qml/CommitView.qml:299
 msgid "This commit changes no files"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:260
+#: src/ui/qml/CommitView.qml:310
 msgid "No commit is selected"
 msgstr ""
 
@@ -314,19 +313,19 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:14 src/ui/qml/DiffView.qml:110
+#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:110
 msgid "Add Selection to Message"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:23 src/ui/qml/DiffView.qml:323
+#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:323
 msgid "Copy"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:29 src/ui/qml/DiffView.qml:329
+#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:329
 msgid "Copy with + and − Signs"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:35 src/ui/qml/DiffView.qml:335
+#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:335
 msgid "Select All"
 msgstr ""
 
@@ -344,6 +343,11 @@ msgstr ""
 
 #: src/ui/qml/DiffView.qml:100
 msgid "Next Hunk"
+msgstr ""
+
+#: src/ui/qml/DiffView.qml:110 src/ui/qml/FileList.qml:109
+#: src/ui/qml/FileMenu.qml:18
+msgid "Add Name to Message"
 msgstr ""
 
 #: src/ui/qml/DiffView.qml:121
@@ -398,6 +402,10 @@ msgstr ""
 msgid "Discard Changes…"
 msgstr ""
 
+#: src/ui/qml/FileList.qml:114 src/ui/qml/FileMenu.qml:13
+msgid "Copy Name"
+msgstr ""
+
 #: src/ui/qml/FileList.qml:119
 msgid "Open File"
 msgstr ""
@@ -438,6 +446,10 @@ msgstr ""
 msgid "No changes"
 msgstr ""
 
+#: src/ui/qml/FileMenu.qml:23
+msgid "Show History of File"
+msgstr ""
+
 #: src/ui/qml/HistoryView.qml:17
 msgid "Previous File"
 msgstr ""
@@ -450,35 +462,35 @@ msgstr ""
 msgid "Search commits…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:75
+#: src/ui/qml/HistoryView.qml:87
 msgid "Message or hash"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:75
+#: src/ui/qml/HistoryView.qml:87
 msgid "File or folder"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:78
+#: src/ui/qml/HistoryView.qml:90
 msgid "Search in"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:95 src/ui/qml/SettingsPage.qml:16
+#: src/ui/qml/HistoryView.qml:108 src/ui/qml/SettingsPage.qml:16
 msgid "Commits"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:143
+#: src/ui/qml/HistoryView.qml:156
 msgid "Copy Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:149
+#: src/ui/qml/HistoryView.qml:162
 msgid "Add to Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:262
+#: src/ui/qml/HistoryView.qml:275
 msgid "No commits found"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:262
+#: src/ui/qml/HistoryView.qml:275
 msgid "There are no commits yet"
 msgstr ""
 
@@ -547,6 +559,38 @@ msgstr ""
 msgid "No messages found"
 msgstr ""
 
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Any time"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Last 7 days"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Last 30 days"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "Last year"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:16
+msgid "From – to"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:19
+msgid "Date"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:47
+msgid "First day"
+msgstr ""
+
+#: src/ui/qml/PeriodFilter.qml:53
+msgid "Last day"
+msgstr ""
+
 #: src/ui/qml/RefList.qml:17
 msgid "Branches and tags"
 msgstr ""
@@ -561,6 +605,10 @@ msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:29
 msgid "With the key from the configuration of Git"
+msgstr ""
+
+#: src/ui/qml/TreeFile.qml:111
+msgid "The file is empty"
 msgstr ""
 
 #: src/ui/qml/WelcomePage.qml:36

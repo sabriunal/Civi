@@ -14,6 +14,9 @@ Item {
     property real viewTop: 0
     property real viewHeight: 0
     property bool marksHunk: false
+    /// Shows only the new text, without the header of the hunk. This is for FileDiff::setContent().
+    property bool contentOnly: false
+    readonly property real hiddenTop: contentOnly ? Math.ceil(metrics.lineSpacing) + newSide.area.topPadding : 0
 
     /// The side that was used last. Only one has a selection.
     property int side: 1
@@ -29,15 +32,24 @@ Item {
     readonly property real shownWidth: newSide.visibleWidth
     property real scrollX: 0
 
-    implicitHeight: Math.max(oldSide.implicitHeight, newSide.implicitHeight) + (bar.visible ? bar.height : 0)
+    implicitHeight: Math.max(oldSide.implicitHeight, newSide.implicitHeight) - hiddenTop + (bar.visible ? bar.height : 0)
 
     onTextWidthChanged: scrollTo(scrollX)
     onShownWidthChanged: scrollTo(scrollX)
 
     function load(): void {
-        oldSide.area.load();
+        if (!contentOnly) {
+            oldSide.area.load();
+        }
         newSide.area.load();
         scrollX = 0;
+    }
+
+    clip: contentOnly
+
+    FontMetrics {
+        id: metrics
+        font: newSide.area.font
     }
 
     function scrollTo(x: real): void {
@@ -71,7 +83,8 @@ Item {
     SplitSide {
         id: oldSide
 
-        width: Math.floor(parent.width / 2)
+        visible: !split.contentOnly
+        width: visible ? Math.floor(parent.width / 2) : 0
         height: parent.height
         source: split.source
         side: 0
@@ -87,13 +100,14 @@ Item {
     SplitSide {
         id: newSide
 
-        x: oldSide.width + separator.width
+        x: split.contentOnly ? 0 : oldSide.width + separator.width
+        y: -split.hiddenTop
         width: parent.width - x
-        height: parent.height
+        height: parent.height + split.hiddenTop
         source: split.source
         side: 1
-        seenFrom: split.seenFrom
-        seenTo: split.seenTo
+        seenFrom: split.seenFrom + split.hiddenTop
+        seenTo: split.seenTo + split.hiddenTop
         scrollX: split.scrollX
         mark: split.markOf(1)
         onUsed: split.use(newSide, oldSide)
@@ -104,6 +118,7 @@ Item {
     Kirigami.Separator {
         id: separator
 
+        visible: !split.contentOnly
         x: oldSide.width
         height: parent.height
     }

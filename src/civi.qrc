@@ -11,17 +11,20 @@
     <file alias="DiffView.qml">ui/qml/DiffView.qml</file>
     <file alias="ErrorMessage.qml">ui/qml/ErrorMessage.qml</file>
     <file alias="FileList.qml">ui/qml/FileList.qml</file>
+    <file alias="FileMenu.qml">ui/qml/FileMenu.qml</file>
     <file alias="Main.qml">ui/qml/Main.qml</file>
     <file alias="MessageEditor.qml">ui/qml/MessageEditor.qml</file>
     <file alias="HeaderButton.qml">ui/qml/HeaderButton.qml</file>
     <file alias="HistoryView.qml">ui/qml/HistoryView.qml</file>
     <file alias="MessageHistory.qml">ui/qml/MessageHistory.qml</file>
+    <file alias="PeriodFilter.qml">ui/qml/PeriodFilter.qml</file>
     <file alias="RefList.qml">ui/qml/RefList.qml</file>
     <file alias="SearchBar.qml">ui/qml/SearchBar.qml</file>
     <file alias="SettingsPage.qml">ui/qml/SettingsPage.qml</file>
     <file alias="SplitDiff.qml">ui/qml/SplitDiff.qml</file>
     <file alias="SplitSide.qml">ui/qml/SplitSide.qml</file>
     <file alias="ThemeCard.qml">ui/qml/ThemeCard.qml</file>
+    <file alias="TreeFile.qml">ui/qml/TreeFile.qml</file>
     <file alias="WelcomePage.qml">ui/qml/WelcomePage.qml</file>
   </qresource>
 </RCC>

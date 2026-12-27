@@ -46,6 +46,8 @@ if get_option('ui_tests')
     'stagingAndCommitting',
     'failedCommitKeepsTheMessage',
     'history',
+    'treeOfACommit',
+    'periodOfTheHistory',
     'filesStayUnfolded',
     'goingToTheLastFile',
     'longHistory',

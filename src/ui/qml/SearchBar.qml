@@ -14,6 +14,8 @@ RowLayout {
     /// The list below, which gets the focus
     required property Item list
 
+    signal closed
+
     function show(): void {
         open = true;
         field.forceActiveFocus(Qt.ShortcutFocusReason);
@@ -24,6 +26,7 @@ RowLayout {
         const hadFocus = field.activeFocus;
         open = false;
         field.clear();
+        closed();
         if (hadFocus) {
             list.forceActiveFocus();
         }
