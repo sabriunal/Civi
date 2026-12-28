@@ -67,11 +67,15 @@ QQC2.ApplicationWindow {
         onActivated: window.close()
     }
 
+    // Without room, a button loses its text before it goes to another menu.
+    readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showActionText ? 0 : Kirigami.DisplayHint.IconOnly)
+
     Kirigami.Action {
         id: historyAction
 
         text: i18n("Previous Messages")
         icon.name: "view-history"
+        displayHint: window.actionHint
         shortcut: "Ctrl+H"
         enabled: repository.pastMessages.length > 0
         onTriggered: history.open()
@@ -79,30 +83,33 @@ QQC2.ApplicationWindow {
     Kirigami.Action {
         id: olderAction
 
-        text: i18n("Previous commit message")
+        text: i18n("Earlier Message")
+        tooltip: i18n("Previous commit message")
         icon.name: "go-previous"
         shortcut: "Ctrl+Shift+PgUp"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: window.actionHint
         enabled: editor.past + 1 < repository.pastMessages.length
         onTriggered: editor.usePast(editor.past + 1)
     }
     Kirigami.Action {
         id: newerAction
 
-        text: i18n("Next commit message")
+        text: i18n("Later Message")
+        tooltip: i18n("Next commit message")
         icon.name: "go-next"
         shortcut: "Ctrl+Shift+PgDown"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: window.actionHint
         enabled: editor.past >= 0
         onTriggered: editor.usePast(editor.past - 1)
     }
     Kirigami.Action {
         id: previousFile
 
-        text: i18n("Previous Staged File")
+        text: i18n("Previous File")
+        tooltip: i18n("Previous Staged File")
         icon.name: "go-up"
         shortcut: "Ctrl+PgUp"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: window.actionHint
         visible: changesAction.checked
         enabled: repository.stagedCount > 0
         onTriggered: repository.selectStaged(-1)
@@ -110,10 +117,11 @@ QQC2.ApplicationWindow {
     Kirigami.Action {
         id: nextFile
 
-        text: i18n("Next Staged File")
+        text: i18n("Next File")
+        tooltip: i18n("Next Staged File")
         icon.name: "go-down"
         shortcut: "Ctrl+PgDown"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: window.actionHint
         visible: changesAction.checked
         enabled: repository.stagedCount > 0
         onTriggered: repository.selectStaged(1)
@@ -123,6 +131,7 @@ QQC2.ApplicationWindow {
 
         text: i18n("Show Changes")
         icon.name: "view-split-left-right"
+        displayHint: window.actionHint
         checkable: true
         checked: true
     }

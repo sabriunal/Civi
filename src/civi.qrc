@@ -18,7 +18,7 @@
     <file alias="ImageDiff.qml">ui/qml/ImageDiff.qml</file>
     <file alias="Main.qml">ui/qml/Main.qml</file>
     <file alias="MessageEditor.qml">ui/qml/MessageEditor.qml</file>
-    <file alias="HeaderButton.qml">ui/qml/HeaderButton.qml</file>
+    <file alias="HeaderAction.qml">ui/qml/HeaderAction.qml</file>
     <file alias="HistoryView.qml">ui/qml/HistoryView.qml</file>
     <file alias="MessageHistory.qml">ui/qml/MessageHistory.qml</file>
     <file alias="PeriodFilter.qml">ui/qml/PeriodFilter.qml</file>

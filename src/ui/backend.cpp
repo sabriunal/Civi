@@ -13,6 +13,9 @@ Backend::Backend()
     : m_theme(m_settings.value("theme"_L1).toString())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
     , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
+    , m_startView(StartView(std::clamp(m_settings.value("startView"_L1, 0).toInt(), 0, 2)))
+    , m_lastViewIsHistory(m_settings.value("lastViewIsHistory"_L1, false).toBool())
+    , m_showActionText(m_settings.value("showActionText"_L1, true).toBool())
 {
     // Whether whitespace is ignored is not kept: hunks cannot be staged then, which would be a
     // surprise the next time.
@@ -138,6 +141,33 @@ void Backend::setTabWidth(int columns)
         m_tabWidth = columns;
         m_settings.setValue("tabWidth"_L1, columns);
         Q_EMIT diffOptionsChanged();
+    }
+}
+
+void Backend::setStartView(int view)
+{
+    if (view != startView()) {
+        m_startView = StartView(std::clamp(view, 0, 2));
+        m_settings.setValue("startView"_L1, startView());
+        Q_EMIT viewChanged();
+    }
+}
+
+void Backend::setLastViewIsHistory(bool isHistory)
+{
+    if (isHistory != m_lastViewIsHistory) {
+        m_lastViewIsHistory = isHistory;
+        m_settings.setValue("lastViewIsHistory"_L1, isHistory);
+        Q_EMIT viewChanged();
+    }
+}
+
+void Backend::setShowActionText(bool show)
+{
+    if (show != m_showActionText) {
+        m_showActionText = show;
+        m_settings.setValue("showActionText"_L1, show);
+        Q_EMIT showActionTextChanged();
     }
 }
 

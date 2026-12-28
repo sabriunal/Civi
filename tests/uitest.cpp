@@ -82,7 +82,24 @@ class UiTest : public QObject
 
     QString diffText() const { return item(u"diff"_s)->property("text").toString(); }
 
-    /// Chooses an entry from the menu of a branch or stash in the sidebar.
+    /// Does what a button of the toolbar does.
+    void trigger(const QString &name) const { QMetaObject::invokeMethod(root->findChild<QObject *>(name), "trigger"); }
+
+    /// The button that the toolbar has made for an action
+    QQuickItem *button(const QString &name) const
+    {
+        const auto *action = root->findChild<QObject *>(name);
+        QList<QQuickItem *> found = item(u"toolBar"_s)->childItems();
+        for (int i = 0; i < found.size(); ++i) {
+            if (found[i]->isVisible() && found[i]->property("action").value<QObject *>() == action) {
+                return found[i];
+            }
+            found += found[i]->childItems();
+        }
+        return nullptr;
+    }
+
+    /// Chooses an entry from the menu of a branch or stash.
     void choose(const QString &kind, const QString &name, const QString &entry)
     {
         QObject *menu = root->findChild<QObject *>(u"refMenu"_s);
@@ -180,7 +197,7 @@ private Q_SLOTS:
         QTRY_COMPARE(item(u"files"_s)->property("count").toInt(), 5);
         // The field is only there while it is wanted.
         QVERIFY(!item(u"fileSearch"_s));
-        QMetaObject::invokeMethod(item(u"searchButton"_s), "click");
+        trigger(u"searchButton"_s);
         QTRY_VERIFY(item(u"fileSearch"_s) && item(u"fileSearch"_s)->hasActiveFocus());
         item(u"fileSearch"_s)->setProperty("text", u"SRC/"_s);
         QCOMPARE(item(u"files"_s)->property("count").toInt(), 2);
@@ -250,7 +267,7 @@ private Q_SLOTS:
         });
         since.start();
         timer.start(0);
-        QMetaObject::invokeMethod(item(u"searchButton"_s), "click");
+        trigger(u"searchButton"_s);
         QTRY_VERIFY(item(u"fileSearch"_s));
         item(u"fileSearch"_s)->setProperty("text", u"long"_s);
         item(u"files"_s)->forceActiveFocus();
@@ -849,9 +866,9 @@ private Q_SLOTS:
         for (const char letter : "my new"_ba) {
             QTest::keyClick(root, letter);
         }
+        QSignalSpy named(repository, &RepositoryController::named);
         QTest::keyClick(root, Qt::Key_Return);
         // The dialog waits for a better name.
-        QSignalSpy named(repository, &RepositoryController::named);
         QTRY_COMPARE(named.count(), 1);
         QVERIFY(!named.first().first().toString().isEmpty());
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
@@ -1404,17 +1421,90 @@ eval "$last"
         QTRY_VERIFY(!repository->hasSubmodules());
     }
 
-    void sidebar()
+    void toolBar()
     {
-        QVERIFY(item(u"sidebarRepositories"_s) && !item(u"refs"_s));
-        QMetaObject::invokeMethod(item(u"showHistory"_s), "click");
-        QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"sidebarRepositories"_s));
-        QMetaObject::invokeMethod(item(u"showChanges"_s), "click");
-        QTRY_VERIFY(item(u"allFiles"_s));
+        const auto rightEnd = [](const QQuickItem *item) {
+            return item->mapToScene({item->width(), 0}).x();
+        };
+        constexpr int IconOnly = 0; // AbstractButton.IconOnly
+        // The buttons for a remote repository need room, too.
+        test->git({u"remote"_s, u"add"_s, u"origin"_s, u"/nowhere"_s});
+        test->git({u"update-ref"_s, u"refs/remotes/origin/main"_s, u"HEAD"_s});
+        test->git({u"branch"_s, u"--quiet"_s, u"--set-upstream-to=origin/main"_s});
+        QSignalSpy refreshed(backend->repository(), &RepositoryController::refreshed);
+        QTest::keyClick(root, Qt::Key_F5);
+        QTRY_VERIFY(!refreshed.isEmpty());
+        QTRY_VERIFY(!backend->repository()->upstream().isEmpty());
+        for (const int width : {1440, 648}) {
+            for (const bool text : {true, false}) {
+                backend->setShowActionText(text);
+                root->setWidth(width);
+                QTest::qWait(400);
+                for (const QString &name : {u"searchButton"_s, u"showChanges"_s, u"showHistory"_s, u"menuButton"_s}) {
+                    QVERIFY2(button(name), qPrintable(name));
+                    QVERIFY(rightEnd(button(name)) <= width);
+                    if (!text || width > 1400) {
+                        QCOMPARE(button(name)->property("display").toInt() == IconOnly, !text);
+                    }
+                }
+                QVERIFY(rightEnd(button(u"searchButton"_s)) < rightEnd(button(u"showChanges"_s)));
+                QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"menuButton"_s)));
+                QVERIFY(rightEnd(button(u"menuButton"_s)) > width - 20); // Nothing comes after it.
+                QTest::mouseClick(root, Qt::LeftButton, {}, button(u"menuButton"_s)->mapToScene(QPointF(10, 10)).toPoint());
+                QTest::qWait(400);
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-bar%1%2.png"_s.arg(width).arg(text ? u"t"_s : u"i"_s))));
+                }
+                QTest::keyClick(root, Qt::Key_Escape);
+                QTest::qWait(200);
+            }
+        }
+        QVERIFY(!Backend().showActionText()); // It is kept.
+    }
 
-        const std::pair<QString, QString> dialogs[] = {{u"aboutButton"_s, u"aboutPage"_s}, {u"settingsButton"_s, u"settingsPage"_s}};
-        for (const auto &[button, name] : dialogs) {
-            QMetaObject::invokeMethod(item(button), "clicked");
+    void backAndDefaultView()
+    {
+        RepositoryController *repository = backend->repository();
+        const auto reopen = [&] {
+            QMetaObject::invokeMethod(item(u"backButton"_s), "clicked");
+            QTRY_VERIFY(item(u"welcomePage"_s) && !repository->isOpen());
+            repository->openPath(test->path());
+            QTRY_VERIFY(repository->isOpen());
+        };
+        // The last view is remembered, also for the next start.
+        trigger(u"showHistory"_s);
+        QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"allFiles"_s));
+        QVERIFY(Backend().lastViewIsHistory());
+        reopen();
+        QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"allFiles"_s));
+        QTRY_VERIFY(backend->history()->commits()->rowCount() > 0);
+        // Conflicts are shown among the changes, but that is not what the user has chosen.
+        Q_EMIT repository->conflicted();
+        QTRY_VERIFY(item(u"allFiles"_s) && !item(u"commits"_s));
+        QVERIFY(backend->lastViewIsHistory());
+        // Or it is always the same one.
+        backend->setStartView(int(Backend::StartView::Changes));
+        QCOMPARE(Backend().startView(), 1);
+        reopen();
+        QTRY_VERIFY(item(u"allFiles"_s) && !item(u"commits"_s) && !item(u"refs"_s));
+        backend->setStartView(int(Backend::StartView::History));
+        trigger(u"showChanges"_s);
+        reopen();
+        QTRY_VERIFY(item(u"commits"_s) && !item(u"allFiles"_s));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refs.png"_L1)));
+            repository->close();
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-welcome.png"_L1)));
+        }
+    }
+
+    void dialogs()
+    {
+        const std::pair<QString, QString> dialogs[] = {{u"aboutAction"_s, u"aboutPage"_s}, {u"settingsAction"_s, u"settingsPage"_s}};
+        for (const auto &[action, name] : dialogs) {
+            trigger(action);
             QTRY_VERIFY(root->findChild<QQuickItem *>(name));
             auto *page = root->findChild<QQuickItem *>(name);
             QTRY_VERIFY(page->window() && page->window() != root && page->window()->isVisible());

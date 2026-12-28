@@ -28,6 +28,11 @@ class Backend : public QObject
     Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
     /// Whether changes are shown with the old text beside the new one
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
+    /// What is shown when a repository opens; a StartView
+    Q_PROPERTY(int startView READ startView WRITE setStartView NOTIFY viewChanged)
+    Q_PROPERTY(bool lastViewIsHistory READ lastViewIsHistory WRITE setLastViewIsHistory NOTIFY viewChanged)
+    /// Whether the buttons of the toolbars have text beside their icons
+    Q_PROPERTY(bool showActionText READ showActionText WRITE setShowActionText NOTIFY showActionTextChanged)
     // How changes are shown; see DiffOptions
     Q_PROPERTY(bool ignoreWhitespace READ ignoreWhitespace WRITE setIgnoreWhitespace NOTIFY diffOptionsChanged)
     Q_PROPERTY(int contextLines READ contextLines WRITE setContextLines NOTIFY diffOptionsChanged)
@@ -35,6 +40,8 @@ class Backend : public QObject
     Q_PROPERTY(KAboutData aboutData READ aboutData CONSTANT)
 
 public:
+    enum class StartView { Last, Changes, History };
+
     Backend();
 
     RepositoryController *repository() { return &m_repository; }
@@ -47,6 +54,12 @@ public:
     QString syntaxTheme() const;
     bool splitDiff() const { return m_splitDiff; }
     void setSplitDiff(bool split);
+    int startView() const { return int(m_startView); }
+    void setStartView(int view);
+    bool lastViewIsHistory() const { return m_lastViewIsHistory; }
+    void setLastViewIsHistory(bool isHistory);
+    bool showActionText() const { return m_showActionText; }
+    void setShowActionText(bool show);
     bool ignoreWhitespace() const { return m_diffOptions.ignoresWhitespace; }
     void setIgnoreWhitespace(bool ignore);
     int contextLines() const { return m_diffOptions.context; }
@@ -63,6 +76,8 @@ Q_SIGNALS:
     void colorThemeChanged();
     void splitDiffChanged();
     void diffOptionsChanged();
+    void viewChanged();
+    void showActionTextChanged();
 
 private:
     void setDiffOptions(const DiffOptions &options);
@@ -73,6 +88,9 @@ private:
     bool m_splitDiff;
     DiffOptions m_diffOptions;
     int m_tabWidth;
+    StartView m_startView;
+    bool m_lastViewIsHistory;
+    bool m_showActionText;
     RepositoryController m_repository;
     RemoteController m_remote{m_repository};
     HistoryController m_history;

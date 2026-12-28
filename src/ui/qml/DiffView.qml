@@ -25,6 +25,10 @@ ColumnLayout {
 
     readonly property bool hasSelection: area.hasSelection
 
+    readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 24
+    // Without room, a button loses its text before it goes to another menu.
+    readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showsText ? 0 : Kirigami.DisplayHint.IconOnly)
+
     property string shownPath
     property string shownOrigin
 
@@ -92,7 +96,7 @@ ColumnLayout {
         text: i18n("Previous Hunk")
         icon.name: "go-up-skip"
         shortcut: "Ctrl+Up"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: view.actionHint
         enabled: view.visible && view.hasHunk(view.position, -1)
         onTriggered: view.goToHunk(-1)
     }
@@ -102,7 +106,7 @@ ColumnLayout {
         text: i18n("Next Hunk")
         icon.name: "go-down-skip"
         shortcut: "Ctrl+Down"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: view.actionHint
         enabled: view.visible && view.hasHunk(view.position, 1)
         onTriggered: view.goToHunk(1)
     }
@@ -111,6 +115,7 @@ ColumnLayout {
 
         text: view.hasSelection ? i18n("Add Selection to Message") : i18n("Add Name to Message")
         icon.name: "insert-text"
+        displayHint: view.actionHint
         shortcut: "Ctrl+Shift+M"
         enabled: view.visible && repository.diffPath !== ""
         onTriggered: view.insertRequested(view.hasSelection ? view.area.selectedCode() : repository.diffPath)
@@ -125,6 +130,7 @@ ColumnLayout {
             return view.hasSelection ? i18n("Stage Selection") : i18n("Stage Hunk");
         }
         icon.name: repository.diffIsStaged ? "go-down" : "go-up"
+        displayHint: view.actionHint
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
         enabled: view.visible && visible && repository.canChangeLines && !view.showsImages
@@ -136,8 +142,14 @@ ColumnLayout {
 
         text: view.hasSelection ? i18n("Discard Selection…") : i18n("Discard Hunk…")
         icon.name: "edit-undo"
+        displayHint: view.actionHint
         visible: !view.readOnly && repository.canDiscardLines && !view.showsImages
         onTriggered: repository.discardLines(view.area.selectionStart, view.area.selectionEnd, view.side)
+    }
+
+    component Buttons: Kirigami.ActionToolBar {
+        // The last ones lose their text first.
+        actions: [previousHunk, nextHunk, toggleAction, discardAction, insertAction]
     }
 
     RowLayout {
@@ -149,17 +161,17 @@ ColumnLayout {
 
         QQC2.Label {
             Layout.fillWidth: true
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 6
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 2
             text: repository.diffPath
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
         }
-        Kirigami.ActionToolBar {
+        Buttons {
+            visible: !view.showsText
             Layout.fillWidth: true
             Layout.preferredWidth: maximumContentWidth
             Layout.maximumWidth: maximumContentWidth
             alignment: Qt.AlignRight
-            actions: [previousHunk, nextHunk, insertAction, toggleAction, discardAction]
         }
         QQC2.ToolButton {
             id: imageButton
@@ -174,8 +186,16 @@ ColumnLayout {
             // Without it, one could not turn off what hides all lines.
             visible: !view.showsImages && (repository.hasHunks || ignoreWhitespace)
             hasLines: repository.hasHunks
+            showsText: view.showsText
             onChosen: split => splitDiff = split
         }
+    }
+    // With text, they need the whole width.
+    Buttons {
+        visible: view.showsText && repository.diffPath !== ""
+        Layout.fillWidth: true
+        Layout.margins: Kirigami.Units.smallSpacing
+        Layout.topMargin: 0
     }
     Kirigami.Separator {
         Layout.fillWidth: true

@@ -6,20 +6,22 @@ import QtQuick.Layouts
 import io.github.sabriunal.civi
 import org.kde.kirigami as Kirigami
 
-// The commits, and what each of them changed. The branches are in the sidebar.
+// The commits, and what each of them changed. The branches are beside it, in RefList.
 QQC2.SplitView {
     id: view
 
     signal insertRequested(text: string)
 
     readonly property alias search: search
+    /// That of the toolbar
+    property int actionHint: 0
 
     // For the toolbar of the page
     property Kirigami.Action previousFile: Kirigami.Action {
         text: i18n("Previous File")
         icon.name: "go-up"
         shortcut: "Ctrl+PgUp"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: view.actionHint
         visible: view.visible
         enabled: visible && commitView.currentFile > 0
         onTriggered: commitView.goToFile(commitView.currentFile - 1)
@@ -28,7 +30,7 @@ QQC2.SplitView {
         text: i18n("Next File")
         icon.name: "go-down"
         shortcut: "Ctrl+PgDown"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: view.actionHint
         visible: view.visible
         enabled: visible && commitView.currentFile + 1 < commitView.fileCount
         onTriggered: commitView.goToFile(commitView.currentFile + 1)

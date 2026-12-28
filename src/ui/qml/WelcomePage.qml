@@ -8,10 +8,24 @@ Kirigami.ScrollablePage {
 
     required property Kirigami.Action openAction
     required property Kirigami.Action cloneAction
+    required property Kirigami.Action settingsAction
+    required property Kirigami.Action aboutAction
+
+    readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showActionText ? 0 : Kirigami.DisplayHint.IconOnly)
 
     objectName: "welcomePage"
     title: i18n("Repositories")
-    actions: [openAction, cloneAction]
+    actions: [openAction, cloneAction, menuAction]
+
+    Kirigami.Action {
+        id: menuAction
+
+        objectName: "welcomeMenu"
+        text: i18n("Menu")
+        icon.name: "application-menu"
+        displayHint: page.actionHint | Kirigami.DisplayHint.HideChildIndicator
+        children: [page.settingsAction, page.aboutAction]
+    }
 
     ListView {
         id: list

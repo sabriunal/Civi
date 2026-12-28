@@ -9,6 +9,8 @@ Kirigami.Page {
     id: page
 
     required property Kirigami.Action openAction
+    required property Kirigami.Action settingsAction
+    required property Kirigami.Action aboutAction
 
     objectName: "commitPage"
     title: repository.branch
@@ -18,11 +20,17 @@ Kirigami.Page {
 
     required property bool showsHistory
     signal viewRequested(history: bool)
+    /// Conflicts are among the changes.
+    signal conflictsRequested
 
     readonly property SearchBar search: showsHistory ? historyView.search : files.search
 
-    // All of the toolbar, because Kirigami has no place to the right of the menu. There are the
-    // search and the views, as in gitg.
+    // In a narrow window there is only room for the icons.
+    readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 40
+    // Without room, a button loses its text before it goes to another menu.
+    readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showsText ? 0 : Kirigami.DisplayHint.IconOnly)
+
+    // All of the toolbar, so that the title can shrink and the way back is beside it
     titleDelegate: RowLayout {
         // The empty toolbar of Kirigami beside this gets nothing.
         Layout.fillWidth: true
@@ -30,43 +38,84 @@ Kirigami.Page {
         Layout.preferredWidth: page.width
         spacing: Kirigami.Units.smallSpacing
 
+        QQC2.ToolButton {
+            objectName: "backButton"
+            display: page.showsText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
+            text: i18n("Back")
+            icon.name: "go-previous"
+            onClicked: repository.close()
+
+            QQC2.ToolTip.text: i18n("Back to Repositories")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
         Kirigami.Heading {
             Layout.fillWidth: true
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 5
-            Layout.leftMargin: Kirigami.Units.largeSpacing
+            // It gets what the buttons leave.
+            Layout.preferredWidth: 0
+            Layout.minimumWidth: page.showsText ? Kirigami.Units.gridUnit * 5 : 0
             text: page.title
             textFormat: Text.PlainText
             elide: Text.ElideRight
             maximumLineCount: 1
         }
         Kirigami.ActionToolBar {
+            objectName: "toolBar"
             Layout.fillWidth: true
             Layout.preferredWidth: maximumContentWidth
             Layout.maximumWidth: maximumContentWidth
+            Layout.minimumWidth: page.showsText ? 0 : maximumContentWidth
             alignment: Qt.AlignRight
-            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, pullAction, pushAction, refreshAction, fetchAction, page.openAction, stashAction, remoteAction, submoduleAction, closeAction]
+            // The menu is the last one, at the right end.
+            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, pullAction, pushAction, searchAction, changesAction, historyAction, menuAction]
         }
-        HeaderButton {
-            objectName: "searchButton"
-            text: page.showsHistory ? i18n("Search commits") : i18n("Filter files")
-            icon.name: "search"
-            active: page.search.open
-            onWanted: page.search.open ? page.search.close() : page.search.show()
-        }
-        HeaderButton {
-            objectName: "showChanges"
-            text: i18n("Changes")
-            icon.name: "vcs-diff"
-            active: !page.showsHistory
-            onWanted: page.viewRequested(false)
-        }
-        HeaderButton {
-            objectName: "showHistory"
-            text: i18n("History")
-            icon.name: "view-history"
-            active: page.showsHistory
-            onWanted: page.viewRequested(true)
-        }
+    }
+
+    HeaderAction {
+        id: searchAction
+
+        objectName: "searchButton"
+        text: i18n("Search")
+        tooltip: page.showsHistory ? i18n("Search commits") : i18n("Filter files")
+        icon.name: "search"
+        displayHint: page.actionHint
+        active: page.search.open
+        onWanted: page.search.open ? page.search.close() : page.search.show()
+    }
+    HeaderAction {
+        id: changesAction
+
+        objectName: "showChanges"
+        text: i18n("Changes")
+        icon.name: "vcs-diff"
+        displayHint: page.actionHint
+        active: !page.showsHistory
+        onWanted: page.viewRequested(false)
+    }
+    HeaderAction {
+        id: historyAction
+
+        objectName: "showHistory"
+        text: i18n("History")
+        icon.name: "view-history"
+        displayHint: page.actionHint
+        active: page.showsHistory
+        onWanted: page.viewRequested(true)
+    }
+    // Not the menu that Kirigami makes of what has no room, because that one cannot have a text.
+    Kirigami.Action {
+        id: menuAction
+
+        objectName: "menuButton"
+        text: i18n("Menu")
+        icon.name: "application-menu"
+        displayHint: page.actionHint | Kirigami.DisplayHint.HideChildIndicator
+        children: [refreshAction, fetchAction, page.openAction, stashAction, remoteAction, submoduleAction, menuSeparator, page.settingsAction, page.aboutAction]
+    }
+    Kirigami.Action {
+        id: menuSeparator
+
+        separator: true
     }
 
     Shortcut {
@@ -79,6 +128,7 @@ Kirigami.Page {
 
         text: i18n("Commit…")
         icon.name: "vcs-commit"
+        displayHint: page.actionHint
         shortcut: "Ctrl+Return"
         // Without staged files, the previous commit can still be amended.
         enabled: (repository.stagedCount > 0 || repository.hasCommits) && repository.conflictCount === 0
@@ -87,10 +137,11 @@ Kirigami.Page {
     Kirigami.Action {
         id: previousAction
 
-        text: i18n("Previous Staged File")
+        text: i18n("Previous File")
+        tooltip: i18n("Previous Staged File")
         icon.name: "go-up"
         shortcut: "Ctrl+PgUp"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: page.actionHint
         visible: !page.showsHistory
         enabled: visible && repository.stagedCount > 0
         onTriggered: repository.selectStaged(-1)
@@ -98,10 +149,11 @@ Kirigami.Page {
     Kirigami.Action {
         id: nextAction
 
-        text: i18n("Next Staged File")
+        text: i18n("Next File")
+        tooltip: i18n("Next Staged File")
         icon.name: "go-down"
         shortcut: "Ctrl+PgDown"
-        displayHint: Kirigami.DisplayHint.IconOnly
+        displayHint: page.actionHint
         visible: !page.showsHistory
         enabled: visible && repository.stagedCount > 0
         onTriggered: repository.selectStaged(1)
@@ -119,7 +171,6 @@ Kirigami.Page {
 
         text: i18n("Stash Changes…")
         icon.name: "vcs-stash"
-        displayHint: Kirigami.DisplayHint.AlwaysHide
         enabled: repository.fileCount > 0 && repository.hasCommits && repository.conflictCount === 0 && !repository.isMerging
         onTriggered: stashDialog.ask("stash", "")
     }
@@ -129,6 +180,7 @@ Kirigami.Page {
         text: repository.behind > 0 ? i18n("Pull ({count})").replace("{count}", repository.behind) : i18n("Pull")
         tooltip: i18n("Gets the commits of {name} and merges them").replace("{name}", () => repository.upstream)
         icon.name: "vcs-pull"
+        displayHint: page.actionHint
         visible: repository.upstream !== ""
         enabled: visible && !remote.busy && !repository.isMerging && repository.conflictCount === 0
         onTriggered: remote.pull()
@@ -138,6 +190,7 @@ Kirigami.Page {
 
         text: repository.ahead > 0 ? i18n("Push ({count})…").replace("{count}", repository.ahead) : i18n("Push…")
         icon.name: "vcs-push"
+        displayHint: page.actionHint
         visible: repository.remotes.length > 0
         enabled: visible && !remote.busy && repository.branch !== "" && repository.hasCommits
         onTriggered: remote.pushCurrent()
@@ -148,7 +201,6 @@ Kirigami.Page {
         text: i18n("Fetch")
         tooltip: i18n("Gets what is new in all remotes, but changes no branch of yours")
         icon.name: "download"
-        displayHint: Kirigami.DisplayHint.AlwaysHide
         visible: repository.remotes.length > 0
         enabled: visible && !remote.busy
         onTriggered: remote.fetch()
@@ -158,7 +210,6 @@ Kirigami.Page {
 
         text: i18n("Remote Repositories…")
         icon.name: "network-connect"
-        displayHint: Kirigami.DisplayHint.AlwaysHide
         onTriggered: remotesDialog.open()
     }
     Kirigami.Action {
@@ -166,7 +217,6 @@ Kirigami.Page {
 
         text: i18n("Submodules…")
         icon.name: "folder-git"
-        displayHint: Kirigami.DisplayHint.AlwaysHide
         visible: repository.hasSubmodules
         onTriggered: submodulesDialog.open()
     }
@@ -184,15 +234,6 @@ Kirigami.Page {
 
         objectName: "stashDialog"
     }
-    Kirigami.Action {
-        id: closeAction
-
-        text: i18n("Close Repository")
-        icon.name: "window-close"
-        displayHint: Kirigami.DisplayHint.AlwaysHide
-        onTriggered: repository.close()
-    }
-
     Connections {
         target: repository
         function onDiscardRequested(title: string, question: string, action: string, icon: string): void {
@@ -203,7 +244,7 @@ Kirigami.Page {
             discardDialog.open();
         }
         function onConflicted(): void {
-            page.viewRequested(false);
+            page.conflictsRequested();
         }
     }
     Kirigami.PromptDialog {
@@ -264,10 +305,23 @@ Kirigami.Page {
                     onInsertRequested: text => page.addToMessage(text)
                 }
             }
-            HistoryView {
-                id: historyView
+            QQC2.SplitView {
+                orientation: Qt.Horizontal
 
-                onInsertRequested: text => page.addToMessage(text)
+                RefList {
+                    QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 13
+                    QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 8
+                }
+                HistoryView {
+                    id: historyView
+
+                    QQC2.SplitView.fillWidth: true
+                    QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
+
+                    actionHint: page.actionHint
+
+                    onInsertRequested: text => page.addToMessage(text)
+                }
             }
         }
     }

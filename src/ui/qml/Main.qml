@@ -4,14 +4,13 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.config as KConfig
 import org.kde.kirigami as Kirigami
-import org.kde.kirigamiaddons.delegates as Delegates
 import org.kde.kirigamiaddons.formcard as FormCard
 
 Kirigami.ApplicationWindow {
     id: root
 
     title: repository.isOpen ? repository.name : i18n("Civi")
-    width: Kirigami.Units.gridUnit * 72
+    width: Kirigami.Units.gridUnit * 80
     height: Kirigami.Units.gridUnit * 42
     minimumWidth: Kirigami.Units.gridUnit * 36
     minimumHeight: Kirigami.Units.gridUnit * 24
@@ -55,13 +54,24 @@ Kirigami.ApplicationWindow {
 
     Shortcut {
         sequences: [StandardKey.Preferences]
-        onActivated: root.openDialog(settingsPage, 36)
+        onActivated: root.settingsAction.trigger()
+    }
+
+    // In the menu of each page
+    property Kirigami.Action settingsAction: Kirigami.Action {
+        objectName: "settingsAction"
+        text: i18n("Settings")
+        icon.name: "settings-configure"
+        onTriggered: root.openDialog(settingsPage, 36)
+    }
+    property Kirigami.Action aboutAction: Kirigami.Action {
+        objectName: "aboutAction"
+        text: i18n("About Civi")
+        icon.name: "help-about"
+        onTriggered: root.openDialog(aboutPage, 32)
     }
 
     function openDialog(component: Component, height: int): void {
-        if (sidebar.modal) {
-            sidebar.close();
-        }
         // Kirigami would create the page outside of any window and Qt warns
         // about that, so it gets a finished page.
         const page = component.createObject(root.pageStack);
@@ -74,17 +84,16 @@ Kirigami.ApplicationWindow {
 
     property bool showsHistory: false
 
+    /// What the user has chosen is remembered.
     function show(history: bool): void {
         showsHistory = history;
-        if (sidebar.modal) {
-            sidebar.close();
-        }
+        lastViewIsHistory = history;
     }
 
     Connections {
         target: repository
         function onRepositoryChanged(): void {
-            root.showsHistory = false;
+            root.showsHistory = startView === 0 ? lastViewIsHistory : startView === 2;
         }
         function onNoticed(text: string): void {
             root.showPassiveNotification(text);
@@ -99,106 +108,6 @@ Kirigami.ApplicationWindow {
         sequence: "Ctrl+2"
         enabled: repository.isOpen
         onActivated: root.show(true)
-    }
-
-    // The same as in Caki, with the settings and the page about Civi at the bottom
-    globalDrawer: Kirigami.OverlayDrawer {
-        id: sidebar
-
-        edge: Qt.application.layoutDirection === Qt.RightToLeft ? Qt.RightEdge : Qt.LeftEdge
-        modal: !root.wideScreen
-        onModalChanged: drawerOpen = !modal
-        drawerOpen: root.wideScreen
-        handleVisible: modal
-        width: Kirigami.Units.gridUnit * 13
-
-        leftPadding: 0
-        rightPadding: 0
-        topPadding: 0
-        bottomPadding: 0
-
-        Kirigami.Theme.colorSet: Kirigami.Theme.Window
-        Kirigami.Theme.inherit: false
-
-        contentItem: ColumnLayout {
-            spacing: 0
-
-            Kirigami.AbstractApplicationHeader {
-                Layout.fillWidth: true
-                Kirigami.Heading {
-                    anchors.fill: parent
-                    leftPadding: Kirigami.Units.largeSpacing
-                    verticalAlignment: Text.AlignVCenter
-                    text: i18n("Civi")
-                }
-            }
-
-            Kirigami.ListSectionHeader {
-                Layout.fillWidth: true
-                visible: repositories.visible
-                text: i18n("Repositories")
-            }
-            QQC2.ScrollView {
-                id: repositories
-
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                // The welcome page has the same list.
-                visible: repository.isOpen && !root.showsHistory
-                QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
-
-                ListView {
-                    objectName: "sidebarRepositories"
-                    model: recentRepositories
-                    clip: true
-                    Accessible.name: i18n("Repositories")
-
-                    delegate: Delegates.RoundedItemDelegate {
-                        required property string modelData
-
-                        text: modelData.slice(modelData.lastIndexOf("/") + 1)
-                        icon.name: "folder-git"
-                        highlighted: modelData === repository.folder
-                        onClicked: {
-                            if (!highlighted) {
-                                repository.openPath(modelData);
-                            }
-                        }
-
-                        QQC2.ToolTip.text: modelData
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    }
-                }
-            }
-            RefList {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: repository.isOpen && root.showsHistory
-            }
-            Item {
-                Layout.fillHeight: true
-                visible: !repository.isOpen
-            }
-
-            Kirigami.Separator {
-                Layout.fillWidth: true
-            }
-            Delegates.RoundedItemDelegate {
-                objectName: "settingsButton"
-                Layout.fillWidth: true
-                text: i18n("Settings")
-                icon.name: "settings-configure"
-                onClicked: root.openDialog(settingsPage, 36)
-            }
-            Delegates.RoundedItemDelegate {
-                objectName: "aboutButton"
-                Layout.fillWidth: true
-                text: i18n("About Civi")
-                icon.name: "help-about"
-                onClicked: root.openDialog(aboutPage, 32)
-            }
-        }
     }
 
     Component {
@@ -227,8 +136,6 @@ Kirigami.ApplicationWindow {
         ColumnLayout {
             id: messageColumn
 
-            // Kirigami moves the header to the left by the width of the sidebar.
-            x: -messages.x
             width: root.width
             spacing: 0
 
@@ -270,6 +177,8 @@ Kirigami.ApplicationWindow {
         WelcomePage {
             openAction: root.openAction
             cloneAction: root.cloneAction
+            settingsAction: root.settingsAction
+            aboutAction: root.aboutAction
         }
     }
     Component {
@@ -277,8 +186,11 @@ Kirigami.ApplicationWindow {
 
         CommitPage {
             openAction: root.openAction
+            settingsAction: root.settingsAction
+            aboutAction: root.aboutAction
             showsHistory: root.showsHistory
             onViewRequested: history => root.show(history)
+            onConflictsRequested: root.showsHistory = false
         }
     }
 }

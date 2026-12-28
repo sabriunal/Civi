@@ -13,13 +13,20 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   is for. (The message was below the change in the main window at first; do not go back.)
 - Messages of earlier commits can be used again: `pastMessages` has those committed with Civi,
   also if the commit is gone, and those of the user's other commits on the branch.
-- The sidebar is that of Caki, with **Settings and About at its bottom**, so that both feel like
-  one family. The branches of the history are in it, too: never two sidebars beside each other.
+- There is **no sidebar**. The branches are a pane of the history. Repositories are only listed on
+  the first page, to which the button "Back" leads. Settings and About are in the menu of each page,
+  and nowhere else. (There was a sidebar like that of Caki with all of these; do not go back.)
+- A repository opens with the view that was used last, or always with the same one if the user
+  sets that. A change of the view that Civi makes itself is not remembered.
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds.
-- Search and the views are buttons **to the right of the menu**, as in gitg, and not in the
-  sidebar. The toolbar is therefore the `titleDelegate` of `CommitPage`. A search field takes no
+- Search and the views are buttons at the right end of the toolbar; only
+  **the menu is to the right of them**. The toolbar is the
+  `titleDelegate` of `CommitPage`, with the way back to the repositories. A search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
+- The buttons of the toolbars have text beside their icons by default, as in Caki; that is a
+  setting. The menu is an action of our own, because the one that Kirigami makes of what has no
+  room cannot have a text. All actions are `KeepVisible`, so they lose their text instead.
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
@@ -92,7 +99,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, or `HistoryView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
-| `src/ui/qml/` | also `Main` (window, sidebar), `RefList`, `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
+| `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core. The version is only in `meson.build`.

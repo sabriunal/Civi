@@ -13,6 +13,30 @@ FormCard.FormCardPage {
     title: i18n("Settings")
 
     FormCard.FormHeader {
+        title: i18n("General")
+    }
+    FormCard.FormCard {
+        FormCard.FormComboBoxDelegate {
+            objectName: "startViewSetting"
+            text: i18n("Default view")
+            description: i18n("What is shown when a repository is opened")
+            displayMode: FormCard.FormComboBoxDelegate.ComboBox
+            // In the order of Backend::StartView
+            model: [i18n("The last one used"), i18n("Changes"), i18n("History")]
+            Component.onCompleted: currentIndex = startView
+            onActivated: index => startView = index
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormSwitchDelegate {
+            objectName: "actionTextSetting"
+            text: i18n("Show text beside the icons")
+            description: i18n("For the buttons of the toolbars")
+            checked: showActionText
+            onToggled: showActionText = checked
+        }
+    }
+
+    FormCard.FormHeader {
         title: i18n("Commits")
     }
     FormCard.FormCard {

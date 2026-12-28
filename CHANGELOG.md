@@ -26,4 +26,7 @@ What changed for the people who use Civi, newest version first.
 - Settings with the color themes of Caki, which also color the code
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
-- A list of the repositories opened last
+- A list of the repositories opened last, and a button to go back to it
+- A repository opens with the view that was used last, or always with its changes or its
+  history
+- Choose whether the buttons have text beside their icons

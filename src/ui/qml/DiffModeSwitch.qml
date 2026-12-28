@@ -13,14 +13,15 @@ RowLayout {
 
     /// Whether there are lines to show
     property bool hasLines: true
+    property bool showsText: showActionText
 
     spacing: 0
 
     QQC2.ToolButton {
         objectName: "openDiffOptions"
         Layout.rightMargin: Kirigami.Units.smallSpacing
-        display: QQC2.AbstractButton.IconOnly
-        text: i18n("Options for Changes")
+        display: modes.showsText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
+        text: i18n("Options")
         icon.name: "configure"
         highlighted: ignoreWhitespace
         focusPolicy: Qt.TabFocus
@@ -29,7 +30,7 @@ RowLayout {
             options.item.popup(this, 0, height);
         }
 
-        QQC2.ToolTip.text: ignoreWhitespace ? text + "\n" + i18n("Whitespace is ignored") : text
+        QQC2.ToolTip.text: i18n("Options for Changes") + (ignoreWhitespace ? "\n" + i18n("Whitespace is ignored") : "")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 

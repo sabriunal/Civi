@@ -62,7 +62,9 @@ if get_option('ui_tests')
     'optionsForChanges',
     'pictures',
     'submodules',
-    'sidebar',
+    'toolBar',
+    'backAndDefaultView',
+    'dialogs',
     'recentRepositories',
     'screenshot',
   ]
