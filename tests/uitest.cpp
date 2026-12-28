@@ -139,6 +139,7 @@ private Q_SLOTS:
         settings = std::make_unique<QTemporaryDir>();
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings->path());
+        QSettings().setValue("historySelection"_L1, 2); // so that all commits are in the tests
         test = std::make_unique<TestRepository>();
         test->write(u"a.txt"_s, "one\n");
         test->write(u"b.txt"_s, "one\n");
@@ -316,6 +317,102 @@ private Q_SLOTS:
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-dates.png"_L1)));
         }
+    }
+
+    void optionsOfTheHistory()
+    {
+        // main <- origin/main is one commit ahead; "a-old" is older, and has a tag of its own beside it
+        const QString main = backend->repository()->branch();
+        const auto commit = [this](const QString &subject, const QString &day) {
+            const QString date = day + "T12:00:00"_L1;
+            qputenv("GIT_COMMITTER_DATE", date.toLatin1());
+            test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, "--date="_L1 + date, u"-m"_s, subject});
+            qunsetenv("GIT_COMMITTER_DATE");
+        };
+        test->git({u"stash"_s, u"--quiet"_s});
+        test->git({u"stash"_s, u"drop"_s, u"--quiet"_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"a-old"_s});
+        commit(u"Old"_s, u"2037-01-01"_s);
+        test->git({u"switch"_s, u"--quiet"_s, u"--detach"_s});
+        commit(u"Only a tag"_s, u"2037-01-02"_s);
+        test->git({u"tag"_s, u"v1"_s});
+        test->git({u"switch"_s, u"--quiet"_s, main});
+        commit(u"Here"_s, u"2037-01-03"_s);
+        test->git({u"switch"_s, u"--quiet"_s, u"--detach"_s});
+        commit(u"There"_s, u"2037-01-04"_s);
+        test->git({u"update-ref"_s, u"refs/remotes/origin/main"_s, u"HEAD"_s});
+        test->git({u"switch"_s, u"--quiet"_s, main});
+        test->git({u"config"_s, u"remote.origin.url"_s, u"/nowhere"_s});
+        test->git({u"config"_s, u"remote.origin.fetch"_s, u"+refs/heads/*:refs/remotes/origin/*"_s});
+        test->git({u"config"_s, "branch."_L1 + main + ".remote"_L1, u"origin"_s});
+        test->git({u"config"_s, "branch."_L1 + main + ".merge"_L1, u"refs/heads/main"_s});
+
+        HistoryController *history = backend->history();
+        const auto open = [&](HistoryController::Selection selection) {
+            history->setDefaultSelection(int(selection));
+            backend->repository()->close();
+            backend->repository()->openPath(test->path());
+            QTRY_VERIFY(backend->repository()->isOpen());
+            history->setActive(true);
+            QTRY_VERIFY(history->commits()->rowCount() > 0 && !history->loading());
+        };
+        const auto subjects = [history] {
+            QStringList list;
+            for (int row = 0; row < history->commits()->rowCount(); ++row) {
+                list.append(history->commits()->index(row, 0).data(CommitModel::SubjectRole).toString());
+            }
+            return list;
+        };
+        const auto lane = [history](int row) {
+            return history->commits()->index(row, 0).data(CommitModel::LaneRole).toInt();
+        };
+        open(HistoryController::Selection::CurrentBranch);
+        QCOMPARE(history->ref(), "refs/heads/"_L1 + main);
+        QCOMPARE(subjects(), QStringList({u"There"_s, u"Here"_s, u"First"_s}));
+        history->setShowsUpstream(false);
+        QTRY_COMPARE(subjects(), QStringList({u"Here"_s, u"First"_s}));
+
+        // It follows when another branch is checked out, but not if one has chosen another.
+        test->git({u"switch"_s, u"--quiet"_s, u"a-old"_s});
+        backend->repository()->refresh();
+        QTRY_COMPARE(history->ref(), u"refs/heads/a-old"_s);
+        QTRY_COMPARE(subjects(), QStringList({u"Old"_s, u"First"_s}));
+        history->setRef({});
+        QTRY_COMPARE(history->commits()->rowCount(), 5);
+        test->git({u"switch"_s, u"--quiet"_s, main});
+        backend->repository()->refresh();
+        QTest::qWait(300);
+        QCOMPARE(history->ref(), QString());
+
+        open(HistoryController::Selection::AllBranches);
+        QTRY_COMPARE(subjects(), QStringList({u"There"_s, u"Here"_s, u"Old"_s, u"First"_s}));
+        open(HistoryController::Selection::AllCommits);
+        QTRY_COMPARE(subjects(), QStringList({u"There"_s, u"Here"_s, u"Only a tag"_s, u"Old"_s, u"First"_s}));
+
+        // The current branch is at the left, also when it is not the newest one.
+        test->git({u"switch"_s, u"--quiet"_s, u"a-old"_s});
+        backend->repository()->refresh();
+        QTRY_COMPARE(lane(3), 0);
+        QVERIFY(lane(0) > 0);
+        history->setKeepsMainline(false);
+        QCOMPARE(lane(0), 0);
+        QVERIFY(lane(3) > 0);
+
+        const auto branches = [history] {
+            QStringList list;
+            for (const QVariant &ref : history->refs()) {
+                if (ref.toMap()[u"kind"_s] == u"branch"_s && !ref.toMap()[u"isHeader"_s].toBool()) {
+                    list.append(ref.toMap()[u"name"_s].toString());
+                }
+            }
+            return list;
+        };
+        QCOMPARE(branches(), QStringList({main, u"a-old"_s}));
+        history->setSortsByActivity(false);
+        QCOMPARE(branches(), QStringList({u"a-old"_s, main}));
+        const HistoryController next;
+        QVERIFY(!next.sortsByActivity() && !next.showsUpstream() && !next.keepsMainline());
+        QCOMPARE(next.defaultSelection(), int(HistoryController::Selection::AllCommits));
     }
 
     void languageFromTheSettings()
@@ -750,13 +847,13 @@ private Q_SLOTS:
         };
         QTRY_COMPARE(subject(), u"Second"_s);
         QCOMPARE(history->files()->rowCount(), 2);
-        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 4); // all, two headers and main
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 5); // all commits, all branches, two headers and main
         QTRY_VERIFY(item(u"refs-tag"_s)); // Tags are folded at first.
         QMetaObject::invokeMethod(item(u"refs-tag"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
         QTRY_VERIFY(item(u"refs-branch"_s));
         QMetaObject::invokeMethod(item(u"refs-branch"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
         QVERIFY(!item(u"diff"_s)); // All files are folded.
 
         // The body can be folded, too.
@@ -1315,7 +1412,7 @@ private Q_SLOTS:
         QCOMPARE(repository->stagedCount(), 2); // Changes come along.
 
         // The menu of a branch
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
         choose(u"branch"_s, main, u"switchToRef"_s);
         QTRY_COMPARE(repository->branch(), main);
 
@@ -1342,7 +1439,7 @@ private Q_SLOTS:
         choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         repository->confirmDiscard();
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 3);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
     }
 
@@ -1360,7 +1457,7 @@ private Q_SLOTS:
         repository->refresh();
         repository->setMessage(u"My draft"_s);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 4);
+        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 5);
         auto *question = root->findChild<QObject *>(u"discardDialog"_s);
         choose(u"branch"_s, u"other"_s, u"mergeRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
@@ -2116,7 +2213,7 @@ eval "$last"
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
                 QVERIFY(backend->repository()->signOff());
                 QQuickItem *tabs = itemOf(page->window(), u"settingsTabs"_s);
-                QCOMPARE(tabs->property("count").toInt(), 4);
+                QCOMPARE(tabs->property("count").toInt(), 5);
                 backend->setDateFormat({});
                 tabs->setProperty("currentIndex", 0);
                 QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
@@ -2138,6 +2235,18 @@ eval "$last"
                 QTRY_VERIFY(!isWhole());
                 flickable->setProperty("contentY", top() + 100);
                 tabs->setProperty("currentIndex", 2);
+                page->window()->setHeight(height);
+                QTRY_VERIFY(itemOf(page->window(), u"mainlineSetting"_s) && !itemOf(page->window(), u"signOffSetting"_s));
+                QVERIFY(itemOf(page->window(), u"collapseAfterSetting"_s));
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingshistory.png"_L1)));
+                }
+                QMetaObject::invokeMethod(itemOf(page->window(), u"collapseSetting"_s), "click");
+                QVERIFY(!backend->history()->collapsesLines());
+                QTRY_VERIFY(!itemOf(page->window(), u"collapseAfterSetting"_s));
+                page->window()->setHeight(400);
+                tabs->setProperty("currentIndex", 3);
                 QTRY_COMPARE(flickable->property("contentY").toDouble(), top());
                 page->window()->setHeight(height);
                 QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s) && !itemOf(page->window(), u"signOffSetting"_s));

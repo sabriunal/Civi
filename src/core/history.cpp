@@ -1,6 +1,6 @@
 #include "history.h"
 
-#include <QHash>
+#include <algorithm>
 
 namespace civi {
 
@@ -89,24 +89,46 @@ int Graph::freeLane()
         lane = int(m_lanes.size());
         m_lanes.append(Lane());
     }
-    m_lanes[lane].color = m_nextColor++;
+    m_lanes[lane] = {.awaited = {}, .color = m_nextColor++};
     return lane;
+}
+
+Graph::Graph(const Options &options)
+    : m_collapseAfter(options.collapseAfter)
+{
+    if (!options.mainline.isEmpty()) {
+        m_lanes.append({.awaited = options.mainline, .color = m_nextColor++, .isMain = true, .isReserved = true});
+    }
 }
 
 GraphRow Graph::add(const Commit &commit)
 {
+    using Line = GraphRow::Line;
     GraphRow row;
     row.lane = laneOf(commit.hash);
-    const bool isTip = row.lane < 0;
-    if (isTip) {
+    const bool isTip = row.lane < 0 || m_lanes[row.lane].isReserved;
+    if (row.lane < 0) {
         row.lane = freeLane();
+    }
+    if (const auto cut = m_cut.constFind(commit.hash); cut != m_cut.cend()) {
+        m_lanes[row.lane].color = *cut;
+        row.lines.append({row.lane, row.lane, false, *cut, Line::ComesBack});
+        m_cut.erase(cut);
     }
     row.color = m_lanes[row.lane].color;
 
     // The other lines pass by.
     for (int lane = 0; lane < m_lanes.size(); ++lane) {
-        const Lane &passing = m_lanes[lane];
-        if (lane != row.lane && !passing.awaited.isEmpty()) {
+        Lane &passing = m_lanes[lane];
+        if (lane == row.lane || passing.awaited.isEmpty() || passing.isReserved) {
+            continue;
+        }
+        ++passing.quiet;
+        if (m_collapseAfter > 0 && passing.quiet > m_collapseAfter && !passing.isMain && !commit.parents.contains(passing.awaited)) {
+            row.lines.append({lane, lane, false, passing.color, Line::GoesOn});
+            m_cut.insert(passing.awaited, passing.color);
+            passing.awaited.clear();
+        } else {
             row.lines.append({lane, lane, false, passing.color});
             row.lines.append({lane, lane, true, passing.color});
         }
@@ -116,15 +138,31 @@ GraphRow Graph::add(const Commit &commit)
     }
     row.width = int(m_lanes.size());
 
-    m_lanes[row.lane].awaited.clear();
+    const bool isMain = m_lanes[row.lane].isMain;
+    m_lanes[row.lane] = {.awaited = {}, .color = row.color, .isMain = isMain && !commit.parents.isEmpty()};
     for (qsizetype i = 0; i < commit.parents.size(); ++i) {
         const QString &parent = commit.parents[i];
         int lane = laneOf(parent);
+        if (lane >= 0 && i == 0 && isMain) {
+            // The main line stays where it is, and the other one joins it.
+            const auto lower = std::ranges::find(row.lines, Line{lane, lane, true, m_lanes[lane].color});
+            if (lower != row.lines.end()) {
+                lower->to = row.lane;
+            }
+            m_lanes[lane].awaited.clear();
+            lane = -1;
+        }
         if (lane < 0) {
             // The first parent goes on with the line of the commit.
             lane = i == 0 ? row.lane : freeLane();
             m_lanes[lane].awaited = parent;
+            if (m_cut.contains(parent)) { // It is wanted again before it came back.
+                const int color = m_cut.take(parent);
+                m_lanes[lane].color = i == 0 ? row.color : color;
+            }
         }
+        m_lanes[lane].quiet = 0;
+        m_lanes[lane].isReserved = false;
         row.lines.append({row.lane, lane, true, lane == row.lane || i > 0 ? m_lanes[lane].color : row.color});
     }
     row.width = std::max(row.width, int(m_lanes.size()));

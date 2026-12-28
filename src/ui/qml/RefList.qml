@@ -184,7 +184,7 @@ QQC2.ScrollView {
                         remote: "folder-remote-symbolic",
                         tag: "tag-symbolic",
                         stash: "vcs-stash"
-                    })[modelData.kind] ?? "view-history";
+                    })[modelData.kind] ?? (modelData.id ? "vcs-branch" : "view-history");
             }
             font.bold: modelData.isHeader || modelData.isCurrent
             highlighted: ListView.isCurrentItem

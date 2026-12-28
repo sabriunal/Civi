@@ -5,19 +5,31 @@
 #include <QRegularExpression>
 #include <QtConcurrentRun>
 
+#include <algorithm>
+#include <utility>
+
 using namespace Qt::StringLiterals;
 
 namespace civi {
 namespace {
 
 constexpr int PageSize = 1000;
+// The id of the entry for all branches. Those of git start with "refs/".
+constexpr QLatin1StringView AllBranches("branches");
 // So that going through the commits does not stop at a very large one
 constexpr int MaxExpandedLines = 3000;
 
 } // namespace
 
 HistoryController::HistoryController()
-    : m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
+    : m_defaultSelection(std::clamp(m_settings.value("historySelection"_L1, 0).toInt(), 0, 2))
+    , m_sortsByActivity(m_settings.value("sortByActivity"_L1, true).toBool())
+    , m_showsUpstream(m_settings.value("showUpstream"_L1, true).toBool())
+    , m_isTopological(m_settings.value("topologicalOrder"_L1, false).toBool())
+    , m_collapsesLines(m_settings.value("collapseLines"_L1, true).toBool())
+    , m_collapseAfter(std::clamp(m_settings.value("collapseAfter"_L1, 30).toInt(), 5, 55))
+    , m_keepsMainline(m_settings.value("keepMainline"_L1, true).toBool())
+    , m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
     , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
     // There may be hundreds of these.
     , m_foldedRefs(m_settings.value("foldedRefs"_L1, QStringList{u"remote"_s, u"tag"_s}).toStringList())
@@ -58,6 +70,7 @@ void HistoryController::setRepository(const Repository &repository)
     m_repository = repository;
     m_refs = {};
     m_ref.clear();
+    m_wantsDefault = true;
     m_searchText.clear();
     m_period = Period::Any;
     m_since = {};
@@ -101,21 +114,133 @@ void HistoryController::refresh()
                 return;
             }
             if (*result != m_refs) {
+                const auto wasCurrent = std::ranges::find(m_refs.list, true, &Ref::isCurrent);
+                const bool showedCurrent = wasCurrent != m_refs.list.end() && wasCurrent->id == m_ref;
                 m_refs = *result;
                 m_commits.setRefs(m_refs);
                 Q_EMIT refsChanged();
-                if (!std::ranges::contains(m_refs.list, m_ref, &Ref::id) && !m_ref.isEmpty()) {
+                if (!std::ranges::contains(m_refs.list, m_ref, &Ref::id) && !m_ref.isEmpty() && m_ref != AllBranches) {
                     m_ref.clear();
                     Q_EMIT refChanged();
                 }
+                // Who wants to see the current branch also wants that after switching to another one.
+                m_wantsDefault = m_wantsDefault || (showedCurrent && Selection(m_defaultSelection) == Selection::CurrentBranch);
             }
+            selectDefault();
             load();
         });
 }
 
+void HistoryController::selectDefault()
+{
+    if (!std::exchange(m_wantsDefault, false)) {
+        return;
+    }
+    QString wanted = m_ref;
+    if (Selection(m_defaultSelection) == Selection::AllBranches) {
+        wanted = AllBranches;
+    } else if (Selection(m_defaultSelection) == Selection::CurrentBranch) {
+        // Without one, such as during a rebase, there is no better choice than what is shown.
+        const auto current = std::ranges::find(m_refs.list, true, &Ref::isCurrent);
+        wanted = current == m_refs.list.end() ? m_ref : current->id;
+    }
+    if (wanted != m_ref) {
+        m_ref = wanted;
+        Q_EMIT refChanged();
+    }
+}
+
+template<typename T>
+bool HistoryController::set(T &member, T value, QLatin1StringView key)
+{
+    if (value == member) {
+        return false;
+    }
+    member = value;
+    m_settings.setValue(key, value);
+    Q_EMIT optionsChanged();
+    return true;
+}
+
+void HistoryController::setDefaultSelection(int selection)
+{
+    set(m_defaultSelection, std::clamp(selection, 0, 2), "historySelection"_L1);
+}
+
+void HistoryController::setSortsByActivity(bool sorts)
+{
+    if (set(m_sortsByActivity, sorts, "sortByActivity"_L1)) {
+        Q_EMIT refsChanged();
+    }
+}
+
+void HistoryController::setShowsUpstream(bool shows)
+{
+    if (set(m_showsUpstream, shows, "showUpstream"_L1)) {
+        load();
+    }
+}
+
+void HistoryController::setTopological(bool topological)
+{
+    if (set(m_isTopological, topological, "topologicalOrder"_L1)) {
+        load();
+    }
+}
+
+void HistoryController::setCollapsesLines(bool collapses)
+{
+    if (set(m_collapsesLines, collapses, "collapseLines"_L1)) {
+        layOutLines();
+    }
+}
+
+void HistoryController::setCollapseAfter(int rows)
+{
+    if (set(m_collapseAfter, std::clamp(rows, 5, 55), "collapseAfter"_L1)) {
+        layOutLines();
+    }
+}
+
+void HistoryController::setKeepsMainline(bool keeps)
+{
+    if (set(m_keepsMainline, keeps, "keepMainline"_L1)) {
+        layOutLines();
+    }
+}
+
+void HistoryController::useOptionsOf(const HistoryController &other)
+{
+    setDefaultSelection(other.m_defaultSelection);
+    setSortsByActivity(other.m_sortsByActivity);
+    setShowsUpstream(other.m_showsUpstream);
+    setTopological(other.m_isTopological);
+    setCollapsesLines(other.m_collapsesLines);
+    setCollapseAfter(other.m_collapseAfter);
+    setKeepsMainline(other.m_keepsMainline);
+}
+
+void HistoryController::layOutLines()
+{
+    // Room is only kept for the current branch if it will surely come.
+    const bool hasMainline = m_keepsMainline && m_query.tips.contains(m_refs.head);
+    m_commits.setGraphOptions({.mainline = hasMainline ? m_refs.head : QString(), .collapseAfter = m_collapsesLines ? m_collapseAfter : 0});
+}
+
 QVariantList HistoryController::refs() const
 {
-    QVariantList list{QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("All Commits")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}}};
+    QList<Ref> sorted = m_refs.list;
+    if (m_sortsByActivity) {
+        std::ranges::stable_sort(sorted, [](const Ref &a, const Ref &b) {
+            const auto isBranch = [](const Ref &ref) {
+                return ref.kind == Ref::Kind::Branch || ref.kind == Ref::Kind::RemoteBranch;
+            };
+            // The others are sorted already: the newest first.
+            return a.kind == b.kind && isBranch(a) ? a.time > b.time : a.kind < b.kind;
+        });
+    }
+    QVariantList list{QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("All Commits")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}},
+                      QVariantMap{{u"id"_s, QString(AllBranches)}, {u"name"_s, _("All Branches")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}}};
     const std::tuple<Ref::Kind, QString, QString> kinds[] = {
         {Ref::Kind::Branch, u"branch"_s, _("Branches")},
         {Ref::Kind::RemoteBranch, u"remote"_s, _("Remote Branches")},
@@ -130,7 +255,7 @@ QVariantList HistoryController::refs() const
         const bool expanded = !m_foldedRefs.contains(name);
         list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, title}, {u"kind"_s, name}, {u"isCurrent"_s, false},
                                 {u"isHeader"_s, true}, {u"count"_s, int(count)}, {u"expanded"_s, expanded}});
-        for (const Ref &ref : m_refs.list) {
+        for (const Ref &ref : std::as_const(sorted)) {
             if (expanded && ref.kind == kind) {
                 list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}});
             }
@@ -158,6 +283,7 @@ void HistoryController::toggleRefs(const QString &kind)
 
 void HistoryController::setRef(const QString &ref)
 {
+    m_wantsDefault = false;
     if (ref != m_ref) {
         m_ref = ref;
         Q_EMIT refChanged();
@@ -212,12 +338,22 @@ HistoryQuery HistoryController::query() const
 {
     HistoryQuery query;
     // Hashes instead of names, so that all pages belong together
+    const auto isWanted = [this](const Ref &ref) {
+        return m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash
+            : m_ref == AllBranches ? ref.kind == Ref::Kind::Branch || ref.kind == Ref::Kind::RemoteBranch
+                                   : ref.id == m_ref;
+    };
     for (const Ref &ref : m_refs.list) {
-        if (m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref) {
+        if (isWanted(ref)) {
             query.tips.append(ref.hash);
             query.firstParentOnly = ref.kind == Ref::Kind::Stash; // The others are not for people.
+            const auto upstream = std::ranges::find(m_refs.list, ref.upstream, &Ref::id);
+            if (m_showsUpstream && !ref.upstream.isEmpty() && upstream != m_refs.list.end()) {
+                query.tips.append(upstream->hash);
+            }
         }
     }
+    query.topological = m_isTopological;
     if (m_ref.isEmpty() && !m_refs.head.isEmpty()) {
         query.tips.append(m_refs.head); // which may have no name
     }
@@ -261,11 +397,12 @@ void HistoryController::load()
     const HistoryQuery query = this->query();
     const int request = ++m_logRequest; // Also stops an older one.
     if (query == m_query && m_error.isEmpty()) {
+        layOutLines(); // The current branch may be another one.
         setLoading(false);
         return;
     }
     // After a new commit, the list keeps its length and its place. Another list starts anew.
-    const bool sameList = query.text == m_query.text && query.field == m_query.field && query.since == m_query.since && query.until == m_query.until && m_commits.rowCount() > 0;
+    const bool sameList = query.text == m_query.text && query.field == m_query.field && query.since == m_query.since && query.until == m_query.until && query.topological == m_query.topological && m_commits.rowCount() > 0;
     const int count = std::max(PageSize, sameList ? m_commits.rowCount() : 0);
     const bool wasFirst = m_index <= 0;
     setLoading(true);
@@ -279,6 +416,7 @@ void HistoryController::load()
             }
             const QString selected = hash(m_index);
             m_query = query;
+            layOutLines();
             const auto commits = result.value_or(QList<Commit>());
             m_commits.reset(commits, !query.isFiltered(), commits.size() == count);
             setLoading(false, result ? QString() : result.error());

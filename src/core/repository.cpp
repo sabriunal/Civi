@@ -311,7 +311,7 @@ git::Expected<Refs> Repository::refs() const
     const auto add = [&](const QStringList &options) -> git::Expected<void> {
         const auto output = git::run(m_root,
                                      QStringList{u"for-each-ref"_s,
-                                                 u"--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)%00%(HEAD)%00%(symref)"_s}
+                                                 u"--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)%00%(HEAD)%00%(symref)%00%(creatordate:unix)%00%(upstream)"_s}
                                          + options);
         if (!output) {
             return std::unexpected(output.error());
@@ -319,7 +319,7 @@ git::Expected<Refs> Repository::refs() const
         for (const QByteArray &line : output->split('\n')) {
             const QList<QByteArray> fields = line.split('\0');
             // Another name for a branch, such as origin/HEAD, says nothing new.
-            if (fields.size() != 7 || !fields[6].isEmpty()) {
+            if (fields.size() != 9 || !fields[6].isEmpty()) {
                 continue;
             }
             // An annotated tag is an object of its own. Few tags are of something else than a commit.
@@ -331,6 +331,8 @@ git::Expected<Refs> Repository::refs() const
             ref.id = QString::fromUtf8(fields[0]);
             ref.hash = QString::fromLatin1(fields[isTagObject ? 4 : 2]);
             ref.isCurrent = fields[5] == "*";
+            ref.time = fields[7].toLongLong();
+            ref.upstream = QString::fromUtf8(fields[8]);
             ref.kind = ref.id.startsWith("refs/heads/"_L1) ? Ref::Kind::Branch : ref.id.startsWith("refs/tags/"_L1) ? Ref::Kind::Tag : Ref::Kind::RemoteBranch;
             ref.name = ref.id.section(u'/', 2);
             refs.list.append(ref);
@@ -351,7 +353,7 @@ git::Expected<Refs> Repository::refs() const
     const QList<QByteArray> fields = stashes->split('\0');
     for (qsizetype i = 0; i + 2 <= fields.size(); i += 2) {
         const QString hash = QString::fromLatin1(fields[i]);
-        refs.list.append({Ref::Kind::Stash, QString::fromUtf8(fields[i + 1]), "stash/"_L1 + hash, hash, false});
+        refs.list.append({.kind = Ref::Kind::Stash, .name = QString::fromUtf8(fields[i + 1]), .id = "stash/"_L1 + hash, .hash = hash});
     }
     return refs;
 }
@@ -818,7 +820,7 @@ git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip
         return QList<Commit>();
     }
     const QStringList common{u"log"_s, u"-z"_s, u"--no-show-signature"_s, u"--no-color"_s, u"--encoding=UTF-8"_s, QString::fromLatin1(LogFormat)};
-    QStringList command = common + QStringList{u"--date-order"_s, u"--stdin"_s};
+    QStringList command = common + QStringList{query.topological ? u"--topo-order"_s : u"--date-order"_s, u"--stdin"_s};
     const bool hasDates = query.since.isValid() || query.until.isValid();
     if (hasDates) {
         command += u"--format=%H %at"_s;

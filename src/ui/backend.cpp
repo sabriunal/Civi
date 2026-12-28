@@ -127,6 +127,9 @@ void Backend::shareSettings(Backend &other)
         other.m_repository.setMaxPastMessages(m_repository.maxPastMessages());
         other.m_repository.setMaxPastDays(m_repository.maxPastDays());
     });
+    connect(&m_history, &HistoryController::optionsChanged, &other, [this, &other] {
+        other.m_history.useOptionsOf(m_history);
+    });
     connect(this, &Backend::viewChanged, &other, [this, &other] {
         other.setStartView(startView());
     });

@@ -20,6 +20,8 @@ public:
     const QList<Commit> &commits() const { return m_commits; }
     /// Replaces all commits. Found ones have gaps between them, so there are no lines then.
     void reset(const QList<Commit> &commits, bool withGraph, bool hasMore);
+    /// How the lines are laid out, from now on and for the commits that are there
+    void setGraphOptions(const Graph::Options &options);
     void append(const QList<Commit> &commits, bool hasMore);
     void setRefs(const Refs &refs);
 
@@ -37,6 +39,7 @@ private:
 
     QList<Commit> m_commits;
     QList<GraphRow> m_rows;
+    Graph::Options m_graphOptions;
     Graph m_graph;
     bool m_withGraph = true;
     bool m_hasMore = false;

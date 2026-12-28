@@ -1,5 +1,7 @@
 #include "commitmodel.h"
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace civi {
@@ -17,11 +19,26 @@ void CommitModel::reset(const QList<Commit> &commits, bool withGraph, bool hasMo
     beginResetModel();
     m_commits.clear();
     m_rows.clear();
-    m_graph = {};
+    m_graph = Graph(m_graphOptions);
     m_withGraph = withGraph;
     m_hasMore = hasMore;
     add(commits);
     endResetModel();
+}
+
+void CommitModel::setGraphOptions(const Graph::Options &options)
+{
+    if (options == m_graphOptions) {
+        return;
+    }
+    m_graphOptions = options;
+    m_graph = Graph(options);
+    if (m_withGraph && !m_commits.isEmpty()) {
+        std::ranges::transform(m_commits, m_rows.begin(), [this](const Commit &commit) {
+            return m_graph.add(commit);
+        });
+        Q_EMIT dataChanged(index(0), index(rowCount() - 1), {LaneRole, ColorRole, WidthRole, LinesRole});
+    }
 }
 
 void CommitModel::append(const QList<Commit> &commits, bool hasMore)
@@ -84,10 +101,10 @@ QVariant CommitModel::data(const QModelIndex &index, int role) const
     case WidthRole:
         return row.width;
     case LinesRole: {
-        // Four numbers for each line
+        // Five numbers for each line
         QList<int> lines;
         for (const GraphRow::Line &line : row.lines) {
-            lines += {line.from, line.to, line.lower, line.color};
+            lines += {line.from, line.to, line.lower, line.color, line.cut};
         }
         return QVariant::fromValue(lines);
     }

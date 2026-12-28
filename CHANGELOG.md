@@ -37,6 +37,9 @@ What changed for the people who use Civi, newest version first.
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
   and the folder of a repository in the file manager
 - The Flatpak only sees the repositories that you open, and no longer all of your files
+- Settings for the history: what is shown first, the order of the branches and commits, the remote
+  branch together with the local one, the current branch always at the left, and lines that are
+  cut where nothing happens on them for long
 - Check the spelling of the message, and mark the columns where its lines should end
 - Choose how many messages of earlier commits are kept, and how dates are written
 - Choose the language, and whether the buttons have text beside their icons

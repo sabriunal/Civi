@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 01:00+0300\n"
+"POT-Creation-Date: 2026-12-29 01:11+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,7 +73,7 @@ msgstr ""
 msgid "Commit, or amend the previous commit"
 msgstr ""
 
-#: src/core/git.cpp:49 src/core/repository.cpp:735
+#: src/core/git.cpp:49 src/core/repository.cpp:737
 msgid "Git failed without a message"
 msgstr ""
 
@@ -116,51 +116,51 @@ msgstr ""
 msgid "The file could not be moved to the trash"
 msgstr ""
 
-#: src/core/repository.cpp:364
+#: src/core/repository.cpp:366
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 
-#: src/core/repository.cpp:452 src/core/repository.cpp:497
-#: src/core/repository.cpp:567
+#: src/core/repository.cpp:454 src/core/repository.cpp:499
+#: src/core/repository.cpp:569
 msgid "Finish the merge and resolve all conflicts first"
 msgstr ""
 
-#: src/core/repository.cpp:457
+#: src/core/repository.cpp:459
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:489
+#: src/core/repository.cpp:491
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:555
+#: src/core/repository.cpp:557
 msgid "This stash does not exist any more"
 msgstr ""
 
-#: src/core/repository.cpp:628 src/core/repository.cpp:660
+#: src/core/repository.cpp:630 src/core/repository.cpp:662
 msgid "The address is missing"
 msgstr ""
 
-#: src/core/repository.cpp:651
+#: src/core/repository.cpp:653
 msgid "This branch does not follow a remote branch"
 msgstr ""
 
-#: src/core/repository.cpp:686
+#: src/core/repository.cpp:688
 msgid "There is no remote repository yet. Add one first."
 msgstr ""
 
-#: src/core/repository.cpp:728
+#: src/core/repository.cpp:730
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 
-#: src/core/repository.cpp:789
+#: src/core/repository.cpp:791
 msgid "The address has no name of a repository at its end"
 msgstr ""
 
-#: src/core/repository.cpp:1087
+#: src/core/repository.cpp:1089
 msgid "This file is too large to show"
 msgstr ""
 
@@ -186,23 +186,23 @@ msgid ""
 "owner has published."
 msgstr ""
 
-#: src/ui/backend.cpp:190 src/ui/language.cpp:44
+#: src/ui/backend.cpp:193 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr ""
 
-#: src/ui/backend.cpp:191
+#: src/ui/backend.cpp:194
 msgid "Light"
 msgstr ""
 
-#: src/ui/backend.cpp:192
+#: src/ui/backend.cpp:195
 msgid "Dark"
 msgstr ""
 
-#: src/ui/backend.cpp:194
+#: src/ui/backend.cpp:197
 msgid "Dark Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:195
+#: src/ui/backend.cpp:198
 msgid "Light Themes"
 msgstr ""
 
@@ -263,23 +263,27 @@ msgstr ""
 msgid "Submodule"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:118
+#: src/ui/historycontroller.cpp:242 src/ui/qml/SettingsPage.qml:290
 msgid "All Commits"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:120
+#: src/ui/historycontroller.cpp:243 src/ui/qml/SettingsPage.qml:290
+msgid "All Branches"
+msgstr ""
+
+#: src/ui/historycontroller.cpp:245 src/ui/qml/SettingsPage.qml:297
 msgid "Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:121
+#: src/ui/historycontroller.cpp:246
 msgid "Remote Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:122
+#: src/ui/historycontroller.cpp:247
 msgid "Tags"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:123
+#: src/ui/historycontroller.cpp:248
 msgid "Stash"
 msgstr ""
 
@@ -420,19 +424,19 @@ msgstr ""
 msgid "Filter files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:139 src/ui/qml/SettingsPage.qml:73
-#: src/ui/qml/SettingsPage.qml:88 src/ui/qml/ShortcutsPage.qml:61
+#: src/ui/qml/CommitPage.qml:139 src/ui/qml/SettingsPage.qml:76
+#: src/ui/qml/SettingsPage.qml:91 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:73
-#: src/ui/qml/ShortcutsPage.qml:65
+#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:29
+#: src/ui/qml/SettingsPage.qml:76 src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:159 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:73
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:76
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr ""
@@ -514,7 +518,7 @@ msgstr ""
 msgid "Commit"
 msgstr ""
 
-#: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:248
+#: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:251
 #: src/ui/qml/ShortcutsPage.qml:129
 msgid "Previous Messages"
 msgstr ""
@@ -843,6 +847,7 @@ msgid "Search in"
 msgstr ""
 
 #: src/ui/qml/HistoryView.qml:111 src/ui/qml/SettingsPage.qml:26
+#: src/ui/qml/SettingsPage.qml:318
 msgid "Commits"
 msgstr ""
 
@@ -944,11 +949,11 @@ msgstr ""
 msgid "Amend previous commit"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:172 src/ui/qml/SettingsPage.qml:176
+#: src/ui/qml/MessageEditor.qml:172 src/ui/qml/SettingsPage.qml:179
 msgid "Add Signed-off-by signature"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:178 src/ui/qml/SettingsPage.qml:183
+#: src/ui/qml/MessageEditor.qml:178 src/ui/qml/SettingsPage.qml:186
 msgid "Add signature"
 msgstr ""
 
@@ -1157,120 +1162,181 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:50
+#: src/ui/qml/SettingsPage.qml:53
 msgid "Language"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:61
+#: src/ui/qml/SettingsPage.qml:64
 msgid "Restart Now"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:62
+#: src/ui/qml/SettingsPage.qml:65
 msgid "The language changes when Civi starts again"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:69
+#: src/ui/qml/SettingsPage.qml:72
 msgid "Default view"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:70
+#: src/ui/qml/SettingsPage.qml:73
 msgid "What is shown when a repository is opened"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:73
+#: src/ui/qml/SettingsPage.qml:76
 msgid "The last one used"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:80
+#: src/ui/qml/SettingsPage.qml:83
 msgid "Show text beside the icons"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:81
+#: src/ui/qml/SettingsPage.qml:84
 msgid "For the buttons of the toolbars"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:93
+#: src/ui/qml/SettingsPage.qml:96
 msgid "Lines around changes"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:98
+#: src/ui/qml/SettingsPage.qml:101
 msgid "Whole file"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:106
+#: src/ui/qml/SettingsPage.qml:109
 msgid "Tab width"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:115
+#: src/ui/qml/SettingsPage.qml:118
 msgid "Date and Time"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:125
+#: src/ui/qml/SettingsPage.qml:128
 msgid "Format"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:130
+#: src/ui/qml/SettingsPage.qml:133
 msgid "As in the system: {example}"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:133
+#: src/ui/qml/SettingsPage.qml:136
 msgid "Custom"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:153
+#: src/ui/qml/SettingsPage.qml:156
 msgid "Custom format"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:154
+#: src/ui/qml/SettingsPage.qml:157
 msgid "dd: day, MM: month, yyyy: year, HH: hour, mm: minute"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:177
+#: src/ui/qml/SettingsPage.qml:180
 msgid "A line with your name at the end of each message"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:184
+#: src/ui/qml/SettingsPage.qml:187
 msgid "With the key from the configuration of Git"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:191
+#: src/ui/qml/SettingsPage.qml:194
 msgid "Commit Message"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:196
+#: src/ui/qml/SettingsPage.qml:199
 msgid "Mark where the first line should end"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:197
+#: src/ui/qml/SettingsPage.qml:200
 msgid "A short vertical line in the first line"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:204 src/ui/qml/SettingsPage.qml:221
+#: src/ui/qml/SettingsPage.qml:207 src/ui/qml/SettingsPage.qml:224
 msgid "Column"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:213
+#: src/ui/qml/SettingsPage.qml:216
 msgid "Mark where the other lines should end"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:214
+#: src/ui/qml/SettingsPage.qml:217
 msgid "A vertical line from top to bottom"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:230
+#: src/ui/qml/SettingsPage.qml:233
 msgid "Check spelling"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:237
+#: src/ui/qml/SettingsPage.qml:240
 msgid "Language of the messages"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:253
+#: src/ui/qml/SettingsPage.qml:256
 msgid "Messages to keep at most"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:263
+#: src/ui/qml/SettingsPage.qml:266
 msgid "Days to keep them at most"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:286
+msgid "Default selection"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:287
+msgid "Which commits are shown when a repository is opened"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:290
+msgid "Current Branch"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:302
+msgid "Sort by last activity"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:303
+msgid "Otherwise by name"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:310
+msgid "Show the remote branch with the local one"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:311
+msgid "Also shows commits that have not been pulled yet"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:323
+msgid "Collapse inactive lines"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:324
+msgid ""
+"A line without commits ends with an arrow and comes back at its next commit"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:331
+msgid "Early or late"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:332
+msgid "After {count} commits"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:342
+msgid "Keep the current branch at the left"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:343
+msgid "Its line goes straight down"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:350
+msgid "Keep the commits of a branch together"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:351
+msgid "Topological order, otherwise by time"
 msgstr ""
 
 #: src/ui/qml/ShortcutsPage.qml:51

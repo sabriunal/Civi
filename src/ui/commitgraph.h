@@ -11,7 +11,7 @@ class CommitGraph : public QQuickPaintedItem
     Q_OBJECT
     Q_PROPERTY(int lane MEMBER m_lane NOTIFY changed)
     Q_PROPERTY(int laneColor MEMBER m_laneColor NOTIFY changed)
-    /// Four numbers for each line; see CommitModel::LinesRole
+    /// Five numbers for each line; see CommitModel::LinesRole
     Q_PROPERTY(QList<int> lines MEMBER m_lines NOTIFY changed)
     Q_PROPERTY(qreal laneWidth MEMBER m_laneWidth NOTIFY changed)
 

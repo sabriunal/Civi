@@ -386,7 +386,7 @@ private Q_SLOTS:
         QVERIFY(textOf(repository.diff(commits[3], first.files[0].change)).startsWith("@@ -0,0 +1,20 @@\n+1\n"_L1));
 
         const auto search = [&](HistoryQuery::Field field, const QString &text) {
-            const auto found = repository.log({{refs.head}, false, field, text}, 0, 9);
+            const auto found = repository.log({.tips = {refs.head}, .field = field, .text = text}, 0, 9);
             QStringList subjects;
             for (const Commit &commit : found.value()) {
                 subjects.append(commit.subject);
@@ -446,6 +446,61 @@ private Q_SLOTS:
         QCOMPARE(r.lines, QList<Line>({{1, 1, false, 1}}));
         // Another root starts at the left again.
         QCOMPARE(graph.add(commit(u"x"_s, {})).lane, 0);
+    }
+
+    void graphWithMainline()
+    {
+        const auto commit = [](const QString &hash, const QStringList &parents) {
+            return Commit{.hash = hash, .parents = parents, .author = {}, .email = {}, .time = {}, .subject = {}};
+        };
+        using Line = GraphRow::Line;
+        Graph graph(Graph::Options{.mainline = u"h"_s});
+        // Another branch is newer, but the place at the left is kept.
+        const GraphRow o = graph.add(commit(u"o"_s, {u"r"_s}));
+        QCOMPARE(o.lane, 1);
+        QCOMPARE(o.lines, QList<Line>({{1, 1, true, 1}})); // nothing is drawn there yet
+        const GraphRow h = graph.add(commit(u"h"_s, {u"r"_s}));
+        QCOMPARE(h.lane, 0);
+        // The other line joins the main one, and not the other way round.
+        QCOMPARE(h.lines, QList<Line>({{1, 1, false, 1}, {1, 0, true, 1}, {0, 0, true, 0}}));
+        const GraphRow r = graph.add(commit(u"r"_s, {}));
+        QCOMPARE(r.lane, 0);
+        QCOMPARE(r.lines, QList<Line>({{0, 0, false, 0}}));
+
+        // With something newer on top of it, the line starts there.
+        Graph ahead(Graph::Options{.mainline = u"h"_s});
+        QCOMPARE(ahead.add(commit(u"n"_s, {u"h"_s})).lines, QList<Line>({{1, 0, true, 1}}));
+        QCOMPARE(ahead.add(commit(u"h"_s, {})).lines, QList<Line>({{0, 0, false, 0}}));
+    }
+
+    void graphWithCutLines()
+    {
+        const auto commit = [](const QString &hash, const QStringList &parents) {
+            return Commit{.hash = hash, .parents = parents, .author = {}, .email = {}, .time = {}, .subject = {}};
+        };
+        using Line = GraphRow::Line;
+        Graph graph(Graph::Options{.collapseAfter = 2});
+        graph.add(commit(u"m"_s, {u"1"_s, u"b"_s}));
+        QCOMPARE(graph.add(commit(u"1"_s, {u"2"_s})).lines.size(), 4);
+        QCOMPARE(graph.add(commit(u"2"_s, {u"3"_s})).lines.size(), 4);
+        const GraphRow cut = graph.add(commit(u"3"_s, {u"4"_s}));
+        QCOMPARE(cut.lines, QList<Line>({{1, 1, false, 1, Line::GoesOn}, {0, 0, false, 0}, {0, 0, true, 0}}));
+        const GraphRow after = graph.add(commit(u"4"_s, {u"r"_s}));
+        QCOMPARE(after.width, 1);
+        const GraphRow b = graph.add(commit(u"b"_s, {u"r"_s}));
+        QCOMPARE(b.lane, 1);
+        QCOMPARE(b.color, 1); // as before
+        QCOMPARE(b.lines.first(), Line({1, 1, false, 1, Line::ComesBack}));
+
+        // Another child of the same commit takes the line up again, and no arrow is left over.
+        Graph again(Graph::Options{.collapseAfter = 1});
+        again.add(commit(u"m"_s, {u"1"_s, u"b"_s}));
+        again.add(commit(u"1"_s, {u"2"_s}));
+        QCOMPARE(again.add(commit(u"2"_s, {u"3"_s})).lines.first().cut, Line::GoesOn);
+        QCOMPARE(again.add(commit(u"3"_s, {u"4"_s, u"b"_s})).lines.last(), Line({0, 1, true, 1}));
+        for (const Line &line : again.add(commit(u"b"_s, {})).lines) {
+            QCOMPARE(line.cut, Line::None);
+        }
     }
 
     void branchesAndTags()

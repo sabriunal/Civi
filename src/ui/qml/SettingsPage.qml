@@ -25,6 +25,9 @@ FormCard.FormCardPage {
         QQC2.TabButton {
             text: i18n("Commits")
         }
+        QQC2.TabButton {
+            text: i18n("History")
+        }
         // The first group is only in the menu; see ThemeAction.
         Repeater {
             model: colorThemes.slice(1)
@@ -270,6 +273,88 @@ FormCard.FormCardPage {
         }
     }
 
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 0
+        visible: tabs.currentIndex === 2
+
+        FormCard.FormCard {
+            Layout.topMargin: Kirigami.Units.largeSpacing
+
+            FormCard.FormComboBoxDelegate {
+                objectName: "selectionSetting"
+                text: i18n("Default selection")
+                description: i18n("Which commits are shown when a repository is opened")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                // In the order of HistoryController::Selection
+                model: [i18n("Current Branch"), i18n("All Branches"), i18n("All Commits")]
+                Component.onCompleted: currentIndex = history.defaultSelection
+                onActivated: index => history.defaultSelection = index
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Branches")
+        }
+        FormCard.FormCard {
+            FormCard.FormSwitchDelegate {
+                objectName: "activitySetting"
+                text: i18n("Sort by last activity")
+                description: i18n("Otherwise by name")
+                checked: history.sortsByActivity
+                onToggled: history.sortsByActivity = checked
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "upstreamSetting"
+                text: i18n("Show the remote branch with the local one")
+                description: i18n("Also shows commits that have not been pulled yet")
+                checked: history.showsUpstream
+                onToggled: history.showsUpstream = checked
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Commits")
+        }
+        FormCard.FormCard {
+            FormCard.FormSwitchDelegate {
+                objectName: "collapseSetting"
+                text: i18n("Collapse inactive lines")
+                description: i18n("A line without commits ends with an arrow and comes back at its next commit")
+                checked: history.collapsesLines
+                onToggled: history.collapsesLines = checked
+            }
+            FormCard.FormSliderDelegate {
+                objectName: "collapseAfterSetting"
+                visible: history.collapsesLines
+                label: i18n("Early or late")
+                valueText: i18n("After {count} commits").replace("{count}", value)
+                from: 5
+                to: 55
+                stepSize: 5
+                value: history.collapseAfter
+                onMoved: history.collapseAfter = value
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "mainlineSetting"
+                text: i18n("Keep the current branch at the left")
+                description: i18n("Its line goes straight down")
+                checked: history.keepsMainline
+                onToggled: history.keepsMainline = checked
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "topologicalSetting"
+                text: i18n("Keep the commits of a branch together")
+                description: i18n("Topological order, otherwise by time")
+                checked: history.isTopological
+                onToggled: history.isTopological = checked
+            }
+        }
+    }
+
     Repeater {
         model: colorThemes.slice(1)
 
@@ -281,7 +366,7 @@ FormCard.FormCardPage {
 
             Layout.fillWidth: true
             spacing: 0
-            visible: tabs.currentIndex === index + 2
+            visible: tabs.currentIndex === index + 3
 
             FormCard.FormCard {
                 Layout.topMargin: Kirigami.Units.largeSpacing

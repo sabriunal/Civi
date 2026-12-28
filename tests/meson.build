@@ -69,6 +69,7 @@ if get_option('ui_tests')
     'spelling',
     'limitsOfEarlierMessages',
     'datesAsChosen',
+    'optionsOfTheHistory',
     'languageFromTheSettings',
     'toolBar',
     'buttonsBelowTheDiff',

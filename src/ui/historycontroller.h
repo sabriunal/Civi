@@ -20,11 +20,23 @@ class HistoryController : public QObject
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(QString error READ error NOTIFY loadingChanged)
     /// Maps with `id`, `name`, `hash`, `kind` and `isCurrent`. The first one, without an id, is for
-    /// all branches and tags. Each kind starts with a header, with `isHeader`, `count` and
+    /// all branches and tags, and the second one for all branches. Each kind starts with a header, with `isHeader`, `count` and
     /// `expanded`; the others of a kind that is folded are left out.
     Q_PROPERTY(QVariantList refs READ refs NOTIFY refsChanged)
     /// The one whose history is shown
     Q_PROPERTY(QString ref READ ref WRITE setRef NOTIFY refChanged)
+    // Settings
+    /// A Selection: what is shown first when a repository opens
+    Q_PROPERTY(int defaultSelection READ defaultSelection WRITE setDefaultSelection NOTIFY optionsChanged)
+    /// Whether the branches with the newest commits come first, and not those with an A
+    Q_PROPERTY(bool sortsByActivity READ sortsByActivity WRITE setSortsByActivity NOTIFY optionsChanged)
+    /// Whether a branch is shown together with the remote one that it follows
+    Q_PROPERTY(bool showsUpstream READ showsUpstream WRITE setShowsUpstream NOTIFY optionsChanged)
+    Q_PROPERTY(bool isTopological READ isTopological WRITE setTopological NOTIFY optionsChanged)
+    // The lines; see Graph::Options
+    Q_PROPERTY(bool collapsesLines READ collapsesLines WRITE setCollapsesLines NOTIFY optionsChanged)
+    Q_PROPERTY(int collapseAfter READ collapseAfter WRITE setCollapseAfter NOTIFY optionsChanged)
+    Q_PROPERTY(bool keepsMainline READ keepsMainline WRITE setKeepsMainline NOTIFY optionsChanged)
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchChanged)
     /// 0: message or hash, 1: author, 2: file or folder
     Q_PROPERTY(int searchField READ searchField WRITE setSearchField NOTIFY searchChanged)
@@ -48,6 +60,8 @@ class HistoryController : public QObject
 public:
     enum class Period { Any, Week, Month, Year, Days };
 
+    enum class Selection { CurrentBranch, AllBranches, AllCommits };
+
     HistoryController();
     ~HistoryController() override;
 
@@ -64,6 +78,22 @@ public:
     QVariantList refs() const;
     QString ref() const { return m_ref; }
     void setRef(const QString &ref);
+    int defaultSelection() const { return m_defaultSelection; }
+    void setDefaultSelection(int selection);
+    bool sortsByActivity() const { return m_sortsByActivity; }
+    void setSortsByActivity(bool sorts);
+    bool showsUpstream() const { return m_showsUpstream; }
+    void setShowsUpstream(bool shows);
+    bool isTopological() const { return m_isTopological; }
+    void setTopological(bool topological);
+    bool collapsesLines() const { return m_collapsesLines; }
+    void setCollapsesLines(bool collapses);
+    int collapseAfter() const { return m_collapseAfter; }
+    void setCollapseAfter(int rows);
+    bool keepsMainline() const { return m_keepsMainline; }
+    void setKeepsMainline(bool keeps);
+    /// Takes over the settings of another window.
+    void useOptionsOf(const HistoryController &other);
     QString searchText() const { return m_searchText; }
     void setSearchText(const QString &text);
     int searchField() const { return int(m_searchField); }
@@ -98,6 +128,7 @@ Q_SIGNALS:
     void loadingChanged();
     void refsChanged();
     void refChanged();
+    void optionsChanged();
     void searchChanged();
     void currentIndexChanged();
     void commitChanged();
@@ -107,6 +138,10 @@ Q_SIGNALS:
 private:
     template<typename Work, typename Done>
     void run(Work work, Done done);
+    template<typename T>
+    bool set(T &member, T value, QLatin1StringView key);
+    void selectDefault();
+    void layOutLines();
     HistoryQuery query() const;
     /// Shows the commits for query(), if these are not there already.
     void load();
@@ -127,6 +162,7 @@ private:
     QString m_error;
     Refs m_refs;
     QString m_ref;
+    bool m_wantsDefault = false; // until the branches are known
     QString m_searchText;
     HistoryQuery::Field m_searchField = HistoryQuery::Field::Message;
     Period m_period = Period::Any;
@@ -144,6 +180,13 @@ private:
     CommitFileModel m_files;
     DiffOptions m_diffOptions;
     QSettings m_settings;
+    int m_defaultSelection;
+    bool m_sortsByActivity;
+    bool m_showsUpstream;
+    bool m_isTopological;
+    bool m_collapsesLines;
+    int m_collapseAfter;
+    bool m_keepsMainline;
     bool m_bodyExpanded;
     bool m_filesExpanded;
     QStringList m_foldedRefs;

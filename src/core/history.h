@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -26,6 +27,8 @@ struct Ref {
     QString id; // unique, such as "refs/heads/main"
     QString hash; // of the commit
     bool isCurrent = false; // whether it is the branch that is checked out
+    qint64 time = 0; // of the last commit, or when an annotated tag was made; in seconds
+    QString upstream; // the id of the remote branch that this one follows
 
     bool operator==(const Ref &) const = default;
 };
@@ -42,6 +45,7 @@ struct HistoryQuery {
 
     QStringList tips; // hashes; what can be reached from them is found
     bool firstParentOnly = false;
+    bool topological = false; // the commits of a branch together, instead of by time
     Field field = Field::Message;
     QString text; // to search for; empty for all commits
     // The first and the last day on which commits were written; invalid for no limit
@@ -74,10 +78,14 @@ QList<BlameBlock> parseBlame(const QByteArray &output);
 /// How the lines run through the row of one commit
 struct GraphRow {
     struct Line {
+        /// Where a line is cut because nothing happens on it for long
+        enum Cut { None, GoesOn, ComesBack };
+
         int from = 0; // lanes, counted from the left
         int to = 0;
         bool lower = false; // in the lower half of the row, away from the commit
         int color = 0;
+        Cut cut = None;
 
         bool operator==(const Line &) const = default;
     };
@@ -93,18 +101,33 @@ struct GraphRow {
 class Graph
 {
 public:
+    struct Options {
+        QString mainline; // the commit whose line stays at the left; empty for none
+        int collapseAfter = 0; // cuts lines that only pass by for this many rows; 0 for never
+
+        bool operator==(const Options &) const = default;
+    };
+
+    Graph() = default;
+    explicit Graph(const Options &options);
+
     GraphRow add(const Commit &commit);
 
 private:
     struct Lane {
         QString awaited; // the commit that the line goes to; empty if the lane is free
         int color = 0;
+        int quiet = 0; // for how many rows nothing has happened
+        bool isMain = false;
+        bool isReserved = false; // for the main line, which has not started yet
     };
     int freeLane();
     int laneOf(const QString &hash) const;
 
     QList<Lane> m_lanes;
     int m_nextColor = 0;
+    int m_collapseAfter = 0;
+    QHash<QString, int> m_cut; // the colors of lines that were cut, by the commit they go to
 };
 
 } // namespace civi
