@@ -681,6 +681,16 @@ private Q_SLOTS:
         QTRY_VERIFY(item(u"commits"_s) && !item(u"fileTree"_s));
         QTRY_COMPARE(history->commits()->rowCount(), 2);
         QCOMPARE(item(u"historySearch"_s)->property("text").toString(), u"src/deep/code.cpp"_s);
+        // Back leads to the file, and the search is gone.
+        const auto back = [this] {
+            QMetaObject::invokeMethod(item(u"backButton"_s), "clicked");
+        };
+        back();
+        QTRY_VERIFY(item(u"fileTree"_s) && !item(u"commits"_s));
+        QCOMPARE(browser->path(), u"src/deep/code.cpp"_s);
+        QVERIFY(history->searchText().isEmpty());
+        QMetaObject::invokeMethod(item(u"fileHistory"_s), "clicked");
+        QTRY_VERIFY(item(u"commits"_s) && history->commits()->rowCount() == 2);
         auto *menu = root->findChild<QObject *>(u"commitMenu"_s);
         QVERIFY(menu);
         menu->setProperty("index", 1);
@@ -690,6 +700,21 @@ private Q_SLOTS:
         QTRY_COMPARE(item(u"filesRef"_s)->property("displayText").toString(), hash.first(10) == test->git({u"rev-parse"_s, u"old"_s}).first(10) ? hash.first(10) : QString());
         QTRY_VERIFY(text().contains("int first;"_L1));
 
+        // Back over both steps
+        back();
+        QTRY_VERIFY(item(u"commits"_s) && item(u"historySearch"_s));
+        QCOMPARE(history->searchText(), u"src/deep/code.cpp"_s);
+        back();
+        QTRY_VERIFY(item(u"fileTree"_s) && !item(u"commits"_s));
+        QTRY_COMPARE(browser->placeName(), u"main"_s);
+        QTRY_VERIFY(text().contains("int second;"_L1));
+        // Who chooses a view goes back to the repositories from there.
+        QMetaObject::invokeMethod(item(u"fileHistory"_s), "clicked");
+        QTRY_VERIFY(item(u"commits"_s));
+        trigger(u"showFiles"_s);
+        QTRY_VERIFY(item(u"fileTree"_s));
+        QCOMPARE(item(u"commitPage"_s)->property("trail").toList().size(), 0);
+
         // What is not in a branch cannot be shown there.
         test->git({u"rm"_s, u"--quiet"_s, u"src/deep/code.cpp"_s});
         test->commitAll(u"Gone"_s);
@@ -697,6 +722,101 @@ private Q_SLOTS:
         browser->refresh();
         QTRY_COMPARE(browser->path(), u"README.md"_s);
         QTRY_VERIFY(text().endsWith("# Read this"_L1));
+    }
+
+    void blame()
+    {
+        const auto commitAs = [this](const QString &author, const QString &subject, const QString &day) {
+            test->git({u"add"_s, u"--all"_s});
+            test->git({u"commit"_s, u"--quiet"_s, u"--author"_s, author + " <x@example.org>"_L1, u"-m"_s, subject, u"--date"_s, day + "T12:00:00"_L1});
+        };
+        QByteArray text;
+        for (int i = 0; i < 300; ++i) {
+            text += "int value" + QByteArray::number(i) + ";\n";
+        }
+        test->write(u"old.cpp"_s, text);
+        commitAs(u"Ada"_s, u"Add values"_s, u"2025-01-01"_s);
+        test->git({u"mv"_s, u"old.cpp"_s, u"code.cpp"_s});
+        text.replace("int value3;\nint value4;\n", "long value3;\nlong value4;\n");
+        text.replace("int value200;\n", "long value200;\n");
+        test->write(u"code.cpp"_s, text);
+        commitAs(u"Grace"_s, u"Make some longer"_s, u"2026-01-01"_s);
+        FileBrowser *browser = backend->browser();
+        QTest::keyClick(root, Qt::Key_3, Qt::ControlModifier);
+        QTRY_VERIFY(browser->hasFiles());
+        browser->open(u"code.cpp"_s);
+        QTRY_VERIFY(item(u"diffNew"_s) && item(u"showBlame"_s));
+        QVERIFY(!item(u"blame"_s));
+        QMetaObject::invokeMethod(item(u"showBlame"_s), "click");
+        QTRY_COMPARE(browser->blameCount(), 5);
+        QVERIFY(item(u"showBlame"_s)->property("checked").toBool());
+        QCOMPARE(browser->blameBlock(1)[u"author"_s].toString(), u"Grace"_s);
+        QCOMPARE(browser->blameBlock(1)[u"first"_s].toInt(), 3);
+        QCOMPARE(browser->blameBlock(1)[u"count"_s].toInt(), 2);
+        QCOMPARE(browser->blameBlock(1)[u"previousPath"_s].toString(), u"old.cpp"_s);
+        QCOMPARE(browser->blameBlock(1)[u"age"_s].toDouble(), 1.0);
+        QCOMPARE(browser->blameBlock(0)[u"age"_s].toDouble(), 0.0);
+        QVERIFY(browser->blameBlock(0)[u"previousHash"_s].toString().isEmpty());
+        QCOMPARE(browser->blameAt(4), 1);
+        QCOMPARE(browser->blameAt(5), 2);
+        QCOMPARE(browser->blameAt(9999), 4);
+
+        // Each block is level with its lines, also after scrolling, and only those in view exist.
+        const auto blocks = [this] {
+            QList<QQuickItem *> list;
+            for (QQuickItem *child : item(u"blame"_s)->childItems()) {
+                if (child->objectName() == "blameBlock"_L1) {
+                    list.append(child);
+                }
+            }
+            return list;
+        };
+        const auto isLevel = [&](QQuickItem *block, int line) {
+            QQuickItem *area = item(u"diffNew"_s);
+            const int position = int(area->property("text").toString().indexOf(u"value%1;"_s.arg(line)));
+            QRectF place;
+            QMetaObject::invokeMethod(area, "positionToRectangle", Q_RETURN_ARG(QRectF, place), Q_ARG(int, position));
+            return std::abs(area->mapToScene(place.topLeft()).y() - block->mapToScene({}).y()) < 1.5;
+        };
+        QTRY_COMPARE(blocks().size(), 3);
+        QVERIFY(isLevel(blocks()[1], 3));
+        QVERIFY(isLevel(blocks()[2], 5));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-blame.png"_L1)));
+        }
+        QQuickItem *scroller = item(u"blame"_s)->parentItem()->parentItem();
+        scroller->setProperty("contentY", blocks()[1]->height() / 2 * 195);
+        QTRY_COMPARE(blocks().size(), 3);
+        QTRY_VERIFY(isLevel(blocks()[1], 200));
+
+        // To the commit, and to the file as it was before, under its old name
+        QMetaObject::invokeMethod(blocks()[1], "clicked");
+        auto *menu = root->findChild<QObject *>(u"blameMenu"_s);
+        QTRY_VERIFY(menu->property("visible").toBool());
+        QMetaObject::invokeMethod(menu, "close");
+        QMetaObject::invokeMethod(menu->findChild<QObject *>(u"blameCommit"_s), "triggered");
+        QTRY_VERIFY(item(u"commits"_s));
+        QTRY_COMPARE(backend->history()->commits()->rowCount(), 1);
+        QTRY_COMPARE(backend->history()->commit()[u"subject"_s].toString(), u"Make some longer"_s);
+        QTest::keyClick(root, Qt::Key_3, Qt::ControlModifier);
+        QMetaObject::invokeMethod(menu->findChild<QObject *>(u"blameBefore"_s), "triggered");
+        QTRY_COMPARE(browser->content()->diffPath(), u"old.cpp"_s);
+        QTRY_COMPARE(browser->blameCount(), 1);
+        QCOMPARE(browser->blameBlock(0)[u"count"_s].toInt(), 300);
+
+        QMetaObject::invokeMethod(item(u"backButton"_s), "clicked");
+        QTRY_COMPARE(browser->content()->diffPath(), u"code.cpp"_s);
+        QCOMPARE(browser->placeName(), u"main"_s);
+
+        // It stays when another file is chosen, and is remembered.
+        browser->open(u"a.txt"_s);
+        QTRY_COMPARE(browser->content()->diffPath(), u"a.txt"_s);
+        QTRY_COMPARE(browser->blameCount(), 1);
+        QVERIFY(FileBrowser().showsBlame());
+        QMetaObject::invokeMethod(item(u"showBlame"_s), "click");
+        QTRY_VERIFY(!item(u"blame"_s));
+        QCOMPARE(browser->blameCount(), 0);
     }
 
     void periodOfTheHistory()

@@ -1,5 +1,7 @@
 #include "history.h"
 
+#include <QHash>
+
 namespace civi {
 
 QList<Commit> parseLog(const QByteArray &output)
@@ -18,6 +20,56 @@ QList<Commit> parseLog(const QByteArray &output)
         });
     }
     return commits;
+}
+
+QList<BlameBlock> parseBlame(const QByteArray &output)
+{
+    QList<BlameBlock> blocks;
+    QHash<QByteArray, BlameBlock> known; // Only the first lines of a commit tell about it.
+    BlameBlock *current = nullptr;
+    QByteArray hash;
+    int line = 0;
+    for (qsizetype start = 0; start < output.size();) {
+        qsizetype end = output.indexOf('\n', start);
+        end = end < 0 ? output.size() : end;
+        const QByteArrayView text = QByteArrayView(output).sliced(start, end - start);
+        start = end + 1;
+        if (text.startsWith('\t')) { // the line of the file, which ends what is said about it
+            if (current) {
+                if (!blocks.isEmpty() && blocks.last().commit.hash == current->commit.hash) {
+                    ++blocks.last().count;
+                } else {
+                    blocks.append(*current);
+                    blocks.last().first = line;
+                    blocks.last().count = 1;
+                }
+            }
+            ++line;
+            current = nullptr;
+            continue;
+        }
+        const qsizetype space = text.indexOf(' ');
+        const QByteArrayView key = space < 0 ? text : text.first(space);
+        const QByteArrayView value = space < 0 ? QByteArrayView() : text.sliced(space + 1);
+        if (!current) { // "<hash> <old line> <line> [<count>]"
+            hash = key.toByteArray();
+            current = &known[hash];
+            current->commit.hash = QString::fromLatin1(hash);
+        } else if (key == "author") {
+            current->commit.author = QString::fromUtf8(value);
+        } else if (key == "author-mail") {
+            current->commit.email = QString::fromUtf8(value.startsWith('<') && value.endsWith('>') ? value.sliced(1, value.size() - 2) : value);
+        } else if (key == "author-time") {
+            current->commit.time = QDateTime::fromSecsSinceEpoch(value.toLongLong());
+        } else if (key == "summary") {
+            current->commit.subject = QString::fromUtf8(value);
+        } else if (key == "previous") { // "<hash> <path>"
+            const qsizetype separator = value.indexOf(' ');
+            current->previousHash = QString::fromLatin1(value.first(std::max<qsizetype>(separator, 0)));
+            current->previousPath = QString::fromUtf8(value.sliced(separator + 1));
+        }
+    }
+    return blocks;
 }
 
 int Graph::laneOf(const QString &hash) const

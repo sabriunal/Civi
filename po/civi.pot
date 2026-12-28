@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 22:11+0300\n"
+"POT-Creation-Date: 2026-12-28 22:25+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -160,7 +160,7 @@ msgstr ""
 msgid "The address has no name of a repository at its end"
 msgstr ""
 
-#: src/core/repository.cpp:1071
+#: src/core/repository.cpp:1087
 msgid "This file is too large to show"
 msgstr ""
 
@@ -338,6 +338,19 @@ msgstr ""
 msgid "These are used in all repositories without details of their own."
 msgstr ""
 
+#: src/ui/qml/BlameColumn.qml:117
+msgid "Show Commit"
+msgstr ""
+
+#: src/ui/qml/BlameColumn.qml:123
+msgid "File Before This Change"
+msgstr ""
+
+#: src/ui/qml/BlameColumn.qml:130 src/ui/qml/CommitView.qml:168
+#: src/ui/qml/HistoryView.qml:162
+msgid "Copy Hash"
+msgstr ""
+
 #: src/ui/qml/CloneDialog.qml:23
 msgid "Clone Repository"
 msgstr ""
@@ -383,80 +396,88 @@ msgstr ""
 msgid "{repository} on {branch}"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:50
+#: src/ui/qml/CommitPage.qml:99
 msgid "Back"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:54
+#: src/ui/qml/CommitPage.qml:105
 msgid "Back to Repositories"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:84 src/ui/qml/ShortcutsPage.qml:73
+#: src/ui/qml/CommitPage.qml:107
+msgid "Back to Files"
+msgstr ""
+
+#: src/ui/qml/CommitPage.qml:107
+msgid "Back to History"
+msgstr ""
+
+#: src/ui/qml/CommitPage.qml:138 src/ui/qml/ShortcutsPage.qml:73
 msgid "Search"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:85
+#: src/ui/qml/CommitPage.qml:139
 msgid "Search commits"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:85
+#: src/ui/qml/CommitPage.qml:139
 msgid "Find a file"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:85
+#: src/ui/qml/CommitPage.qml:139
 msgid "Filter files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:95 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:25
 #: src/ui/qml/SettingsPage.qml:60 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:105 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:25
 #: src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:115 src/ui/qml/FilesView.qml:143
-#: src/ui/qml/FilesView.qml:258 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/CommitPage.qml:169 src/ui/qml/FilesView.qml:145
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:25
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:126 src/ui/qml/WelcomePage.qml:30
+#: src/ui/qml/CommitPage.qml:180 src/ui/qml/WelcomePage.qml:30
 msgid "Menu"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:165 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:219 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:174
+#: src/ui/qml/CommitPage.qml:228
 msgid "Open in File Manager"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:181
+#: src/ui/qml/CommitPage.qml:235
 msgid "Stash Changes…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:189 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:243 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:190
+#: src/ui/qml/CommitPage.qml:244
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:199
+#: src/ui/qml/CommitPage.qml:253
 msgid "Remote Repositories…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:206
+#: src/ui/qml/CommitPage.qml:260
 msgid "Submodules…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:302 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/CommitPage.qml:356 src/ui/qml/ConflictMessage.qml:27
 #: src/ui/qml/ShortcutsPage.qml:81
 msgid "Commit…"
 msgstr ""
@@ -467,10 +488,6 @@ msgstr ""
 
 #: src/ui/qml/CommitView.qml:153
 msgid "Committer"
-msgstr ""
-
-#: src/ui/qml/CommitView.qml:168 src/ui/qml/HistoryView.qml:162
-msgid "Copy Hash"
 msgstr ""
 
 #: src/ui/qml/CommitView.qml:186
@@ -489,7 +506,7 @@ msgstr ""
 msgid "Expand All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:244 src/ui/qml/FilesView.qml:197
+#: src/ui/qml/CommitView.qml:244 src/ui/qml/FilesView.qml:199
 msgid "Show more files ({count})"
 msgstr ""
 
@@ -768,7 +785,7 @@ msgstr ""
 msgid "Stage All"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:244 src/ui/qml/FilesView.qml:283
+#: src/ui/qml/FileList.qml:244 src/ui/qml/FilesView.qml:285
 msgid "No files found"
 msgstr ""
 
@@ -780,31 +797,39 @@ msgstr ""
 msgid "No changes"
 msgstr ""
 
-#: src/ui/qml/FileMenu.qml:24 src/ui/qml/FilesView.qml:346
+#: src/ui/qml/FileMenu.qml:24 src/ui/qml/FilesView.qml:367
 msgid "Show History of File"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:101
+#: src/ui/qml/FilesView.qml:103
 msgid "Branch or tag"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:113
+#: src/ui/qml/FilesView.qml:115
 msgid "Branch or tag whose files are shown"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:122
+#: src/ui/qml/FilesView.qml:124
 msgid "Find a file…"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:441
+#: src/ui/qml/FilesView.qml:349
+msgid "Blame"
+msgstr ""
+
+#: src/ui/qml/FilesView.qml:360
+msgid "Who changed each line last"
+msgstr ""
+
+#: src/ui/qml/FilesView.qml:477
 msgid "The file is empty"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:443
+#: src/ui/qml/FilesView.qml:479
 msgid "No file is selected"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:443 src/ui/qml/HistoryView.qml:321
+#: src/ui/qml/FilesView.qml:479 src/ui/qml/HistoryView.qml:321
 msgid "There are no commits yet"
 msgstr ""
 

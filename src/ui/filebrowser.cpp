@@ -2,6 +2,9 @@
 
 #include <QtConcurrentRun>
 
+#include <algorithm>
+#include <ranges>
+
 using namespace Qt::StringLiterals;
 
 namespace civi {
@@ -12,8 +15,10 @@ constexpr qsizetype MaxFound = 200;
 } // namespace
 
 FileBrowser::FileBrowser()
+    : m_showsBlame(m_settings.value("showsBlame"_L1, false).toBool())
 {
     m_pool.setMaxThreadCount(1);
+    m_blamePool.setMaxThreadCount(1);
     // Not for every letter, nor for every file while an arrow key is held
     m_searchTimer.setSingleShot(true);
     m_searchTimer.setInterval(150);
@@ -26,14 +31,17 @@ FileBrowser::FileBrowser()
 
 FileBrowser::~FileBrowser()
 {
+    clearBlame();
+    m_blamePool.clear();
+    m_blamePool.waitForDone();
     m_pool.clear();
     m_pool.waitForDone();
 }
 
 template<typename Work, typename Done>
-void FileBrowser::run(Work work, Done done)
+void FileBrowser::run(Work work, Done done, QThreadPool *pool)
 {
-    QtConcurrent::run(&m_pool, [work, repository = m_repository] {
+    QtConcurrent::run(pool ? pool : &m_pool, [work, repository = m_repository] {
         return work(repository);
     }).then(this, [this, done, generation = m_generation](const std::invoke_result_t<Work, const Repository &> &result) {
         if (generation == m_generation) {
@@ -188,8 +196,30 @@ void FileBrowser::open(const QString &path)
     }
 }
 
+void FileBrowser::openAt(const QString &hash, const QString &path)
+{
+    chooseCommit(hash);
+    open(path);
+}
+
+QVariantMap FileBrowser::place() const
+{
+    return {{u"ref"_s, m_ref}, {u"commit"_s, m_commit}, {u"path"_s, m_path}};
+}
+
+void FileBrowser::restore(const QVariantMap &place)
+{
+    m_ref = place[u"ref"_s].toString();
+    m_commit = place[u"commit"_s].toString();
+    load();
+    if (const QString path = place[u"path"_s].toString(); !path.isEmpty()) {
+        open(path);
+    }
+}
+
 void FileBrowser::setPath(const QString &path)
 {
+    clearBlame();
     m_request.reset();
     m_fileTimer.stop();
     m_path = path;
@@ -205,6 +235,7 @@ void FileBrowser::setPath(const QString &path)
 
 void FileBrowser::loadFile()
 {
+    clearBlame();
     m_request = std::make_shared<int>();
     const std::weak_ptr<int> request = m_request;
     struct File {
@@ -230,6 +261,7 @@ void FileBrowser::loadFile()
             }
             if (file.exists) {
                 m_content.setContent(path, file.content, file.hash, file.images);
+                loadBlame();
             } else {
                 // It is not in this branch.
                 setPath({});
@@ -247,6 +279,87 @@ void FileBrowser::loadFile()
                 Q_EMIT lastChangeChanged();
             }
         });
+}
+
+void FileBrowser::setShowsBlame(bool shows)
+{
+    if (shows != m_showsBlame) {
+        m_showsBlame = shows;
+        m_settings.setValue("showsBlame"_L1, shows);
+        Q_EMIT showsBlameChanged();
+        clearBlame();
+        // Otherwise it is loaded after the content.
+        if (m_content.diffPath() == m_path) {
+            loadBlame();
+        }
+    }
+}
+
+void FileBrowser::clearBlame()
+{
+    if (m_blameTask) {
+        m_blameTask->isCancelled = true;
+        m_blameTask.reset();
+    }
+    if (!m_blame.isEmpty() || !m_blameError.isEmpty()) {
+        m_blame.clear();
+        m_blameError.clear();
+        Q_EMIT blameChanged();
+    }
+}
+
+void FileBrowser::loadBlame()
+{
+    clearBlame();
+    if (!m_showsBlame || m_path.isEmpty() || !m_content.hasHunks()) {
+        return;
+    }
+    m_blameTask = std::make_shared<git::Task>();
+    run(
+        [task = m_blameTask, tip = m_tip, path = m_path](const Repository &repository) -> git::Expected<QList<BlameBlock>> {
+            if (task->isCancelled) {
+                return {};
+            }
+            return repository.blame(tip, path, *task);
+        },
+        [this, task = m_blameTask](const git::Expected<QList<BlameBlock>> &result) {
+            if (task == m_blameTask) {
+                m_blameTask.reset();
+                m_blame = result.value_or(QList<BlameBlock>());
+                m_blameError = result ? QString() : result.error();
+                Q_EMIT blameChanged();
+            }
+        },
+        &m_blamePool);
+}
+
+int FileBrowser::blameAt(int line) const
+{
+    const auto next = std::ranges::upper_bound(m_blame, line, {}, &BlameBlock::first);
+    return std::max(0, int(next - m_blame.begin()) - 1);
+}
+
+QVariantMap FileBrowser::blameBlock(int index) const
+{
+    if (index < 0 || index >= m_blame.size()) {
+        return {};
+    }
+    const BlameBlock &block = m_blame[index];
+    const auto time = [](const BlameBlock &block) {
+        return block.commit.time;
+    };
+    const auto [oldest, newest] = std::ranges::minmax(m_blame | std::views::transform(time));
+    const double span = double(oldest.secsTo(newest));
+    return {{u"first"_s, block.first},
+            {u"count"_s, block.count},
+            {u"hash"_s, block.commit.hash},
+            {u"author"_s, block.commit.author},
+            {u"email"_s, block.commit.email},
+            {u"time"_s, block.commit.time},
+            {u"subject"_s, block.commit.subject},
+            {u"previousHash"_s, block.previousHash},
+            {u"previousPath"_s, block.previousPath},
+            {u"age"_s, span > 0 ? double(oldest.secsTo(block.commit.time)) / span : 1.0}};
 }
 
 void FileBrowser::setSearchText(const QString &text)

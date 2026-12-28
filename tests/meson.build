@@ -47,6 +47,7 @@ if get_option('ui_tests')
     'failedCommitKeepsTheMessage',
     'history',
     'browsingFiles',
+    'blame',
     'periodOfTheHistory',
     'filesStayUnfolded',
     'goingToTheLastFile',

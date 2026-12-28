@@ -198,6 +198,8 @@ public:
     QStringList filePaths(const QString &commit) const;
     /// The last commit before `commit`, or this one, that changed the file or folder
     std::optional<Commit> lastChange(const QString &commit, const QString &path) const;
+    /// Which commits changed the lines of a file last, as of `commit`
+    git::Expected<QList<BlameBlock>> blame(const QString &commit, const QString &path, git::Task &task) const;
     git::Expected<QByteArray> content(const TreeEntry &file) const;
     /// The same for a file that is not text, which may be larger
     std::optional<QByteArray> blob(const QString &name) const;

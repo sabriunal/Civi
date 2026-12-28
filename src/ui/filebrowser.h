@@ -4,6 +4,7 @@
 #include "committreemodel.h"
 #include "core/repository.h"
 
+#include <QSettings>
 #include <QStringList>
 #include <QThreadPool>
 #include <QTimer>
@@ -35,6 +36,11 @@ class FileBrowser : public QObject
     Q_PROPERTY(civi::FileDiff *content READ content CONSTANT)
     /// The last commit that changed the file: a map with `hash`, `subject`, `author` and `time`
     Q_PROPERTY(QVariantMap lastChange READ lastChange NOTIFY lastChangeChanged)
+    /// Whether it is wanted who changed each line last. This is remembered.
+    Q_PROPERTY(bool showsBlame READ showsBlame WRITE setShowsBlame NOTIFY showsBlameChanged)
+    /// How many blocks of lines there are; 0 until they are known
+    Q_PROPERTY(int blameCount READ blameCount NOTIFY blameChanged)
+    Q_PROPERTY(QString blameError READ blameError NOTIFY blameChanged)
 
 public:
     FileBrowser();
@@ -57,10 +63,25 @@ public:
     QString path() const { return m_path; }
     FileDiff *content() { return &m_content; }
     QVariantMap lastChange() const { return m_lastChange; }
+    bool showsBlame() const { return m_showsBlame; }
+    void setShowsBlame(bool shows);
+    int blameCount() const { return int(m_blame.size()); }
+    QString blameError() const { return m_blameError; }
+
+    /// The block that a line belongs to; for one after the end, it is the last one.
+    Q_INVOKABLE int blameAt(int line) const;
+    /// A map with `first`, `count`, `hash`, `author`, `email`, `time`, `subject`, `previousHash`,
+    /// `previousPath` and `age`, from 0 for the oldest change of the file to 1 for the newest
+    Q_INVOKABLE QVariantMap blameBlock(int index) const;
 
     /// Shows the files of a branch or tag. The current branch is followed when it changes.
     Q_INVOKABLE void chooseRef(const QString &id);
     Q_INVOKABLE void chooseCommit(const QString &hash);
+    /// What is shown, for restore()
+    Q_INVOKABLE QVariantMap place() const;
+    Q_INVOKABLE void restore(const QVariantMap &place);
+    /// Shows a file as it was after a commit.
+    Q_INVOKABLE void openAt(const QString &hash, const QString &path);
     /// Shows a file, and unfolds the folders that it is in.
     Q_INVOKABLE void open(const QString &path);
     Q_INVOKABLE void toggle(int row) { m_tree.toggle(row); }
@@ -73,14 +94,18 @@ Q_SIGNALS:
     void foundChanged();
     void pathChanged();
     void lastChangeChanged();
+    void showsBlameChanged();
+    void blameChanged();
 
 private:
     template<typename Work, typename Done>
-    void run(Work work, Done done);
+    void run(Work work, Done done, QThreadPool *pool = nullptr);
     /// Shows the files of what is chosen, if these are not there already.
     void load();
     void loadFolder(const QString &path, const QString &hash, int generation);
     void loadFile();
+    void loadBlame();
+    void clearBlame();
     void showReadme();
     void find();
     void setPath(const QString &path);
@@ -105,6 +130,12 @@ private:
     std::shared_ptr<int> m_request; // Work for an older one is left out.
     FileDiff m_content;
     QVariantMap m_lastChange;
+    QSettings m_settings;
+    bool m_showsBlame;
+    QThreadPool m_blamePool; // of its own, because it can take long
+    std::shared_ptr<git::Task> m_blameTask;
+    QList<BlameBlock> m_blame;
+    QString m_blameError;
 };
 
 } // namespace civi

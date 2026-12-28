@@ -16,7 +16,9 @@ Item {
     property bool marksHunk: false
     /// Shows only the new text, without the header of the hunk. This is for FileDiff::setContent().
     property bool contentOnly: false
-    readonly property real hiddenTop: contentOnly ? Math.ceil(metrics.lineSpacing) + newSide.area.topPadding : 0
+    /// As in DiffHighlighter::evenLines()
+    readonly property real lineHeight: Math.ceil(metrics.lineSpacing)
+    readonly property real hiddenTop: contentOnly ? lineHeight + newSide.area.topPadding : 0
 
     /// The side that was used last. Only one has a selection.
     property int side: 1

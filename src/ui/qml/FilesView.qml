@@ -10,6 +10,8 @@ QQC2.SplitView {
 
     signal insertRequested(text: string)
     signal historyRequested(path: string)
+    signal commitRequested(hash: string)
+    signal fileRequested(hash: string, path: string)
 
     readonly property alias search: search
 
@@ -294,6 +296,7 @@ QQC2.SplitView {
         QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
         spacing: 0
 
+        readonly property int buttonDisplay: showActionText && width > Kirigami.Units.gridUnit * 40 ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
         // The content may still be that of the file before.
         readonly property bool isThere: browser.path !== "" && browser.content.diffPath === browser.path
 
@@ -341,8 +344,26 @@ QQC2.SplitView {
                 }
             }
             QQC2.ToolButton {
+                objectName: "showBlame"
+                display: file.buttonDisplay
+                text: i18n("Blame")
+                icon.name: "user"
+                checkable: true
+                checked: browser.showsBlame
+                // Only text has lines. The button keeps its place.
+                enabled: !file.isThere || (browser.content.hasHunks && !browser.content.hasImages)
+                onClicked: {
+                    browser.showsBlame = !browser.showsBlame;
+                    checked = Qt.binding(() => browser.showsBlame);
+                }
+
+                QQC2.ToolTip.text: i18n("Who changed each line last")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+            QQC2.ToolButton {
                 objectName: "fileHistory"
-                display: showActionText && file.width > Kirigami.Units.gridUnit * 32 ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
+                display: file.buttonDisplay
                 text: i18n("Show History of File")
                 icon.name: "view-history"
                 onClicked: view.historyRequested(browser.path)
@@ -377,6 +398,20 @@ QQC2.SplitView {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
 
+                    BlameColumn {
+                        id: blame
+
+                        objectName: "blame"
+                        visible: browser.showsBlame
+                        // The code needs the most of a narrow window.
+                        width: Math.min(Kirigami.Units.gridUnit * 16, Math.round(flickable.width * 0.4))
+                        height: content.implicitHeight
+                        lineHeight: content.lineHeight
+                        seenFrom: Math.max(0, flickable.contentY)
+                        seenTo: seenFrom + flickable.height
+                        onCommitRequested: hash => view.commitRequested(hash)
+                        onFileRequested: (hash, path) => view.fileRequested(hash, path)
+                    }
                     SplitDiff {
                         id: content
 
@@ -384,7 +419,8 @@ QQC2.SplitView {
 
                         source: browser.content
                         contentOnly: true
-                        width: flickable.contentWidth
+                        x: blame.visible ? blame.width : 0
+                        width: flickable.contentWidth - x
                         height: flickable.contentHeight
                         viewTop: flickable.contentY
                         viewHeight: flickable.height

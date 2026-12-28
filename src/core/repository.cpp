@@ -1060,6 +1060,22 @@ std::optional<Commit> Repository::lastChange(const QString &commit, const QStrin
     return commits.isEmpty() ? std::nullopt : std::optional(commits.first());
 }
 
+git::Expected<QList<BlameBlock>> Repository::blame(const QString &commit, const QString &path, git::Task &task) const
+{
+    // Without textconv, which is a program and could show other lines than those of the file
+    const auto output = git::run(m_root, {u"-c"_s, u"core.quotePath=false"_s, u"blame"_s, u"--porcelain"_s, u"--no-textconv"_s, commit, u"--"_s, path}, task);
+    return output.transform([&](const QByteArray &text) {
+        QList<BlameBlock> blocks = parseBlame(text);
+        for (BlameBlock &block : blocks) {
+            // Git puts quotes around a very odd name; it is nearly always the same one.
+            if (block.previousPath.startsWith(u'"')) {
+                block.previousPath = path;
+            }
+        }
+        return blocks;
+    });
+}
+
 git::Expected<QByteArray> Repository::content(const TreeEntry &file) const
 {
     // Asked before, because it may not even fit into the memory

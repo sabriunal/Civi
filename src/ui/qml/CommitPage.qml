@@ -26,6 +26,55 @@ Kirigami.Page {
     readonly property bool showsHistory: view === 2
     readonly property bool showsFiles: view === 3
     signal viewRequested(which: int)
+
+    /// Where links such as "Show History of File" were followed from, the last one at the end.
+    /// "Back" leads there first, and only then to the repositories.
+    property var trail: []
+    property bool isFollowing: false
+
+    function follow(which: int, change: var): void {
+        const here = {
+            view: page.view,
+            files: browser.place(),
+            history: [history.ref, history.period, history.searchField, history.searchText]
+        };
+        go(which, change);
+        trail = trail.concat([here]);
+    }
+    function goBack(): void {
+        const last = trail[trail.length - 1];
+        go(last.view, () => {
+            browser.restore(last.files);
+            [history.ref, history.period, history.searchField, history.searchText] = last.history;
+        });
+        trail = trail.slice(0, -1);
+    }
+    function go(which: int, change: var): void {
+        isFollowing = true;
+        change();
+        viewRequested(which);
+        isFollowing = false;
+    }
+    function searchHistory(ref: string, field: int, text: string): void {
+        follow(2, () => {
+            history.ref = ref;
+            history.period = 0;
+            history.searchField = field;
+            history.searchText = text;
+        });
+    }
+    // Someone who chooses a view does not want to go back from it.
+    onViewChanged: {
+        if (!isFollowing) {
+            trail = [];
+        }
+    }
+    Connections {
+        target: repository
+        function onRepositoryChanged(): void {
+            page.trail = [];
+        }
+    }
     /// Conflicts are among the changes.
     signal conflictsRequested
 
@@ -49,9 +98,14 @@ Kirigami.Page {
             display: page.showsText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
             text: i18n("Back")
             icon.name: "go-previous"
-            onClicked: repository.close()
+            onClicked: page.trail.length > 0 ? page.goBack() : repository.close()
 
-            QQC2.ToolTip.text: i18n("Back to Repositories")
+            QQC2.ToolTip.text: {
+                if (page.trail.length === 0) {
+                    return i18n("Back to Repositories");
+                }
+                return page.trail[page.trail.length - 1].view === 3 ? i18n("Back to Files") : i18n("Back to History");
+            }
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
@@ -329,23 +383,16 @@ Kirigami.Page {
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
 
                     onInsertRequested: text => page.addToMessage(text)
-                    onFilesRequested: hash => {
-                        browser.chooseCommit(hash);
-                        page.viewRequested(3);
-                    }
+                    onFilesRequested: hash => page.follow(3, () => browser.chooseCommit(hash))
                 }
             }
             FilesView {
                 id: filesView
 
                 onInsertRequested: text => page.addToMessage(text)
-                onHistoryRequested: path => {
-                    history.ref = browser.ref;
-                    history.period = 0;
-                    history.searchField = 2;
-                    history.searchText = path;
-                    page.viewRequested(2);
-                }
+                onHistoryRequested: path => page.searchHistory(browser.ref, 2, path)
+                onCommitRequested: hash => page.searchHistory("", 0, hash)
+                onFileRequested: (hash, path) => page.follow(3, () => browser.openAt(hash, path))
             }
         }
     }

@@ -45,6 +45,12 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
 - `FileDiff::setContent()` shows a file as one hunk without changes, so that colors, numbers and
   copying are those of a change.
+- Links between the views, such as "Show History of File", go through `follow()` of `CommitPage`, so
+  that "Back" returns to what was shown, before it leads to the repositories. Choosing a view with its
+  button or shortcut forgets that.
+- Blame is a column of the file in Files, whose lines have to stay level with those of the text
+  (`lineHeight` of `SplitDiff`). Only the blocks in view are items. It runs in a thread of its own
+  and is cancelled when another file is chosen, because git may need long for it.
 - `Repository::lastChange()` does not use `log()`, whose order needs the whole history first.
 - The history is filtered by the day on which a commit was written, because the list shows that
   one. `git log --since` is about the last change to the commit, so `Repository::log()` compares.

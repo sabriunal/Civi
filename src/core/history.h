@@ -58,6 +58,19 @@ struct HistoryQuery {
 inline constexpr char LogFormat[] = "--format=%H%x00%P%x00%an%x00%ae%x00%at%x00%s";
 QList<Commit> parseLog(const QByteArray &output);
 
+/// Lines of a file that follow each other and were changed last by the same commit
+struct BlameBlock {
+    Commit commit; // without its parents
+    int first = 0; // line, counted from 0
+    int count = 0;
+    // The file before that change; empty if the commit added it
+    QString previousHash;
+    QString previousPath;
+};
+
+/// Reads `git blame --porcelain`.
+QList<BlameBlock> parseBlame(const QByteArray &output);
+
 /// How the lines run through the row of one commit
 struct GraphRow {
     struct Line {

@@ -18,6 +18,8 @@ What changed for the people who use Civi, newest version first.
 - Commits of a certain time
 - Browse all files of a branch, a tag or a commit, find one by its name, and see the commit that
   changed it last
+- Blame: see beside each line of a file who changed it last, when and with which commit, show
+  that commit, and go back to the file as it was before
 - Create, rename and delete branches, create and delete tags, and switch to a branch
 - Merge branches and resolve conflicts, and stash changes
 - Fetch, pull, push and clone, and add, change and remove remote repositories
@@ -28,7 +30,8 @@ What changed for the people who use Civi, newest version first.
 - Settings with the color themes of Caki, which also color the code
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
-- A list of the repositories opened last, and a button to go back to it
+- A list of the repositories opened last, and a button to go back to it. After "Show History of
+  File" and the like, it goes back to where you were first
 - A repository opens with the view that was used last, or always with its changes, its
   history or its files
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
