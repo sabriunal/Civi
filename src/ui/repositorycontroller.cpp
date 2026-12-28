@@ -13,9 +13,9 @@ using namespace Qt::StringLiterals;
 namespace civi {
 namespace {
 
-// The user can set less. This is almost everything.
-constexpr int MaxPastMessages = 10000;
-constexpr int MaxPastDays = 36500;
+// As in gitg; the user can set less or more.
+constexpr int MaxPastMessages = 100;
+constexpr int MaxPastDays = 365;
 
 /// Git adds this line when signing off, so it does not make another message.
 QString withoutSignOff(const QString &message)
@@ -33,7 +33,7 @@ RepositoryController::RepositoryController()
     : m_signOff(m_settings.value("signOff"_L1).toBool())
     , m_sign(m_settings.value("sign"_L1).toBool())
     , m_maxPastMessages(std::clamp(m_settings.value("maxPastMessages"_L1, MaxPastMessages).toInt(), 1, 100000))
-    , m_maxPastDays(std::clamp(m_settings.value("maxPastDays"_L1, MaxPastDays).toInt(), 1, MaxPastDays))
+    , m_maxPastDays(std::clamp(m_settings.value("maxPastDays"_L1, MaxPastDays).toInt(), 1, 36500))
 {
     m_draftTimer.setSingleShot(true);
     m_draftTimer.setInterval(1000);

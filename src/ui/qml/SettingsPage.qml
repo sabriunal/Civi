@@ -256,7 +256,7 @@ FormCard.FormCardPage {
                 label: i18n("Messages to keep at most")
                 from: 1
                 to: 100000
-                stepSize: 100
+                stepSize: 10
                 value: repository.maxPastMessages
                 onValueModified: repository.maxPastMessages = value
             }

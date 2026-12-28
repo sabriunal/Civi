@@ -257,7 +257,12 @@ private Q_SLOTS:
     void limitsOfEarlierMessages()
     {
         RepositoryController *repository = backend->repository();
-        QVERIFY(repository->maxPastMessages() >= 10000 && repository->maxPastDays() >= 3650);
+        QCOMPARE(repository->maxPastMessages(), 100);
+        QCOMPARE(repository->maxPastDays(), 365);
+        repository->setMaxPastMessages(5000);
+        repository->setMaxPastDays(36500);
+        QCOMPARE(Backend().repository()->maxPastMessages(), 5000);
+        QCOMPARE(Backend().repository()->maxPastDays(), 36500);
         const auto subjects = [repository] {
             QStringList list;
             for (const QVariant &message : repository->pastMessages()) {
