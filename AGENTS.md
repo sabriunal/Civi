@@ -40,7 +40,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   `titleDelegate` of `CommitPage`, with the way back to the repositories. A search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
 - The toolbar has nothing else than these, because more was too crowded. Fetch, pull and push are in the menu
-  of a branch, as in gitg; "Commit…" is below the changed files; going from file to file has
+  of a branch, as in gitg; "Commit…" is at the right end of the bar below the change; going from file to file has
   only shortcuts.
 - What is done over the network is shown in a card that floats at the bottom (`RemoteMessage`).
   Nothing may move when it comes and goes.
@@ -50,7 +50,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - Staging has the icon + (`value-increase`) and unstaging − (`value-decrease`), everywhere. In Breeze,
   `list-remove` is a red cross, which looks like deleting. Arrows are only for going to another hunk or file.
 - The buttons for a hunk or the selection are below the change, as in gitg: on the left those to go to
-  another hunk, on the right those that do something, with staging at the edge.
+  another hunk, on the right those that do something, then "Commit…" at the edge.
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.

@@ -1805,9 +1805,12 @@ eval "$last"
                     }
                 }
                 QCOMPARE(buttons[0]->property("display"), buttons[1]->property("display"));
-                // Staging stays at the edge.
+                // Staging stays where it is, and committing is at the edge.
                 QCOMPARE(buttons.last()->property("text").toString().remove(u'&'), backend->i18n(selected ? u"Stage Selection"_s : u"Stage Hunk"_s));
-                QVERIFY(end > width - 20);
+                const QQuickItem *commit = item(u"openCommit"_s);
+                QVERIFY(commit->mapToScene({}).x() >= end && commit->mapToScene({}).x() < end + 20);
+                end = commit->mapToScene({commit->width(), 0}).x();
+                QVERIFY(end <= width && end > width - 20);
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                     QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-below%1%2.png"_s.arg(width).arg(selected))));
                 }

@@ -9,9 +9,12 @@ ColumnLayout {
     id: view
 
     signal insertRequested(text: string)
+    signal commitRequested
 
     /// Whether parts can only be copied, but not staged or discarded
     property bool readOnly: false
+    /// For the button to commit, which is not there if this is read-only
+    property bool canCommit: false
 
     /// Whether a picture is shown. A drawing can be shown as text, too.
     readonly property bool showsImages: repository.hasImages && (!repository.hasHunks || imageButton.checked)
@@ -24,8 +27,6 @@ ColumnLayout {
     readonly property Flickable scroller: split ? splitFlickable : flickable
 
     readonly property bool hasSelection: area.hasSelection
-    /// For a bar beside the one with the buttons
-    readonly property real buttonsHeight: buttons.implicitHeight
 
     readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 24
     // Without room, a button loses its text before it goes to another menu.
@@ -363,11 +364,13 @@ ColumnLayout {
 
         // Without room, those to go to another hunk lose their text first, both of them.
         readonly property real iconsWidth: Kirigami.Units.gridUnit * 5
-        readonly property bool hasRoom: view.width - changes.maximumContentWidth > previousText.advanceWidth + nextText.advanceWidth + Kirigami.Units.gridUnit * 6
+        readonly property real commitWidth: view.readOnly ? 0 : commitButton.implicitWidth + spacing
+        readonly property bool hasRoom: view.width - changes.maximumContentWidth - commitWidth > previousText.advanceWidth + nextText.advanceWidth + Kirigami.Units.gridUnit * 6
         readonly property int navigationHint: Kirigami.DisplayHint.KeepVisible | (view.showsText && hasRoom ? 0 : Kirigami.DisplayHint.IconOnly)
 
         objectName: "diffButtons"
-        visible: repository.diffPath !== ""
+        // One can also change the last commit when nothing has changed.
+        visible: repository.diffPath !== "" || !view.readOnly
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
@@ -389,11 +392,26 @@ ColumnLayout {
             id: changes
 
             Layout.fillWidth: false
-            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - buttons.iconsWidth - 3 * Kirigami.Units.smallSpacing)
+            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - buttons.iconsWidth - buttons.commitWidth - 3 * Kirigami.Units.smallSpacing)
             alignment: Qt.AlignRight
             flat: false
-            // The one used most stays at the edge, whatever the others are.
+            // The one used most stays where it is, whatever the others are.
             actions: [insertAction, discardAction, toggleAction]
+        }
+        QQC2.Button {
+            id: commitButton
+
+            objectName: "openCommit"
+            visible: !view.readOnly
+            text: i18n("Commit…")
+            icon.name: "vcs-commit"
+            highlighted: enabled
+            enabled: view.canCommit
+            onClicked: view.commitRequested()
+
+            QQC2.ToolTip.text: shortcutText("Ctrl+Return")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
     }
 

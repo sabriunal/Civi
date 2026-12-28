@@ -209,8 +209,6 @@ Kirigami.Page {
     // Without staged files, the previous commit can still be amended.
     readonly property bool canCommit: (repository.stagedCount > 0 || repository.hasCommits) && repository.conflictCount === 0
     Shortcut {
-        id: commitShortcut
-
         sequence: "Ctrl+Return"
         enabled: page.canCommit
         onActivated: commitWindow.open()
@@ -346,42 +344,19 @@ Kirigami.Page {
             QQC2.SplitView {
                 orientation: Qt.Horizontal
 
-                ColumnLayout {
+                FileList {
+                    id: files
+
+                    objectName: "allFiles"
                     QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
-                    spacing: 0
-
-                    FileList {
-                        id: files
-
-                        objectName: "allFiles"
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        onInsertRequested: text => page.addToMessage(text)
-                    }
-                    Kirigami.Separator {
-                        Layout.fillWidth: true
-                    }
-                    QQC2.Button {
-                        objectName: "openCommit"
-                        Layout.fillWidth: true
-                        Layout.margins: Kirigami.Units.smallSpacing
-                        Layout.preferredHeight: Math.max(implicitHeight, diffView.buttonsHeight) // one line with those
-                        text: i18n("Commit…")
-                        icon.name: "vcs-commit"
-                        enabled: page.canCommit
-                        onClicked: commitWindow.open()
-
-                        QQC2.ToolTip.text: commitShortcut.nativeText
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    }
+                    onInsertRequested: text => page.addToMessage(text)
                 }
                 DiffView {
-                    id: diffView
-
+                    canCommit: page.canCommit
                     QQC2.SplitView.fillWidth: true
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
+                    onCommitRequested: commitWindow.open()
                     onInsertRequested: text => page.addToMessage(text)
                 }
             }
