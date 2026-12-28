@@ -14,6 +14,7 @@ src/ui/historycontroller.cpp
 src/ui/images.cpp
 src/ui/qml/CloneDialog.qml
 src/ui/qml/CommitFile.qml
+src/ui/qml/CommitModeSwitch.qml
 src/ui/qml/CommitPage.qml
 src/ui/qml/CommitView.qml
 src/ui/qml/CommitWindow.qml

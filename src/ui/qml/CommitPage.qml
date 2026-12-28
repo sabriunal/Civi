@@ -294,9 +294,22 @@ Kirigami.Page {
             QQC2.SplitView {
                 orientation: Qt.Horizontal
 
-                RefList {
-                    QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 13
+                ColumnLayout {
+                    QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 14
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 8
+                    spacing: 0
+
+                    RefList {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                    }
+                    Kirigami.Separator {
+                        Layout.fillWidth: true
+                    }
+                    CommitModeSwitch {
+                        Layout.fillWidth: true
+                        Layout.margins: Kirigami.Units.smallSpacing
+                    }
                 }
                 HistoryView {
                     id: historyView

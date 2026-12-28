@@ -1523,6 +1523,18 @@ eval "$last"
         trigger(u"showChanges"_s);
         reopen();
         QTRY_VERIFY(item(u"commits"_s) && !item(u"allFiles"_s));
+        // What is shown of a commit is chosen below the branches, with text if there is room.
+        const auto below = [&](const QString &name) {
+            const QQuickItem *mode = item(name);
+            const QQuickItem *refs = item(u"refs"_s);
+            return mode->mapToScene({}).y() >= refs->mapToScene(QPointF(0, refs->height())).y()
+                && mode->mapToScene(QPointF(mode->width(), 0)).x() <= refs->mapToScene(QPointF(refs->width(), 0)).x() + 1;
+        };
+        QTRY_VERIFY(below(u"showCommitChanges"_s) && below(u"showCommitFiles"_s));
+        QTRY_COMPARE(item(u"showCommitFiles"_s)->property("display").toInt(), 2); // TextBesideIcon
+        backend->setShowActionText(false);
+        QTRY_COMPARE(item(u"showCommitFiles"_s)->property("display").toInt(), 0); // IconOnly
+        backend->setShowActionText(true);
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refs.png"_L1)));

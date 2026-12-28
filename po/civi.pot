@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:17+0300\n"
+"POT-Creation-Date: 2026-12-28 20:48+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -317,6 +317,23 @@ msgstr ""
 msgid "The content is empty or has not changed"
 msgstr ""
 
+#: src/ui/qml/CommitModeSwitch.qml:41 src/ui/qml/CommitPage.qml:89
+#: src/ui/qml/SettingsPage.qml:25 src/ui/qml/SettingsPage.qml:60
+msgid "Changes"
+msgstr ""
+
+#: src/ui/qml/CommitModeSwitch.qml:42
+msgid "Changes of the commit"
+msgstr ""
+
+#: src/ui/qml/CommitModeSwitch.qml:48
+msgid "Files"
+msgstr ""
+
+#: src/ui/qml/CommitModeSwitch.qml:49
+msgid "All files of the commit"
+msgstr ""
+
 #: src/ui/qml/CommitPage.qml:17
 msgid "{repository} on {branch}"
 msgstr ""
@@ -341,11 +358,6 @@ msgstr ""
 msgid "Filter files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:89 src/ui/qml/CommitView.qml:237
-#: src/ui/qml/SettingsPage.qml:25 src/ui/qml/SettingsPage.qml:60
-msgid "Changes"
-msgstr ""
-
 #: src/ui/qml/CommitPage.qml:99 src/ui/qml/SettingsPage.qml:25
 msgid "History"
 msgstr ""
@@ -362,7 +374,7 @@ msgstr ""
 msgid "Stash Changes…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:165 src/ui/qml/RefList.qml:145
+#: src/ui/qml/CommitPage.qml:165 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr ""
 
@@ -382,47 +394,43 @@ msgstr ""
 msgid "Commit…"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:80
+#: src/ui/qml/CommitView.qml:145 src/ui/qml/HistoryView.qml:80
 msgid "Author"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:167
+#: src/ui/qml/CommitView.qml:153
 msgid "Committer"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:160
+#: src/ui/qml/CommitView.qml:168 src/ui/qml/HistoryView.qml:160
 msgid "Copy Hash"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:200
+#: src/ui/qml/CommitView.qml:186
 msgid "Message body"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:217
+#: src/ui/qml/CommitView.qml:203
 msgid "A merge. The changes are those compared with its first parent."
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:228
+#: src/ui/qml/CommitView.qml:211
 msgid "Collapse All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:228
+#: src/ui/qml/CommitView.qml:211
 msgid "Expand All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:242
-msgid "Files"
-msgstr ""
-
-#: src/ui/qml/CommitView.qml:294 src/ui/qml/TreeFile.qml:35
+#: src/ui/qml/CommitView.qml:263 src/ui/qml/TreeFile.qml:35
 msgid "Show more files ({count})"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:299
+#: src/ui/qml/CommitView.qml:268
 msgid "This commit changes no files"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:310
+#: src/ui/qml/CommitView.qml:279
 msgid "No commit is selected"
 msgstr ""
 
@@ -655,7 +663,7 @@ msgid "Use Incoming Version…"
 msgstr ""
 
 #: src/ui/qml/FileList.qml:135 src/ui/qml/FileMenu.qml:13
-#: src/ui/qml/RefList.qml:120
+#: src/ui/qml/RefList.qml:122
 msgid "Copy Name"
 msgstr ""
 
@@ -751,11 +759,11 @@ msgstr ""
 msgid "Create Patch…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:196 src/ui/qml/RefList.qml:109
+#: src/ui/qml/HistoryView.qml:196 src/ui/qml/RefList.qml:111
 msgid "New Branch Here…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:201 src/ui/qml/RefList.qml:115
+#: src/ui/qml/HistoryView.qml:201 src/ui/qml/RefList.qml:117
 msgid "New Tag Here…"
 msgstr ""
 
@@ -948,51 +956,51 @@ msgstr ""
 msgid "Branches and tags"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:76
+#: src/ui/qml/RefList.qml:78
 msgid "Switch to Branch"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:83
+#: src/ui/qml/RefList.qml:85
 msgid "Merge into “{branch}”…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:91
+#: src/ui/qml/RefList.qml:93
 msgid "Bring Back"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:97
+#: src/ui/qml/RefList.qml:99
 msgid "Bring Back and Keep in Stash"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:104 src/ui/qml/RefList.qml:133
+#: src/ui/qml/RefList.qml:106 src/ui/qml/RefList.qml:135
 msgid "Delete…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:126
+#: src/ui/qml/RefList.qml:128
 msgid "Rename…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:154
+#: src/ui/qml/RefList.qml:156
 msgid "Pull ({count})"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:154
+#: src/ui/qml/RefList.qml:156
 msgid "Pull"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:162
+#: src/ui/qml/RefList.qml:164
 msgid "Push ({count})…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:162
+#: src/ui/qml/RefList.qml:164
 msgid "Push…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:227
+#: src/ui/qml/RefList.qml:229
 msgid "New Branch…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:237
+#: src/ui/qml/RefList.qml:239
 msgid "Current branch: {branch}"
 msgstr ""
 

@@ -89,20 +89,6 @@ Rectangle {
         icon.height: Kirigami.Units.iconSizes.small
     }
 
-    component ModeButton: QQC2.Button {
-        id: mode
-
-        required property bool tree
-
-        checkable: true
-        checked: history.showsTree === tree
-        focusPolicy: Qt.TabFocus
-        onClicked: {
-            history.showsTree = tree;
-            checked = Qt.binding(() => history.showsTree === mode.tree); // the click has replaced it
-        }
-    }
-
     QQC2.ScrollView {
         anchors.fill: parent
         visible: view.commit.hash !== undefined
@@ -219,29 +205,12 @@ Rectangle {
                     color: Kirigami.Theme.disabledTextColor
                 }
 
-                RowLayout {
-                    spacing: 0
-
-                    Fold {
-                        objectName: "expandAll"
-                        visible: view.fileCount > 0
-                        text: expanded ? i18n("Collapse All") : i18n("Expand All")
-                        expanded: history.allExpanded
-                        onClicked: history.setAllExpanded(!expanded)
-                    }
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                    ModeButton {
-                        objectName: "showCommitChanges"
-                        text: i18n("Changes")
-                        tree: false
-                    }
-                    ModeButton {
-                        objectName: "showCommitFiles"
-                        text: i18n("Files")
-                        tree: true
-                    }
+                Fold {
+                    objectName: "expandAll"
+                    visible: view.fileCount > 0
+                    text: expanded ? i18n("Collapse All") : i18n("Expand All")
+                    expanded: history.allExpanded
+                    onClicked: history.setAllExpanded(!expanded)
                 }
                 Column {
                     id: list
