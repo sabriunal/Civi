@@ -85,6 +85,9 @@ Kirigami.Dialog {
         QQC2.Label {
             Layout.fillWidth: true
             text: {
+                if (isSandboxed && !onlyHere.checked) {
+                    return dialog.wasOnlyHere ? i18n("Civi uses these in all repositories. The other details of this repository are removed. Git in a terminal keeps its own.") : i18n("Civi uses these in all repositories without details of their own. Git in a terminal keeps its own.");
+                }
                 if (onlyHere.checked) {
                     return i18n("These are only used in this repository.");
                 }

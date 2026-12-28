@@ -1,9 +1,11 @@
 #include "backend.h"
 
 #include "core/i18n.h"
+#include "core/sandbox.h"
 #include "theme.h"
 
 #include <QApplication>
+#include <QDir>
 #include <QKeySequence>
 
 using namespace Qt::StringLiterals;
@@ -33,7 +35,10 @@ Backend::Backend()
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::opened, this, [this](const QString &folder) {
         QStringList folders = recentRepositories();
-        folders.removeAll(folder);
+        // It may be there with its real path, from a time when Civi was not in this sandbox.
+        folders.removeIf([path = sandbox::hostPath(folder)](const QString &known) {
+            return sandbox::hostPath(known) == path;
+        });
         folders.prepend(folder);
         setRecentRepositories(folders.first(std::min<qsizetype>(folders.size(), 12)));
     });
@@ -53,6 +58,21 @@ void Backend::forgetRepository(const QString &folder)
     QStringList folders = recentRepositories();
     folders.removeAll(folder);
     setRecentRepositories(folders);
+}
+
+bool Backend::isSandboxed() const
+{
+    return sandbox::isActive();
+}
+
+QString Backend::shownPath(const QString &path) const
+{
+    return sandbox::hostPath(path);
+}
+
+bool Backend::canReach(const QString &folder) const
+{
+    return QDir(folder).exists();
 }
 
 QString Backend::shortcutText(const QVariant &keys) const

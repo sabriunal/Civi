@@ -1,10 +1,12 @@
 #include "repository.h"
 
 #include "i18n.h"
+#include "sandbox.h"
 
 #include <QCollator>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -84,6 +86,12 @@ FileChange::Kind kindOf(char letter)
 git::Expected<Repository> Repository::open(const QString &folder)
 {
     const auto output = git::run(folder, {u"rev-parse"_s, u"--show-toplevel"_s});
+    if (!output && sandbox::isActive()) {
+        if (!QDir(folder).exists()) {
+            return std::unexpected(_("Civi may not use this folder yet. Choose it with “Open Repository…”."));
+        }
+        return std::unexpected(_("Civi only sees the folder that you choose. Choose the top folder of a repository, the one with “.git” in it. A worktree or a submodule cannot be opened alone.") + u'\n' + output.error());
+    }
     if (!output) {
         return std::unexpected(output.error());
     }
@@ -219,19 +227,29 @@ bool Repository::canDiscard(const FileChange &file)
     return !file.staged && !file.isSubmodule && file.kind != Kind::Conflicted && file.kind != Kind::Renamed && file.kind != Kind::Copied && !file.path.endsWith(u'/');
 }
 
-git::Expected<void> Repository::discard(const FileChange &file) const
+git::Expected<QString> Repository::discard(const FileChange &file) const
 {
     if (!canDiscard(file)) {
         return std::unexpected(_("This change cannot be discarded"));
     }
     if (file.kind == FileChange::Kind::Untracked) {
         // Git has no copy of it, so it is never deleted for good.
-        if (!QFile::moveToTrash(QDir(m_root).filePath(file.path))) {
+        const auto kept = sandbox::discard(QDir(m_root).filePath(file.path));
+        if (!kept) {
             return std::unexpected(_("The file could not be moved to the trash"));
         }
-        return {};
+        return *kept;
     }
-    return changeIndex({u"restore"_s, u"--worktree"_s}, {file});
+    return changeIndex({u"restore"_s, u"--worktree"_s}, {file}).transform([] {
+        return QString();
+    });
+}
+
+QString Repository::missingIgnoreFile() const
+{
+    const auto file = git::run(m_root, {u"config"_s, u"--type=path"_s, u"--get"_s, u"core.excludesFile"_s}, {}, 1);
+    const QString path = file ? QString::fromUtf8(*file).chopped(file->endsWith('\n') ? 1 : 0) : QString();
+    return path.isEmpty() || QFileInfo(path).isReadable() ? QString() : path;
 }
 
 git::Expected<void> Repository::commit(const QString &message, const CommitOptions &options) const

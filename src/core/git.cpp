@@ -1,10 +1,12 @@
 #include "git.h"
 
 #include "i18n.h"
+#include "sandbox.h"
 
 #include <QDir>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
 
@@ -27,6 +29,11 @@ QProcessEnvironment environment()
     // In the sandbox this points to a folder of our own, without the user's git/config.
     if (result.contains(u"FLATPAK_ID"_s)) {
         result.insert(u"XDG_CONFIG_HOME"_s, result.value(u"HOST_XDG_CONFIG_HOME"_s, QDir::homePath() + "/.config"_L1));
+        // The files of the user can only be read, so git gets one that includes them.
+        if (civi::sandbox::isActive() && !result.contains(u"GIT_CONFIG_GLOBAL"_s)) {
+            static const QString config = civi::sandbox::gitConfig(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/git"_L1, QDir::homePath(), result.value(u"XDG_CONFIG_HOME"_s));
+            result.insert(u"GIT_CONFIG_GLOBAL"_s, config);
+        }
     }
     return result;
 }

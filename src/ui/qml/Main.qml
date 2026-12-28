@@ -217,6 +217,10 @@ Kirigami.ApplicationWindow {
         WelcomePage {
             openAction: root.openAction
             cloneAction: root.cloneAction
+            onChooseRequested: folder => {
+                folderDialog.currentFolder = "file://" + folder.split("/").map(encodeURIComponent).join("/");
+                folderDialog.open();
+            }
             newWindowAction: root.newWindowAction
             authorAction: root.authorAction
             shortcutsAction: root.shortcutsAction

@@ -4,6 +4,7 @@
 
 #include "core/diff.h"
 #include "core/repository.h"
+#include "core/sandbox.h"
 
 #include <QElapsedTimer>
 #include <QScopeGuard>
@@ -795,6 +796,64 @@ private Q_SLOTS:
         QVERIFY(!stashes().contains(first));
         QCOMPARE(stashes().size(), 1);
         QVERIFY(!repository.dropStash(first));
+    }
+
+    void settingsInTheSandbox()
+    {
+        const QTemporaryDir folder;
+        const auto write = [&](const QString &name, const QByteArray &text) {
+            QDir().mkpath(QFileInfo(folder.filePath(name)).path());
+            QFile file(folder.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly) && file.write(text) == text.size());
+        };
+        write(u"home/.gitconfig"_s, "[user]\n\tname = Theirs\n\temail = theirs@example.org\n[init]\n\tdefaultBranch = fromhome\n");
+        write(u"conf/git/config"_s, "[init]\n\tdefaultBranch = fromconf\n[fetch]\n\tprune = true\n");
+        const QString own = folder.filePath(u"with space/git"_s);
+        const QString config = sandbox::gitConfig(own, folder.filePath(u"home"_s), folder.filePath(u"conf"_s));
+        const QByteArray before = qgetenv("GIT_CONFIG_GLOBAL");
+        qputenv("GIT_CONFIG_GLOBAL", config.toUtf8());
+        const auto restore = qScopeGuard([&] {
+            qputenv("GIT_CONFIG_GLOBAL", before);
+        });
+        const TestRepository test;
+        const auto value = [&](const QString &key) {
+            return test.git({u"config"_s, key}).trimmed();
+        };
+        QCOMPARE(value(u"core.checkStat"_s), u"minimal"_s);
+        QCOMPARE(value(u"core.sshCommand"_s), "ssh -o \"UserKnownHostsFile='"_L1 + own + "/known_hosts' ~/.ssh/known_hosts\""_L1);
+        QCOMPARE(value(u"init.defaultBranch"_s), u"fromhome"_s);
+        QCOMPARE(value(u"fetch.prune"_s), u"true"_s);
+        // What Civi sets wins, and the file of the user stays as it is.
+        QCOMPARE(Repository::author(test.path(), false)->name, u"Theirs"_s);
+        QVERIFY(Repository::setAuthor(test.path(), false, {u"Ours"_s, u"ours@example.org"_s}));
+        QCOMPARE(value(u"user.name"_s), u"Ours"_s);
+        QCOMPARE(sandbox::gitConfig(own, {}, {}), config); // It is not made again.
+        QCOMPARE(value(u"user.name"_s), u"Ours"_s);
+        QFile theirs(folder.filePath(u"home/.gitconfig"_s));
+        QVERIFY(theirs.open(QIODevice::ReadOnly) && theirs.readAll().contains("Theirs"));
+
+        QCOMPARE(openAt(test.path()).missingIgnoreFile(), QString());
+        test.git({u"config"_s, u"core.excludesFile"_s, u"/not/there"_s});
+        QCOMPARE(openAt(test.path()).missingIgnoreFile(), u"/not/there"_s);
+    }
+
+    void keepingDiscardedFiles()
+    {
+        const QTemporaryDir folder;
+        const TestRepository test;
+        const QString kept = folder.filePath(u"some/place"_s);
+        test.write(u"a.txt"_s, "one");
+        QVERIFY(sandbox::keep(test.path() + "/a.txt"_L1, kept));
+        test.write(u"a.txt"_s, "two");
+        QVERIFY(sandbox::keep(test.path() + "/a.txt"_L1, kept));
+        QVERIFY(!QFile::exists(test.path() + "/a.txt"_L1));
+        QCOMPARE(QDir(kept).entryList(QDir::Files).size(), 2);
+        test.write(u"b.txt"_s, "stays");
+        QVERIFY(QFile::link(test.path() + "/b.txt"_L1, test.path() + "/link"_L1));
+        QVERIFY(sandbox::keep(test.path() + "/link"_L1, kept));
+        QCOMPARE(test.read(u"b.txt"_s), "stays");
+        QVERIFY(!sandbox::keep(test.path() + "/none"_L1, kept));
+        QCOMPARE(sandbox::hostPath(test.path()), test.path());
     }
 
     void authors()

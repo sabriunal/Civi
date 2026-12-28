@@ -37,6 +37,8 @@ class Backend : public QObject
     Q_PROPERTY(bool ignoreWhitespace READ ignoreWhitespace WRITE setIgnoreWhitespace NOTIFY diffOptionsChanged)
     Q_PROPERTY(int contextLines READ contextLines WRITE setContextLines NOTIFY diffOptionsChanged)
     Q_PROPERTY(int tabWidth READ tabWidth WRITE setTabWidth NOTIFY diffOptionsChanged)
+    /// Whether only chosen folders can be used
+    Q_PROPERTY(bool isSandboxed READ isSandboxed CONSTANT)
     Q_PROPERTY(KAboutData aboutData READ aboutData CONSTANT)
 
 public:
@@ -66,12 +68,17 @@ public:
     void setContextLines(int lines);
     int tabWidth() const { return m_tabWidth; }
     void setTabWidth(int columns);
+    bool isSandboxed() const;
     KAboutData aboutData() const { return KAboutData::applicationData(); }
 
     Q_INVOKABLE QString i18n(const QString &text) const;
     Q_INVOKABLE void forgetRepository(const QString &folder);
     /// The keys as the user reads them; takes a text or a StandardKey.
     Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
+    /// The path as the user knows it
+    Q_INVOKABLE QString shownPath(const QString &path) const;
+    /// Whether the folder is there, and may be used
+    Q_INVOKABLE bool canReach(const QString &folder) const;
     Q_INVOKABLE void newWindow() { Q_EMIT windowRequested(); }
 
     /// Lets the window of `other` use what is set in the one of this.

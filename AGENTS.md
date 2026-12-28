@@ -93,6 +93,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/core/status.cpp` | Reads `git status --porcelain=v2 -z` |
 | `src/core/diff.cpp` | The text of a diff, what is copied of it, and patches with some of its lines |
 | `src/core/repository.cpp` | `Repository`: every git command that Civi uses |
+| `src/core/sandbox.cpp` | What is different in a Flatpak that only sees chosen folders |
 | `src/core/history.cpp` | Commits, branches and tags, and the lanes of the lines between commits |
 | `src/ui/repositorycontroller.cpp` | `RepositoryController`, `repository` in QML: state, background work |
 | `src/ui/historycontroller.cpp` | `HistoryController`, `history` in QML; `commitmodel.cpp` is its list |
@@ -112,7 +113,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
-`src/core/` has no interface and only needs Qt Core. The version is only in `meson.build`.
+`src/core/` has no interface and only needs Qt Core and Qt DBus. The version is only in `meson.build`.
 
 ## Building and testing
 
@@ -176,6 +177,15 @@ flatpak run io.github.sabriunal.civi
 - `DiffLines` is a picture: never make it as high as a long diff, only as what is seen of it.
 - `DiffArea` is a `TextEdit`, because the menu of `TextArea` would copy the signs.
 - In the sandbox `XDG_CONFIG_HOME` is a folder of our own; `git.cpp` gives git the real one.
+- The Flatpak has no `--filesystem=host`; do not bring it back. A folder that the user chooses is
+  at `/run/flatpak/doc/<id>/<name>`, for good, and nothing around it can be seen. So a worktree, or
+  a folder inside of a repository, cannot be opened. Show paths with `shownPath()`.
+- What the portals cannot do is in `src/core/sandbox.cpp`: git gets a global configuration of our
+  own that includes that of the user, and new files go to `discarded` in the data folder of Civi,
+  because the trash portal (1.22) refuses all files in chosen folders. It is tried first.
+- The portal gives files other inode numbers, hence `core.checkStat=minimal`: without it, git reads
+  all files again for each status.
+- The home folder in the sandbox is empty and lost at the end. Never offer it to save something.
 - An `actions` list in QML either defines all its actions or names them all.
 
 ## Translating

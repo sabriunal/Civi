@@ -8,10 +8,12 @@ import org.kde.kirigami as Kirigami
 Kirigami.Dialog {
     id: dialog
 
-    property url parentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+    // In the sandbox, the home folder is not that of the user, and a repository there would be lost.
+    property url parentFolder: isSandboxed ? "" : StandardPaths.writableLocation(StandardPaths.HomeLocation)
+    readonly property bool canClone: address.text.trim() !== "" && parentFolder.toString() !== "" && !remote.busy
 
     function submit(): void {
-        if (address.text.trim() !== "") {
+        if (canClone) {
             remote.clone(address.text.trim(), parentFolder);
             close();
         }
@@ -25,7 +27,7 @@ Kirigami.Dialog {
     customFooterActions: Kirigami.Action {
         text: i18n("Clone")
         icon.name: "download"
-        enabled: address.text.trim() !== "" && !remote.busy
+        enabled: dialog.canClone
         onTriggered: dialog.submit()
     }
     onOpened: address.forceActiveFocus()
@@ -58,7 +60,10 @@ Kirigami.Dialog {
         }
         QQC2.Button {
             Layout.fillWidth: true
-            text: decodeURIComponent(dialog.parentFolder.toString().replace(/^file:\/\//, ""))
+            objectName: "cloneFolder"
+            // xgettext takes two slashes for a comment, so nothing to translate can follow them.
+            readonly property string path: decodeURIComponent(dialog.parentFolder.toString().replace(/^file:\/\//, ""))
+            text: path ? shownPath(path) : i18n("Choose a Folder…")
             icon.name: "folder-open"
             onClicked: folderDialog.open()
         }

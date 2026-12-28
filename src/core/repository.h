@@ -115,7 +115,10 @@ public:
 
     static bool canDiscard(const FileChange &file);
     /// Brings a file back to what is in the index. New files go to the trash.
-    git::Expected<void> discard(const FileChange &file) const;
+    /// Returns the folder where a new file is kept if it could not go to the trash.
+    git::Expected<QString> discard(const FileChange &file) const;
+    /// A file with patterns of ignored files that is set, but cannot be read here; or empty
+    QString missingIgnoreFile() const;
     git::Expected<void> discardPatch(const QByteArray &patch) const;
 
     git::Expected<void> commit(const QString &message, const CommitOptions &options) const;

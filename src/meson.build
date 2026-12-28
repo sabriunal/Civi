@@ -18,6 +18,7 @@ core = static_library(
   'core/history.cpp',
   'core/i18n.cpp',
   'core/repository.cpp',
+  'core/sandbox.cpp',
   'core/status.cpp',
   dependencies: qt_core,
 )

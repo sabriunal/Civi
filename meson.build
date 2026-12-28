@@ -11,7 +11,7 @@ app_id = 'io.github.sabriunal.civi'
 i18n = import('i18n')
 qt = import('qt6')
 
-qt_core = dependency('qt6', modules: ['Core'])
+qt_core = dependency('qt6', modules: ['Core', 'DBus'])
 qt_ui = dependency('qt6', modules: ['Core', 'Concurrent', 'Gui', 'Network', 'Widgets', 'Qml', 'Quick'])
 # KDE Frameworks only come with files for CMake.
 kde = [

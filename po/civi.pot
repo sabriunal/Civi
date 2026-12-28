@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:28+0300\n"
+"POT-Creation-Date: 2026-12-28 20:49+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,83 +73,94 @@ msgstr ""
 msgid "Commit, or amend the previous commit"
 msgstr ""
 
-#: src/core/git.cpp:42 src/core/repository.cpp:717
+#: src/core/git.cpp:49 src/core/repository.cpp:735
 msgid "Git failed without a message"
 msgstr ""
 
-#: src/core/git.cpp:47
+#: src/core/git.cpp:54
 msgid "Git could not be started"
 msgstr ""
 
-#: src/core/git.cpp:47
+#: src/core/git.cpp:54
 msgid "The folder does not exist"
 msgstr ""
 
-#: src/core/git.cpp:118
+#: src/core/git.cpp:125
 msgid "Cancelled"
 msgstr ""
 
-#: src/core/repository.cpp:44
+#: src/core/repository.cpp:46
 msgid "This change is too large to show"
 msgstr ""
 
-#: src/core/repository.cpp:206
+#: src/core/repository.cpp:91
+msgid "Civi may not use this folder yet. Choose it with “Open Repository…”."
+msgstr ""
+
+#: src/core/repository.cpp:93
+msgid ""
+"Civi only sees the folder that you choose. Choose the top folder of a "
+"repository, the one with “.git” in it. A worktree or a submodule cannot be "
+"opened alone."
+msgstr ""
+
+#: src/core/repository.cpp:214
 msgid "This file has no conflict any more"
 msgstr ""
 
-#: src/core/repository.cpp:225
+#: src/core/repository.cpp:233
 msgid "This change cannot be discarded"
 msgstr ""
 
-#: src/core/repository.cpp:230
+#: src/core/repository.cpp:239
 msgid "The file could not be moved to the trash"
 msgstr ""
 
-#: src/core/repository.cpp:346
+#: src/core/repository.cpp:364
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 
-#: src/core/repository.cpp:434 src/core/repository.cpp:479
-#: src/core/repository.cpp:549
+#: src/core/repository.cpp:452 src/core/repository.cpp:497
+#: src/core/repository.cpp:567
 msgid "Finish the merge and resolve all conflicts first"
 msgstr ""
 
-#: src/core/repository.cpp:439
+#: src/core/repository.cpp:457
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:471
+#: src/core/repository.cpp:489
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:537
+#: src/core/repository.cpp:555
 msgid "This stash does not exist any more"
 msgstr ""
 
-#: src/core/repository.cpp:610 src/core/repository.cpp:642
+#: src/core/repository.cpp:628 src/core/repository.cpp:660
 msgid "The address is missing"
 msgstr ""
 
-#: src/core/repository.cpp:633
+#: src/core/repository.cpp:651
 msgid "This branch does not follow a remote branch"
 msgstr ""
 
-#: src/core/repository.cpp:668
+#: src/core/repository.cpp:686
 msgid "There is no remote repository yet. Add one first."
 msgstr ""
 
-#: src/core/repository.cpp:710
+#: src/core/repository.cpp:728
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 
-#: src/core/repository.cpp:771
+#: src/core/repository.cpp:789
 msgid "The address has no name of a repository at its end"
 msgstr ""
 
-#: src/core/repository.cpp:1020
+#: src/core/repository.cpp:1038
 msgid "This file is too large to show"
 msgstr ""
 
@@ -175,27 +186,27 @@ msgid ""
 "owner has published."
 msgstr ""
 
-#: src/ui/backend.cpp:111
+#: src/ui/backend.cpp:131
 msgid "Color Theme"
 msgstr ""
 
-#: src/ui/backend.cpp:113
+#: src/ui/backend.cpp:133
 msgid "Follow System"
 msgstr ""
 
-#: src/ui/backend.cpp:114
+#: src/ui/backend.cpp:134
 msgid "Light"
 msgstr ""
 
-#: src/ui/backend.cpp:115
+#: src/ui/backend.cpp:135
 msgid "Dark"
 msgstr ""
 
-#: src/ui/backend.cpp:117
+#: src/ui/backend.cpp:137
 msgid "Dark Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:118
+#: src/ui/backend.cpp:138
 msgid "Light Themes"
 msgstr ""
 
@@ -243,8 +254,8 @@ msgstr ""
 msgid "New file"
 msgstr ""
 
-#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:266
-#: src/ui/repositorycontroller.cpp:311 src/ui/repositorycontroller.cpp:574
+#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:278
+#: src/ui/repositorycontroller.cpp:323 src/ui/repositorycontroller.cpp:596
 msgid "Conflict"
 msgstr ""
 
@@ -302,38 +313,54 @@ msgid "E-mail:"
 msgstr ""
 
 #: src/ui/qml/AuthorDialog.qml:89
+msgid ""
+"Civi uses these in all repositories. The other details of this repository "
+"are removed. Git in a terminal keeps its own."
+msgstr ""
+
+#: src/ui/qml/AuthorDialog.qml:89
+msgid ""
+"Civi uses these in all repositories without details of their own. Git in a "
+"terminal keeps its own."
+msgstr ""
+
+#: src/ui/qml/AuthorDialog.qml:92
 msgid "These are only used in this repository."
 msgstr ""
 
-#: src/ui/qml/AuthorDialog.qml:91
+#: src/ui/qml/AuthorDialog.qml:94
 msgid ""
 "These are used in all repositories. The other details of this repository are "
 "removed."
 msgstr ""
 
-#: src/ui/qml/AuthorDialog.qml:91
+#: src/ui/qml/AuthorDialog.qml:94
 msgid "These are used in all repositories without details of their own."
 msgstr ""
 
-#: src/ui/qml/CloneDialog.qml:21
+#: src/ui/qml/CloneDialog.qml:23
 msgid "Clone Repository"
 msgstr ""
 
-#: src/ui/qml/CloneDialog.qml:26
+#: src/ui/qml/CloneDialog.qml:28
 msgid "Clone"
 msgstr ""
 
-#: src/ui/qml/CloneDialog.qml:36
+#: src/ui/qml/CloneDialog.qml:38
 msgid "Folder for the new repository"
 msgstr ""
 
-#: src/ui/qml/CloneDialog.qml:45 src/ui/qml/CloneDialog.qml:53
+#: src/ui/qml/CloneDialog.qml:47 src/ui/qml/CloneDialog.qml:55
 #: src/ui/qml/RefDialog.qml:125 src/ui/qml/RefDialog.qml:134
 msgid "Address:"
 msgstr ""
 
-#: src/ui/qml/CloneDialog.qml:57
+#: src/ui/qml/CloneDialog.qml:59
 msgid "A folder for it is created in:"
+msgstr ""
+
+#: src/ui/qml/CloneDialog.qml:66
+msgid "Choose a Folder…"
 msgstr ""
 
 #: src/ui/qml/CommitFile.qml:45
@@ -399,7 +426,7 @@ msgstr ""
 msgid "History"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:112 src/ui/qml/WelcomePage.qml:27
+#: src/ui/qml/CommitPage.qml:112 src/ui/qml/WelcomePage.qml:30
 msgid "Menu"
 msgstr ""
 
@@ -690,7 +717,7 @@ msgid "Mark as Resolved"
 msgstr ""
 
 #: src/ui/qml/FileList.qml:100 src/ui/qml/FileList.qml:220
-#: src/ui/repositorycontroller.cpp:312
+#: src/ui/repositorycontroller.cpp:324
 msgid "Stage"
 msgstr ""
 
@@ -1167,19 +1194,19 @@ msgstr ""
 msgid "The file is empty"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:20
+#: src/ui/qml/WelcomePage.qml:23
 msgid "Repositories"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:59
+#: src/ui/qml/WelcomePage.qml:68
 msgid "Remove from List"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:76
+#: src/ui/qml/WelcomePage.qml:85
 msgid "No repositories yet"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:77
+#: src/ui/qml/WelcomePage.qml:86
 msgid "Open a folder with a Git repository to begin."
 msgstr ""
 
@@ -1254,190 +1281,198 @@ msgstr ""
 msgid "The submodules are up to date"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:264
+#: src/ui/repositorycontroller.cpp:109
+msgid "Civi may not read “{file}”, so files that it ignores are shown as new."
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:276
 msgid "Not fetched yet"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:265
+#: src/ui/repositorycontroller.cpp:277
 msgid "At another commit than the one that belongs to this repository"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:267
+#: src/ui/repositorycontroller.cpp:279
 msgid "Up to date"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:311
+#: src/ui/repositorycontroller.cpp:323
 msgid ""
 "The file “{file}” still has lines that mark a conflict. Do you want to stage "
 "it with them?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:319
+#: src/ui/repositorycontroller.cpp:331
 msgid ""
 "Only files in this submodule have changed. Open it and commit them there "
 "first."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:418
+#: src/ui/repositorycontroller.cpp:430
 msgid "This submodule is not fetched yet"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:455
+#: src/ui/repositorycontroller.cpp:467
 msgid ""
 "These lines cannot be taken alone. Select changed lines, and all of them if "
 "the end of the file has no line break."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:505 src/ui/repositorycontroller.cpp:518
+#: src/ui/repositorycontroller.cpp:517 src/ui/repositorycontroller.cpp:530
 msgid "Discard changes"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:505
+#: src/ui/repositorycontroller.cpp:517
 msgid "Do you want to permanently discard the selected changes?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:505 src/ui/repositorycontroller.cpp:518
+#: src/ui/repositorycontroller.cpp:517 src/ui/repositorycontroller.cpp:530
 msgid "Discard"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:516
+#: src/ui/repositorycontroller.cpp:528
 msgid "Do you want to move the new file “{file}” to the trash?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:517
+#: src/ui/repositorycontroller.cpp:529
 msgid ""
 "Do you want to permanently discard all unstaged changes of the file “{file}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:572
+#: src/ui/repositorycontroller.cpp:538
+msgid "The trash cannot be used here. The file is now in “{folder}”."
+msgstr ""
+
+#: src/ui/repositorycontroller.cpp:594
 msgid ""
 "Do you want to use the version of this branch for the file “{file}”? "
 "Everything else in it is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:573
+#: src/ui/repositorycontroller.cpp:595
 msgid ""
 "Do you want to use the incoming version of the file “{file}”? Everything "
 "else in it is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:574
+#: src/ui/repositorycontroller.cpp:596
 msgid "Use"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:638
+#: src/ui/repositorycontroller.cpp:660
 msgid "“{branch}” already has everything of “{name}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:647
+#: src/ui/repositorycontroller.cpp:669
 msgid "The merge has conflicts"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:651
+#: src/ui/repositorycontroller.cpp:673
 msgid "“{name}” was merged into “{branch}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:659
+#: src/ui/repositorycontroller.cpp:681
 msgid "Do you want to merge “{name}” into “{branch}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:660
+#: src/ui/repositorycontroller.cpp:682
 msgid "Commits that come with it: {count}"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:661
+#: src/ui/repositorycontroller.cpp:683
 msgid "Merge"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:670
+#: src/ui/repositorycontroller.cpp:692
 msgid "Cherry-Pick"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:670
+#: src/ui/repositorycontroller.cpp:692
 msgid ""
 "Do you want to cherry-pick “{subject}” onto “{branch}”? Its changes become a "
 "new commit there."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:676
+#: src/ui/repositorycontroller.cpp:698
 msgid "The cherry-pick has conflicts"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:680
+#: src/ui/repositorycontroller.cpp:702
 msgid "“{branch}” already has the changes of “{subject}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:682
+#: src/ui/repositorycontroller.cpp:704
 msgid "“{subject}” was cherry-picked onto “{branch}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:706
+#: src/ui/repositorycontroller.cpp:728
 msgid "Saved as “{file}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:729
+#: src/ui/repositorycontroller.cpp:751
 msgid "Remove Remote Repository"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:730
+#: src/ui/repositorycontroller.cpp:752
 msgid ""
 "Do you want to remove “{name}” from this repository? Its branches are no "
 "longer listed here, but nothing is deleted there."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:731
+#: src/ui/repositorycontroller.cpp:753
 msgid "Remove"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:739
+#: src/ui/repositorycontroller.cpp:761
 msgid "Abort Cherry-Pick"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:739
+#: src/ui/repositorycontroller.cpp:761
 msgid ""
 "Do you want to abort the cherry-pick? What you have resolved so far is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:744
+#: src/ui/repositorycontroller.cpp:766
 msgid "Abort Merge"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:744
+#: src/ui/repositorycontroller.cpp:766
 msgid "Do you want to abort the merge? What you have resolved so far is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:770
+#: src/ui/repositorycontroller.cpp:792
 msgid "The changes have conflicts. The stash was kept."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:776
+#: src/ui/repositorycontroller.cpp:798
 msgid "Delete Stash"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:776
+#: src/ui/repositorycontroller.cpp:798
 msgid "Do you want to permanently delete the stashed changes “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:776 src/ui/repositorycontroller.cpp:799
+#: src/ui/repositorycontroller.cpp:798 src/ui/repositorycontroller.cpp:821
 msgid "Delete"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:794
+#: src/ui/repositorycontroller.cpp:816
 msgid "Do you want to delete the tag “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:794
+#: src/ui/repositorycontroller.cpp:816
 msgid "Do you want to delete the branch “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:797
+#: src/ui/repositorycontroller.cpp:819
 msgid "Commits that are nowhere else and would be lost: {count}"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:799
+#: src/ui/repositorycontroller.cpp:821
 msgid "Delete Tag"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:799
+#: src/ui/repositorycontroller.cpp:821
 msgid "Delete Branch"
 msgstr ""

@@ -16,6 +16,9 @@ Kirigami.ScrollablePage {
 
     readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showActionText ? 0 : Kirigami.DisplayHint.IconOnly)
 
+    /// Civi may not use this folder until the user has chosen it.
+    signal chooseRequested(folder: string)
+
     objectName: "welcomePage"
     title: i18n("Repositories")
     actions: [openAction, cloneAction, menuAction]
@@ -49,11 +52,17 @@ Kirigami.ScrollablePage {
 
             text: modelData.slice(modelData.lastIndexOf("/") + 1)
             icon.name: "folder-git"
-            onClicked: repository.openPath(modelData)
+            onClicked: {
+                if (isSandboxed && !canReach(modelData)) {
+                    page.chooseRequested(modelData);
+                } else {
+                    repository.openPath(modelData);
+                }
+            }
 
             contentItem: Delegates.SubtitleContentItem {
                 itemDelegate: row
-                subtitle: row.modelData
+                subtitle: shownPath(row.modelData)
 
                 QQC2.ToolButton {
                     text: i18n("Remove from List")

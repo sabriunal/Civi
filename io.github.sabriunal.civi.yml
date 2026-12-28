@@ -8,11 +8,19 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Repositories can be anywhere, and git reads ~/.gitconfig.
-  - --filesystem=host
+  # Repositories are chosen in the dialog of the file chooser portal, which gives access to them.
+  # There is no portal for the settings of git, ssh and gpg. These can only be read, and none of
+  # them holds a private key.
+  - --filesystem=~/.gitconfig:ro
+  - --filesystem=xdg-config/git:ro
+  - --filesystem=~/.ssh/config:ro
+  - --filesystem=~/.ssh/known_hosts:ro
+  - --filesystem=~/.gnupg/common.conf:ro
+  - --filesystem=~/.gnupg/pubring.kbx:ro
+  - --filesystem=xdg-run/gnupg/S.keyboxd:ro
   # Fetching from remote repositories and pushing to them, with the SSH keys below
   - --share=network
-  # Signing commits with SSH or GPG
+  # The agents have the private keys, and sign and log in with them.
   - --socket=ssh-auth
   - --socket=gpg-agent
 cleanup:

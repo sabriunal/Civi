@@ -1,6 +1,7 @@
 #include "repositorycontroller.h"
 
 #include "core/i18n.h"
+#include "core/sandbox.h"
 
 #include <QDesktopServices>
 #include <QDir>
@@ -98,6 +99,17 @@ void RepositoryController::openPath(const QString &folder)
             setRepository(*result);
             Q_EMIT opened(this->folder());
             refresh();
+            if (sandbox::isActive()) {
+                run(
+                    [](const Repository &repository) {
+                        return repository.missingIgnoreFile();
+                    },
+                    [this](const QString &file) {
+                        if (!file.isEmpty()) {
+                            Q_EMIT noticed(QString(_("Civi may not read “{file}”, so files that it ignores are shown as new.")).replace("{file}"_L1, file));
+                        }
+                    });
+            }
         });
 }
 
@@ -515,8 +527,18 @@ void RepositoryController::discardFile(int index)
     const FileChange file = m_status.files[index];
     const QString question = file.kind == FileChange::Kind::Untracked ? _("Do you want to move the new file “{file}” to the trash?")
                                                                       : _("Do you want to permanently discard all unstaged changes of the file “{file}”?");
-    requestDiscard(_("Discard changes"), QString(question).replace("{file}"_L1, file.path), _("Discard"), [file](const Repository &repository) {
-        return repository.discard(file);
+    ask(_("Discard changes"), QString(question).replace("{file}"_L1, file.path), _("Discard"), u"edit-delete"_s, [this, file] {
+        run(
+            [file](const Repository &repository) {
+                return repository.discard(file);
+            },
+            [this](const git::Expected<QString> &result) {
+                setError(result ? QString() : result.error());
+                if (result && !result->isEmpty()) {
+                    Q_EMIT noticed(QString(_("The trash cannot be used here. The file is now in “{folder}”.")).replace("{folder}"_L1, *result));
+                }
+                refresh();
+            });
     });
 }
 
@@ -831,7 +853,7 @@ void RepositoryController::setSkipHooks(bool skip)
 QString RepositoryController::settingsKey(QLatin1StringView group) const
 {
     // A slash would make a group.
-    return group + u'/' + QString::fromLatin1(QUrl::toPercentEncoding(folder()));
+    return group + u'/' + QString::fromLatin1(QUrl::toPercentEncoding(sandbox::hostPath(folder())));
 }
 
 void RepositoryController::saveDraft()
