@@ -76,7 +76,7 @@ Rectangle {
         }
         QQC2.Label {
             Layout.leftMargin: Kirigami.Units.largeSpacing
-            text: person.time.toLocaleString(Qt.locale(), Locale.ShortFormat)
+            text: formatTime(person.time, dateFormat)
             color: Kirigami.Theme.disabledTextColor
         }
     }

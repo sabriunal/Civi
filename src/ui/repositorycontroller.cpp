@@ -13,7 +13,9 @@ using namespace Qt::StringLiterals;
 namespace civi {
 namespace {
 
-constexpr int MaxPastMessages = 100;
+// The user can set less. This is almost everything.
+constexpr int MaxPastMessages = 10000;
+constexpr int MaxPastDays = 36500;
 
 /// Git adds this line when signing off, so it does not make another message.
 QString withoutSignOff(const QString &message)
@@ -30,6 +32,8 @@ QString withoutSignOff(const QString &message)
 RepositoryController::RepositoryController()
     : m_signOff(m_settings.value("signOff"_L1).toBool())
     , m_sign(m_settings.value("sign"_L1).toBool())
+    , m_maxPastMessages(std::clamp(m_settings.value("maxPastMessages"_L1, MaxPastMessages).toInt(), 1, 100000))
+    , m_maxPastDays(std::clamp(m_settings.value("maxPastDays"_L1, MaxPastDays).toInt(), 1, MaxPastDays))
 {
     m_draftTimer.setSingleShot(true);
     m_draftTimer.setInterval(1000);
@@ -824,6 +828,24 @@ void RepositoryController::deleteRef(const QString &id)
         });
 }
 
+void RepositoryController::setMaxPastMessages(int count)
+{
+    if (count != m_maxPastMessages) {
+        m_maxPastMessages = count;
+        m_settings.setValue("maxPastMessages"_L1, count);
+        Q_EMIT pastLimitsChanged();
+    }
+}
+
+void RepositoryController::setMaxPastDays(int days)
+{
+    if (days != m_maxPastDays) {
+        m_maxPastDays = days;
+        m_settings.setValue("maxPastDays"_L1, days);
+        Q_EMIT pastLimitsChanged();
+    }
+}
+
 void RepositoryController::setSignOff(bool signOff)
 {
     if (signOff != m_signOff) {
@@ -876,14 +898,18 @@ void RepositoryController::remember(const QString &message)
     const QString key = settingsKey("messages"_L1);
     QStringList entries = m_settings.value(key).toStringList();
     entries.prepend(QString::number(QDateTime::currentSecsSinceEpoch()) + u' ' + message.trimmed());
-    m_settings.setValue(key, entries.first(std::min<qsizetype>(entries.size(), MaxPastMessages)));
+    const qint64 start = QDateTime::currentDateTime().addDays(-m_maxPastDays).toSecsSinceEpoch();
+    entries.removeIf([start](const QString &entry) {
+        return entry.section(u' ', 0, 0).toLongLong() < start;
+    });
+    m_settings.setValue(key, entries.first(std::min<qsizetype>(entries.size(), m_maxPastMessages)));
 }
 
 void RepositoryController::loadPastMessages()
 {
     run(
-        [](const Repository &repository) {
-            return repository.pastMessages(MaxPastMessages);
+        [count = m_maxPastMessages](const Repository &repository) {
+            return repository.pastMessages(count);
         },
         [this](const git::Expected<QList<PastMessage>> &result) {
             QList<PastMessage> messages;
@@ -894,9 +920,13 @@ void RepositoryController::loadPastMessages()
             messages += result.value_or(QList<PastMessage>()); // An empty repository has none.
             std::ranges::stable_sort(messages, std::ranges::greater(), &PastMessage::time);
 
+            const QDateTime start = QDateTime::currentDateTime().addDays(-m_maxPastDays);
             QVariantList list;
             QSet<QString> known;
             for (const PastMessage &message : std::as_const(messages)) {
+                if (message.time < start || list.size() >= m_maxPastMessages) {
+                    break; // The others are older.
+                }
                 const QString text = withoutSignOff(message.text);
                 if (!text.isEmpty() && !known.contains(text)) {
                     known.insert(text);

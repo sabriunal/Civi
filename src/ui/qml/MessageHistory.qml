@@ -10,6 +10,8 @@ QQC2.Popup {
 
     signal chosen(index: int)
 
+    // Reading it from the repository copies all of them each time.
+    readonly property var messages: repository.pastMessages
     readonly property string wanted: search.text.toLowerCase()
 
     padding: Kirigami.Units.smallSpacing
@@ -38,8 +40,8 @@ QQC2.Popup {
 
                 objectName: "pastMessages"
                 // The places in the whole list, because that is what is chosen
-                model: repository.pastMessages.map((message, index) => index)
-                    .filter(index => repository.pastMessages[index].text.toLowerCase().includes(popup.wanted))
+                model: popup.messages.map((message, index) => index)
+                    .filter(index => popup.messages[index].text.toLowerCase().includes(popup.wanted))
                 clip: true
                 Accessible.name: i18n("Previous commit messages")
 
@@ -48,7 +50,7 @@ QQC2.Popup {
 
                     required property int modelData
                     // Gone for a moment while the list is loaded again
-                    readonly property var message: repository.pastMessages[modelData] ?? {text: "", subject: "", time: new Date()}
+                    readonly property var message: popup.messages[modelData] ?? {text: "", subject: "", time: new Date()}
 
                     text: message.subject
                     onClicked: {
@@ -60,7 +62,7 @@ QQC2.Popup {
 
                     contentItem: Delegates.SubtitleContentItem {
                         itemDelegate: row
-                        subtitle: row.message.time.toLocaleString(Qt.locale(), Locale.ShortFormat)
+                        subtitle: formatTime(row.message.time, dateFormat)
                     }
 
                     QQC2.ToolTip.text: message.text

@@ -44,6 +44,9 @@ class RepositoryController : public DiffSource
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool currentIsStaged READ currentIsStaged NOTIFY currentIndexChanged)
     Q_PROPERTY(QString message READ message WRITE setMessage NOTIFY messageChanged)
+    /// How many messages of earlier commits are kept for each repository, and for how long
+    Q_PROPERTY(int maxPastMessages READ maxPastMessages WRITE setMaxPastMessages NOTIFY pastLimitsChanged)
+    Q_PROPERTY(int maxPastDays READ maxPastDays WRITE setMaxPastDays NOTIFY pastLimitsChanged)
     /// Maps with `text`, `subject` and `time`, the newest first; see loadPastMessages()
     Q_PROPERTY(QVariantList pastMessages READ pastMessages NOTIFY pastMessagesChanged)
     Q_PROPERTY(bool amend READ amend WRITE setAmend NOTIFY amendChanged)
@@ -83,6 +86,10 @@ public:
     QString message() const { return m_message; }
     void setMessage(const QString &message);
     QVariantList pastMessages() const { return m_pastMessages; }
+    int maxPastMessages() const { return m_maxPastMessages; }
+    void setMaxPastMessages(int count);
+    int maxPastDays() const { return m_maxPastDays; }
+    void setMaxPastDays(int days);
     bool amend() const { return m_amend; }
     void setAmend(bool amend);
     bool signOff() const { return m_signOff; }
@@ -180,6 +187,7 @@ Q_SIGNALS:
     void refreshed();
     void messageChanged();
     void pastMessagesChanged();
+    void pastLimitsChanged();
     void submodulesChanged();
     void amendChanged();
     void canCommitChanged();
@@ -241,6 +249,8 @@ private:
     bool m_amend = false;
     bool m_signOff = false;
     bool m_sign = false;
+    int m_maxPastMessages;
+    int m_maxPastDays;
     bool m_skipHooks = false;
     bool m_committing = false;
     QString m_error;

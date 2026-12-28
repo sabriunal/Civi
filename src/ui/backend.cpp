@@ -3,11 +3,14 @@
 #include "core/i18n.h"
 #include "core/sandbox.h"
 #include "language.h"
+#include "spelling.h"
 #include "theme.h"
 
 #include <QApplication>
 #include <QDir>
 #include <QKeySequence>
+#include <QLocale>
+#include <QRegularExpression>
 
 using namespace Qt::StringLiterals;
 
@@ -30,6 +33,9 @@ Backend::Backend()
         const QString id = m_settings.value(mode + "Theme"_L1).toString();
         return theme::exists(id) && theme::isDark(id) == (mode == "dark"_L1) ? id : mode;
     };
+    if (!m_spellingLanguage.isEmpty()) {
+        spelling::use(m_spellingLanguage);
+    }
     m_lightTheme = lastTheme(u"light"_s);
     m_darkTheme = lastTheme(u"dark"_s);
     if (theme::exists(m_theme)) {
@@ -103,6 +109,23 @@ void Backend::shareSettings(Backend &other)
     });
     connect(this, &Backend::showActionTextChanged, &other, [this, &other] {
         other.setShowActionText(m_showActionText);
+    });
+    connect(this, &Backend::messageOptionsChanged, &other, [this, &other] {
+        other.setShowSubjectGuide(m_showSubjectGuide);
+        other.setSubjectColumn(m_subjectColumn);
+        other.setShowBodyGuide(m_showBodyGuide);
+        other.setBodyColumn(m_bodyColumn);
+        other.setCheckSpelling(m_checkSpelling);
+    });
+    connect(this, &Backend::spellingLanguageChanged, &other, [this, &other] {
+        other.setSpellingLanguage(m_spellingLanguage);
+    });
+    connect(this, &Backend::dateFormatChanged, &other, [this, &other] {
+        other.setDateFormat(m_dateFormat);
+    });
+    connect(&m_repository, &RepositoryController::pastLimitsChanged, &other, [this, &other] {
+        other.m_repository.setMaxPastMessages(m_repository.maxPastMessages());
+        other.m_repository.setMaxPastDays(m_repository.maxPastDays());
     });
     connect(this, &Backend::viewChanged, &other, [this, &other] {
         other.setStartView(startView());
@@ -273,6 +296,37 @@ void Backend::setLastView(int view)
         m_settings.setValue("lastView"_L1, lastView());
         Q_EMIT viewChanged();
     }
+}
+
+void Backend::setSpellingLanguage(const QString &code)
+{
+    if (code != m_spellingLanguage) {
+        spelling::use(code); // before anyone starts to check again
+        set(m_spellingLanguage, code, "spellingLanguage", &Backend::spellingLanguageChanged);
+    }
+}
+
+QVariantList Backend::dictionaries() const
+{
+    return spelling::dictionaries();
+}
+
+QString Backend::formatTime(const QDateTime &time, const QString &format) const
+{
+    const QLocale locale;
+    return format.isEmpty() ? locale.toString(time, QLocale::ShortFormat) : locale.toString(time, format);
+}
+
+QString Backend::formatDay(const QDateTime &time, const QString &format) const
+{
+    // What comes before the hours
+    static const QRegularExpression day(u"^(?:'[^']*'|[^'hH])*"_s);
+    QString shown = day.match(format).captured().trimmed();
+    while (shown.endsWith(u',')) {
+        shown.chop(1);
+    }
+    const QLocale locale;
+    return shown.isEmpty() ? locale.toString(time.date(), QLocale::ShortFormat) : locale.toString(time.date(), shown);
 }
 
 void Backend::setShowStagedChanges(bool show)

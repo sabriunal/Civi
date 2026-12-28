@@ -7,8 +7,11 @@
 
 #include <KAboutData>
 
+#include <QDateTime>
 #include <QSettings>
 #include <QVariantList>
+
+#include <algorithm>
 
 namespace civi {
 
@@ -39,6 +42,17 @@ class Backend : public QObject
     Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
     /// Whether changes are shown with the old text beside the new one
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
+    // The window for the commit message: lines at certain columns, for the end of the first
+    // line and for the breaks of the others, and the spelling
+    Q_PROPERTY(bool showSubjectGuide READ showSubjectGuide WRITE setShowSubjectGuide NOTIFY messageOptionsChanged)
+    Q_PROPERTY(int subjectColumn READ subjectColumn WRITE setSubjectColumn NOTIFY messageOptionsChanged)
+    Q_PROPERTY(bool showBodyGuide READ showBodyGuide WRITE setShowBodyGuide NOTIFY messageOptionsChanged)
+    Q_PROPERTY(int bodyColumn READ bodyColumn WRITE setBodyColumn NOTIFY messageOptionsChanged)
+    Q_PROPERTY(bool checkSpelling READ checkSpelling WRITE setCheckSpelling NOTIFY messageOptionsChanged)
+    /// Empty to find it out from the text
+    Q_PROPERTY(QString spellingLanguage READ spellingLanguage WRITE setSpellingLanguage NOTIFY spellingLanguageChanged)
+    /// For formatTime(); empty for that of the system
+    Q_PROPERTY(QString dateFormat READ dateFormat WRITE setDateFormat NOTIFY dateFormatChanged)
     /// Whether the window for the commit message has the staged changes beside it
     Q_PROPERTY(bool showStagedChanges READ showStagedChanges WRITE setShowStagedChanges NOTIFY showStagedChangesChanged)
     /// What is shown when a repository opens; a StartView
@@ -84,6 +98,20 @@ public:
     void setStartView(int view);
     int lastView() const { return int(m_lastView); }
     void setLastView(int view);
+    bool showSubjectGuide() const { return m_showSubjectGuide; }
+    void setShowSubjectGuide(bool show) { set(m_showSubjectGuide, show, "showSubjectGuide", &Backend::messageOptionsChanged); }
+    int subjectColumn() const { return m_subjectColumn; }
+    void setSubjectColumn(int column) { set(m_subjectColumn, column, "subjectColumn", &Backend::messageOptionsChanged); }
+    bool showBodyGuide() const { return m_showBodyGuide; }
+    void setShowBodyGuide(bool show) { set(m_showBodyGuide, show, "showBodyGuide", &Backend::messageOptionsChanged); }
+    int bodyColumn() const { return m_bodyColumn; }
+    void setBodyColumn(int column) { set(m_bodyColumn, column, "bodyColumn", &Backend::messageOptionsChanged); }
+    bool checkSpelling() const { return m_checkSpelling; }
+    void setCheckSpelling(bool check) { set(m_checkSpelling, check, "checkSpelling", &Backend::messageOptionsChanged); }
+    QString spellingLanguage() const { return m_spellingLanguage; }
+    void setSpellingLanguage(const QString &code);
+    QString dateFormat() const { return m_dateFormat; }
+    void setDateFormat(const QString &format) { set(m_dateFormat, format, "dateFormat", &Backend::dateFormatChanged); }
     bool showActionText() const { return m_showActionText; }
     void setShowActionText(bool show);
     bool ignoreWhitespace() const { return m_diffOptions.ignoresWhitespace; }
@@ -97,6 +125,12 @@ public:
 
     Q_INVOKABLE QString i18n(const QString &text) const;
     Q_INVOKABLE void restart();
+    /// What can be chosen as spellingLanguage, with `value` and `text`
+    Q_INVOKABLE QVariantList dictionaries() const;
+    /// A time as the user wants to read it. QML gives dateFormat, to notice when it changes.
+    Q_INVOKABLE QString formatTime(const QDateTime &time, const QString &format) const;
+    /// Only the day, where there is no room for more
+    Q_INVOKABLE QString formatDay(const QDateTime &time, const QString &format) const;
     Q_INVOKABLE void forgetRepository(const QString &folder);
     /// The keys as the user reads them; takes a text or a StandardKey.
     Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
@@ -116,11 +150,23 @@ Q_SIGNALS:
     void colorThemeChanged();
     void splitDiffChanged();
     void showStagedChangesChanged();
+    void messageOptionsChanged();
+    void spellingLanguageChanged();
+    void dateFormatChanged();
     void diffOptionsChanged();
     void viewChanged();
     void showActionTextChanged();
 
 private:
+    template<typename T>
+    void set(T &member, const T &value, const char *key, void (Backend::*changed)())
+    {
+        if (value != member) {
+            member = value;
+            m_settings.setValue(key, value);
+            Q_EMIT(this->*changed)();
+        }
+    }
     void rememberTheme();
     void setDiffOptions(const DiffOptions &options);
     void setRecentRepositories(const QStringList &folders);
@@ -134,6 +180,13 @@ private:
     QString m_darkTheme;
     bool m_splitDiff;
     bool m_showStagedChanges;
+    bool m_showSubjectGuide = m_settings.value("showSubjectGuide", false).toBool();
+    int m_subjectColumn = std::clamp(m_settings.value("subjectColumn", 50).toInt(), 1, 999);
+    bool m_showBodyGuide = m_settings.value("showBodyGuide", false).toBool();
+    int m_bodyColumn = std::clamp(m_settings.value("bodyColumn", 72).toInt(), 1, 999);
+    bool m_checkSpelling = m_settings.value("checkSpelling", true).toBool();
+    QString m_spellingLanguage = m_settings.value("spellingLanguage").toString();
+    QString m_dateFormat = m_settings.value("dateFormat").toString();
     DiffOptions m_diffOptions;
     int m_tabWidth;
     StartView m_startView;

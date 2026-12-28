@@ -10,6 +10,14 @@ import org.kde.kirigami as Kirigami
 QQC2.SplitView {
     id: view
 
+    // The same width in each line, with room for a long day and month
+    TextMetrics {
+        id: timeSize
+
+        font: Kirigami.Theme.defaultFont
+        text: formatTime(new Date(2022, 8, 28, 20, 58), dateFormat)
+    }
+
     signal insertRequested(text: string)
     /// All files as they were after a commit
     signal filesRequested(hash: string)
@@ -302,9 +310,10 @@ QQC2.SplitView {
                                 color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
                             }
                             QQC2.Label {
-                                Layout.preferredWidth: Kirigami.Units.gridUnit * 7
+                                Layout.preferredWidth: Math.max(Kirigami.Units.gridUnit * 7, timeSize.advanceWidth + Kirigami.Units.gridUnit)
                                 horizontalAlignment: Text.AlignRight
-                                text: row.time.toLocaleString(Qt.locale(), Locale.ShortFormat)
+                                elide: Text.ElideRight
+                                text: formatTime(row.time, dateFormat)
                                 color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
                             }
                         }

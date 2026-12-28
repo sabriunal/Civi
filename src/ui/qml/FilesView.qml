@@ -338,7 +338,7 @@ QQC2.SplitView {
                         color: Kirigami.Theme.disabledTextColor
                     }
                     QQC2.Label {
-                        text: browser.lastChange.time?.toLocaleString(Qt.locale(), Locale.ShortFormat) ?? ""
+                        text: browser.lastChange.time ? formatTime(browser.lastChange.time, dateFormat) : ""
                         color: Kirigami.Theme.disabledTextColor
                     }
                 }

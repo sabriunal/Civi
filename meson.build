@@ -21,6 +21,7 @@ kde = [
   dependency('KF6ColorScheme', method: 'cmake', modules: ['KF6::ColorScheme']),
   dependency('KF6Config', method: 'cmake', modules: ['KF6::ConfigCore']),
   dependency('KF6CoreAddons', method: 'cmake', modules: ['KF6::CoreAddons']),
+  dependency('KF6Sonnet', method: 'cmake', modules: ['KF6::SonnetCore']),
   dependency('KF6SyntaxHighlighting', method: 'cmake', modules: ['KF6::SyntaxHighlighting']),
 ]
 

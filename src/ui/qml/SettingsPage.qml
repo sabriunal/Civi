@@ -12,17 +12,18 @@ FormCard.FormCardPage {
     objectName: "settingsPage"
     title: i18n("Settings")
 
-    // Without the color themes, there is nothing to choose between.
     header: QQC2.TabBar {
         id: tabs
 
         objectName: "settingsTabs"
-        visible: count > 1
         // From the top, when the other tab has its place
         onCurrentIndexChanged: Qt.callLater(() => page.flickable.contentY = page.flickable.originY - page.flickable.topMargin)
 
         QQC2.TabButton {
             text: i18n("General")
+        }
+        QQC2.TabButton {
+            text: i18n("Commits")
         }
         // The first group is only in the menu; see ThemeAction.
         Repeater {
@@ -84,26 +85,6 @@ FormCard.FormCardPage {
         }
 
         FormCard.FormHeader {
-            title: i18n("Commits")
-        }
-        FormCard.FormCard {
-            FormCard.FormSwitchDelegate {
-                objectName: "signOffSetting"
-                text: i18n("Add Signed-off-by signature")
-                description: i18n("A line with your name at the end of each message")
-                checked: repository.signOff
-                onToggled: repository.signOff = checked
-            }
-            FormCard.FormDelegateSeparator {}
-            FormCard.FormSwitchDelegate {
-                text: i18n("Add signature")
-                description: i18n("With the key from the configuration of Git")
-                checked: repository.sign
-                onToggled: repository.sign = checked
-            }
-        }
-
-        FormCard.FormHeader {
             title: i18n("Changes")
         }
         FormCard.FormCard {
@@ -129,6 +110,164 @@ FormCard.FormCardPage {
                 onActivated: tabWidth = currentValue
             }
         }
+
+        FormCard.FormHeader {
+            title: i18n("Date and Time")
+        }
+        FormCard.FormCard {
+            FormCard.FormComboBoxDelegate {
+                id: dates
+
+                // Also after a format of one's own has become the same as one of the others
+                property bool isCustom: false
+
+                objectName: "dateSetting"
+                text: i18n("Format")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                textRole: "text"
+                valueRole: "value"
+                model: ["", "yyyy-MM-dd HH:mm", "dd.MM.yyyy HH:mm", "d MMM yyyy HH:mm", "d MMMM yyyy dddd HH:mm"].map(format => ({
+                            text: format ? formatTime(new Date(), format) : i18n("As in the system: {example}").replace("{example}", () => formatTime(new Date(), "")),
+                            value: format
+                        })).concat({
+                    text: i18n("Custom"),
+                    value: "custom"
+                })
+                Component.onCompleted: {
+                    const known = indexOfValue(dateFormat);
+                    isCustom = known < 0;
+                    currentIndex = isCustom ? count - 1 : known;
+                }
+                onActivated: {
+                    isCustom = currentValue === "custom";
+                    if (!isCustom) {
+                        dateFormat = currentValue;
+                    } else if (!dateFormat) {
+                        dateFormat = "yyyy-MM-dd HH:mm";
+                    }
+                }
+            }
+            FormCard.FormTextFieldDelegate {
+                objectName: "customDate"
+                visible: dates.isCustom
+                label: i18n("Custom format")
+                description: i18n("dd: day, MM: month, yyyy: year, HH: hour, mm: minute")
+                text: dateFormat
+                statusMessage: formatTime(new Date(), dateFormat)
+                onTextEdited: {
+                    if (text.trim()) {
+                        dateFormat = text;
+                    }
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 0
+        visible: tabs.currentIndex === 1
+
+        FormCard.FormCard {
+            Layout.topMargin: Kirigami.Units.largeSpacing
+
+            FormCard.FormSwitchDelegate {
+                objectName: "signOffSetting"
+                text: i18n("Add Signed-off-by signature")
+                description: i18n("A line with your name at the end of each message")
+                checked: repository.signOff
+                onToggled: repository.signOff = checked
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                text: i18n("Add signature")
+                description: i18n("With the key from the configuration of Git")
+                checked: repository.sign
+                onToggled: repository.sign = checked
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Commit Message")
+        }
+        FormCard.FormCard {
+            FormCard.FormSwitchDelegate {
+                objectName: "subjectGuideSetting"
+                text: i18n("Mark where the first line should end")
+                description: i18n("A short vertical line in the first line")
+                checked: showSubjectGuide
+                onToggled: showSubjectGuide = checked
+            }
+            FormCard.FormSpinBoxDelegate {
+                objectName: "subjectColumnSetting"
+                visible: showSubjectGuide
+                label: i18n("Column")
+                from: 1
+                to: 999
+                value: subjectColumn
+                onValueModified: subjectColumn = value
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "bodyGuideSetting"
+                text: i18n("Mark where the other lines should end")
+                description: i18n("A vertical line from top to bottom")
+                checked: showBodyGuide
+                onToggled: showBodyGuide = checked
+            }
+            FormCard.FormSpinBoxDelegate {
+                objectName: "bodyColumnSetting"
+                visible: showBodyGuide
+                label: i18n("Column")
+                from: 1
+                to: 999
+                value: bodyColumn
+                onValueModified: bodyColumn = value
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "spellingSetting"
+                text: i18n("Check spelling")
+                checked: checkSpelling
+                onToggled: checkSpelling = checked
+            }
+            FormCard.FormComboBoxDelegate {
+                objectName: "spellingLanguageSetting"
+                visible: checkSpelling
+                text: i18n("Language of the messages")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                textRole: "text"
+                valueRole: "value"
+                model: dictionaries()
+                Component.onCompleted: currentIndex = Math.max(0, indexOfValue(spellingLanguage))
+                onActivated: spellingLanguage = currentValue
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Previous Messages")
+        }
+        FormCard.FormCard {
+            FormCard.FormSpinBoxDelegate {
+                objectName: "pastMessagesSetting"
+                label: i18n("Messages to keep at most")
+                from: 1
+                to: 100000
+                stepSize: 100
+                value: repository.maxPastMessages
+                onValueModified: repository.maxPastMessages = value
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSpinBoxDelegate {
+                objectName: "pastDaysSetting"
+                label: i18n("Days to keep them at most")
+                from: 1
+                to: 36500
+                stepSize: 30
+                value: repository.maxPastDays
+                onValueModified: repository.maxPastDays = value
+            }
+        }
     }
 
     Repeater {
@@ -142,7 +281,7 @@ FormCard.FormCardPage {
 
             Layout.fillWidth: true
             spacing: 0
-            visible: tabs.currentIndex === index + 1
+            visible: tabs.currentIndex === index + 2
 
             FormCard.FormCard {
                 Layout.topMargin: Kirigami.Units.largeSpacing

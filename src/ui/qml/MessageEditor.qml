@@ -52,18 +52,75 @@ ColumnLayout {
         }
     }
 
+    readonly property bool checksSpelling: checkSpelling
+    readonly property string dictionary: spellingLanguage
+    onChecksSpellingChanged: area.updateSpelling()
+    onDictionaryChanged: {
+        // It is only read at the start.
+        area.restartsSpelling = true;
+        area.Kirigami.SpellCheck.enabled = false;
+        area.restartsSpelling = false;
+        area.updateSpelling();
+    }
+
+    TextMetrics {
+        id: subjectColumns
+
+        font: area.font
+        text: "0".repeat(subjectColumn)
+    }
+    TextMetrics {
+        id: bodyColumns
+
+        font: area.font
+        text: "0".repeat(bodyColumn)
+    }
+
     QQC2.ScrollView {
+        id: scroll
+
         Layout.fillWidth: true
         Layout.fillHeight: true
         Kirigami.Theme.colorSet: Kirigami.Theme.View
         Kirigami.Theme.inherit: false
         background: Rectangle {
             color: Kirigami.Theme.backgroundColor
+            clip: true
+
+            // Where the first line should end, and where the others should be broken
+            Rectangle {
+                objectName: "subjectGuide"
+                visible: showSubjectGuide
+                x: area.leftPadding + subjectColumns.advanceWidth
+                y: area.topPadding - scroll.contentItem.contentY
+                width: 1
+                height: subjectColumns.height
+                color: Kirigami.Theme.disabledTextColor
+            }
+            Rectangle {
+                objectName: "bodyGuide"
+                visible: showBodyGuide
+                x: area.leftPadding + bodyColumns.advanceWidth
+                width: 1
+                height: parent.height
+                color: Kirigami.Theme.disabledTextColor
+                opacity: 0.4
+            }
         }
 
-        // The style checks the spelling.
         QQC2.TextArea {
             id: area
+
+            // The style checks the spelling, and its context menu can also turn that on and off.
+            function updateSpelling(): void {
+                Kirigami.SpellCheck.enabled = checkSpelling;
+            }
+            Kirigami.SpellCheck.onEnabledChanged: {
+                if (!restartsSpelling) {
+                    checkSpelling = Kirigami.SpellCheck.enabled;
+                }
+            }
+            property bool restartsSpelling: false
 
             objectName: "message"
             Accessible.name: i18n("Commit message")
@@ -73,7 +130,10 @@ ColumnLayout {
             textFormat: TextEdit.PlainText
             wrapMode: TextEdit.Wrap
             onTextChanged: repository.message = text
-            Component.onCompleted: text = repository.message
+            Component.onCompleted: {
+                text = repository.message;
+                updateSpelling();
+            }
             Keys.onPressed: event => {
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers & Qt.ControlModifier) {
                     repository.commit();

@@ -21,6 +21,8 @@
 #include <QTextBlock>
 #include <QTextLayout>
 
+#include <algorithm>
+
 using namespace civi;
 using namespace Qt::StringLiterals;
 
@@ -184,6 +186,135 @@ private Q_SLOTS:
             backend->setShowStagedChanges(!shown);
             QCOMPARE(action->property("checked").toBool(), !shown);
             backend->setShowStagedChanges(shown);
+        }
+    }
+
+    void linesBesideTheMessage()
+    {
+        openCommitWindow();
+        QVERIFY(!item(u"subjectGuide"_s) && !item(u"bodyGuide"_s));
+        backend->setShowSubjectGuide(true);
+        QTRY_VERIFY(item(u"subjectGuide"_s) && !item(u"bodyGuide"_s));
+        backend->setShowBodyGuide(true);
+        QTRY_VERIFY(item(u"bodyGuide"_s));
+        QVERIFY(item(u"bodyGuide"_s)->x() > item(u"subjectGuide"_s)->x());
+        const double before = item(u"bodyGuide"_s)->x();
+        backend->setBodyColumn(80);
+        QVERIFY(item(u"bodyGuide"_s)->x() > before);
+        const Backend next;
+        QVERIFY(next.showSubjectGuide() && next.showBodyGuide());
+        QCOMPARE(next.subjectColumn(), 50);
+        QCOMPARE(next.bodyColumn(), 80);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            backend->repository()->setMessage(u"Wrod in the first line\n\nThis sentence has a mistkae in it.\nBu cümlede yanlış yazılmış bir sözcük var: deişiklik."_s);
+            QTest::qWait(1500);
+            QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-guides.png"_L1)));
+        }
+    }
+
+    void spelling()
+    {
+        const QVariantList dictionaries = backend->dictionaries();
+        QCOMPARE(dictionaries.first().toMap()[u"value"_s].toString(), QString());
+        const bool hasEnglish = std::ranges::any_of(dictionaries, [](const QVariant &choice) {
+            return choice.toMap()[u"value"_s] == u"en_US"_s;
+        });
+        if (!hasEnglish) {
+            QSKIP("There is no English dictionary.");
+        }
+        const auto restore = qScopeGuard([] {
+            Backend().setSpellingLanguage({});
+        });
+        openCommitWindow();
+        // The words that are marked
+        const auto marked = [this] {
+            QStringList words;
+            auto *document = item(u"message"_s)->property("textDocument").value<QQuickTextDocument *>();
+            for (QTextBlock block = document->textDocument()->begin(); block.isValid(); block = block.next()) {
+                for (const QTextLayout::FormatRange &range : block.layout()->formats()) {
+                    words.append(block.text().mid(range.start, range.length));
+                }
+            }
+            return words;
+        };
+        backend->setSpellingLanguage(u"en_US"_s);
+        backend->repository()->setMessage(u"This sentence has one mistkae in it and is long enough"_s);
+        QTRY_COMPARE(marked(), QStringList{u"mistkae"_s});
+        backend->setCheckSpelling(false);
+        QTRY_COMPARE(marked(), QStringList());
+        QVERIFY(!Backend().checkSpelling());
+        backend->setCheckSpelling(true);
+        QTRY_COMPARE(marked(), QStringList{u"mistkae"_s});
+        // Another language does not turn it off, and there and back it is the same.
+        backend->setSpellingLanguage({});
+        QVERIFY(backend->checkSpelling());
+        backend->setSpellingLanguage(u"en_US"_s);
+        QTRY_COMPARE(marked(), QStringList{u"mistkae"_s});
+        QCOMPARE(Backend().spellingLanguage(), u"en_US"_s);
+    }
+
+    void limitsOfEarlierMessages()
+    {
+        RepositoryController *repository = backend->repository();
+        QVERIFY(repository->maxPastMessages() >= 10000 && repository->maxPastDays() >= 3650);
+        const auto subjects = [repository] {
+            QStringList list;
+            for (const QVariant &message : repository->pastMessages()) {
+                list.append(message.toMap()[u"subject"_s].toString());
+            }
+            return list;
+        };
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"--date=2001-02-03T04:05:06"_s, u"-m"_s, u"Old"_s});
+        for (const QString &subject : {u"Second"_s, u"Third"_s}) {
+            test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, subject});
+        }
+        repository->loadPastMessages();
+        QTRY_COMPARE(subjects().size(), 4);
+        repository->setMaxPastDays(365);
+        repository->loadPastMessages();
+        QTRY_COMPARE(subjects().size(), 3);
+        QVERIFY(!subjects().contains(u"Old"_s));
+        repository->setMaxPastMessages(2);
+        repository->loadPastMessages();
+        QTRY_COMPARE(subjects().size(), 2);
+        QVERIFY(!subjects().contains(u"First"_s));
+        Backend next;
+        QCOMPARE(next.repository()->maxPastMessages(), 2);
+        QCOMPARE(next.repository()->maxPastDays(), 365);
+    }
+
+    void datesAsChosen()
+    {
+        const QDateTime time(QDate(2026, 3, 9), QTime(14, 5));
+        const QLocale locale;
+        QCOMPARE(backend->formatTime(time, {}), locale.toString(time, QLocale::ShortFormat));
+        QCOMPARE(backend->formatTime(time, u"yyyy-MM-dd HH:mm"_s), u"2026-03-09 14:05"_s);
+        QCOMPARE(backend->formatDay(time, {}), locale.toString(time.date(), QLocale::ShortFormat));
+        QCOMPARE(backend->formatDay(time, u"yyyy-MM-dd HH:mm"_s), u"2026-03-09"_s);
+        QCOMPARE(backend->formatDay(time, u"d/M/yy, 'hour' h"_s), u"9/3/26, hour"_s);
+        QCOMPARE(backend->formatDay(time, u"HH:mm dd.MM"_s), locale.toString(time.date(), QLocale::ShortFormat));
+
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        const auto shows = [this](const QString &text) {
+            QList<QQuickItem *> found = item(u"commits"_s)->childItems();
+            for (int i = 0; i < found.size(); ++i) {
+                if (found[i]->property("text").toString() == text) {
+                    return true;
+                }
+                found += found[i]->childItems();
+            }
+            return false;
+        };
+        QTRY_VERIFY(item(u"commits"_s) && item(u"commits"_s)->property("count").toInt() == 1);
+        const QString year = QString::number(QDate::currentDate().year());
+        QVERIFY(!shows("year "_L1 + year));
+        backend->setDateFormat(u"'year' yyyy"_s);
+        QTRY_VERIFY(shows("year "_L1 + year));
+        QCOMPARE(Backend().dateFormat(), u"'year' yyyy"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            backend->setDateFormat(u"d MMMM yyyy dddd HH:mm"_s);
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-dates.png"_L1)));
         }
     }
 
@@ -1967,10 +2098,28 @@ eval "$last"
                 QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
                 QVERIFY(!itemOf(page->window(), u"theme-dracula"_s));
                 QVERIFY(!backend->repository()->signOff());
+                QVERIFY(!itemOf(page->window(), u"signOffSetting"_s));
+                QMetaObject::invokeMethod(itemOf(page->window(), u"dateSetting"_s), "activated", Q_ARG(int, 0));
+                QVERIFY(!itemOf(page->window(), u"customDate"_s));
+                backend->setDateFormat(u"dd/MM"_s);
+                itemOf(page->window(), u"settingsTabs"_s)->setProperty("currentIndex", 1);
+                QTRY_VERIFY(itemOf(page->window(), u"signOffSetting"_s) && !itemOf(page->window(), u"languageSetting"_s));
+                QVERIFY(!itemOf(page->window(), u"subjectColumnSetting"_s));
+                QMetaObject::invokeMethod(itemOf(page->window(), u"subjectGuideSetting"_s), "click");
+                QVERIFY(backend->showSubjectGuide());
+                QTRY_VERIFY(itemOf(page->window(), u"subjectColumnSetting"_s));
+                QVERIFY(itemOf(page->window(), u"spellingLanguageSetting"_s));
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingscommits.png"_L1)));
+                }
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
                 QVERIFY(backend->repository()->signOff());
                 QQuickItem *tabs = itemOf(page->window(), u"settingsTabs"_s);
-                QCOMPARE(tabs->property("count").toInt(), 3);
+                QCOMPARE(tabs->property("count").toInt(), 4);
+                backend->setDateFormat({});
+                tabs->setProperty("currentIndex", 0);
+                QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                     QTest::qWait(500);
                     QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingsgeneral.png"_L1)));
@@ -1988,7 +2137,7 @@ eval "$last"
                 page->window()->setHeight(400);
                 QTRY_VERIFY(!isWhole());
                 flickable->setProperty("contentY", top() + 100);
-                tabs->setProperty("currentIndex", 1);
+                tabs->setProperty("currentIndex", 2);
                 QTRY_COMPARE(flickable->property("contentY").toDouble(), top());
                 page->window()->setHeight(height);
                 QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s) && !itemOf(page->window(), u"signOffSetting"_s));
@@ -2005,7 +2154,7 @@ eval "$last"
                 // Light and dark bring back what was chosen last, also at the next start.
                 tabs->setProperty("currentIndex", 0);
                 QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
-                QVERIFY( !itemOf(page->window(), u"restartButton"_s));
+                QVERIFY(!itemOf(page->window(), u"restartButton"_s));
                 backend->setLanguage(u"en"_s);
                 QTRY_VERIFY(itemOf(page->window(), u"restartButton"_s));
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {

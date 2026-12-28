@@ -48,7 +48,7 @@ Item {
             QQC2.ToolTip.visible: hovered && !menu.visible
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             QQC2.ToolTip.text: (lines.subject ?? "") + "\n" + (lines.author ?? "") + " <" + (lines.email ?? "") + ">\n"
-                + (lines.time?.toLocaleString(Qt.locale(), Locale.ShortFormat) ?? "") + "  " + (lines.hash ?? "").slice(0, 10)
+                + (lines.time ? formatTime(lines.time, dateFormat) : "") + "  " + (lines.hash ?? "").slice(0, 10)
 
             contentItem: Item {
                 // The newer the change, the stronger the color
@@ -84,7 +84,7 @@ Item {
                         anchors.right: parent.right
                         height: column.lineHeight
                         verticalAlignment: Text.AlignVCenter
-                        text: block.lines.time?.toLocaleDateString(Qt.locale(), Locale.ShortFormat) ?? ""
+                        text: block.lines.time ? formatDay(block.lines.time, dateFormat) : ""
                         color: Kirigami.Theme.disabledTextColor
                     }
                     QQC2.Label {

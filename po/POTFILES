@@ -47,3 +47,4 @@ src/ui/qml/SubmodulesDialog.qml
 src/ui/qml/WelcomePage.qml
 src/ui/remotecontroller.cpp
 src/ui/repositorycontroller.cpp
+src/ui/spelling.cpp

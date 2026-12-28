@@ -45,6 +45,7 @@ ui = static_library(
   'ui/language.cpp',
   'ui/remotecontroller.cpp',
   'ui/repositorycontroller.cpp',
+  'ui/spelling.cpp',
   'ui/theme.cpp',
   qt.compile_moc(
     headers: [
