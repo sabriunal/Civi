@@ -2598,12 +2598,27 @@ eval "$last"
                 QVERIFY(backend->repository()->signOff());
                 QQuickItem *tabs = itemOf(page->window(), u"settingsTabs"_s);
                 // The tabs stay above the settings when the window gets larger.
+                // They are as wide as these, with and without a scroll bar.
+                const auto checkEdges = [&](const QString &setting) {
+                    const auto matches = [&] {
+                        const QQuickItem *item = itemOf(page->window(), setting);
+                        const double left = tabs->mapToScene({0, 0}).x();
+                        return item && std::abs(item->mapToScene({0, 0}).x() - left) < 3 && std::abs(item->mapToScene({item->width(), 0}).x() - left - tabs->width()) < 3;
+                    };
+                    QTRY_VERIFY(matches());
+                };
+                for (const auto &[tab, setting] : {std::pair(0, u"actionTextSetting"_s), std::pair(1, u"highlightSetting"_s), std::pair(3, u"headerSetting"_s)}) {
+                    tabs->setProperty("currentIndex", tab);
+                    checkEdges(setting);
+                }
+                tabs->setProperty("currentIndex", 2);
                 const int width = page->window()->width();
                 page->window()->setWidth(1800);
                 const auto middle = [](const QQuickItem *item) {
                     return item->mapToScene({item->width() / 2, 0}).x();
                 };
                 QTRY_VERIFY(page->window()->contentItem()->width() == 1800 && std::abs(middle(tabs) - 900) < 2);
+                checkEdges(u"signOffSetting"_s);
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                     QTest::qWait(500);
                     QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingswide.png"_L1)));

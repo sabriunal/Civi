@@ -20,7 +20,7 @@ FormCard.FormCardPage {
 
             // Above the settings, which stay in the middle of a wide window
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(implicitWidth, parent.width)
+            width: Math.min(Math.max(implicitWidth, Kirigami.Units.gridUnit * 30), parent.width)
 
             objectName: "settingsTabs"
             // From the top, when the other tab has its place
@@ -83,6 +83,9 @@ FormCard.FormCardPage {
         id: content
 
         Layout.fillWidth: true
+        // The scroll bar takes room at the right; without the same at the left, the settings would not
+        // be below the tabs.
+        Layout.leftMargin: page.width - page.flickable.width
         sourceComponent: ColumnLayout {
             spacing: 0
 
@@ -92,6 +95,7 @@ FormCard.FormCardPage {
                 visible: tabs.currentIndex === 0
 
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     Layout.topMargin: Kirigami.Units.largeSpacing
 
                     FormCard.FormComboBoxDelegate {
@@ -142,9 +146,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Date and Time")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormComboBoxDelegate {
                         id: dates
 
@@ -193,6 +199,7 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     Layout.topMargin: Kirigami.Units.largeSpacing * 2
 
                     FormCard.FormButtonDelegate {
@@ -214,6 +221,7 @@ FormCard.FormCardPage {
                 readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
 
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     Layout.topMargin: Kirigami.Units.largeSpacing
 
                     FormCard.FormComboBoxDelegate {
@@ -249,9 +257,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Font")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "systemFontSetting"
                         text: i18n("Use the monospace font of the system")
@@ -269,9 +279,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Colors of the Code")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "highlightSetting"
                         text: i18n("Color the code after its language")
@@ -311,6 +323,7 @@ FormCard.FormCardPage {
                 visible: tabs.currentIndex === 2
 
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     Layout.topMargin: Kirigami.Units.largeSpacing
 
                     FormCard.FormSwitchDelegate {
@@ -330,9 +343,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Commit Message")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "subjectGuideSetting"
                         text: i18n("Mark where the first line should end")
@@ -387,9 +402,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Previous Messages")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSpinBoxDelegate {
                         objectName: "pastMessagesSetting"
                         label: i18n("Messages to keep at most")
@@ -418,6 +435,7 @@ FormCard.FormCardPage {
                 visible: tabs.currentIndex === 3
 
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     Layout.topMargin: Kirigami.Units.largeSpacing
 
                     FormCard.FormComboBoxDelegate {
@@ -449,9 +467,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Columns")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "headerSetting"
                         text: i18n("Show the names of the columns")
@@ -525,9 +545,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Branches")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "activitySetting"
                         text: i18n("Sort by last activity")
@@ -546,9 +568,11 @@ FormCard.FormCardPage {
                 }
 
                 FormCard.FormHeader {
+                    maximumWidth: tabs.width
                     title: i18n("Commits")
                 }
                 FormCard.FormCard {
+                    maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "collapseSetting"
                         text: i18n("Collapse inactive lines")
@@ -600,6 +624,7 @@ FormCard.FormCardPage {
                     visible: tabs.currentIndex === index + 4
 
                     FormCard.FormCard {
+                        maximumWidth: tabs.width
                         Layout.topMargin: Kirigami.Units.largeSpacing
 
                         GridLayout {
