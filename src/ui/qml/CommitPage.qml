@@ -68,11 +68,38 @@ Kirigami.Page {
             Layout.maximumWidth: maximumContentWidth
             Layout.minimumWidth: page.showsText ? 0 : maximumContentWidth
             alignment: Qt.AlignRight
-            // The menu is the last one, at the right end.
-            actions: [searchAction, changesAction, historyAction, menuAction]
+            // The menu is the last one, at the right end. Those that only the history has are the
+            // first ones, so that the others stay where they are when the view changes.
+            actions: [commitDiffAction, commitFilesAction, searchAction, changesAction, historyAction, menuAction]
         }
     }
 
+    // What is shown of a commit. With less room, these lose their text first.
+    readonly property int modeHint: actionHint | (width > Kirigami.Units.gridUnit * 48 ? 0 : Kirigami.DisplayHint.IconOnly)
+    HeaderAction {
+        id: commitDiffAction
+
+        objectName: "showCommitChanges"
+        text: i18n("Diff")
+        tooltip: i18n("Changes of the commit")
+        icon.name: "format-text-code"
+        visible: page.showsHistory
+        displayHint: page.modeHint
+        active: !history.showsTree
+        onWanted: history.showsTree = false
+    }
+    HeaderAction {
+        id: commitFilesAction
+
+        objectName: "showCommitFiles"
+        text: i18n("Files")
+        tooltip: i18n("All files of the commit")
+        icon.name: "folder-symbolic"
+        visible: page.showsHistory
+        displayHint: page.modeHint
+        active: history.showsTree
+        onWanted: history.showsTree = true
+    }
     HeaderAction {
         id: searchAction
 
@@ -304,22 +331,9 @@ Kirigami.Page {
             QQC2.SplitView {
                 orientation: Qt.Horizontal
 
-                ColumnLayout {
+                RefList {
                     QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 14
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 8
-                    spacing: 0
-
-                    RefList {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                    }
-                    Kirigami.Separator {
-                        Layout.fillWidth: true
-                    }
-                    CommitModeSwitch {
-                        Layout.fillWidth: true
-                        Layout.margins: Kirigami.Units.smallSpacing
-                    }
                 }
                 HistoryView {
                     id: historyView

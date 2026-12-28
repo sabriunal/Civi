@@ -21,15 +21,16 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - A window has its own `Backend` and engine, all in one process (`Windows`); in the sandbox, a
   second process would end with the first. `shareSettings()` keeps their settings the same.
 - Every shortcut is listed in `ShortcutsPage`; add new ones there.
-- Whether the changes or all files of a commit are shown is chosen below the branches, as in gitg
-  (`CommitModeSwitch`), and not in the commit.
+- Whether the changes or all files of a commit are shown is chosen in the toolbar, only in the
+  history, with "Diff" and "Files". It is not called "Changes", because that is the other view.
+  These two are the first buttons, so that the others do not move when the view changes.
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds.
 - Search and the views are buttons at the right end of the toolbar; only
   **the menu is to the right of them**. The toolbar is the
   `titleDelegate` of `CommitPage`, with the way back to the repositories. A search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
-- The toolbar has nothing else, because more was too crowded. Fetch, pull and push are in the menu
+- The toolbar has nothing else than these, because more was too crowded. Fetch, pull and push are in the menu
   of a branch, as in gitg; "Commit…" is below the changed files; going from file to file has
   only shortcuts.
 - What is done over the network is shown in a card that floats at the bottom (`RemoteMessage`).

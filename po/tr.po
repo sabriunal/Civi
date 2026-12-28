@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:49+0300\n"
+"POT-Creation-Date: 2026-12-28 22:00+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -396,24 +396,6 @@ msgstr "Yalnızca boşluklar değişmiş"
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
-#: src/ui/qml/CommitModeSwitch.qml:41 src/ui/qml/CommitPage.qml:91
-#: src/ui/qml/SettingsPage.qml:25 src/ui/qml/SettingsPage.qml:60
-#: src/ui/qml/ShortcutsPage.qml:61 src/ui/qml/ShortcutsPage.qml:91
-msgid "Changes"
-msgstr "Değişiklikler"
-
-#: src/ui/qml/CommitModeSwitch.qml:42
-msgid "Changes of the commit"
-msgstr "İşlemenin değişiklikleri"
-
-#: src/ui/qml/CommitModeSwitch.qml:48
-msgid "Files"
-msgstr "Dosyalar"
-
-#: src/ui/qml/CommitModeSwitch.qml:49
-msgid "All files of the commit"
-msgstr "İşlemedeki tüm dosyalar"
-
 #: src/ui/qml/CommitPage.qml:19
 msgid "{repository} on {branch}"
 msgstr "{repository}, {branch} dalı"
@@ -426,56 +408,78 @@ msgstr "Geri"
 msgid "Back to Repositories"
 msgstr "Depolara Dön"
 
-#: src/ui/qml/CommitPage.qml:80 src/ui/qml/ShortcutsPage.qml:69
+#: src/ui/qml/CommitPage.qml:83
+msgid "Diff"
+msgstr "Farklar"
+
+#: src/ui/qml/CommitPage.qml:84
+msgid "Changes of the commit"
+msgstr "İşlemenin değişiklikleri"
+
+#: src/ui/qml/CommitPage.qml:95
+msgid "Files"
+msgstr "Dosyalar"
+
+#: src/ui/qml/CommitPage.qml:96
+msgid "All files of the commit"
+msgstr "İşlemedeki tüm dosyalar"
+
+#: src/ui/qml/CommitPage.qml:107 src/ui/qml/ShortcutsPage.qml:69
 msgid "Search"
 msgstr "Ara"
 
-#: src/ui/qml/CommitPage.qml:81
+#: src/ui/qml/CommitPage.qml:108
 msgid "Search commits"
 msgstr "İşlemelerde ara"
 
-#: src/ui/qml/CommitPage.qml:81
+#: src/ui/qml/CommitPage.qml:108
 msgid "Filter files"
 msgstr "Dosyaları süz"
 
-#: src/ui/qml/CommitPage.qml:101 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/CommitPage.qml:118 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/SettingsPage.qml:60 src/ui/qml/ShortcutsPage.qml:61
+#: src/ui/qml/ShortcutsPage.qml:91
+msgid "Changes"
+msgstr "Değişiklikler"
+
+#: src/ui/qml/CommitPage.qml:128 src/ui/qml/SettingsPage.qml:25
 #: src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/ui/qml/CommitPage.qml:112 src/ui/qml/WelcomePage.qml:30
+#: src/ui/qml/CommitPage.qml:139 src/ui/qml/WelcomePage.qml:30
 msgid "Menu"
 msgstr "Menü"
 
-#: src/ui/qml/CommitPage.qml:151 src/ui/qml/ShortcutsPage.qml:73
+#: src/ui/qml/CommitPage.qml:178 src/ui/qml/ShortcutsPage.qml:73
 msgid "Refresh"
 msgstr "Yenile"
 
-#: src/ui/qml/CommitPage.qml:160
+#: src/ui/qml/CommitPage.qml:187
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:167
+#: src/ui/qml/CommitPage.qml:194
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
-#: src/ui/qml/CommitPage.qml:175 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:202 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr "Getir"
 
-#: src/ui/qml/CommitPage.qml:176
+#: src/ui/qml/CommitPage.qml:203
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr "Tüm uzak depolardaki yenilikleri alır, dallarınızı değiştirmez"
 
-#: src/ui/qml/CommitPage.qml:185
+#: src/ui/qml/CommitPage.qml:212
 msgid "Remote Repositories…"
 msgstr "Uzak Depolar…"
 
-#: src/ui/qml/CommitPage.qml:192
+#: src/ui/qml/CommitPage.qml:219
 msgid "Submodules…"
 msgstr "Alt Modüller…"
 
-#: src/ui/qml/CommitPage.qml:288 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/CommitPage.qml:315 src/ui/qml/ConflictMessage.qml:27
 #: src/ui/qml/ShortcutsPage.qml:77
 msgid "Commit…"
 msgstr "İşle…"

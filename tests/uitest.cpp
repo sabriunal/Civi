@@ -587,8 +587,8 @@ private Q_SLOTS:
         test->commitAll(u"Later"_s);
         HistoryController *history = backend->history();
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_VERIFY(item(u"showCommitFiles"_s) && history->files()->rowCount() == 1);
-        QMetaObject::invokeMethod(item(u"showCommitFiles"_s), "click");
+        QTRY_VERIFY(button(u"showCommitFiles"_s) && history->files()->rowCount() == 1);
+        trigger(u"showCommitFiles"_s);
         QAbstractItemModel *tree = history->tree();
         const auto names = [tree] {
             QStringList list;
@@ -635,7 +635,7 @@ private Q_SLOTS:
         QTRY_VERIFY(content->isLoaded());
         QCOMPARE(content->property("diffError").toString(), u"This is a binary file"_s);
 
-        QMetaObject::invokeMethod(item(u"showCommitChanges"_s), "click");
+        trigger(u"showCommitChanges"_s);
         QTRY_VERIFY(item(u"commitFile"_s) && !item(u"treeFile"_s));
         QCOMPARE(tree->rowCount(), 0);
     }
@@ -1536,18 +1536,30 @@ eval "$last"
         trigger(u"showChanges"_s);
         reopen();
         QTRY_VERIFY(item(u"commits"_s) && !item(u"allFiles"_s));
-        // What is shown of a commit is chosen below the branches, with text if there is room.
-        const auto below = [&](const QString &name) {
-            const QQuickItem *mode = item(name);
-            const QQuickItem *refs = item(u"refs"_s);
-            return mode->mapToScene({}).y() >= refs->mapToScene(QPointF(0, refs->height())).y()
-                && mode->mapToScene(QPointF(mode->width(), 0)).x() <= refs->mapToScene(QPointF(refs->width(), 0)).x() + 1;
-        };
-        QTRY_VERIFY(below(u"showCommitChanges"_s) && below(u"showCommitFiles"_s));
-        QTRY_COMPARE(item(u"showCommitFiles"_s)->property("display").toInt(), 2); // TextBesideIcon
-        backend->setShowActionText(false);
-        QTRY_COMPARE(item(u"showCommitFiles"_s)->property("display").toInt(), 0); // IconOnly
-        backend->setShowActionText(true);
+        // What is shown of a commit is chosen in the toolbar, and only in the history. The other
+        // buttons do not move for that.
+        QTRY_VERIFY(button(u"showCommitChanges"_s) && button(u"showCommitFiles"_s));
+        QVERIFY(root->findChild<QObject *>(u"showCommitChanges"_s)->property("text") != root->findChild<QObject *>(u"showChanges"_s)->property("text"));
+        QTest::qWait(300);
+        const double place = button(u"searchButton"_s)->mapToScene({}).x();
+        QVERIFY(button(u"showCommitFiles"_s)->mapToScene({}).x() < place);
+        trigger(u"showChanges"_s);
+        QTRY_VERIFY(!button(u"showCommitChanges"_s) && !button(u"showCommitFiles"_s));
+        QTest::qWait(300);
+        QCOMPARE(button(u"searchButton"_s)->mapToScene({}).x(), place);
+        trigger(u"showHistory"_s);
+        QTRY_VERIFY(button(u"showCommitChanges"_s) && button(u"showCommitFiles"_s));
+        // In a narrow window, all of them still have a place.
+        const int width = root->width();
+        root->setWidth(root->minimumWidth());
+        QTest::qWait(400);
+        for (const QString &name : {u"showCommitChanges"_s, u"showCommitFiles"_s, u"searchButton"_s, u"showChanges"_s, u"showHistory"_s, u"menuButton"_s}) {
+            QVERIFY2(button(name), qPrintable(name));
+        }
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refsnarrow.png"_L1)));
+        }
+        root->setWidth(width);
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refs.png"_L1)));
