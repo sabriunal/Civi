@@ -15,9 +15,6 @@ Kirigami.Page {
     required property Kirigami.Action aboutAction
 
     objectName: "commitPage"
-    title: repository.branch
-        ? i18n("{repository} on {branch}").replace("{repository}", () => repository.name).replace("{branch}", () => repository.branch)
-        : repository.name
     padding: 0
 
     /// 1: the changes, 2: the history, 3: the files, as in Backend::StartView
@@ -85,7 +82,7 @@ Kirigami.Page {
     // Without room, a button loses its text before it goes to another menu.
     readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showsText ? 0 : Kirigami.DisplayHint.IconOnly)
 
-    // All of the toolbar, so that the title can shrink and the way back is beside it
+    // All of the toolbar. The repository and its branch are in the title of the window.
     titleDelegate: RowLayout {
         // The empty toolbar of Kirigami beside this gets nothing.
         Layout.fillWidth: true
@@ -109,15 +106,8 @@ Kirigami.Page {
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
-        Kirigami.Heading {
+        Item {
             Layout.fillWidth: true
-            // It gets what the buttons leave.
-            Layout.preferredWidth: 0
-            Layout.minimumWidth: page.showsText ? Kirigami.Units.gridUnit * 5 : 0
-            text: page.title
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            maximumLineCount: 1
         }
         Kirigami.ActionToolBar {
             objectName: "toolBar"

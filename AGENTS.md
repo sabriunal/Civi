@@ -42,6 +42,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   **the menu is to the right of them**. The toolbar is the
   `titleDelegate` of `CommitPage`, with the way back to the repositories. A search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
+- The repository and its branch are only in the title of the window, not in the toolbar too.
 - The toolbar has nothing else than these, because more was too crowded. Fetch, pull and push are in the menu
   of a branch, as in gitg; "Commit…" is at the right end of the bar below the change; going from file to file has
   only shortcuts.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 00:50+0300\n"
+"POT-Creation-Date: 2026-12-29 00:56+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -19,7 +19,7 @@ msgstr ""
 
 #: data/io.github.sabriunal.civi.desktop.in:3
 #: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:67
-#: src/ui/qml/Main.qml:12
+#: src/ui/qml/Main.qml:14
 msgid "Civi"
 msgstr "Çivi"
 
@@ -405,88 +405,84 @@ msgstr "Yalnızca boşluklar değişmiş"
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
-#: src/ui/qml/CommitPage.qml:19
-msgid "{repository} on {branch}"
-msgstr "{repository}, {branch} dalı"
-
-#: src/ui/qml/CommitPage.qml:99
+#: src/ui/qml/CommitPage.qml:96
 msgid "Back"
 msgstr "Geri"
 
-#: src/ui/qml/CommitPage.qml:105
+#: src/ui/qml/CommitPage.qml:102
 msgid "Back to Repositories"
 msgstr "Depolara Dön"
 
-#: src/ui/qml/CommitPage.qml:107
+#: src/ui/qml/CommitPage.qml:104
 msgid "Back to Files"
 msgstr "Dosyalara Dön"
 
-#: src/ui/qml/CommitPage.qml:107
+#: src/ui/qml/CommitPage.qml:104
 msgid "Back to History"
 msgstr "Geçmişe Dön"
 
-#: src/ui/qml/CommitPage.qml:138 src/ui/qml/ShortcutsPage.qml:73
+#: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
 msgid "Search"
 msgstr "Ara"
 
-#: src/ui/qml/CommitPage.qml:139
+#: src/ui/qml/CommitPage.qml:129
 msgid "Search commits"
 msgstr "İşlemelerde ara"
 
-#: src/ui/qml/CommitPage.qml:139
+#: src/ui/qml/CommitPage.qml:129
 msgid "Find a file"
 msgstr "Dosya bul"
 
-#: src/ui/qml/CommitPage.qml:139
+#: src/ui/qml/CommitPage.qml:129
 msgid "Filter files"
 msgstr "Dosyaları süz"
 
-#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:72
+#: src/ui/qml/CommitPage.qml:139 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/SettingsPage.qml:107 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr "Değişiklikler"
 
-#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:72
+#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/ui/qml/CommitPage.qml:169 src/ui/qml/FilesView.qml:145
+#: src/ui/qml/CommitPage.qml:159 src/ui/qml/FilesView.qml:145
 #: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
 
-#: src/ui/qml/CommitPage.qml:180 src/ui/qml/WelcomePage.qml:30
+#: src/ui/qml/CommitPage.qml:170 src/ui/qml/WelcomePage.qml:30
 msgid "Menu"
 msgstr "Menü"
 
-#: src/ui/qml/CommitPage.qml:231 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:221 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr "Yenile"
 
-#: src/ui/qml/CommitPage.qml:239
+#: src/ui/qml/CommitPage.qml:229
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:246
+#: src/ui/qml/CommitPage.qml:236
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
-#: src/ui/qml/CommitPage.qml:254 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:244 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr "Getir"
 
-#: src/ui/qml/CommitPage.qml:255
+#: src/ui/qml/CommitPage.qml:245
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr "Tüm uzak depolardaki yenilikleri alır, dallarınızı değiştirmez"
 
-#: src/ui/qml/CommitPage.qml:264
+#: src/ui/qml/CommitPage.qml:254
 msgid "Remote Repositories…"
 msgstr "Uzak Depolar…"
 
-#: src/ui/qml/CommitPage.qml:271
+#: src/ui/qml/CommitPage.qml:261
 msgid "Submodules…"
 msgstr "Alt Modüller…"
 
@@ -924,37 +920,41 @@ msgstr "Üst Üste"
 msgid "How much is seen of the old picture"
 msgstr "Eski resmin ne kadarının görüneceği"
 
-#: src/ui/qml/Main.qml:55 src/ui/qml/ShortcutsPage.qml:39
+#: src/ui/qml/Main.qml:17
+msgid "{repository} on {branch}"
+msgstr "{repository}, {branch} dalı"
+
+#: src/ui/qml/Main.qml:62 src/ui/qml/ShortcutsPage.qml:39
 msgid "Open Repository…"
 msgstr "Depo Aç…"
 
-#: src/ui/qml/Main.qml:63
+#: src/ui/qml/Main.qml:70
 msgid "Open Repository"
 msgstr "Depo Aç"
 
-#: src/ui/qml/Main.qml:74 src/ui/qml/ShortcutsPage.qml:35
+#: src/ui/qml/Main.qml:81 src/ui/qml/ShortcutsPage.qml:35
 msgid "New Window"
 msgstr "Yeni Pencere"
 
-#: src/ui/qml/Main.qml:82
+#: src/ui/qml/Main.qml:89
 msgid "Author Details…"
 msgstr "Yazar Ayrıntıları…"
 
-#: src/ui/qml/Main.qml:88 src/ui/qml/ShortcutsPage.qml:13
+#: src/ui/qml/Main.qml:95 src/ui/qml/ShortcutsPage.qml:13
 #: src/ui/qml/ShortcutsPage.qml:47
 msgid "Keyboard Shortcuts"
 msgstr "Klavye Kısayolları"
 
-#: src/ui/qml/Main.qml:94 src/ui/qml/SettingsPage.qml:13
+#: src/ui/qml/Main.qml:101 src/ui/qml/SettingsPage.qml:13
 #: src/ui/qml/ShortcutsPage.qml:43
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: src/ui/qml/Main.qml:100
+#: src/ui/qml/Main.qml:107
 msgid "About Civi"
 msgstr "Çivi Hakkında"
 
-#: src/ui/qml/Main.qml:208
+#: src/ui/qml/Main.qml:215
 msgid "Clone Repository…"
 msgstr "Depo Klonla…"
 

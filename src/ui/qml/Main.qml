@@ -9,7 +9,14 @@ import org.kde.kirigamiaddons.formcard as FormCard
 Kirigami.ApplicationWindow {
     id: root
 
-    title: repository.isOpen ? repository.name : i18n("Civi")
+    title: {
+        if (!repository.isOpen) {
+            return i18n("Civi");
+        }
+        return repository.branch
+            ? i18n("{repository} on {branch}").replace("{repository}", () => repository.name).replace("{branch}", () => repository.branch)
+            : repository.name;
+    }
     width: Kirigami.Units.gridUnit * 80
     height: Kirigami.Units.gridUnit * 42
     minimumWidth: Kirigami.Units.gridUnit * 36

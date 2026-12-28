@@ -1158,6 +1158,7 @@ private Q_SLOTS:
     {
         RepositoryController *repository = backend->repository();
         const QString main = repository->branch();
+        QCOMPARE(root->title(), repository->name() + " on "_L1 + main);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
         QTRY_VERIFY(item(u"newBranch"_s));
         QMetaObject::invokeMethod(item(u"newBranch"_s), "clicked");
@@ -1179,6 +1180,7 @@ private Q_SLOTS:
         QTest::keyClick(root, Qt::Key_Return);
         QTRY_COMPARE(repository->branch(), u"new"_s);
         QTRY_VERIFY(!item(u"refName"_s));
+        QCOMPARE(root->title(), repository->name() + " on new"_L1);
         QCOMPARE(repository->stagedCount(), 2); // Changes come along.
 
         // The menu of a branch
