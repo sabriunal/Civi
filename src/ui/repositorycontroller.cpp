@@ -424,6 +424,28 @@ void RepositoryController::openFile(int index)
     }
 }
 
+void RepositoryController::openFolder() const
+{
+    if (isOpen()) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(folder()));
+    }
+}
+
+QVariantMap RepositoryController::author(bool onlyHere) const
+{
+    const Author author = onlyHere && !isOpen() ? Author() : Repository::author(isOpen() ? folder() : QDir::homePath(), onlyHere).value_or(Author());
+    return {{u"name"_s, author.name}, {u"email"_s, author.email}};
+}
+
+QString RepositoryController::setAuthor(const QString &name, const QString &email, bool onlyHere)
+{
+    auto done = Repository::setAuthor(isOpen() ? folder() : QDir::homePath(), onlyHere, {name, email});
+    if (done && !onlyHere && isOpen()) {
+        done = Repository::setAuthor(folder(), true, {});
+    }
+    return done ? QString() : done.error();
+}
+
 std::optional<diff::Patch> RepositoryController::patch(int start, int end, int side, bool reverse)
 {
     // Without a selection, it is about the whole hunk.

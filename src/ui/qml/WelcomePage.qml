@@ -8,6 +8,9 @@ Kirigami.ScrollablePage {
 
     required property Kirigami.Action openAction
     required property Kirigami.Action cloneAction
+    required property Kirigami.Action newWindowAction
+    required property Kirigami.Action authorAction
+    required property Kirigami.Action shortcutsAction
     required property Kirigami.Action settingsAction
     required property Kirigami.Action aboutAction
 
@@ -24,7 +27,12 @@ Kirigami.ScrollablePage {
         text: i18n("Menu")
         icon.name: "application-menu"
         displayHint: page.actionHint | Kirigami.DisplayHint.HideChildIndicator
-        children: [page.settingsAction, page.aboutAction]
+        children: [page.newWindowAction, page.authorAction, menuSeparator, page.settingsAction, page.shortcutsAction, page.aboutAction]
+    }
+    Kirigami.Action {
+        id: menuSeparator
+
+        separator: true
     }
 
     ListView {

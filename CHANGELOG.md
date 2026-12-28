@@ -29,4 +29,6 @@ What changed for the people who use Civi, newest version first.
 - A list of the repositories opened last, and a button to go back to it
 - A repository opens with the view that was used last, or always with its changes or its
   history
+- Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
+  and the folder of a repository in the file manager
 - Choose whether the buttons have text beside their icons

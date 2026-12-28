@@ -7,6 +7,7 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QDesktopServices>
 #include <QQuickItem>
 #include <QQuickTextDocument>
 #include <QQuickWindow>
@@ -31,6 +32,18 @@ void collect(QtMsgType, const QMessageLogContext &, const QString &message)
 }
 
 } // namespace
+
+/// Stands for the file manager
+class FolderHandler : public QObject
+{
+    Q_OBJECT
+
+public:
+    QUrl url;
+
+public Q_SLOTS:
+    void open(const QUrl &folder) { url = folder; }
+};
 
 class UiTest : public QObject
 {
@@ -1546,7 +1559,7 @@ eval "$last"
 
     void dialogs()
     {
-        const std::pair<QString, QString> dialogs[] = {{u"aboutAction"_s, u"aboutPage"_s}, {u"settingsAction"_s, u"settingsPage"_s}};
+        const std::pair<QString, QString> dialogs[] = {{u"aboutAction"_s, u"aboutPage"_s}, {u"settingsAction"_s, u"settingsPage"_s}, {u"shortcutsAction"_s, u"shortcutsPage"_s}};
         for (const auto &[action, name] : dialogs) {
             trigger(action);
             QTRY_VERIFY(root->findChild<QQuickItem *>(name));
@@ -1569,9 +1582,102 @@ eval "$last"
                 }
                 backend->setColorTheme(u"system"_s);
             }
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); name == "shortcutsPage"_L1 && !file.isEmpty()) {
+                QTest::qWait(500);
+                QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-shortcuts.png"_L1)));
+            }
             page->window()->close();
             QTRY_VERIFY(!root->findChild<QQuickItem *>(name));
         }
+    }
+
+    void authorDetails()
+    {
+        // Never the user's own settings
+        qputenv("GIT_CONFIG_GLOBAL", settings->filePath(u"gitconfig"_s).toUtf8());
+        const auto show = [&] {
+            trigger(u"authorAction"_s);
+            QTRY_VERIFY(root->findChild<QObject *>(u"authorDialog"_s)->property("opened").toBool());
+            QTRY_VERIFY(item(u"authorName"_s) && item(u"authorName"_s)->hasActiveFocus());
+        };
+        const auto save = [&](const QString &name, const QString &email) {
+            item(u"authorName"_s)->setProperty("text", name);
+            item(u"authorEmail"_s)->setProperty("text", email);
+            item(u"authorEmail"_s)->forceActiveFocus(); // A click on the tick box has taken it.
+            QTest::keyClick(root, Qt::Key_Return);
+        };
+        show();
+        save(u"Everywhere"_s, QString());
+        QTest::qWait(100);
+        QVERIFY(item(u"authorName"_s)); // The address is missing.
+        save(u"Everywhere"_s, u"all@example.org"_s);
+        QTRY_VERIFY(!item(u"authorName"_s));
+        QCOMPARE(test->git({u"config"_s, u"--global"_s, u"user.name"_s}), u"Everywhere\n"_s);
+
+        show();
+        QCOMPARE(item(u"authorName"_s)->property("text").toString(), u"Everywhere"_s);
+        QMetaObject::invokeMethod(item(u"authorOnlyHere"_s), "click");
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-author.png"_L1)));
+        }
+        save(u"Only Here"_s, u"here@example.org"_s);
+        QTRY_VERIFY(!item(u"authorName"_s));
+        QCOMPARE(test->git({u"config"_s, u"user.name"_s}), u"Only Here\n"_s);
+        QCOMPARE(test->git({u"config"_s, u"--global"_s, u"user.name"_s}), u"Everywhere\n"_s);
+
+        // Without the tick, it is as everywhere again.
+        show();
+        QCOMPARE(item(u"authorEmail"_s)->property("text").toString(), u"here@example.org"_s);
+        QMetaObject::invokeMethod(item(u"authorOnlyHere"_s), "click");
+        QCOMPARE(item(u"authorEmail"_s)->property("text").toString(), u"all@example.org"_s);
+        item(u"authorEmail"_s)->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_VERIFY(!item(u"authorName"_s));
+        QCOMPARE(test->git({u"config"_s, u"user.name"_s}), u"Everywhere\n"_s);
+
+        // Also without a repository
+        backend->repository()->close();
+        QTRY_VERIFY(item(u"welcomePage"_s));
+        show();
+        QVERIFY(!item(u"authorOnlyHere"_s));
+        QCOMPARE(item(u"authorName"_s)->property("text").toString(), u"Everywhere"_s);
+    }
+
+    void severalWindows()
+    {
+        Windows windows;
+        Backend *first = windows.open();
+        QVERIFY(first);
+        const auto main = [](const QWindowList &others) {
+            QWindow *found = nullptr;
+            for (QWindow *window : QGuiApplication::topLevelWindows()) {
+                if (window->inherits("QQuickApplicationWindow") && !window->transientParent() && window->isVisible() && !others.contains(window)) {
+                    found = window;
+                }
+            }
+            return found;
+        };
+        first->newWindow();
+        QCOMPARE(windows.count(), 2);
+        first->repository()->openPath(test->path());
+        QTRY_VERIFY(first->repository()->isOpen());
+        QVERIFY(first->recentRepositories().contains(test->path()));
+        QWindow *second = main({root});
+        QVERIFY(second);
+        second->close();
+        QTRY_COMPARE(windows.count(), 1);
+        QTest::qWait(100);
+        QVERIFY(root->isVisible() && backend->repository()->isOpen());
+    }
+
+    void openingTheFolder()
+    {
+        FolderHandler handler;
+        QDesktopServices::setUrlHandler(u"file"_s, &handler, "open");
+        trigger(u"folderAction"_s);
+        QDesktopServices::unsetUrlHandler(u"file"_s);
+        QCOMPARE(handler.url, QUrl::fromLocalFile(test->path()));
     }
 
     void recentRepositories()

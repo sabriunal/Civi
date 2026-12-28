@@ -797,6 +797,33 @@ private Q_SLOTS:
         QVERIFY(!repository.dropStash(first));
     }
 
+    void authors()
+    {
+        // Never the user's own settings
+        const QTemporaryDir folder;
+        const QByteArray before = qgetenv("GIT_CONFIG_GLOBAL");
+        qputenv("GIT_CONFIG_GLOBAL", folder.filePath(u"config"_s).toUtf8());
+        const auto restore = qScopeGuard([&] {
+            qputenv("GIT_CONFIG_GLOBAL", before);
+        });
+        const TestRepository test;
+        QCOMPARE(Repository::author(folder.path(), false), Author());
+        QVERIFY(Repository::setAuthor(folder.path(), false, {}));
+        const Author all{u" -Ünal "_s, u"all@example.org"_s};
+        QVERIFY(Repository::setAuthor(folder.path(), false, all));
+        QCOMPARE(Repository::author(test.path(), false), (Author{u"-Ünal"_s, all.email}));
+        QCOMPARE(Repository::author(test.path(), true), Author());
+        const Author here{u"Here"_s, u"here@example.org"_s};
+        QVERIFY(Repository::setAuthor(test.path(), true, here));
+        QCOMPARE(Repository::author(test.path(), true), here);
+        QCOMPARE(Repository::author(test.path(), false)->email, all.email);
+        QCOMPARE(test.git({u"config"_s, u"user.name"_s}), u"Here\n"_s);
+        QVERIFY(Repository::setAuthor(test.path(), true, {}));
+        QCOMPARE(Repository::author(test.path(), true), Author());
+        QCOMPARE(test.git({u"config"_s, u"user.email"_s}), u"all@example.org\n"_s);
+        QVERIFY(!Repository::setAuthor(folder.path(), true, here)); // There is no repository.
+    }
+
     void remotes()
     {
         QTemporaryDir folder;

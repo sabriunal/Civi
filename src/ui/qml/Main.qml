@@ -18,9 +18,6 @@ Kirigami.ApplicationWindow {
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
     pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.NoNavigationButtons
 
-    // The window with the message must not stay alone.
-    onClosing: Qt.quit()
-
     // The repository may have changed in a terminal or an editor.
     onActiveChanged: {
         if (active) {
@@ -36,6 +33,15 @@ Kirigami.ApplicationWindow {
         sequences: [StandardKey.Quit]
         context: Qt.ApplicationShortcut
         onActivated: Qt.quit()
+        onActivatedAmbiguously: Qt.quit() // Each window has this shortcut.
+    }
+    Shortcut {
+        sequences: [StandardKey.New]
+        onActivated: newWindow()
+    }
+    Shortcut {
+        sequence: "Ctrl+F1"
+        onActivated: root.shortcutsAction.trigger()
     }
 
     property Kirigami.Action openAction: Kirigami.Action {
@@ -57,7 +63,26 @@ Kirigami.ApplicationWindow {
         onActivated: root.settingsAction.trigger()
     }
 
+    property Kirigami.Action newWindowAction: Kirigami.Action {
+        objectName: "newWindowAction"
+        text: i18n("New Window")
+        icon.name: "window-new"
+        onTriggered: newWindow()
+    }
+
     // In the menu of each page
+    property Kirigami.Action authorAction: Kirigami.Action {
+        objectName: "authorAction"
+        text: i18n("Author Details…")
+        icon.name: "user"
+        onTriggered: authorDialog.ask()
+    }
+    property Kirigami.Action shortcutsAction: Kirigami.Action {
+        objectName: "shortcutsAction"
+        text: i18n("Keyboard Shortcuts")
+        icon.name: "input-keyboard"
+        onTriggered: root.openDialog(shortcutsPage, 40)
+    }
     property Kirigami.Action settingsAction: Kirigami.Action {
         objectName: "settingsAction"
         text: i18n("Settings")
@@ -115,6 +140,11 @@ Kirigami.ApplicationWindow {
 
         SettingsPage {}
     }
+    Component {
+        id: shortcutsPage
+
+        ShortcutsPage {}
+    }
 
     readonly property var about: aboutData
     Component {
@@ -156,6 +186,9 @@ Kirigami.ApplicationWindow {
     }
 
     QuestionDialog {}
+    AuthorDialog {
+        id: authorDialog
+    }
     CloneDialog {
         id: cloneDialog
     }
@@ -184,6 +217,9 @@ Kirigami.ApplicationWindow {
         WelcomePage {
             openAction: root.openAction
             cloneAction: root.cloneAction
+            newWindowAction: root.newWindowAction
+            authorAction: root.authorAction
+            shortcutsAction: root.shortcutsAction
             settingsAction: root.settingsAction
             aboutAction: root.aboutAction
         }
@@ -193,6 +229,8 @@ Kirigami.ApplicationWindow {
 
         CommitPage {
             openAction: root.openAction
+            authorAction: root.authorAction
+            shortcutsAction: root.shortcutsAction
             settingsAction: root.settingsAction
             aboutAction: root.aboutAction
             showsHistory: root.showsHistory

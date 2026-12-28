@@ -10,6 +10,10 @@
 #include <QIcon>
 #include <QLoggingCategory>
 #include <QQmlContext>
+#include <QTimer>
+#include <QWindow>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -61,4 +65,48 @@ std::unique_ptr<QQmlApplicationEngine> civi::createEngine(Backend &backend)
     engine->rootContext()->setContextObject(&backend);
     engine->load(QUrl(u"qrc:/qml/Main.qml"_s));
     return engine;
+}
+
+civi::Backend *civi::Windows::open()
+{
+    auto backend = std::make_unique<Backend>();
+    auto engine = createEngine(*backend);
+    if (engine->rootObjects().isEmpty()) {
+        return nullptr;
+    }
+    Backend *result = backend.get();
+    for (const Window &window : m_windows) {
+        window.backend->shareSettings(*result);
+        result->shareSettings(*window.backend);
+    }
+    QObject::connect(result, &Backend::windowRequested, result, [this] {
+        open();
+    });
+    // The window with the message goes with it and does not stay alone.
+    auto *window = qobject_cast<QWindow *>(engine->rootObjects().first());
+    QObject::connect(window, &QWindow::visibleChanged, result, [this, result](bool isVisible) {
+        if (!isVisible) {
+            // Later, because this comes from the window.
+            QTimer::singleShot(0, result, [this, result] {
+                close(result);
+            });
+        }
+    });
+    m_windows.push_back({std::move(backend), std::move(engine)});
+    return result;
+}
+
+void civi::Windows::close(const Backend *backend)
+{
+    const auto window = std::ranges::find(m_windows, backend, [](const Window &window) {
+        return window.backend.get();
+    });
+    if (window == m_windows.end()) {
+        return;
+    }
+    const Window closed = std::move(*window); // until the end of this function
+    m_windows.erase(window);
+    if (m_windows.empty()) {
+        QCoreApplication::quit();
+    }
 }

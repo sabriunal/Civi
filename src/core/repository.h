@@ -73,11 +73,24 @@ struct CommitOptions {
     bool skipHooks = false;
 };
 
+/// Who is named in new commits
+struct Author {
+    QString name;
+    QString email;
+    bool operator==(const Author &) const = default;
+};
+
 class Repository
 {
 public:
     /// Finds the repository that a folder belongs to.
     static git::Expected<Repository> open(const QString &folder);
+
+    /// The details for all repositories, or those that only the one in `folder` has. What is not
+    /// set is empty. Git also looks at the environment, which is not meant here.
+    static git::Expected<Author> author(const QString &folder, bool onlyThere);
+    /// Takes away what is empty.
+    static git::Expected<void> setAuthor(const QString &folder, bool onlyThere, const Author &author);
 
     Repository() = default;
     bool isNull() const { return m_root.isEmpty(); }

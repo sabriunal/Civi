@@ -47,7 +47,7 @@ public:
     RepositoryController *repository() { return &m_repository; }
     RemoteController *remote() { return &m_remote; }
     HistoryController *history() { return &m_history; }
-    QStringList recentRepositories() const;
+    QStringList recentRepositories() const { return m_recentRepositories; }
     QVariantList colorThemes() const;
     QString colorTheme() const { return m_theme; }
     void setColorTheme(const QString &id);
@@ -70,8 +70,15 @@ public:
 
     Q_INVOKABLE QString i18n(const QString &text) const;
     Q_INVOKABLE void forgetRepository(const QString &folder);
+    /// The keys as the user reads them; takes a text or a StandardKey.
+    Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
+    Q_INVOKABLE void newWindow() { Q_EMIT windowRequested(); }
+
+    /// Lets the window of `other` use what is set in the one of this.
+    void shareSettings(Backend &other);
 
 Q_SIGNALS:
+    void windowRequested();
     void recentRepositoriesChanged();
     void colorThemeChanged();
     void splitDiffChanged();
@@ -84,6 +91,7 @@ private:
     void setRecentRepositories(const QStringList &folders);
 
     QSettings m_settings;
+    QStringList m_recentRepositories;
     QString m_theme;
     bool m_splitDiff;
     DiffOptions m_diffOptions;

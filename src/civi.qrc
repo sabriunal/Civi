@@ -1,6 +1,8 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
   <qresource prefix="/qml">
+    <file alias="AuthorDialog.qml">ui/qml/AuthorDialog.qml</file>
+    <file alias="ShortcutsPage.qml">ui/qml/ShortcutsPage.qml</file>
     <file alias="CommitModeSwitch.qml">ui/qml/CommitModeSwitch.qml</file>
     <file alias="CommitPage.qml">ui/qml/CommitPage.qml</file>
     <file alias="CloneDialog.qml">ui/qml/CloneDialog.qml</file>

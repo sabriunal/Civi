@@ -7,6 +7,7 @@
 #include <QQmlApplicationEngine>
 
 #include <memory>
+#include <vector>
 
 namespace civi {
 
@@ -17,5 +18,23 @@ void setupApplication();
 
 /// Loads the interface. The backend has to outlive the engine.
 std::unique_ptr<QQmlApplicationEngine> createEngine(Backend &backend);
+
+/// The main windows. Each has its own repository, and all of them end with the last one.
+class Windows
+{
+public:
+    /// Returns null if the interface could not be loaded.
+    Backend *open();
+    size_t count() const { return m_windows.size(); }
+
+private:
+    struct Window {
+        std::unique_ptr<Backend> backend;
+        std::unique_ptr<QQmlApplicationEngine> engine; // goes first
+    };
+    void close(const Backend *backend);
+
+    std::vector<Window> m_windows;
+};
 
 } // namespace civi

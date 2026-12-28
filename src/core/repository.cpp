@@ -719,6 +719,43 @@ git::Expected<void> Repository::push(const QString &id, const PushTarget &target
     return {};
 }
 
+git::Expected<Author> Repository::author(const QString &folder, bool onlyThere)
+{
+    Author author;
+    for (const auto &[key, value] : {std::pair(u"user.name"_s, &author.name), std::pair(u"user.email"_s, &author.email)}) {
+        const auto setting = git::run(folder, {u"config"_s, onlyThere ? u"--local"_s : u"--global"_s, u"--includes"_s, u"-z"_s, u"--get"_s, key}, {}, 1);
+        if (!setting) {
+            return std::unexpected(setting.error());
+        }
+        *value = QString::fromUtf8(setting->chopped(setting->endsWith('\0') ? 1 : 0));
+    }
+    return author;
+}
+
+git::Expected<void> Repository::setAuthor(const QString &folder, bool onlyThere, const Author &author)
+{
+    const QString scope = onlyThere ? u"--local"_s : u"--global"_s;
+    for (const auto &[key, value] : {std::pair(u"user.name"_s, author.name.trimmed()), std::pair(u"user.email"_s, author.email.trimmed())}) {
+        if (!value.isEmpty()) {
+            if (const auto done = git::run(folder, {u"config"_s, scope, u"--replace-all"_s, u"--"_s, key, value}); !done) {
+                return std::unexpected(done.error());
+            }
+            continue;
+        }
+        // Git complains if there is nothing to take away.
+        const auto old = git::run(folder, {u"config"_s, scope, u"--get-all"_s, key}, {}, 1);
+        if (!old) {
+            return std::unexpected(old.error());
+        }
+        if (!old->isEmpty()) {
+            if (const auto done = git::run(folder, {u"config"_s, scope, u"--unset-all"_s, key}); !done) {
+                return std::unexpected(done.error());
+            }
+        }
+    }
+    return {};
+}
+
 git::Expected<QString> Repository::clone(const QString &url, const QString &parent, git::Task &task)
 {
     // As git names it: "https://host/some/name.git/" and "host:name"

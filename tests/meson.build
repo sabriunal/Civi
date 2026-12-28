@@ -65,6 +65,9 @@ if get_option('ui_tests')
     'toolBar',
     'backAndDefaultView',
     'dialogs',
+    'authorDetails',
+    'severalWindows',
+    'openingTheFolder',
     'recentRepositories',
     'screenshot',
   ]

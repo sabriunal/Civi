@@ -12,6 +12,7 @@ src/ui/diffsource.cpp
 src/ui/filemodel.cpp
 src/ui/historycontroller.cpp
 src/ui/images.cpp
+src/ui/qml/AuthorDialog.qml
 src/ui/qml/CloneDialog.qml
 src/ui/qml/CommitFile.qml
 src/ui/qml/CommitModeSwitch.qml
@@ -39,6 +40,7 @@ src/ui/qml/RefList.qml
 src/ui/qml/RemoteMessage.qml
 src/ui/qml/RemotesDialog.qml
 src/ui/qml/SettingsPage.qml
+src/ui/qml/ShortcutsPage.qml
 src/ui/qml/SubmodulesDialog.qml
 src/ui/qml/TreeFile.qml
 src/ui/qml/WelcomePage.qml

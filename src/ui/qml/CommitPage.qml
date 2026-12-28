@@ -9,6 +9,8 @@ Kirigami.Page {
     id: page
 
     required property Kirigami.Action openAction
+    required property Kirigami.Action authorAction
+    required property Kirigami.Action shortcutsAction
     required property Kirigami.Action settingsAction
     required property Kirigami.Action aboutAction
 
@@ -110,7 +112,7 @@ Kirigami.Page {
         text: i18n("Menu")
         icon.name: "application-menu"
         displayHint: page.actionHint | Kirigami.DisplayHint.HideChildIndicator
-        children: [refreshAction, fetchAction, page.openAction, stashAction, remoteAction, submoduleAction, menuSeparator, page.settingsAction, page.aboutAction]
+        children: [refreshAction, fetchAction, folderAction, page.openAction, stashAction, remoteAction, submoduleAction, page.authorAction, menuSeparator, page.settingsAction, page.shortcutsAction, page.aboutAction]
     }
     Kirigami.Action {
         id: menuSeparator
@@ -150,6 +152,14 @@ Kirigami.Page {
         icon.name: "view-refresh"
         shortcut: StandardKey.Refresh
         onTriggered: repository.refresh()
+    }
+    Kirigami.Action {
+        id: folderAction
+
+        objectName: "folderAction"
+        text: i18n("Open in File Manager")
+        icon.name: "folder-symbolic"
+        onTriggered: repository.openFolder()
     }
     Kirigami.Action {
         id: stashAction

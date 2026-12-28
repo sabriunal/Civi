@@ -4,13 +4,15 @@
 #include "theme.h"
 
 #include <QApplication>
+#include <QKeySequence>
 
 using namespace Qt::StringLiterals;
 
 namespace civi {
 
 Backend::Backend()
-    : m_theme(m_settings.value("theme"_L1).toString())
+    : m_recentRepositories(m_settings.value("recentRepositories"_L1).toStringList())
+    , m_theme(m_settings.value("theme"_L1).toString())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
     , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
     , m_startView(StartView(std::clamp(m_settings.value("startView"_L1, 0).toInt(), 0, 2)))
@@ -37,15 +39,13 @@ Backend::Backend()
     });
 }
 
-QStringList Backend::recentRepositories() const
-{
-    return m_settings.value("recentRepositories"_L1).toStringList();
-}
-
 void Backend::setRecentRepositories(const QStringList &folders)
 {
-    m_settings.setValue("recentRepositories"_L1, folders);
-    Q_EMIT recentRepositoriesChanged();
+    if (folders != m_recentRepositories) {
+        m_recentRepositories = folders;
+        m_settings.setValue("recentRepositories"_L1, folders);
+        Q_EMIT recentRepositoriesChanged();
+    }
 }
 
 void Backend::forgetRepository(const QString &folder)
@@ -53,6 +53,35 @@ void Backend::forgetRepository(const QString &folder)
     QStringList folders = recentRepositories();
     folders.removeAll(folder);
     setRecentRepositories(folders);
+}
+
+QString Backend::shortcutText(const QVariant &keys) const
+{
+    const bool isStandard = keys.typeId() != QMetaType::QString;
+    return (isStandard ? QKeySequence(QKeySequence::StandardKey(keys.toInt())) : QKeySequence(keys.toString())).toString(QKeySequence::NativeText);
+}
+
+void Backend::shareSettings(Backend &other)
+{
+    // Nothing is set that is the same already, so this also works in both directions.
+    connect(this, &Backend::recentRepositoriesChanged, &other, [this, &other] {
+        other.setRecentRepositories(m_recentRepositories);
+    });
+    connect(this, &Backend::colorThemeChanged, &other, [this, &other] {
+        other.setColorTheme(m_theme);
+    });
+    connect(this, &Backend::showActionTextChanged, &other, [this, &other] {
+        other.setShowActionText(m_showActionText);
+    });
+    connect(this, &Backend::viewChanged, &other, [this, &other] {
+        other.setStartView(startView());
+    });
+    connect(this, &Backend::diffOptionsChanged, &other, [this, &other] {
+        other.setTabWidth(m_tabWidth);
+        if (other.contextLines() != contextLines()) {
+            other.setContextLines(contextLines());
+        }
+    });
 }
 
 QVariantList Backend::colorThemes() const

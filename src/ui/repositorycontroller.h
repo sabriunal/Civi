@@ -122,6 +122,12 @@ public:
     /// Opens a submodule in Civi, and other files with their program.
     Q_INVOKABLE void openFile(int index);
     Q_INVOKABLE bool isSubmodule(int index) const;
+    /// Shows the folder in the file manager.
+    Q_INVOKABLE void openFolder() const;
+    /// A map with `name` and `email`: those for all repositories, or those only for this one
+    Q_INVOKABLE QVariantMap author(bool onlyHere) const;
+    /// Says what went wrong. If they are for all, this repository loses its own ones.
+    Q_INVOKABLE QString setAuthor(const QString &name, const QString &email, bool onlyHere);
     Q_INVOKABLE void loadSubmodules();
 
     // For branches and tags, see Repository. The first three answer with named().

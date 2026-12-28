@@ -18,6 +18,9 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   and nowhere else. (There was a sidebar like that of Caki with all of these; do not go back.)
 - A repository opens with the view that was used last, or always with the same one if the user
   sets that. A change of the view that Civi makes itself is not remembered.
+- A window has its own `Backend` and engine, all in one process (`Windows`); in the sandbox, a
+  second process would end with the first. `shareSettings()` keeps their settings the same.
+- Every shortcut is listed in `ShortcutsPage`; add new ones there.
 - Whether the changes or all files of a commit are shown is chosen below the branches, as in gitg
   (`CommitModeSwitch`), and not in the commit.
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
