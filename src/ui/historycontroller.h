@@ -37,6 +37,12 @@ class HistoryController : public QObject
     Q_PROPERTY(bool collapsesLines READ collapsesLines WRITE setCollapsesLines NOTIFY optionsChanged)
     Q_PROPERTY(int collapseAfter READ collapseAfter WRITE setCollapseAfter NOTIFY optionsChanged)
     Q_PROPERTY(bool keepsMainline READ keepsMainline WRITE setKeepsMainline NOTIFY optionsChanged)
+    /// All columns of the list from left to right, those that are not shown with a "-" in front:
+    /// subject, author, time, committer, commitTime, hash. The subject is always shown.
+    Q_PROPERTY(QStringList columns READ columns NOTIFY optionsChanged)
+    Q_PROPERTY(QStringList shownColumns READ shownColumns NOTIFY optionsChanged)
+    /// Whether the names of the columns are above them
+    Q_PROPERTY(bool showsHeader READ showsHeader WRITE setShowsHeader NOTIFY optionsChanged)
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchChanged)
     /// 0: message or hash, 1: author, 2: file or folder
     Q_PROPERTY(int searchField READ searchField WRITE setSearchField NOTIFY searchChanged)
@@ -92,6 +98,13 @@ public:
     void setCollapseAfter(int rows);
     bool keepsMainline() const { return m_keepsMainline; }
     void setKeepsMainline(bool keeps);
+    QStringList columns() const { return m_columns; }
+    QStringList shownColumns() const;
+    Q_INVOKABLE void showColumn(const QString &name, bool show);
+    /// To the right for 1, to the left for -1
+    Q_INVOKABLE void moveColumn(const QString &name, int step);
+    bool showsHeader() const { return m_showsHeader; }
+    void setShowsHeader(bool shows);
     /// Takes over the settings of another window.
     void useOptionsOf(const HistoryController &other);
     QString searchText() const { return m_searchText; }
@@ -187,6 +200,8 @@ private:
     bool m_collapsesLines;
     int m_collapseAfter;
     bool m_keepsMainline;
+    QStringList m_columns;
+    bool m_showsHeader;
     bool m_bodyExpanded;
     bool m_filesExpanded;
     QStringList m_foldedRefs;

@@ -40,6 +40,13 @@ RepositoryController::RepositoryController()
     connect(&m_draftTimer, &QTimer::timeout, this, &RepositoryController::saveDraft);
     connect(this, &RepositoryController::messageChanged, &m_draftTimer, qOverload<>(&QTimer::start));
     m_pool.setMaxThreadCount(1);
+    // Not with QFileSystemWatcher: in a Flatpak the folder comes from the document portal, which
+    // does not tell about what other programs do.
+    m_watchTimer.setInterval(2000);
+    connect(&m_watchTimer, &QTimer::timeout, this, &RepositoryController::look);
+    if (m_settings.value("watchRepository"_L1, true).toBool()) {
+        m_watchTimer.start();
+    }
     connect(this, &RepositoryController::statusChanged, this, &RepositoryController::canCommitChanged);
     connect(this, &RepositoryController::messageChanged, this, &RepositoryController::canCommitChanged);
     connect(this, &RepositoryController::amendChanged, this, &RepositoryController::canCommitChanged);
@@ -127,6 +134,8 @@ void RepositoryController::setRepository(const Repository &repository)
     saveDraft();
     ++m_generation;
     m_repository = repository;
+    m_stamp.clear();
+    m_isLooking = false;
     m_discard = nullptr;
     m_mergeMessage.clear();
     m_selectConflict = false;
@@ -143,6 +152,33 @@ void RepositoryController::setRepository(const Repository &repository)
     Q_EMIT repositoryChanged();
 }
 
+void RepositoryController::setWatched(bool watched)
+{
+    if (watched != isWatched()) {
+        watched ? m_watchTimer.start() : m_watchTimer.stop();
+        m_settings.setValue("watchRepository"_L1, watched);
+        Q_EMIT watchedChanged();
+    }
+}
+
+void RepositoryController::look()
+{
+    if (!isOpen() || m_isLooking || m_stamp.isEmpty()) {
+        return;
+    }
+    m_isLooking = true;
+    run(
+        [](const Repository &repository) {
+            return repository.stamp();
+        },
+        [this](const QByteArray &stamp) {
+            m_isLooking = false;
+            if (stamp != m_stamp) {
+                refresh();
+            }
+        });
+}
+
 void RepositoryController::refresh()
 {
     if (!isOpen()) {
@@ -150,9 +186,13 @@ void RepositoryController::refresh()
     }
     run(
         [](const Repository &repository) {
-            return repository.status();
+            // Before, so that nothing is missed in between
+            const QByteArray stamp = repository.stamp();
+            return std::pair(repository.status(), stamp);
         },
-        [this](const git::Expected<Status> &result) {
+        [this](const std::pair<git::Expected<Status>, QByteArray> &found) {
+            const auto &[result, stamp] = found;
+            m_stamp = stamp;
             if (result) {
                 setStatus(*result);
             } else {

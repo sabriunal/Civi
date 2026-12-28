@@ -2,6 +2,7 @@
 
 #include "core/i18n.h"
 #include "core/sandbox.h"
+#include "diffhighlighter.h"
 #include "language.h"
 #include "spelling.h"
 #include "theme.h"
@@ -119,6 +120,21 @@ void Backend::shareSettings(Backend &other)
     });
     connect(this, &Backend::spellingLanguageChanged, &other, [this, &other] {
         other.setSpellingLanguage(m_spellingLanguage);
+    });
+    connect(this, &Backend::viewOptionsChanged, &other, [this, &other] {
+        other.setHistorySideBySide(m_historySideBySide);
+        other.setShowAvatars(m_showAvatars);
+        other.setCodeFontFamily(m_codeFontFamily);
+        other.setCodeFontSize(m_codeFontSize);
+        other.setHighlightCode(m_highlightCode);
+        other.setLightCodeScheme(m_lightCodeScheme);
+        other.setDarkCodeScheme(m_darkCodeScheme);
+    });
+    connect(this, &Backend::splitDiffChanged, &other, [this, &other] {
+        other.setSplitDiff(m_splitDiff);
+    });
+    connect(&m_repository, &RepositoryController::watchedChanged, &other, [this, &other] {
+        other.m_repository.setWatched(m_repository.isWatched());
     });
     connect(this, &Backend::dateFormatChanged, &other, [this, &other] {
         other.setDateFormat(m_dateFormat);
@@ -312,6 +328,25 @@ void Backend::setSpellingLanguage(const QString &code)
 QVariantList Backend::dictionaries() const
 {
     return spelling::dictionaries();
+}
+
+QVariantList Backend::codeFonts() const
+{
+    const QFont system = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    const QString name = system.family() + u' ' + QString::number(system.pointSize());
+    QVariantList list{QVariantMap{{u"value"_s, QString()}, {u"text"_s, QString(_("As in the system: {example}")).replace("{example}"_L1, name)}}};
+    for (const QString &family : QFontDatabase::families()) {
+        if (QFontDatabase::isFixedPitch(family) && !QFontDatabase::isPrivateFamily(family)) {
+            list.append(QVariantMap{{u"value"_s, family}, {u"text"_s, family}});
+        }
+    }
+    return list;
+}
+
+QVariantList Backend::codeSchemes(bool dark) const
+{
+    QVariantList list{QVariantMap{{u"value"_s, QString()}, {u"text"_s, _("As the color theme")}}};
+    return list + DiffHighlighter::schemes(dark);
 }
 
 QString Backend::formatTime(const QDateTime &time, const QString &format) const

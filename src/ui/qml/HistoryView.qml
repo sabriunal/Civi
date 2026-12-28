@@ -35,7 +35,7 @@ QQC2.SplitView {
         onActivated: commitView.goToFile(commitView.currentFile + 1)
     }
 
-    orientation: Qt.Vertical
+    orientation: historySideBySide && width > Kirigami.Units.gridUnit * 48 ? Qt.Horizontal : Qt.Vertical
 
     Binding {
         target: history
@@ -52,6 +52,8 @@ QQC2.SplitView {
     Pane {
         QQC2.SplitView.preferredHeight: view.height * 0.42
         QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 7
+        QQC2.SplitView.preferredWidth: view.width * 0.5
+        QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 24
 
         ColumnLayout {
             anchors.fill: parent
@@ -95,6 +97,41 @@ QQC2.SplitView {
                 PeriodFilter {}
             }
 
+            RowLayout {
+                id: header
+
+                objectName: "historyHeader"
+                visible: history.showsHeader && commits.count > 0
+                spacing: Kirigami.Units.smallSpacing
+                // As in the rows, which may leave room for the scroll bar
+                Layout.leftMargin: commits.rowPadding
+                Layout.preferredWidth: commits.width - 2 * Layout.leftMargin
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 1.6
+
+                Repeater {
+                    model: history.shownColumns
+
+                    delegate: QQC2.Label {
+                        required property string modelData
+
+                        objectName: "header-" + modelData
+                        readonly property real space: commits.columnWidths[modelData] ?? 0
+                        Layout.minimumWidth: space
+                        Layout.preferredWidth: space
+                        Layout.maximumWidth: space
+                        text: columnNames.of(modelData)
+                        elide: Text.ElideRight
+                        font.bold: true
+                    }
+                }
+            }
+            ColumnNames {
+                id: columnNames
+            }
+            Kirigami.Separator {
+                Layout.fillWidth: true
+                visible: header.visible
+            }
             QQC2.ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -109,6 +146,33 @@ QQC2.SplitView {
                     activeFocusOnTab: true
                     reuseItems: true
                     Accessible.name: i18n("Commits")
+
+                    // How wide each column is. The subject takes what is left; with too little room, the
+                    // others get narrower.
+                    readonly property real rowPadding: currentItem?.leftPadding ?? 0
+                    readonly property var columnWidths: {
+                        const unit = Kirigami.Units.gridUnit;
+                        const time = Math.max(unit * 7, timeSize.advanceWidth + unit);
+                        const wanted = {
+                            author: unit * 8,
+                            time: time,
+                            committer: unit * 8,
+                            commitTime: time,
+                            hash: unit * 5
+                        };
+                        const others = history.shownColumns.filter(name => name !== "subject");
+                        const room = width - 2 * rowPadding - others.length * Kirigami.Units.smallSpacing;
+                        const sum = others.reduce((sum, name) => sum + wanted[name], 0);
+                        const scale = sum > 0 ? Math.max(0, Math.min(1, (room - unit * 6) / sum)) : 1;
+                        const widths = {};
+                        let left = room;
+                        for (const name of others) {
+                            widths[name] = Math.floor(wanted[name] * scale);
+                            left -= widths[name];
+                        }
+                        widths.subject = Math.max(0, left);
+                        return widths;
+                    }
 
                     currentIndex: -1
                     function follow(): void {
@@ -227,6 +291,9 @@ QQC2.SplitView {
                         required property string subject
                         required property string author
                         required property date time
+                        required property string committer
+                        required property date commitTime
+                        required property string hash
                         required property var refs
                         required property int lane
                         required property int laneColor
@@ -257,64 +324,90 @@ QQC2.SplitView {
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.smallSpacing
 
-                            CommitGraph {
-                                // Very many lines must not push the text away.
-                                Layout.preferredWidth: Math.min(row.lanes, 16) * laneWidth
-                                Layout.fillHeight: true
-                                clip: true
-                                lane: row.lane
-                                laneColor: row.laneColor
-                                lines: row.lines
-                            }
                             Repeater {
-                                model: row.refs
+                                model: history.shownColumns
 
-                                delegate: Rectangle {
-                                    id: badge
+                                delegate: RowLayout {
+                                    id: cell
 
-                                    required property var modelData
+                                    required property string modelData
+                                    readonly property bool isSubject: modelData === "subject"
 
-                                    implicitWidth: Math.min(name.implicitWidth, Kirigami.Units.gridUnit * 10) + Kirigami.Units.largeSpacing
-                                    implicitHeight: name.implicitHeight + 2
-                                    radius: Kirigami.Units.cornerRadius
-                                    color: ({
-                                            branch: Kirigami.Theme.positiveBackgroundColor,
-                                            tag: Kirigami.Theme.neutralBackgroundColor
-                                        })[modelData.kind] ?? Kirigami.Theme.activeBackgroundColor
+                                    spacing: Kirigami.Units.smallSpacing
+                                    readonly property real space: commits.columnWidths[modelData] ?? 0
+                                    Layout.fillHeight: true
+                                    Layout.minimumWidth: space
+                                    Layout.preferredWidth: space
+                                    Layout.maximumWidth: space
 
+                                    Loader {
+                                        Layout.fillHeight: true
+                                        active: cell.isSubject
+                                        visible: active
+                                        sourceComponent: marks
+                                    }
                                     QQC2.Label {
-                                        id: name
-
-                                        anchors.centerIn: parent
-                                        width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10)
-                                        text: badge.modelData.name
+                                        objectName: "cell-" + cell.modelData
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: cell.isSubject ? Kirigami.Units.gridUnit * 6 : 0
+                                        text: ({
+                                                subject: () => row.subject,
+                                                author: () => row.author,
+                                                time: () => formatTime(row.time, dateFormat),
+                                                committer: () => row.committer,
+                                                commitTime: () => formatTime(row.commitTime, dateFormat),
+                                                hash: () => row.hash.slice(0, 10)
+                                            })[cell.modelData]()
                                         textFormat: Text.PlainText
-                                        elide: Text.ElideMiddle
-                                        font.bold: badge.modelData.isCurrent
+                                        elide: Text.ElideRight
+                                        color: row.highlighted ? Kirigami.Theme.highlightedTextColor : cell.isSubject ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
                                     }
                                 }
                             }
-                            QQC2.Label {
-                                Layout.fillWidth: true
-                                Layout.minimumWidth: Kirigami.Units.gridUnit * 6
-                                text: row.subject
-                                textFormat: Text.PlainText
-                                elide: Text.ElideRight
-                                color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
-                            }
-                            QQC2.Label {
-                                Layout.preferredWidth: Kirigami.Units.gridUnit * 8
-                                text: row.author
-                                textFormat: Text.PlainText
-                                elide: Text.ElideRight
-                                color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
-                            }
-                            QQC2.Label {
-                                Layout.preferredWidth: Math.max(Kirigami.Units.gridUnit * 7, timeSize.advanceWidth + Kirigami.Units.gridUnit)
-                                horizontalAlignment: Text.AlignRight
-                                elide: Text.ElideRight
-                                text: formatTime(row.time, dateFormat)
-                                color: row.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
+                        }
+                        Component {
+                            id: marks
+
+                            RowLayout {
+                                spacing: Kirigami.Units.smallSpacing
+
+                                CommitGraph {
+                                    // Very many lines must not push the text away.
+                                    Layout.preferredWidth: Math.min(row.lanes, 16) * laneWidth
+                                    Layout.fillHeight: true
+                                    clip: true
+                                    lane: row.lane
+                                    laneColor: row.laneColor
+                                    lines: row.lines
+                                }
+                                Repeater {
+                                    model: row.refs
+
+                                    delegate: Rectangle {
+                                        id: badge
+
+                                        required property var modelData
+
+                                        implicitWidth: Math.min(name.implicitWidth, Kirigami.Units.gridUnit * 10) + Kirigami.Units.largeSpacing
+                                        implicitHeight: name.implicitHeight + 2
+                                        radius: Kirigami.Units.cornerRadius
+                                        color: ({
+                                                branch: Kirigami.Theme.positiveBackgroundColor,
+                                                tag: Kirigami.Theme.neutralBackgroundColor
+                                            })[modelData.kind] ?? Kirigami.Theme.activeBackgroundColor
+
+                                        QQC2.Label {
+                                            id: name
+
+                                            anchors.centerIn: parent
+                                            width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10)
+                                            text: badge.modelData.name
+                                            textFormat: Text.PlainText
+                                            elide: Text.ElideMiddle
+                                            font.bold: badge.modelData.isCurrent
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -339,6 +432,8 @@ QQC2.SplitView {
 
         QQC2.SplitView.fillHeight: true
         QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8
+        QQC2.SplitView.fillWidth: true
+        QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 20
         onInsertRequested: text => view.insertRequested(text)
     }
 }

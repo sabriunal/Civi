@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import io.github.sabriunal.civi
 import org.kde.kirigami as Kirigami
 
 // The selected commit: who made it, the message, and the files. All of it scrolls together,
@@ -133,10 +134,18 @@ Rectangle {
                     spacing: Kirigami.Units.largeSpacing
 
                     Kirigami.Icon {
-                        source: "user-symbolic"
+                        source: picture.isThere ? "" : "user-symbolic"
                         fallback: "user"
                         implicitWidth: Kirigami.Units.iconSizes.large
                         implicitHeight: Kirigami.Units.iconSizes.large
+
+                        AuthorPicture {
+                            id: picture
+
+                            objectName: "authorPicture"
+                            anchors.fill: parent
+                            email: showAvatars ? view.commit.email ?? "" : ""
+                        }
                     }
                     ColumnLayout {
                         spacing: 0

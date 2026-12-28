@@ -17,6 +17,8 @@ struct Commit {
     QString email;
     QDateTime time; // when it was written, not when it was last amended
     QString subject;
+    QString committer;
+    QDateTime commitTime;
 };
 
 struct Ref {
@@ -59,7 +61,7 @@ struct HistoryQuery {
 };
 
 /// Reads `git log -z` with this format.
-inline constexpr char LogFormat[] = "--format=%H%x00%P%x00%an%x00%ae%x00%at%x00%s";
+inline constexpr char LogFormat[] = "--format=%H%x00%P%x00%an%x00%ae%x00%at%x00%s%x00%cn%x00%ct";
 QList<Commit> parseLog(const QByteArray &output);
 
 /// Lines of a file that follow each other and were changed last by the same commit

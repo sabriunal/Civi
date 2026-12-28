@@ -100,7 +100,7 @@ Kirigami.ApplicationWindow {
         objectName: "settingsAction"
         text: i18n("Settings")
         icon.name: "settings-configure"
-        onTriggered: root.openDialog(settingsPage, 43)
+        onTriggered: root.openDialog(settingsPage, 43, 36)
     }
     property Kirigami.Action aboutAction: Kirigami.Action {
         objectName: "aboutAction"
@@ -109,12 +109,12 @@ Kirigami.ApplicationWindow {
         onTriggered: root.openDialog(aboutPage, 32)
     }
 
-    function openDialog(component: Component, height: int): void {
+    function openDialog(component: Component, height: int, width = 30): void {
         // Kirigami would create the page outside of any window and Qt warns
         // about that, so it gets a finished page.
         const page = component.createObject(root.pageStack);
         root.pageStack.pushDialogLayer(page, {}, {
-            width: Kirigami.Units.gridUnit * 30,
+            width: Kirigami.Units.gridUnit * width,
             height: Kirigami.Units.gridUnit * height
         });
         page.dialog.closing.connect(() => page.destroy(1000));

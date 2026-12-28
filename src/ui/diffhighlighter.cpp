@@ -23,6 +23,12 @@ namespace {
 constexpr qsizetype MaxCharacters = 100'000;
 constexpr qsizetype MaxLineLength = 5'000;
 
+KSyntaxHighlighting::Repository &definitions()
+{
+    static KSyntaxHighlighting::Repository repository; // reads its files once
+    return repository;
+}
+
 /// Collects what KSyntaxHighlighting finds in one line.
 class Reader : public KSyntaxHighlighting::AbstractHighlighter
 {
@@ -68,6 +74,17 @@ void DiffHighlighter::setTextDocument(QQuickTextDocument *document)
     }
 }
 
+QVariantList DiffHighlighter::schemes(bool dark)
+{
+    QVariantList list;
+    for (const KSyntaxHighlighting::Theme &theme : definitions().themes()) {
+        if ((QColor::fromRgb(theme.editorColor(KSyntaxHighlighting::Theme::BackgroundColor)).lightness() < 128) == dark) {
+            list.append(QVariantMap{{u"value"_s, theme.name()}, {u"text"_s, theme.translatedName()}});
+        }
+    }
+    return list;
+}
+
 bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QString &theme, bool dark, int side)
 {
     if (diff == m_diff && path == m_path && theme == m_theme && dark == m_dark && side == m_side) {
@@ -80,10 +97,10 @@ bool DiffHighlighter::prepare(const QString &diff, const QString &path, const QS
     m_side = side;
     m_lines.clear();
     // The diff of a merge has several signs in each line, and is not colored.
-    if (!diff.startsWith("@@ "_L1) || diff.size() > MaxCharacters) {
+    if (!diff.startsWith("@@ "_L1) || diff.size() > MaxCharacters || theme == "none"_L1) {
         return true;
     }
-    static KSyntaxHighlighting::Repository repository; // reads its files once
+    const auto &repository = definitions();
     const auto definition = repository.definitionForFileName(QFileInfo(path).fileName());
     if (!definition.isValid()) {
         return true;

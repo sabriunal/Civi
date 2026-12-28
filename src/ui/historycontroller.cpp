@@ -19,6 +19,27 @@ constexpr QLatin1StringView AllBranches("branches");
 // So that going through the commits does not stop at a very large one
 constexpr int MaxExpandedLines = 3000;
 
+/// Each column once, whatever the settings say
+QStringList validColumns(const QStringList &wanted)
+{
+    const QStringList all{u"subject"_s, u"author"_s, u"time"_s, u"-committer"_s, u"-commitTime"_s, u"-hash"_s};
+    const auto nameOf = [](const QString &column) {
+        return column.startsWith(u'-') ? column.sliced(1) : column;
+    };
+    QStringList names;
+    for (const QString &column : all) {
+        names.append(nameOf(column));
+    }
+    QStringList columns;
+    for (const QString &column : wanted + all) {
+        const QString name = nameOf(column);
+        if (names.removeOne(name)) {
+            columns.append(name == "subject"_L1 ? name : column);
+        }
+    }
+    return columns;
+}
+
 } // namespace
 
 HistoryController::HistoryController()
@@ -29,6 +50,8 @@ HistoryController::HistoryController()
     , m_collapsesLines(m_settings.value("collapseLines"_L1, true).toBool())
     , m_collapseAfter(std::clamp(m_settings.value("collapseAfter"_L1, 30).toInt(), 5, 55))
     , m_keepsMainline(m_settings.value("keepMainline"_L1, true).toBool())
+    , m_columns(validColumns(m_settings.value("historyColumns"_L1).toStringList()))
+    , m_showsHeader(m_settings.value("historyHeader"_L1, false).toBool())
     , m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
     , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
     // There may be hundreds of these.
@@ -209,9 +232,45 @@ void HistoryController::setKeepsMainline(bool keeps)
     }
 }
 
+QStringList HistoryController::shownColumns() const
+{
+    QStringList shown = m_columns;
+    shown.removeIf([](const QString &column) {
+        return column.startsWith(u'-');
+    });
+    return shown;
+}
+
+void HistoryController::showColumn(const QString &name, bool show)
+{
+    QStringList columns = m_columns;
+    const qsizetype index = columns.indexOf(show ? u'-' + name : name);
+    if (index >= 0 && name != "subject"_L1) {
+        columns[index] = show ? name : u'-' + name;
+        set(m_columns, columns, "historyColumns"_L1);
+    }
+}
+
+void HistoryController::moveColumn(const QString &name, int step)
+{
+    QStringList columns = m_columns;
+    const qsizetype index = std::max(columns.indexOf(name), columns.indexOf(u'-' + name));
+    if (index >= 0 && index + step >= 0 && index + step < columns.size()) {
+        columns.move(index, index + step);
+        set(m_columns, columns, "historyColumns"_L1);
+    }
+}
+
+void HistoryController::setShowsHeader(bool shows)
+{
+    set(m_showsHeader, shows, "historyHeader"_L1);
+}
+
 void HistoryController::useOptionsOf(const HistoryController &other)
 {
     setDefaultSelection(other.m_defaultSelection);
+    set(m_columns, other.m_columns, "historyColumns"_L1);
+    setShowsHeader(other.m_showsHeader);
     setSortsByActivity(other.m_sortsByActivity);
     setShowsUpstream(other.m_showsUpstream);
     setTopological(other.m_isTopological);

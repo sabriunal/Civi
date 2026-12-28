@@ -1,5 +1,6 @@
 #include "application.h"
 
+#include "authorpicture.h"
 #include "commitgraph.h"
 #include "diffhighlighter.h"
 #include "difflines.h"
@@ -81,6 +82,7 @@ void civi::setupApplication()
 
 std::unique_ptr<QQmlApplicationEngine> civi::createEngine(Backend &backend)
 {
+    qmlRegisterType<AuthorPicture>("io.github.sabriunal.civi", 1, 0, "AuthorPicture");
     qmlRegisterType<CommitGraph>("io.github.sabriunal.civi", 1, 0, "CommitGraph");
     qmlRegisterType<DiffHighlighter>("io.github.sabriunal.civi", 1, 0, "DiffHighlighter");
     qmlRegisterType<FileFilter>("io.github.sabriunal.civi", 1, 0, "FileFilter");

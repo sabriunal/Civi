@@ -6,7 +6,7 @@ namespace civi {
 
 QList<Commit> parseLog(const QByteArray &output)
 {
-    constexpr qsizetype Fields = 6;
+    constexpr qsizetype Fields = 8;
     QList<Commit> commits;
     const QList<QByteArray> fields = output.split('\0');
     for (qsizetype i = 0; i + Fields <= fields.size(); i += Fields) {
@@ -17,6 +17,8 @@ QList<Commit> parseLog(const QByteArray &output)
             .email = QString::fromUtf8(fields[i + 3]),
             .time = QDateTime::fromSecsSinceEpoch(fields[i + 4].toLongLong()),
             .subject = QString::fromUtf8(fields[i + 5]),
+            .committer = QString::fromUtf8(fields[i + 6]),
+            .commitTime = QDateTime::fromSecsSinceEpoch(fields[i + 7].toLongLong()),
         });
     }
     return commits;

@@ -23,6 +23,9 @@ FormCard.FormCardPage {
             text: i18n("General")
         }
         QQC2.TabButton {
+            text: i18n("Changes")
+        }
+        QQC2.TabButton {
             text: i18n("Commits")
         }
         QQC2.TabButton {
@@ -85,32 +88,13 @@ FormCard.FormCardPage {
                 checked: showActionText
                 onToggled: showActionText = checked
             }
-        }
-
-        FormCard.FormHeader {
-            title: i18n("Changes")
-        }
-        FormCard.FormCard {
-            FormCard.FormComboBoxDelegate {
-                objectName: "contextSetting"
-                text: i18n("Lines around changes")
-                displayMode: FormCard.FormComboBoxDelegate.ComboBox
-                textRole: "text"
-                valueRole: "value"
-                model: [3, 10, 25, -1].map(lines => ({
-                            text: lines < 0 ? i18n("Whole file") : lines.toString(),
-                            value: lines
-                        }))
-                Component.onCompleted: currentIndex = indexOfValue(contextLines)
-                onActivated: contextLines = currentValue
-            }
             FormCard.FormDelegateSeparator {}
-            FormCard.FormComboBoxDelegate {
-                text: i18n("Tab width")
-                displayMode: FormCard.FormComboBoxDelegate.ComboBox
-                model: [2, 4, 8]
-                Component.onCompleted: currentIndex = model.indexOf(tabWidth)
-                onActivated: tabWidth = currentValue
+            FormCard.FormSwitchDelegate {
+                objectName: "watchSetting"
+                text: i18n("Refresh when another program uses Git")
+                description: i18n("After a commit or a change of branch in a terminal, for example")
+                checked: repository.isWatched
+                onToggled: repository.isWatched = checked
             }
         }
 
@@ -167,9 +151,115 @@ FormCard.FormCardPage {
     }
 
     ColumnLayout {
+        id: changes
+
         Layout.fillWidth: true
         spacing: 0
         visible: tabs.currentIndex === 1
+
+        readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
+
+        FormCard.FormCard {
+            Layout.topMargin: Kirigami.Units.largeSpacing
+
+            FormCard.FormComboBoxDelegate {
+                objectName: "splitSetting"
+                text: i18n("View")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                model: [i18n("Unified"), i18n("Split")]
+                currentIndex: splitDiff ? 1 : 0
+                onActivated: index => splitDiff = index === 1
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormComboBoxDelegate {
+                objectName: "contextSetting"
+                text: i18n("Lines around changes")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                textRole: "text"
+                valueRole: "value"
+                model: [3, 10, 25, -1].map(lines => ({
+                            text: lines < 0 ? i18n("Whole file") : lines.toString(),
+                            value: lines
+                        }))
+                Component.onCompleted: currentIndex = indexOfValue(contextLines)
+                onActivated: contextLines = currentValue
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormComboBoxDelegate {
+                text: i18n("Tab width")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                model: [2, 4, 8]
+                Component.onCompleted: currentIndex = model.indexOf(tabWidth)
+                onActivated: tabWidth = currentValue
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Font")
+        }
+        FormCard.FormCard {
+            FormCard.FormComboBoxDelegate {
+                objectName: "fontSetting"
+                text: i18n("For code and commit messages")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                textRole: "text"
+                valueRole: "value"
+                model: codeFonts()
+                Component.onCompleted: currentIndex = Math.max(0, indexOfValue(codeFontFamily))
+                onActivated: codeFontFamily = currentValue
+            }
+            FormCard.FormSpinBoxDelegate {
+                objectName: "fontSizeSetting"
+                visible: codeFontFamily !== ""
+                label: i18n("Size")
+                from: 6
+                to: 48
+                value: codeFontSize
+                onValueModified: codeFontSize = value
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Colors of the Code")
+        }
+        FormCard.FormCard {
+            FormCard.FormSwitchDelegate {
+                objectName: "highlightSetting"
+                text: i18n("Color the code after its language")
+                checked: highlightCode
+                onToggled: highlightCode = checked
+            }
+            FormCard.FormComboBoxDelegate {
+                objectName: "schemeSetting"
+
+                readonly property string wanted: changes.dark ? darkCodeScheme : lightCodeScheme
+
+                visible: highlightCode
+                text: changes.dark ? i18n("Colors while the interface is dark") : i18n("Colors while the interface is light")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                textRole: "text"
+                valueRole: "value"
+                model: codeSchemes(changes.dark)
+                onModelChanged: Qt.callLater(show)
+                Component.onCompleted: show()
+                function show(): void {
+                    currentIndex = Math.max(0, indexOfValue(wanted));
+                }
+                onActivated: {
+                    if (changes.dark) {
+                        darkCodeScheme = currentValue;
+                    } else {
+                        lightCodeScheme = currentValue;
+                    }
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 0
+        visible: tabs.currentIndex === 2
 
         FormCard.FormCard {
             Layout.topMargin: Kirigami.Units.largeSpacing
@@ -276,7 +366,7 @@ FormCard.FormCardPage {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 0
-        visible: tabs.currentIndex === 2
+        visible: tabs.currentIndex === 3
 
         FormCard.FormCard {
             Layout.topMargin: Kirigami.Units.largeSpacing
@@ -290,6 +380,98 @@ FormCard.FormCardPage {
                 model: [i18n("Current Branch"), i18n("All Branches"), i18n("All Commits")]
                 Component.onCompleted: currentIndex = history.defaultSelection
                 onActivated: index => history.defaultSelection = index
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "sideBySideSetting"
+                text: i18n("Show the commit beside the list")
+                description: i18n("In a wide window; otherwise it is below the list")
+                checked: historySideBySide
+                onToggled: historySideBySide = checked
+            }
+            FormCard.FormDelegateSeparator {}
+            FormCard.FormSwitchDelegate {
+                objectName: "avatarSetting"
+                text: i18n("Show pictures of the authors")
+                description: i18n("From gravatar.com, which gets a code made from each e-mail address")
+                checked: showAvatars
+                onToggled: showAvatars = checked
+            }
+        }
+
+        FormCard.FormHeader {
+            title: i18n("Columns")
+        }
+        FormCard.FormCard {
+            FormCard.FormSwitchDelegate {
+                objectName: "headerSetting"
+                text: i18n("Show the names of the columns")
+                checked: history.showsHeader
+                onToggled: history.showsHeader = checked
+            }
+            FormCard.FormDelegateSeparator {}
+            Repeater {
+                id: columns
+
+                // Not the columns themselves, or the button that was clicked would go away
+                model: history.columns.length
+
+                delegate: FormCard.AbstractFormDelegate {
+                    id: column
+
+                    required property int index
+                    readonly property string wanted: history.columns[index]
+                    readonly property string name: wanted.replace("-", "")
+
+                    objectName: "column-" + name
+                    topPadding: 0
+                    bottomPadding: 0
+                    background: null
+                    text: columnNames.of(name)
+                    contentItem: RowLayout {
+                        spacing: Kirigami.Units.smallSpacing
+
+                        QQC2.CheckBox {
+                            objectName: "showColumn-" + column.name
+                            Layout.fillWidth: true
+                            text: column.text
+                            // The lines and the names of the branches are there.
+                            enabled: column.name !== "subject"
+                            checked: !column.wanted.startsWith("-")
+                            onToggled: {
+                                history.showColumn(column.name, checked);
+                                checked = Qt.binding(() => !column.wanted.startsWith("-"));
+                            }
+                        }
+                        QQC2.ToolButton {
+                            objectName: "moveUp-" + column.name
+                            icon.name: "arrow-up"
+                            display: QQC2.AbstractButton.IconOnly
+                            text: i18n("Move “{name}” to the left").replace("{name}", column.text)
+                            enabled: column.index > 0
+                            onClicked: history.moveColumn(column.name, -1)
+
+                            QQC2.ToolTip.text: text
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        }
+                        QQC2.ToolButton {
+                            objectName: "moveDown-" + column.name
+                            icon.name: "arrow-down"
+                            display: QQC2.AbstractButton.IconOnly
+                            text: i18n("Move “{name}” to the right").replace("{name}", column.text)
+                            enabled: column.index < columns.count - 1
+                            onClicked: history.moveColumn(column.name, 1)
+
+                            QQC2.ToolTip.text: text
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        }
+                    }
+                }
+            }
+            ColumnNames {
+                id: columnNames
             }
         }
 
@@ -366,7 +548,7 @@ FormCard.FormCardPage {
 
             Layout.fillWidth: true
             spacing: 0
-            visible: tabs.currentIndex === index + 3
+            visible: tabs.currentIndex === index + 4
 
             FormCard.FormCard {
                 Layout.topMargin: Kirigami.Units.largeSpacing

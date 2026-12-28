@@ -20,7 +20,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   sets that. A change of the view that Civi makes itself is not remembered.
 - A window has its own `Backend` and engine, all in one process (`Windows`); in the sandbox, a
   second process would end with the first. `shareSettings()` keeps their settings the same.
-- The settings have tabs, because the color themes made one page too long: General, Commits, History, and one
+- The settings have tabs, because the color themes made one page too long: General, Changes, Commits, History, and one
   tab each for the dark and the light themes. The choice between the system, light and dark is only in
   the menu; light and dark are the theme of this kind chosen last (`colorMode`). Breeze itself is the
   first one on each tab.
@@ -170,6 +170,11 @@ flatpak run io.github.sabriunal.civi
 
 - Every git command runs in one background thread, in the order of the calls. Results for a
   repository that was closed meanwhile are dropped (`m_generation`), and so are old diffs.
+- `RepositoryController::look()` compares `Repository::stamp()` every two seconds, because the document portal
+  does not pass on what QFileSystemWatcher needs. Changed files alone are only noticed when the window is
+  activated. Tests turn it off.
+- Pictures of authors come from Gravatar, which gets the hash of each address. They are therefore **off by
+  default**, and tests use a server of their own (`AuthorPicture::setServer()`).
 - The options of the history and their defaults are those of gitg. Its "Filter unknown references" is missing,
   because `Repository::refs()` only reads branches, remote branches, tags and the stash. A line that is cut
   (`Graph::Options::collapseAfter`) gives its lane away, and may come back in another one.

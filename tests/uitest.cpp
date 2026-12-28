@@ -3,6 +3,7 @@
 #include "testrepository.h"
 
 #include "ui/application.h"
+#include "ui/authorpicture.h"
 #include "ui/language.h"
 #include "ui/askpass.h"
 
@@ -17,6 +18,11 @@
 #include <QStandardPaths>
 #include <QElapsedTimer>
 #include <QTimer>
+#include <QBuffer>
+#include <QCryptographicHash>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QScopeGuard>
 #include <QTest>
 #include <QTextBlock>
 #include <QTextLayout>
@@ -140,6 +146,7 @@ private Q_SLOTS:
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings->path());
         QSettings().setValue("historySelection"_L1, 2); // so that all commits are in the tests
+        QSettings().setValue("watchRepository"_L1, false); // Nothing may change by itself.
         test = std::make_unique<TestRepository>();
         test->write(u"a.txt"_s, "one\n");
         test->write(u"b.txt"_s, "one\n");
@@ -418,6 +425,240 @@ private Q_SLOTS:
         const HistoryController next;
         QVERIFY(!next.sortsByActivity() && !next.showsUpstream() && !next.keepsMainline());
         QCOMPARE(next.defaultSelection(), int(HistoryController::Selection::AllCommits));
+    }
+
+    void colorsAndFontOfTheCode()
+    {
+        test->write(u"code.cpp"_s, "int main() { return 0; }\n");
+        test->git({u"add"_s, u"code.cpp"_s});
+        backend->repository()->refresh();
+        QTRY_COMPARE(backend->repository()->stagedCount(), 3);
+        backend->repository()->selectStaged(2);
+        QTRY_VERIFY(diffText().contains("int main"_L1));
+        const auto colors = [this] {
+            QSet<QRgb> found;
+            auto *document = item(u"diff"_s)->property("textDocument").value<QQuickTextDocument *>()->textDocument();
+            for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+                for (const QTextLayout::FormatRange &range : block.layout()->formats()) {
+                    found.insert(range.format.foreground().color().rgb());
+                }
+            }
+            return found;
+        };
+        QTRY_VERIFY(!colors().isEmpty());
+        const auto usual = colors();
+        backend->setHighlightCode(false);
+        QTRY_VERIFY(colors().isEmpty());
+        QVERIFY(diffText().contains("int main"_L1));
+        backend->setHighlightCode(true);
+        QTRY_COMPARE(colors(), usual);
+
+        // Each kind of interface has its own.
+        const auto names = [](const QVariantList &choices) {
+            QStringList list;
+            for (const QVariant &choice : choices) {
+                list.append(choice.toMap()[u"value"_s].toString());
+            }
+            return list;
+        };
+        const bool dark = item(u"diff"_s)->property("dark").toBool();
+        QVERIFY(names(backend->codeSchemes(true)).contains(u"Dracula"_s) && !names(backend->codeSchemes(false)).contains(u"Dracula"_s));
+        QVERIFY(names(backend->codeSchemes(false)).contains(u"Solarized Light"_s));
+        dark ? backend->setLightCodeScheme(u"Solarized Light"_s) : backend->setDarkCodeScheme(u"Dracula"_s);
+        QTest::qWait(50);
+        QCOMPARE(colors(), usual);
+        dark ? backend->setDarkCodeScheme(u"Dracula"_s) : backend->setLightCodeScheme(u"Solarized Light"_s);
+        QTRY_VERIFY(!colors().isEmpty() && colors() != usual);
+
+        const QStringList fonts = names(backend->codeFonts());
+        QCOMPARE(fonts.first(), QString());
+        if (fonts.size() < 2) {
+            QSKIP("There is no font for code.");
+        }
+        const double height = item(u"diff"_s)->height();
+        backend->setCodeFontSize(30);
+        backend->setCodeFontFamily(fonts.last());
+        QTRY_COMPARE(item(u"diff"_s)->property("font").value<QFont>().family(), fonts.last());
+        QTRY_VERIFY(diffText().contains("int main"_L1));
+        QCOMPARE(item(u"diff"_s)->property("font").value<QFont>().pointSize(), 30);
+        QVERIFY(item(u"diff"_s)->property("contentHeight").toDouble() > 0 && height > 0);
+        // Beside each other, all lines have the same height, which has to be that of the new font.
+        backend->setSplitDiff(true);
+        const Backend next;
+        QCOMPARE(next.codeFont().pointSize(), 30);
+        QCOMPARE(next.codeFontFamily(), fonts.last());
+    }
+
+    void changesOfOtherPrograms()
+    {
+        RepositoryController *repository = backend->repository();
+        QVERIFY(!repository->isWatched());
+        repository->refresh();
+        QTRY_COMPARE(repository->stagedCount(), 2);
+        repository->setWatched(true);
+        QTest::qWait(100);
+        QSignalSpy refreshed(repository, &RepositoryController::refreshed);
+        QTest::qWait(2500);
+        QCOMPARE(refreshed.count(), 0); // Looking at it is no change.
+        test->git({u"add"_s, u"c.txt"_s});
+        QTRY_COMPARE_WITH_TIMEOUT(repository->stagedCount(), 3, 6000);
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"other"_s});
+        QTRY_COMPARE_WITH_TIMEOUT(repository->branch(), u"other"_s, 6000);
+        QTest::qWait(300);
+        refreshed.clear();
+        test->git({u"branch"_s, u"feature/deep"_s});
+        QTRY_COMPARE_WITH_TIMEOUT(refreshed.count(), 1, 6000);
+        test->git({u"update-ref"_s, u"-d"_s, u"refs/heads/feature/deep"_s});
+        QTRY_VERIFY_WITH_TIMEOUT(refreshed.count() >= 2, 6000);
+        repository->setWatched(false);
+    }
+
+    void picturesOfAuthors()
+    {
+        // Stands for Gravatar
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        QByteArrayList requests;
+        QImage image(8, 8, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QByteArray png;
+        QBuffer buffer(&png);
+        image.save(&buffer, "PNG");
+        bool hasPicture = true;
+        connect(&server, &QTcpServer::newConnection, &server, [&] {
+            QTcpSocket *socket = server.nextPendingConnection();
+            connect(socket, &QTcpSocket::readyRead, socket, [&, socket] {
+                requests.append(socket->readAll());
+                const QByteArray body = hasPicture ? png : QByteArray();
+                socket->write((hasPicture ? "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nContent-Type: image/png\r\n" : "HTTP/1.1 404 Not Found\r\nCache-Control: no-store\r\n") + QByteArray("Connection: close\r\nContent-Length: ") + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                socket->disconnectFromHost();
+            });
+        });
+        AuthorPicture::setServer(QUrl("http://127.0.0.1:"_L1 + QString::number(server.serverPort()) + "/avatar/"_L1));
+
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"authorPicture"_s));
+        QTRY_VERIFY(!backend->history()->commit().isEmpty());
+        QTest::qWait(600);
+        QVERIFY(requests.isEmpty()); // not without being asked
+        backend->setShowAvatars(true);
+        QTRY_VERIFY(item(u"authorPicture"_s)->property("isThere").toBool());
+        QCOMPARE(requests.size(), 1);
+        // The address itself is not sent, only its SHA-256.
+        const QByteArray hash = QCryptographicHash::hash("test@example.org", QCryptographicHash::Sha256).toHex();
+        QVERIFY(requests.first().startsWith("GET /avatar/" + hash + "?"));
+        QVERIFY(!requests.first().contains("example"));
+        backend->setShowAvatars(false);
+        QTRY_VERIFY(!item(u"authorPicture"_s)->property("isThere").toBool());
+        backend->setShowAvatars(true);
+        QTRY_VERIFY(item(u"authorPicture"_s)->property("isThere").toBool());
+        QCOMPARE(requests.size(), 1); // It is known by now.
+
+        // One who has none is only asked for once.
+        hasPicture = false;
+        backend->setShowAvatars(false);
+        AuthorPicture::setServer(QUrl("http://127.0.0.1:"_L1 + QString::number(server.serverPort()) + "/other/"_L1));
+        for (int i = 0; i < 2; ++i) {
+            backend->setShowAvatars(true);
+            QTRY_COMPARE(requests.size(), 2);
+            QTest::qWait(500);
+            QVERIFY(!item(u"authorPicture"_s)->property("isThere").toBool());
+            backend->setShowAvatars(false);
+        }
+        QCOMPARE(requests.size(), 2);
+    }
+
+    void columnsOfTheHistory()
+    {
+        test->git({u"commit"_s, u"--quiet"_s, u"--amend"_s, u"--no-edit"_s, u"--author=Else <else@example.org>"_s, u"--date=2020-01-02T12:00:00"_s});
+        backend->repository()->refresh();
+        HistoryController *history = backend->history();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"cell-subject"_s));
+        const auto text = [this](const QString &name) {
+            return item(u"cell-"_s + name)->property("text").toString();
+        };
+        const auto left = [this](const QString &name) {
+            return item(u"cell-"_s + name)->mapToScene({0, 0}).x();
+        };
+        QCOMPARE(history->shownColumns(), QStringList({u"subject"_s, u"author"_s, u"time"_s}));
+        QTRY_VERIFY(text(u"time"_s).contains("2020"_L1));
+        QCOMPARE(text(u"author"_s), u"Else"_s);
+        QVERIFY(!item(u"cell-hash"_s) && !item(u"cell-committer"_s) && !item(u"historyHeader"_s));
+
+        history->showColumn(u"hash"_s, true);
+        history->showColumn(u"committer"_s, true);
+        history->showColumn(u"commitTime"_s, true);
+        history->showColumn(u"author"_s, false);
+        QTRY_VERIFY(item(u"cell-hash"_s) && item(u"cell-commitTime"_s) && !item(u"cell-author"_s));
+        QCOMPARE(text(u"hash"_s), test->git({u"rev-parse"_s, u"HEAD"_s}).first(10));
+        QCOMPARE(text(u"committer"_s), u"Test"_s);
+        QVERIFY(!text(u"commitTime"_s).contains("2020"_L1));
+        history->showColumn(u"subject"_s, false);
+        QVERIFY(item(u"cell-subject"_s));
+
+        QTRY_VERIFY(left(u"hash"_s) > left(u"subject"_s));
+        for (int i = 0; i < 9; ++i) {
+            history->moveColumn(u"hash"_s, -1); // It stops at the left.
+        }
+        QCOMPARE(history->columns().first(), u"hash"_s);
+        QTRY_VERIFY(item(u"cell-hash"_s) && left(u"hash"_s) < left(u"subject"_s));
+
+        history->setShowsHeader(true);
+        QTRY_VERIFY(item(u"historyHeader"_s));
+        // The names are above their columns.
+        QTRY_COMPARE(item(u"header-committer"_s)->mapToScene({0, 0}).x(), left(u"committer"_s));
+        // With little room, they get narrower.
+        const int width = root->width();
+        const auto restore = qScopeGuard([this, width] {
+            root->setWidth(width);
+        });
+        const auto end = [this](const QString &name) {
+            return item(name)->mapToScene({item(name)->width(), 0}).x();
+        };
+        for (const int next : {root->minimumWidth(), 1440}) {
+            root->setWidth(next);
+            QTRY_VERIFY(end(u"cell-commitTime"_s) <= end(u"commits"_s) && end(u"cell-commitTime"_s) > end(u"commits"_s) - 40);
+            QTRY_COMPARE(item(u"header-commitTime"_s)->mapToScene({0, 0}).x(), left(u"commitTime"_s));
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QTest::qWait(500);
+                QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-columns"_L1 + QString::number(next) + ".png"_L1)));
+            }
+        }
+
+        Backend next;
+        QCOMPARE(next.history()->columns(), history->columns());
+        QVERIFY(next.history()->showsHeader());
+        // Whatever is in the settings, each column is there once.
+        QSettings().setValue("historyColumns"_L1, QStringList{u"time"_s, u"time"_s, u"nonsense"_s, u"-subject"_s});
+        QCOMPARE(HistoryController().columns(), QStringList({u"time"_s, u"subject"_s, u"author"_s, u"-committer"_s, u"-commitTime"_s, u"-hash"_s}));
+    }
+
+    void commitBesideTheList()
+    {
+        // The window remembers its size from one run to the next.
+        const int width = root->width();
+        const auto restore = qScopeGuard([this, width] {
+            root->setWidth(width);
+        });
+        root->setWidth(1440);
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"commits"_s) && item(u"commitView"_s));
+        const auto place = [this](const QString &name) {
+            return item(name)->mapToScene({0, 0});
+        };
+        QVERIFY(place(u"commitView"_s).y() > place(u"commits"_s).y() + 50);
+        backend->setHistorySideBySide(true);
+        QTRY_VERIFY(place(u"commitView"_s).x() > place(u"commits"_s).x() + 200);
+        QVERIFY(place(u"commitView"_s).y() < place(u"commits"_s).y() + 50);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-beside.png"_L1)));
+        }
+        // Without room, it goes below again.
+        root->setWidth(root->minimumWidth());
+        QTRY_VERIFY(place(u"commitView"_s).y() > place(u"commits"_s).y() + 50);
+        QVERIFY(Backend().historySideBySide());
     }
 
     void languageFromTheSettings()
@@ -2205,6 +2446,17 @@ eval "$last"
                 QVERIFY(!itemOf(page->window(), u"customDate"_s));
                 backend->setDateFormat(u"dd/MM"_s);
                 itemOf(page->window(), u"settingsTabs"_s)->setProperty("currentIndex", 1);
+                QTRY_VERIFY(itemOf(page->window(), u"schemeSetting"_s) && itemOf(page->window(), u"contextSetting"_s));
+                QVERIFY(!itemOf(page->window(), u"fontSizeSetting"_s));
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingschanges.png"_L1)));
+                }
+                QMetaObject::invokeMethod(itemOf(page->window(), u"highlightSetting"_s), "click");
+                QVERIFY(!backend->highlightCode());
+                QTRY_VERIFY(!itemOf(page->window(), u"schemeSetting"_s));
+                backend->setHighlightCode(true);
+                itemOf(page->window(), u"settingsTabs"_s)->setProperty("currentIndex", 2);
                 QTRY_VERIFY(itemOf(page->window(), u"signOffSetting"_s) && !itemOf(page->window(), u"languageSetting"_s));
                 QVERIFY(!itemOf(page->window(), u"subjectColumnSetting"_s));
                 QMetaObject::invokeMethod(itemOf(page->window(), u"subjectGuideSetting"_s), "click");
@@ -2218,7 +2470,7 @@ eval "$last"
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
                 QVERIFY(backend->repository()->signOff());
                 QQuickItem *tabs = itemOf(page->window(), u"settingsTabs"_s);
-                QCOMPARE(tabs->property("count").toInt(), 5);
+                QCOMPARE(tabs->property("count").toInt(), 6);
                 backend->setDateFormat({});
                 tabs->setProperty("currentIndex", 0);
                 QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
@@ -2239,7 +2491,7 @@ eval "$last"
                 page->window()->setHeight(400);
                 QTRY_VERIFY(!isWhole());
                 flickable->setProperty("contentY", top() + 100);
-                tabs->setProperty("currentIndex", 2);
+                tabs->setProperty("currentIndex", 3);
                 page->window()->setHeight(height);
                 QTRY_VERIFY(itemOf(page->window(), u"mainlineSetting"_s) && !itemOf(page->window(), u"signOffSetting"_s));
                 QVERIFY(itemOf(page->window(), u"collapseAfterSetting"_s));
@@ -2247,11 +2499,26 @@ eval "$last"
                     QTest::qWait(500);
                     QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingshistory.png"_L1)));
                 }
+                QTRY_VERIFY(itemOf(page->window(), u"moveUp-hash"_s));
+                const auto clickBox = [page] {
+                    const QQuickItem *box = itemOf(page->window(), u"showColumn-hash"_s);
+                    QVERIFY(box && box->mapToScene({0, box->height()}).y() < page->window()->height());
+                    QTest::mouseClick(page->window(), Qt::LeftButton, {}, box->mapToScene({10, box->height() / 2}).toPoint());
+                };
+                QMetaObject::invokeMethod(itemOf(page->window(), u"moveUp-hash"_s), "click");
+                QCOMPARE(backend->history()->columns().indexOf(u"-hash"_s), 4);
+                QTest::qWait(100); // until it is at its new place
+                clickBox();
+                QCOMPARE(backend->history()->columns().indexOf(u"hash"_s), 4);
+                QTRY_VERIFY(itemOf(page->window(), u"showColumn-hash"_s)->property("checked").toBool());
+                QVERIFY(!itemOf(page->window(), u"showColumn-commitTime"_s)->property("checked").toBool());
+                clickBox();
+                QCOMPARE(backend->history()->columns().indexOf(u"-hash"_s), 4);
                 QMetaObject::invokeMethod(itemOf(page->window(), u"collapseSetting"_s), "click");
                 QVERIFY(!backend->history()->collapsesLines());
                 QTRY_VERIFY(!itemOf(page->window(), u"collapseAfterSetting"_s));
                 page->window()->setHeight(400);
-                tabs->setProperty("currentIndex", 3);
+                tabs->setProperty("currentIndex", 4);
                 QTRY_COMPARE(flickable->property("contentY").toDouble(), top());
                 page->window()->setHeight(height);
                 QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s) && !itemOf(page->window(), u"signOffSetting"_s));

@@ -126,7 +126,7 @@ ColumnLayout {
             Accessible.name: i18n("Commit message")
             placeholderText: i18n("Commit message")
             background: null
-            font: Kirigami.Theme.fixedWidthFont
+            font: codeFontFamily ? codeFont : Kirigami.Theme.fixedWidthFont
             textFormat: TextEdit.PlainText
             wrapMode: TextEdit.Wrap
             onTextChanged: repository.message = text

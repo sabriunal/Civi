@@ -28,6 +28,7 @@ ui = static_library(
   'civi-ui',
   'ui/application.cpp',
   'ui/askpass.cpp',
+  'ui/authorpicture.cpp',
   'ui/backend.cpp',
   'ui/commitfilemodel.cpp',
   'ui/commitgraph.cpp',
@@ -50,6 +51,7 @@ ui = static_library(
   qt.compile_moc(
     headers: [
       'ui/askpass.h',
+      'ui/authorpicture.h',
       'ui/backend.h',
       'ui/commitfilemodel.h',
       'ui/commitgraph.h',

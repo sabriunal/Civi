@@ -13,7 +13,7 @@ class CommitModel : public QAbstractListModel
     Q_OBJECT
 
 public:
-    enum Role { SubjectRole = Qt::UserRole, AuthorRole, TimeRole, RefsRole, LaneRole, ColorRole, WidthRole, LinesRole };
+    enum Role { SubjectRole = Qt::UserRole, AuthorRole, TimeRole, RefsRole, LaneRole, ColorRole, WidthRole, LinesRole, CommitterRole, CommitTimeRole, HashRole };
 
     using QAbstractListModel::QAbstractListModel;
 

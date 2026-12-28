@@ -92,6 +92,12 @@ QVariant CommitModel::data(const QModelIndex &index, int role) const
         return commit.author;
     case TimeRole:
         return commit.time;
+    case CommitterRole:
+        return commit.committer;
+    case CommitTimeRole:
+        return commit.commitTime;
+    case HashRole:
+        return commit.hash;
     case RefsRole:
         return m_refs.value(commit.hash);
     case LaneRole:
@@ -116,7 +122,8 @@ QVariant CommitModel::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> CommitModel::roleNames() const
 {
     return {{SubjectRole, "subject"}, {AuthorRole, "author"}, {TimeRole, "time"}, {RefsRole, "refs"},
-            {LaneRole, "lane"}, {ColorRole, "laneColor"}, {WidthRole, "lanes"}, {LinesRole, "lines"}};
+            {LaneRole, "lane"}, {ColorRole, "laneColor"}, {WidthRole, "lanes"}, {LinesRole, "lines"},
+            {CommitterRole, "committer"}, {CommitTimeRole, "commitTime"}, {HashRole, "hash"}};
 }
 
 bool CommitModel::canFetchMore(const QModelIndex &parent) const

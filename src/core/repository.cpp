@@ -3,6 +3,7 @@
 #include "i18n.h"
 #include "sandbox.h"
 
+#include <QDirIterator>
 #include <QCollator>
 #include <QDir>
 #include <QFile>
@@ -118,6 +119,32 @@ git::Expected<Status> Repository::status() const
         status.hasSubmodules = QFile::exists(m_root + "/.gitmodules"_L1);
         return status;
     });
+}
+
+QByteArray Repository::stamp() const
+{
+    QByteArray stamp;
+    const auto add = [&stamp](const QString &path) {
+        const QFileInfo info(path);
+        stamp += QByteArray::number(info.exists() ? info.lastModified().toMSecsSinceEpoch() : 0) + ' ' + QByteArray::number(info.size()) + ' ';
+    };
+    // The branches of a worktree are in the main repository.
+    QString common = m_gitFolder;
+    if (QFile file(m_gitFolder + "/commondir"_L1); file.open(QIODevice::ReadOnly)) {
+        common = QDir(m_gitFolder).absoluteFilePath(QString::fromUtf8(file.readAll().trimmed()));
+    }
+    for (const char *name : {"HEAD", "index", "MERGE_HEAD", "CHERRY_PICK_HEAD"}) {
+        add(m_gitFolder + u'/' + QLatin1StringView(name));
+    }
+    add(common + "/packed-refs"_L1);
+    add(common + "/config"_L1);
+    // git writes a new file and renames it, which also changes the folder.
+    add(common + "/refs"_L1);
+    QDirIterator folders(common + "/refs"_L1, QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    while (folders.hasNext()) {
+        add(folders.next());
+    }
+    return stamp;
 }
 
 git::Expected<QByteArray> Repository::diff(const FileChange &file, const DiffOptions &options) const

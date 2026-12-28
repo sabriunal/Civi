@@ -16,6 +16,7 @@ src/ui/language.cpp
 src/ui/qml/AuthorDialog.qml
 src/ui/qml/BlameColumn.qml
 src/ui/qml/CloneDialog.qml
+src/ui/qml/ColumnNames.qml
 src/ui/qml/CommitFile.qml
 src/ui/qml/CommitPage.qml
 src/ui/qml/CommitView.qml

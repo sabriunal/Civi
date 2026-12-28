@@ -97,6 +97,9 @@ public:
     QString root() const { return m_root; }
 
     git::Expected<Status> status() const;
+    /// Another value after git has changed something: a commit, a branch, the index. Only looks at
+    /// the times of a few files.
+    QByteArray stamp() const;
     /// As git writes it, with the header
     git::Expected<QByteArray> diff(const FileChange &file, const DiffOptions &options = {}) const;
     /// For a conflict, these are the version of this branch and the incoming one.

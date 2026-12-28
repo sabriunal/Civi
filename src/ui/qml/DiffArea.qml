@@ -13,7 +13,7 @@ TextEdit {
     property int side: -1
 
     readonly property bool hasSelection: selectionStart !== selectionEnd
-    readonly property string codeTheme: syntaxTheme
+    readonly property string codeTheme: !highlightCode ? "none" : (dark ? darkCodeScheme : lightCodeScheme) || syntaxTheme
     readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
 
     /// The colors have to be found again; call load().
@@ -22,6 +22,14 @@ TextEdit {
 
     onDarkChanged: Qt.callLater(reloadRequested)
     onCodeThemeChanged: Qt.callLater(reloadRequested)
+
+    // The height of the lines depends on the font.
+    readonly property string fontName: codeFontFamily + codeFontSize
+    onFontNameChanged: Qt.callLater(startAnew)
+    function startAnew(): void {
+        clear();
+        reloadRequested();
+    }
 
     function load(): void {
         if (highlighter.prepare(source.diff, source.diffPath, codeTheme, dark, side)) {
@@ -59,7 +67,7 @@ TextEdit {
     persistentSelection: true
     activeFocusOnTab: true
     textFormat: TextEdit.PlainText
-    font: Kirigami.Theme.fixedWidthFont
+    font: codeFontFamily ? codeFont : Kirigami.Theme.fixedWidthFont
     tabStopDistance: tabWidth * character.advanceWidth
     color: Kirigami.Theme.textColor
     selectionColor: Kirigami.Theme.highlightColor

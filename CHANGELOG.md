@@ -37,6 +37,10 @@ What changed for the people who use Civi, newest version first.
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
   and the folder of a repository in the file manager
 - The Flatpak only sees the repositories that you open, and no longer all of your files
+- Changes that other programs make with Git appear by themselves
+- Choose the font and the colors of the code, or no colors
+- Choose the columns of the history and their order: also the committer, the date of the commit and the hash
+- Show the commit beside the history, and pictures of the authors from Gravatar
 - Settings for the history: what is shown first, the order of the branches and commits, the remote
   branch together with the local one, the current branch always at the left, and lines that are
   cut where nothing happens on them for long

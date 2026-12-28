@@ -44,6 +44,8 @@ class RepositoryController : public DiffSource
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool currentIsStaged READ currentIsStaged NOTIFY currentIndexChanged)
     Q_PROPERTY(QString message READ message WRITE setMessage NOTIFY messageChanged)
+    /// Whether it is refreshed when another program has changed something with git
+    Q_PROPERTY(bool isWatched READ isWatched WRITE setWatched NOTIFY watchedChanged)
     /// How many messages of earlier commits are kept for each repository, and for how long
     Q_PROPERTY(int maxPastMessages READ maxPastMessages WRITE setMaxPastMessages NOTIFY pastLimitsChanged)
     Q_PROPERTY(int maxPastDays READ maxPastDays WRITE setMaxPastDays NOTIFY pastLimitsChanged)
@@ -86,6 +88,8 @@ public:
     QString message() const { return m_message; }
     void setMessage(const QString &message);
     QVariantList pastMessages() const { return m_pastMessages; }
+    bool isWatched() const { return m_watchTimer.isActive(); }
+    void setWatched(bool watched);
     int maxPastMessages() const { return m_maxPastMessages; }
     void setMaxPastMessages(int count);
     int maxPastDays() const { return m_maxPastDays; }
@@ -188,6 +192,7 @@ Q_SIGNALS:
     void messageChanged();
     void pastMessagesChanged();
     void pastLimitsChanged();
+    void watchedChanged();
     void submodulesChanged();
     void amendChanged();
     void canCommitChanged();
@@ -203,6 +208,7 @@ Q_SIGNALS:
     void committed();
 
 private:
+    void look();
     /// Runs `work` in the background and gives its result to `done`, unless another
     /// repository was opened meanwhile.
     template<typename Work, typename Done>
@@ -237,6 +243,9 @@ private:
     int m_index = -1;
     QString m_message;
     QSettings m_settings;
+    QTimer m_watchTimer;
+    QByteArray m_stamp; // of what is shown; see Repository::stamp()
+    bool m_isLooking = false;
     QTimer m_draftTimer;
     QString m_amendedMessage; // that of the last commit, if it was filled in
     std::function<void()> m_discard;

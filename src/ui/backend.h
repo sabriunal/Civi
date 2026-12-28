@@ -8,6 +8,8 @@
 #include <KAboutData>
 
 #include <QDateTime>
+#include <QFont>
+#include <QFontDatabase>
 #include <QSettings>
 #include <QVariantList>
 
@@ -51,6 +53,19 @@ class Backend : public QObject
     Q_PROPERTY(bool checkSpelling READ checkSpelling WRITE setCheckSpelling NOTIFY messageOptionsChanged)
     /// Empty to find it out from the text
     Q_PROPERTY(QString spellingLanguage READ spellingLanguage WRITE setSpellingLanguage NOTIFY spellingLanguageChanged)
+    // What the user has chosen for the views
+    /// Whether the commit is beside the list of the history, if there is room, and not below it
+    Q_PROPERTY(bool historySideBySide READ historySideBySide WRITE setHistorySideBySide NOTIFY viewOptionsChanged)
+    /// Whether pictures of authors are taken from Gravatar
+    Q_PROPERTY(bool showAvatars READ showAvatars WRITE setShowAvatars NOTIFY viewOptionsChanged)
+    /// Empty for the font of the system, and then codeFont means nothing
+    Q_PROPERTY(QString codeFontFamily READ codeFontFamily WRITE setCodeFontFamily NOTIFY viewOptionsChanged)
+    Q_PROPERTY(int codeFontSize READ codeFontSize WRITE setCodeFontSize NOTIFY viewOptionsChanged)
+    Q_PROPERTY(QFont codeFont READ codeFont NOTIFY viewOptionsChanged)
+    Q_PROPERTY(bool highlightCode READ highlightCode WRITE setHighlightCode NOTIFY viewOptionsChanged)
+    /// Themes of KSyntaxHighlighting for light and dark interfaces; empty for that of the interface
+    Q_PROPERTY(QString lightCodeScheme READ lightCodeScheme WRITE setLightCodeScheme NOTIFY viewOptionsChanged)
+    Q_PROPERTY(QString darkCodeScheme READ darkCodeScheme WRITE setDarkCodeScheme NOTIFY viewOptionsChanged)
     /// For formatTime(); empty for that of the system
     Q_PROPERTY(QString dateFormat READ dateFormat WRITE setDateFormat NOTIFY dateFormatChanged)
     /// Whether the window for the commit message has the staged changes beside it
@@ -110,6 +125,21 @@ public:
     void setCheckSpelling(bool check) { set(m_checkSpelling, check, "checkSpelling", &Backend::messageOptionsChanged); }
     QString spellingLanguage() const { return m_spellingLanguage; }
     void setSpellingLanguage(const QString &code);
+    bool historySideBySide() const { return m_historySideBySide; }
+    void setHistorySideBySide(bool beside) { set(m_historySideBySide, beside, "historySideBySide", &Backend::viewOptionsChanged); }
+    bool showAvatars() const { return m_showAvatars; }
+    void setShowAvatars(bool show) { set(m_showAvatars, show, "showAvatars", &Backend::viewOptionsChanged); }
+    QString codeFontFamily() const { return m_codeFontFamily; }
+    void setCodeFontFamily(const QString &family) { set(m_codeFontFamily, family, "codeFontFamily", &Backend::viewOptionsChanged); }
+    int codeFontSize() const { return m_codeFontSize; }
+    void setCodeFontSize(int size) { set(m_codeFontSize, size, "codeFontSize", &Backend::viewOptionsChanged); }
+    QFont codeFont() const { return QFont(m_codeFontFamily, m_codeFontSize); }
+    bool highlightCode() const { return m_highlightCode; }
+    void setHighlightCode(bool highlight) { set(m_highlightCode, highlight, "highlightCode", &Backend::viewOptionsChanged); }
+    QString lightCodeScheme() const { return m_lightCodeScheme; }
+    void setLightCodeScheme(const QString &name) { set(m_lightCodeScheme, name, "lightCodeScheme", &Backend::viewOptionsChanged); }
+    QString darkCodeScheme() const { return m_darkCodeScheme; }
+    void setDarkCodeScheme(const QString &name) { set(m_darkCodeScheme, name, "darkCodeScheme", &Backend::viewOptionsChanged); }
     QString dateFormat() const { return m_dateFormat; }
     void setDateFormat(const QString &format) { set(m_dateFormat, format, "dateFormat", &Backend::dateFormatChanged); }
     bool showActionText() const { return m_showActionText; }
@@ -127,6 +157,9 @@ public:
     Q_INVOKABLE void restart();
     /// What can be chosen as spellingLanguage, with `value` and `text`
     Q_INVOKABLE QVariantList dictionaries() const;
+    /// What can be chosen for codeFontFamily and for the schemes, with `value` and `text`
+    Q_INVOKABLE QVariantList codeFonts() const;
+    Q_INVOKABLE QVariantList codeSchemes(bool dark) const;
     /// A time as the user wants to read it. QML gives dateFormat, to notice when it changes.
     Q_INVOKABLE QString formatTime(const QDateTime &time, const QString &format) const;
     /// Only the day, where there is no room for more
@@ -153,6 +186,7 @@ Q_SIGNALS:
     void messageOptionsChanged();
     void spellingLanguageChanged();
     void dateFormatChanged();
+    void viewOptionsChanged();
     void diffOptionsChanged();
     void viewChanged();
     void showActionTextChanged();
@@ -186,6 +220,13 @@ private:
     int m_bodyColumn = std::clamp(m_settings.value("bodyColumn", 72).toInt(), 1, 999);
     bool m_checkSpelling = m_settings.value("checkSpelling", true).toBool();
     QString m_spellingLanguage = m_settings.value("spellingLanguage").toString();
+    bool m_historySideBySide = m_settings.value("historySideBySide", false).toBool();
+    bool m_showAvatars = m_settings.value("showAvatars", false).toBool();
+    QString m_codeFontFamily = m_settings.value("codeFontFamily").toString();
+    int m_codeFontSize = std::clamp(m_settings.value("codeFontSize", QFontDatabase::systemFont(QFontDatabase::FixedFont).pointSize()).toInt(), 6, 48);
+    bool m_highlightCode = m_settings.value("highlightCode", true).toBool();
+    QString m_lightCodeScheme = m_settings.value("lightCodeScheme").toString();
+    QString m_darkCodeScheme = m_settings.value("darkCodeScheme").toString();
     QString m_dateFormat = m_settings.value("dateFormat").toString();
     DiffOptions m_diffOptions;
     int m_tabWidth;
