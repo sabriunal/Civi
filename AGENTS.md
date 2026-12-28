@@ -124,7 +124,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, `HistoryView`, or `FilesView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
-| `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
+| `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ThemeCard`, `ThemeAction` (the top of the menus), `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core and Qt DBus. The version is only in `meson.build`.

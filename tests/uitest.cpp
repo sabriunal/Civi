@@ -1689,9 +1689,62 @@ eval "$last"
                 QTest::qWait(200);
             }
         }
+        // The theme can be changed at the top of the menu, which stays open.
+        QTest::mouseClick(root, Qt::LeftButton, {}, button(u"menuButton"_s)->mapToScene(QPointF(10, 10)).toPoint());
+        QTRY_VERIFY(item(u"quick-dark"_s));
+        QTest::qWait(300);
+        QVERIFY(item(u"quick-system"_s)->property("checked").toBool());
+        for (const QString &id : {u"dark"_s, u"light"_s, u"system"_s, u"dark"_s}) {
+            QQuickItem *choice = item("quick-"_L1 + id);
+            QVERIFY(choice);
+            QTest::mouseClick(root, Qt::LeftButton, {}, choice->mapToScene(QPointF(choice->width() / 2, choice->height() / 2)).toPoint());
+            QTRY_COMPARE(backend->colorTheme(), id);
+            QTRY_VERIFY(item("quick-"_L1 + id) && item("quick-"_L1 + id)->property("checked").toBool());
+        }
+        QVERIFY(!item(u"quick-system"_s)->property("checked").toBool());
+        QTRY_VERIFY(item(u"diff"_s)->property("dark").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-quickdark.png"_L1)));
+        }
+        backend->setColorTheme(u"system"_s);
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTest::qWait(200);
         QVERIFY(!Backend().showActionText()); // It is kept.
         QMetaObject::invokeMethod(item(u"openCommit"_s), "clicked");
         QTRY_VERIFY(commitWindow() && commitWindow()->isVisible());
+    }
+
+    void themesInWelcomeMenu()
+    {
+        QMetaObject::invokeMethod(item(u"backButton"_s), "clicked");
+        QTRY_VERIFY(item(u"welcomePage"_s) && !backend->repository()->isOpen());
+        QTest::qWait(500);
+        // The toolbar of this page is made by Kirigami. An earlier page can still have such an action.
+        QQuickItem *menu = nullptr;
+        QList<QQuickItem *> found{root->contentItem()};
+        for (int i = 0; i < found.size() && !menu; ++i) {
+            const auto *action = found[i]->property("action").value<QObject *>();
+            if (found[i]->isVisible() && action && action->objectName() == "welcomeMenu"_L1) {
+                menu = found[i];
+            }
+            found += found[i]->childItems();
+        }
+        QVERIFY(menu);
+        QTest::mouseClick(root, Qt::LeftButton, {}, menu->mapToScene(QPointF(10, 10)).toPoint());
+        QTRY_VERIFY(item(u"quick-light"_s));
+        QTest::qWait(300);
+        const QQuickItem *light = item(u"quick-light"_s);
+        QTest::mouseClick(root, Qt::LeftButton, {}, light->mapToScene(QPointF(light->width() / 2, light->height() / 2)).toPoint());
+        QTRY_COMPARE(backend->colorTheme(), u"light"_s);
+        QTRY_VERIFY(item(u"quick-light"_s) && item(u"quick-light"_s)->property("checked").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(400);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-quickwelcome.png"_L1)));
+        }
+        backend->setColorTheme(u"system"_s);
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!item(u"quick-light"_s));
     }
 
     void backAndDefaultView()

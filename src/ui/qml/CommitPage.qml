@@ -180,7 +180,16 @@ Kirigami.Page {
         text: i18n("Menu")
         icon.name: "application-menu"
         displayHint: page.actionHint | Kirigami.DisplayHint.HideChildIndicator
-        children: [refreshAction, fetchAction, folderAction, page.openAction, stashAction, remoteAction, submoduleAction, page.authorAction, menuSeparator, page.settingsAction, page.shortcutsAction, page.aboutAction]
+        children: [themeAction, themeSeparator, refreshAction, fetchAction, folderAction, page.openAction, stashAction, remoteAction, submoduleAction, page.authorAction, menuSeparator, page.settingsAction, page.shortcutsAction, page.aboutAction]
+    }
+    ThemeAction {
+        id: themeAction
+    }
+    Kirigami.Action {
+        id: themeSeparator
+
+        separator: true
+        visible: themeAction.visible
     }
     Kirigami.Action {
         id: menuSeparator

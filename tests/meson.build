@@ -64,6 +64,7 @@ if get_option('ui_tests')
     'pictures',
     'submodules',
     'toolBar',
+    'themesInWelcomeMenu',
     'backAndDefaultView',
     'dialogs',
     'authorDetails',

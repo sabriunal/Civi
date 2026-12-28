@@ -27,7 +27,8 @@ What changed for the people who use Civi, newest version first.
 - Pictures are compared side by side or on top of each other
 - Ignore whitespace, show more lines around changes, and choose the width of tabs
 - Submodules: see which commits are new in them, open and update them
-- Settings with the color themes of Caki, which also color the code
+- Settings with the color themes of Caki, which also color the code, and buttons at the top of
+  the menu to follow the system or to be light or dark
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
 - A list of the repositories opened last, and a button to go back to it. After "Show History of

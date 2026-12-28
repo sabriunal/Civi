@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:05+0300\n"
+"POT-Creation-Date: 2026-12-28 23:09+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -401,11 +401,11 @@ msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 msgid "Picture"
 msgstr "Resim"
 
-#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:349
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:349
 msgid "Nothing but whitespace has changed"
 msgstr "Yalnızca boşluklar değişmiş"
 
-#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:351
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:351
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -466,35 +466,35 @@ msgstr "Dosyalar"
 msgid "Menu"
 msgstr "Menü"
 
-#: src/ui/qml/CommitPage.qml:219 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:228 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr "Yenile"
 
-#: src/ui/qml/CommitPage.qml:228
+#: src/ui/qml/CommitPage.qml:237
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:235
+#: src/ui/qml/CommitPage.qml:244
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
-#: src/ui/qml/CommitPage.qml:243 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:252 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr "Getir"
 
-#: src/ui/qml/CommitPage.qml:244
+#: src/ui/qml/CommitPage.qml:253
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr "Tüm uzak depolardaki yenilikleri alır, dallarınızı değiştirmez"
 
-#: src/ui/qml/CommitPage.qml:253
+#: src/ui/qml/CommitPage.qml:262
 msgid "Remote Repositories…"
 msgstr "Uzak Depolar…"
 
-#: src/ui/qml/CommitPage.qml:260
+#: src/ui/qml/CommitPage.qml:269
 msgid "Submodules…"
 msgstr "Alt Modüller…"
 
-#: src/ui/qml/CommitPage.qml:356 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/CommitPage.qml:365 src/ui/qml/ConflictMessage.qml:27
 #: src/ui/qml/ShortcutsPage.qml:81
 msgid "Commit…"
 msgstr "İşle…"
@@ -1264,15 +1264,15 @@ msgstr "Güncelleme, hepsini bu depoda kayıtlı olan işlemelere getirir."
 msgid "Repositories"
 msgstr "Depolar"
 
-#: src/ui/qml/WelcomePage.qml:68
+#: src/ui/qml/WelcomePage.qml:77
 msgid "Remove from List"
 msgstr "Listeden Çıkar"
 
-#: src/ui/qml/WelcomePage.qml:85
+#: src/ui/qml/WelcomePage.qml:94
 msgid "No repositories yet"
 msgstr "Henüz depo yok"
 
-#: src/ui/qml/WelcomePage.qml:86
+#: src/ui/qml/WelcomePage.qml:95
 msgid "Open a folder with a Git repository to begin."
 msgstr "Başlamak için Git deposu olan bir klasör açın."
 

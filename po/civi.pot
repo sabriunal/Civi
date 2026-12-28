@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:05+0300\n"
+"POT-Creation-Date: 2026-12-28 23:09+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -384,11 +384,11 @@ msgstr ""
 msgid "Picture"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:349
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:349
 msgid "Nothing but whitespace has changed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:351
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:351
 msgid "The content is empty or has not changed"
 msgstr ""
 
@@ -449,35 +449,35 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:219 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:228 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:228
+#: src/ui/qml/CommitPage.qml:237
 msgid "Open in File Manager"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:235
+#: src/ui/qml/CommitPage.qml:244
 msgid "Stash Changes…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:243 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:252 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:244
+#: src/ui/qml/CommitPage.qml:253
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:253
+#: src/ui/qml/CommitPage.qml:262
 msgid "Remote Repositories…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:260
+#: src/ui/qml/CommitPage.qml:269
 msgid "Submodules…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:356 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/CommitPage.qml:365 src/ui/qml/ConflictMessage.qml:27
 #: src/ui/qml/ShortcutsPage.qml:81
 msgid "Commit…"
 msgstr ""
@@ -1241,15 +1241,15 @@ msgstr ""
 msgid "Repositories"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:68
+#: src/ui/qml/WelcomePage.qml:77
 msgid "Remove from List"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:85
+#: src/ui/qml/WelcomePage.qml:94
 msgid "No repositories yet"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:86
+#: src/ui/qml/WelcomePage.qml:95
 msgid "Open a folder with a Git repository to begin."
 msgstr ""
 
