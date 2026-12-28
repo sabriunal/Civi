@@ -227,7 +227,7 @@ Kirigami.Page {
 
         text: i18n("Refresh")
         icon.name: "view-refresh"
-        shortcut: StandardKey.Refresh
+        shortcut: standardKeys(StandardKey.Refresh)
         onTriggered: repository.refresh()
     }
     Kirigami.Action {

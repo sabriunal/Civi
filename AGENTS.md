@@ -24,6 +24,9 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   between the system, light and dark, and one tab each for the dark and the light themes.
   Light and dark, there and in the menu, are the theme of this kind chosen last (`colorMode`); Breeze
   itself is the first one on each tab. Caki does the same.
+- The translations of Kirigami are loaded before the interface (`loadLibraryTranslations()`), or the first
+  window has English tooltips and menus. Actions take `standardKeys(StandardKey.Open)` and not the
+  key itself, of which Kirigami shows the number.
 - Every shortcut is listed in `ShortcutsPage`; add new ones there.
 - There are three views, in this order: Changes, History and Files. Files is **a section of its own**,
   inspired by GitHub: a branch or tag is chosen above the tree, and the file is shown beside it with

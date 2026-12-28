@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:36+0300\n"
+"POT-Creation-Date: 2026-12-28 23:47+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: data/io.github.sabriunal.civi.desktop.in:3
-#: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:41
+#: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:67
 #: src/ui/qml/Main.qml:12
 msgid "Civi"
 msgstr "Çivi"
@@ -35,7 +35,7 @@ msgstr "İşleme iletisini yazarken hazır değişiklikleri incele"
 msgid "git;commit;stage;diff;history;branch;repository;"
 msgstr "git;commit;stage;diff;history;branch;repository;işleme;hazırlama;fark;geçmiş;dal;depo;"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:9 src/ui/application.cpp:41
+#: data/io.github.sabriunal.civi.metainfo.xml.in:9 src/ui/application.cpp:67
 msgid "Write commits with the changes in view"
 msgstr "Değişiklikleri görerek işleme yazın"
 
@@ -198,27 +198,27 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:138
+#: src/ui/backend.cpp:143
 msgid "Color Theme"
 msgstr "Renk Teması"
 
-#: src/ui/backend.cpp:140
+#: src/ui/backend.cpp:145
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:141
+#: src/ui/backend.cpp:146
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:142
+#: src/ui/backend.cpp:147
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:144
+#: src/ui/backend.cpp:149
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:145
+#: src/ui/backend.cpp:150
 msgid "Light Themes"
 msgstr "Açık Temalar"
 
@@ -397,15 +397,15 @@ msgstr "Klasör Seç…"
 msgid "{added} lines added, {removed} removed"
 msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 
-#: src/ui/qml/CommitFile.qml:103 src/ui/qml/DiffView.qml:169
+#: src/ui/qml/CommitFile.qml:103 src/ui/qml/DiffView.qml:171
 msgid "Picture"
 msgstr "Resim"
 
-#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:330
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:332
 msgid "Nothing but whitespace has changed"
 msgstr "Yalnızca boşluklar değişmiş"
 
-#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:332
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:334
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -494,7 +494,7 @@ msgstr "Uzak Depolar…"
 msgid "Submodules…"
 msgstr "Alt Modüller…"
 
-#: src/ui/qml/CommitPage.qml:365 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/CommitPage.qml:366 src/ui/qml/ConflictMessage.qml:27
 #: src/ui/qml/ShortcutsPage.qml:81
 msgid "Commit…"
 msgstr "İşle…"
@@ -636,19 +636,19 @@ msgstr "Birleştirmeden Vazgeç…"
 msgid "Change"
 msgstr "Değişiklik"
 
-#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:116
+#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:118
 msgid "Add Selection to Message"
 msgstr "Seçimi İletiye Ekle"
 
-#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:391
+#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:405
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:397
+#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:411
 msgid "Copy with + and − Signs"
 msgstr "+ ve − İmleriyle Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:403
+#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:417
 msgid "Select All"
 msgstr "Tümünü Seç"
 
@@ -688,48 +688,48 @@ msgstr "Tüm Dosya"
 msgid "Tab Width"
 msgstr "Sekme Genişliği"
 
-#: src/ui/qml/DiffView.qml:96 src/ui/qml/ShortcutsPage.qml:107
+#: src/ui/qml/DiffView.qml:98 src/ui/qml/ShortcutsPage.qml:107
 msgid "Previous Hunk"
 msgstr "Önceki Parça"
 
-#: src/ui/qml/DiffView.qml:106 src/ui/qml/ShortcutsPage.qml:111
+#: src/ui/qml/DiffView.qml:108 src/ui/qml/ShortcutsPage.qml:111
 msgid "Next Hunk"
 msgstr "Sonraki Parça"
 
-#: src/ui/qml/DiffView.qml:116 src/ui/qml/FileList.qml:130
+#: src/ui/qml/DiffView.qml:118 src/ui/qml/FileList.qml:130
 #: src/ui/qml/FileMenu.qml:19
 msgid "Add Name to Message"
 msgstr "Adı İletiye Ekle"
 
-#: src/ui/qml/DiffView.qml:128
+#: src/ui/qml/DiffView.qml:130
 msgid "Unstage Selection"
 msgstr "Seçimi Hazırlık Dışı Tut"
 
-#: src/ui/qml/DiffView.qml:128
+#: src/ui/qml/DiffView.qml:130
 msgid "Unstage Hunk"
 msgstr "Parçayı Hazırlık Dışı Tut"
 
-#: src/ui/qml/DiffView.qml:130
+#: src/ui/qml/DiffView.qml:132
 msgid "Stage Selection"
 msgstr "Seçimi Hazırla"
 
-#: src/ui/qml/DiffView.qml:130
+#: src/ui/qml/DiffView.qml:132
 msgid "Stage Hunk"
 msgstr "Parçayı Hazırla"
 
-#: src/ui/qml/DiffView.qml:137
+#: src/ui/qml/DiffView.qml:139
 msgid "Not possible while whitespace is ignored"
 msgstr "Boşluklar yok sayılırken yapılamaz"
 
-#: src/ui/qml/DiffView.qml:143
+#: src/ui/qml/DiffView.qml:145
 msgid "Discard Selection…"
 msgstr "Seçimi Gözden Çıkar…"
 
-#: src/ui/qml/DiffView.qml:143
+#: src/ui/qml/DiffView.qml:145
 msgid "Discard Hunk…"
 msgstr "Parçayı Gözden Çıkar…"
 
-#: src/ui/qml/DiffView.qml:332
+#: src/ui/qml/DiffView.qml:334
 msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 

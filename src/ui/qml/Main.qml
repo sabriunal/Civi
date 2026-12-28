@@ -47,7 +47,7 @@ Kirigami.ApplicationWindow {
     property Kirigami.Action openAction: Kirigami.Action {
         text: i18n("Open Repository…")
         icon.name: "document-open-folder"
-        shortcut: StandardKey.Open
+        shortcut: standardKeys(StandardKey.Open)
         onTriggered: folderDialog.open()
     }
 
