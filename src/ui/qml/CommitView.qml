@@ -11,7 +11,7 @@ Rectangle {
     signal insertRequested(text: string)
 
     readonly property var commit: history.commit
-    readonly property int fileCount: history.showsTree ? 0 : files.count
+    readonly property int fileCount: files.count
     /// The one that was unfolded last with goToFile()
     property int currentFile: -1
 
@@ -216,7 +216,6 @@ Rectangle {
                     id: list
 
                     Layout.fillWidth: true
-                    visible: !history.showsTree
 
                     Repeater {
                         id: files
@@ -240,31 +239,13 @@ Rectangle {
                         }
                     }
                 }
-                Column {
-                    id: tree
-
-                    Layout.fillWidth: true
-                    visible: history.showsTree
-
-                    Repeater {
-                        model: history.tree
-
-                        delegate: TreeFile {
-                            width: tree.width
-                            viewTop: flickable.contentY - column.y - tree.y - y
-                            viewHeight: flickable.height
-                            onInsertRequested: text => view.insertRequested(text)
-                            onRevealRequested: (item, place) => flickable.reveal(item, place)
-                        }
-                    }
-                }
                 QQC2.Button {
-                    visible: !history.showsTree && history.hiddenFiles > 0
+                    visible: history.hiddenFiles > 0
                     text: i18n("Show more files ({count})").replace("{count}", history.hiddenFiles)
                     onClicked: history.showMoreFiles()
                 }
                 QQC2.Label {
-                    visible: !history.showsTree && files.count === 0
+                    visible: files.count === 0
                     text: i18n("This commit changes no files")
                     color: Kirigami.Theme.disabledTextColor
                 }

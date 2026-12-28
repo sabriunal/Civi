@@ -15,7 +15,9 @@ What changed for the people who use Civi, newest version first.
 - Browse the history with the lines of its branches, search it by message, hash, author or
   file. The message and the change of each file unfold, and can be copied
 - Changes unified, or split with the old text beside the new one
-- All files of a commit as a tree, and commits of a certain time
+- Commits of a certain time
+- Browse all files of a branch, a tag or a commit, find one by its name, and see the commit that
+  changed it last
 - Create, rename and delete branches, create and delete tags, and switch to a branch
 - Merge branches and resolve conflicts, and stash changes
 - Fetch, pull, push and clone, and add, change and remove remote repositories
@@ -27,8 +29,8 @@ What changed for the people who use Civi, newest version first.
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
 - A list of the repositories opened last, and a button to go back to it
-- A repository opens with the view that was used last, or always with its changes or its
-  history
+- A repository opens with the view that was used last, or always with its changes, its
+  history or its files
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
   and the folder of a repository in the file manager
 - The Flatpak only sees the repositories that you open, and no longer all of your files

@@ -3,7 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// The changed files and what has changed in them, or the history. The message has a window
+// The changed files and what has changed in them, the history, or all files. The message has a window
 // of its own.
 Kirigami.Page {
     id: page
@@ -20,12 +20,16 @@ Kirigami.Page {
         : repository.name
     padding: 0
 
-    required property bool showsHistory
-    signal viewRequested(history: bool)
+    /// 1: the changes, 2: the history, 3: the files, as in Backend::StartView
+    required property int view
+    readonly property bool showsChanges: view === 1
+    readonly property bool showsHistory: view === 2
+    readonly property bool showsFiles: view === 3
+    signal viewRequested(which: int)
     /// Conflicts are among the changes.
     signal conflictsRequested
 
-    readonly property SearchBar search: showsHistory ? historyView.search : files.search
+    readonly property SearchBar search: showsHistory ? historyView.search : showsFiles ? filesView.search : files.search
 
     // In a narrow window there is only room for the icons.
     readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 32
@@ -68,44 +72,17 @@ Kirigami.Page {
             Layout.maximumWidth: maximumContentWidth
             Layout.minimumWidth: page.showsText ? 0 : maximumContentWidth
             alignment: Qt.AlignRight
-            // The menu is the last one, at the right end. Those that only the history has are the
-            // first ones, so that the others stay where they are when the view changes.
-            actions: [commitDiffAction, commitFilesAction, searchAction, changesAction, historyAction, menuAction]
+            // The menu is the last one, at the right end.
+            actions: [searchAction, changesAction, historyAction, filesAction, menuAction]
         }
     }
 
-    // What is shown of a commit. With less room, these lose their text first.
-    readonly property int modeHint: actionHint | (width > Kirigami.Units.gridUnit * 48 ? 0 : Kirigami.DisplayHint.IconOnly)
-    HeaderAction {
-        id: commitDiffAction
-
-        objectName: "showCommitChanges"
-        text: i18n("Diff")
-        tooltip: i18n("Changes of the commit")
-        icon.name: "format-text-code"
-        visible: page.showsHistory
-        displayHint: page.modeHint
-        active: !history.showsTree
-        onWanted: history.showsTree = false
-    }
-    HeaderAction {
-        id: commitFilesAction
-
-        objectName: "showCommitFiles"
-        text: i18n("Files")
-        tooltip: i18n("All files of the commit")
-        icon.name: "folder-symbolic"
-        visible: page.showsHistory
-        displayHint: page.modeHint
-        active: history.showsTree
-        onWanted: history.showsTree = true
-    }
     HeaderAction {
         id: searchAction
 
         objectName: "searchButton"
         text: i18n("Search")
-        tooltip: page.showsHistory ? i18n("Search commits") : i18n("Filter files")
+        tooltip: page.showsHistory ? i18n("Search commits") : page.showsFiles ? i18n("Find a file") : i18n("Filter files")
         icon.name: "search"
         displayHint: page.actionHint
         active: page.search.open
@@ -118,8 +95,8 @@ Kirigami.Page {
         text: i18n("Changes")
         icon.name: "vcs-diff"
         displayHint: page.actionHint
-        active: !page.showsHistory
-        onWanted: page.viewRequested(false)
+        active: page.showsChanges
+        onWanted: page.viewRequested(1)
     }
     HeaderAction {
         id: historyAction
@@ -129,7 +106,17 @@ Kirigami.Page {
         icon.name: "view-history"
         displayHint: page.actionHint
         active: page.showsHistory
-        onWanted: page.viewRequested(true)
+        onWanted: page.viewRequested(2)
+    }
+    HeaderAction {
+        id: filesAction
+
+        objectName: "showFiles"
+        text: i18n("Files")
+        icon.name: "folder-symbolic"
+        displayHint: page.actionHint
+        active: page.showsFiles
+        onWanted: page.viewRequested(3)
     }
     // Not the menu that Kirigami makes of what has no room, because that one cannot have a text.
     Kirigami.Action {
@@ -163,12 +150,12 @@ Kirigami.Page {
     }
     Shortcut {
         sequence: "Ctrl+PgUp"
-        enabled: !page.showsHistory && repository.stagedCount > 0
+        enabled: page.showsChanges && repository.stagedCount > 0
         onActivated: repository.selectStaged(-1)
     }
     Shortcut {
         sequence: "Ctrl+PgDown"
-        enabled: !page.showsHistory && repository.stagedCount > 0
+        enabled: page.showsChanges && repository.stagedCount > 0
         onActivated: repository.selectStaged(1)
     }
 
@@ -287,7 +274,7 @@ Kirigami.Page {
         StackLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: page.showsHistory ? 1 : 0
+            currentIndex: page.view - 1
 
             QQC2.SplitView {
                 orientation: Qt.Horizontal
@@ -342,6 +329,22 @@ Kirigami.Page {
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
 
                     onInsertRequested: text => page.addToMessage(text)
+                    onFilesRequested: hash => {
+                        browser.chooseCommit(hash);
+                        page.viewRequested(3);
+                    }
+                }
+            }
+            FilesView {
+                id: filesView
+
+                onInsertRequested: text => page.addToMessage(text)
+                onHistoryRequested: path => {
+                    history.ref = browser.ref;
+                    history.period = 0;
+                    history.searchField = 2;
+                    history.searchText = path;
+                    page.viewRequested(2);
                 }
             }
         }

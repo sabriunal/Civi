@@ -19,7 +19,6 @@ constexpr int MaxExpandedLines = 3000;
 HistoryController::HistoryController()
     : m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
     , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
-    , m_showsTree(m_settings.value("showsTree"_L1, false).toBool())
     // There may be hundreds of these.
     , m_foldedRefs(m_settings.value("foldedRefs"_L1, QStringList{u"remote"_s, u"tag"_s}).toStringList())
 {
@@ -33,8 +32,6 @@ HistoryController::HistoryController()
     connect(&m_commitTimer, &QTimer::timeout, this, &HistoryController::loadCommit);
     connect(&m_commits, &CommitModel::moreWanted, this, &HistoryController::loadMore);
     connect(&m_files, &CommitFileModel::diffWanted, this, &HistoryController::loadDiff);
-    connect(&m_tree, &CommitTreeModel::folderWanted, this, &HistoryController::loadFolder);
-    connect(&m_tree, &CommitTreeModel::contentWanted, this, &HistoryController::loadContent);
 }
 
 HistoryController::~HistoryController()
@@ -65,7 +62,6 @@ void HistoryController::setRepository(const Repository &repository)
     m_period = Period::Any;
     m_since = {};
     m_until = {};
-    m_tree.forget();
     m_searchTimer.stop();
     m_query = {};
     m_commits.reset({}, true, false);
@@ -377,7 +373,6 @@ void HistoryController::showCommit(const QVariantMap &commit, const QList<Commit
     m_commit = commit;
     Q_EMIT commitChanged();
     m_files.setFiles(files);
-    m_tree.setCommit(m_showsTree ? m_shown.hash : QString());
     expandAsWanted();
     Q_EMIT filesChanged();
 }
@@ -437,45 +432,6 @@ void HistoryController::setBodyExpanded(bool expanded)
         m_settings.setValue("bodyExpanded"_L1, expanded);
         Q_EMIT bodyExpandedChanged();
     }
-}
-
-void HistoryController::setShowsTree(bool shows)
-{
-    if (shows != m_showsTree) {
-        m_showsTree = shows;
-        m_settings.setValue("showsTree"_L1, shows);
-        m_tree.setCommit(shows ? m_shown.hash : QString());
-        Q_EMIT showsTreeChanged();
-    }
-}
-
-void HistoryController::loadFolder(const QString &path, const QString &hash, int generation)
-{
-    run(
-        [hash](const Repository &repository) {
-            return repository.tree(hash);
-        },
-        [this, path, generation](const git::Expected<QList<TreeEntry>> &result) {
-            m_tree.setFolder(path, generation, result.value_or(QList<TreeEntry>()));
-        });
-}
-
-void HistoryController::loadContent(const std::shared_ptr<FileDiff> &content, const QString &path, const QString &hash)
-{
-    const std::weak_ptr<FileDiff> target = content; // It may be folded by then.
-    using Result = std::pair<git::Expected<QByteArray>, Images>;
-    run(
-        [hash, target, path](const Repository &repository) -> Result {
-            if (target.expired()) {
-                return {};
-            }
-            return {repository.content({.hash = hash}), isImage(path) ? readImages({{}, repository.blob(hash)}) : Images()};
-        },
-        [target, path, hash](const Result &result) {
-            if (const auto content = target.lock()) {
-                content->setContent(path, result.first, hash, result.second);
-            }
-        });
 }
 
 void HistoryController::loadDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file)

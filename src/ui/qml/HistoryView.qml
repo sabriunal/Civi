@@ -11,6 +11,8 @@ QQC2.SplitView {
     id: view
 
     signal insertRequested(text: string)
+    /// All files as they were after a commit
+    signal filesRequested(hash: string)
 
     readonly property alias search: search
 
@@ -172,6 +174,12 @@ QQC2.SplitView {
                             icon.name: "insert-text"
                             enabled: commitMenu.isShown
                             onTriggered: view.insertRequested(history.commit.message)
+                        }
+                        QQC2.MenuItem {
+                            objectName: "browseFiles"
+                            text: i18n("Browse Files")
+                            icon.name: "folder-symbolic"
+                            onTriggered: view.filesRequested(history.hash(commitMenu.index))
                         }
                         QQC2.MenuSeparator {}
                         QQC2.MenuItem {

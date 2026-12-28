@@ -1,7 +1,5 @@
 #include "committreemodel.h"
 
-#include <QQmlEngine>
-
 using namespace Qt::StringLiterals;
 
 namespace civi {
@@ -15,7 +13,7 @@ void CommitTreeModel::setCommit(const QString &hash)
 {
     ++m_generation;
     beginResetModel();
-    const auto old = std::exchange(m_rows, {}); // Contents have to outlive their rows.
+    m_rows.clear();
     endResetModel();
     if (!hash.isEmpty()) {
         Q_EMIT folderWanted({}, hash, m_generation);
@@ -68,26 +66,33 @@ void CommitTreeModel::insert(int at, const QString &folder, int depth, const QLi
 void CommitTreeModel::expand(int index)
 {
     Row &row = m_rows[index];
-    const bool isFolder = row.entry.kind == TreeEntry::Kind::Folder;
-    if (row.expanded || row.entry.kind == TreeEntry::Kind::Submodule) {
+    if (row.expanded || row.entry.kind != TreeEntry::Kind::Folder) {
         return;
     }
     row.expanded = true;
-    const bool isWanted = !isFolder && !row.content;
-    if (isWanted) {
-        // Qt deletes it only after the view has let go of it.
-        row.content = std::shared_ptr<FileDiff>(new FileDiff, [](FileDiff *content) {
-            content->deleteLater();
-        });
-        QQmlEngine::setObjectOwnership(row.content.get(), QQmlEngine::CppOwnership);
-    }
     const Row copy = row;
-    Q_EMIT dataChanged(this->index(index), this->index(index), {ExpandedRole, ContentRole});
-    if (isFolder) {
-        Q_EMIT folderWanted(copy.path, copy.entry.hash, m_generation);
-    } else if (isWanted) {
-        Q_EMIT contentWanted(copy.content, copy.path, copy.entry.hash);
+    Q_EMIT dataChanged(this->index(index), this->index(index), {ExpandedRole});
+    Q_EMIT folderWanted(copy.path, copy.entry.hash, m_generation);
+}
+
+void CommitTreeModel::reveal(const QString &path)
+{
+    // Those that are not there yet unfold when they come.
+    for (qsizetype end = path.indexOf(u'/'); end >= 0; end = path.indexOf(u'/', end + 1)) {
+        const QString folder = path.first(end);
+        m_open.insert(folder);
+        if (const int row = rowOf(folder); row >= 0) {
+            expand(row);
+        }
     }
+}
+
+int CommitTreeModel::rowOf(const QString &path) const
+{
+    const auto row = std::ranges::find_if(m_rows, [&](const Row &row) {
+        return row.path == path && row.rest.isEmpty();
+    });
+    return row == m_rows.end() ? -1 : int(row - m_rows.begin());
 }
 
 void CommitTreeModel::toggle(int index)
@@ -104,10 +109,10 @@ void CommitTreeModel::toggle(int index)
     }
     Row &row = m_rows[index];
     if (!row.expanded) {
-        if (row.entry.kind != TreeEntry::Kind::Submodule) {
+        if (row.entry.kind == TreeEntry::Kind::Folder) {
             m_open.insert(row.path);
+            expand(index);
         }
-        expand(index);
         return;
     }
     m_open.remove(row.path);
@@ -119,7 +124,6 @@ void CommitTreeModel::toggle(int index)
         ++end;
     }
     if (end > index + 1) {
-        const auto old = m_rows.sliced(index + 1, end - index - 1);
         beginRemoveRows({}, index + 1, end - 1);
         m_rows.remove(index + 1, end - index - 1);
         endRemoveRows();
@@ -158,8 +162,6 @@ QVariant CommitTreeModel::data(const QModelIndex &index, int role) const
         return {};
     case ExpandedRole:
         return row.expanded;
-    case ContentRole:
-        return QVariant::fromValue<QObject *>(row.content.get());
     case HiddenRole:
         return int(row.rest.size());
     default:
@@ -170,7 +172,7 @@ QVariant CommitTreeModel::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> CommitTreeModel::roleNames() const
 {
     return {{NameRole, "name"}, {PathRole, "path"}, {DepthRole, "depth"}, {KindRole, "kind"},
-            {ExpandedRole, "expanded"}, {ContentRole, "source"}, {HiddenRole, "hiddenCount"}};
+            {ExpandedRole, "expanded"}, {HiddenRole, "hiddenCount"}};
 }
 
 } // namespace civi

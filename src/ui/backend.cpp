@@ -17,8 +17,8 @@ Backend::Backend()
     , m_theme(m_settings.value("theme"_L1).toString())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
     , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
-    , m_startView(StartView(std::clamp(m_settings.value("startView"_L1, 0).toInt(), 0, 2)))
-    , m_lastViewIsHistory(m_settings.value("lastViewIsHistory"_L1, false).toBool())
+    , m_startView(StartView(std::clamp(m_settings.value("startView"_L1, 0).toInt(), 0, 3)))
+    , m_lastView(StartView(std::clamp(m_settings.value("lastView"_L1, 1).toInt(), 1, 3)))
     , m_showActionText(m_settings.value("showActionText"_L1, true).toBool())
 {
     // Whether whitespace is ignored is not kept: hunks cannot be staged then, which would be a
@@ -31,8 +31,10 @@ Backend::Backend()
     }
     connect(&m_repository, &RepositoryController::repositoryChanged, this, [this] {
         m_history.setRepository(m_repository.repository());
+        m_browser.setRepository(m_repository.repository());
     });
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
+    connect(&m_repository, &RepositoryController::refreshed, &m_browser, &FileBrowser::refresh);
     connect(&m_repository, &RepositoryController::opened, this, [this](const QString &folder) {
         QStringList folders = recentRepositories();
         // It may be there with its real path, from a time when Civi was not in this sandbox.
@@ -196,17 +198,17 @@ void Backend::setTabWidth(int columns)
 void Backend::setStartView(int view)
 {
     if (view != startView()) {
-        m_startView = StartView(std::clamp(view, 0, 2));
+        m_startView = StartView(std::clamp(view, 0, 3));
         m_settings.setValue("startView"_L1, startView());
         Q_EMIT viewChanged();
     }
 }
 
-void Backend::setLastViewIsHistory(bool isHistory)
+void Backend::setLastView(int view)
 {
-    if (isHistory != m_lastViewIsHistory) {
-        m_lastViewIsHistory = isHistory;
-        m_settings.setValue("lastViewIsHistory"_L1, isHistory);
+    if (view != lastView()) {
+        m_lastView = StartView(std::clamp(view, 1, 3));
+        m_settings.setValue("lastView"_L1, lastView());
         Q_EMIT viewChanged();
     }
 }

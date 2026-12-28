@@ -1025,6 +1025,18 @@ private Q_SLOTS:
         const auto inFolder = repository.tree(entries[0].hash).value();
         QCOMPARE(inFolder.size(), 1);
         QCOMPARE(inFolder[0].name, u"über \"a\".txt"_s);
+
+        const QString first = test.git({u"rev-parse"_s, u"HEAD"_s}).trimmed();
+        const QString path = u"z/über \"a\".txt"_s;
+        QCOMPARE(repository.filePaths(first), QStringList({u"B9.txt"_s, u"b10.txt"_s, u"link"_s, path}));
+        QCOMPARE(repository.entry(first, path)->hash, inFolder[0].hash);
+        QCOMPARE(repository.entry(first, u"z"_s)->kind, TreeEntry::Kind::Folder);
+        QVERIFY(!repository.entry(first, u"missing"_s));
+        test.write(u"b10.txt"_s, "y\n");
+        test.commitAll(u"Second"_s);
+        QCOMPARE(repository.lastChange(u"HEAD"_s, path)->hash, first);
+        QCOMPARE(repository.lastChange(u"HEAD"_s, u"b10.txt"_s)->subject, u"Second"_s);
+        QVERIFY(!repository.lastChange(first, u"missing"_s));
     }
 
     void commitsOfSomeDays()

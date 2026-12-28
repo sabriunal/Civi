@@ -117,6 +117,10 @@ Column {
 
         path: file.path
         onInsertRequested: text => file.insertRequested(text)
+        onHistoryRequested: path => {
+            history.searchField = 2;
+            history.searchText = path;
+        }
     }
 
     Loader {

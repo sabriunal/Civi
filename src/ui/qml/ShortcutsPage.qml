@@ -66,6 +66,10 @@ FormCard.FormCardPage {
             keys: "Ctrl+2"
         }
         Keys {
+            text: i18n("Files")
+            keys: "Ctrl+3"
+        }
+        Keys {
             text: i18n("Search")
             keys: StandardKey.Find
         }

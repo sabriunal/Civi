@@ -578,18 +578,19 @@ private Q_SLOTS:
         QTRY_VERIFY(diffText().contains("+two\n"_L1));
     }
 
-    void treeOfACommit()
+    void browsingFiles()
     {
         test->write(u"src/deep/code.cpp"_s, "int first;\n\nint " + QByteArray(400, 'x') + ";\n");
         test->write(u"zero.bin"_s, QByteArray("a\0b", 3));
+        test->write(u"README.md"_s, "# Read this\n");
         test->commitAll(u"Code"_s);
+        test->git({u"branch"_s, u"old"_s});
         test->write(u"src/deep/code.cpp"_s, "int second;\n");
         test->commitAll(u"Later"_s);
-        HistoryController *history = backend->history();
-        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_VERIFY(button(u"showCommitFiles"_s) && history->files()->rowCount() == 1);
-        trigger(u"showCommitFiles"_s);
-        QAbstractItemModel *tree = history->tree();
+        FileBrowser *browser = backend->browser();
+        QTest::keyClick(root, Qt::Key_3, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"fileTree"_s) && !item(u"commits"_s) && !item(u"allFiles"_s));
+        QAbstractItemModel *tree = browser->tree();
         const auto names = [tree] {
             QStringList list;
             for (int row = 0; row < tree->rowCount(); ++row) {
@@ -597,47 +598,105 @@ private Q_SLOTS:
             }
             return list;
         };
-        QTRY_COMPARE(names(), QStringList({u"src"_s, u"a.txt"_s, u"b.txt"_s, u"c.txt"_s, u"zero.bin"_s}));
-        QVERIFY(!item(u"commitFile"_s));
-        QTRY_VERIFY(item(u"treeFile"_s));
-        QMetaObject::invokeMethod(item(u"treeFile"_s), "clicked");
-        QTRY_COMPARE(tree->rowCount(), 6);
-        history->toggleTree(1);
-        QTRY_COMPARE(names().mid(0, 4), QStringList({u"src"_s, u"deep"_s, u"code.cpp"_s, u"a.txt"_s}));
-        history->toggleTree(2);
         const auto text = [this] {
             return item(u"diffNew"_s) ? item(u"diffNew"_s)->property("text").toString() : QString();
         };
-        QTRY_VERIFY(text().endsWith("@@\nint second;"_L1));
+        const auto lastChange = [browser] {
+            return browser->lastChange()[u"subject"_s].toString();
+        };
+        QTRY_COMPARE(names(), QStringList({u"src"_s, u"a.txt"_s, u"b.txt"_s, u"c.txt"_s, u"README.md"_s, u"zero.bin"_s}));
+        // It starts with the file that is there to be read first.
+        QTRY_VERIFY(text().endsWith("@@\n# Read this"_L1));
+        QCOMPARE(browser->placeName(), u"main"_s);
+        QTRY_COMPARE(item(u"fileTree"_s)->property("currentIndex").toInt(), 4);
+        QTRY_COMPARE(lastChange(), u"Code"_s);
 
-        // Another commit shows the same file, as it was then.
-        history->setCurrentIndex(1);
+        // Down to the folder, into it, and to the file, with the keys alone
+        item(u"fileTree"_s)->forceActiveFocus();
+        for (int i = 0; i < 4; ++i) {
+            QTest::keyClick(root, Qt::Key_Up);
+        }
+        QCOMPARE(item(u"fileTree"_s)->property("currentIndex").toInt(), 0);
+        QTRY_VERIFY(text().endsWith("@@\ntwo a.txt"_L1)); // The folder has no content of its own.
+        QTest::keyClick(root, Qt::Key_Right);
+        QTRY_COMPARE(tree->rowCount(), 7);
+        QTRY_COMPARE(item(u"fileTree"_s)->property("currentIndex").toInt(), 0);
+        QTest::keyClick(root, Qt::Key_Down);
+        QTest::keyClick(root, Qt::Key_Right);
+        QTRY_COMPARE(names().mid(0, 4), QStringList({u"src"_s, u"deep"_s, u"code.cpp"_s, u"a.txt"_s}));
+        QTRY_COMPARE(item(u"fileTree"_s)->property("currentIndex").toInt(), 1);
+        QTRY_VERIFY(itemOf(root, u"fileTree"_s)->property("count").toInt() == 8);
+        QTest::qWait(100);
+        QTest::keyClick(root, Qt::Key_Down);
+        QTRY_VERIFY(text().endsWith("@@\nint second;"_L1));
+        QTRY_COMPARE(lastChange(), u"Later"_s);
+        QCOMPARE(item(u"browserPath"_s)->property("text").toString(), u"src/deep/code.cpp"_s);
+        QTRY_COMPARE(item(u"lastChange"_s)->property("text").toString(), u"Later"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-files.png"_L1)));
+        }
+
+        // Another branch has the same file, as it was then.
+        browser->chooseRef(u"refs/heads/old"_s);
         QTRY_VERIFY(text().contains("int first;"_L1));
+        QCOMPARE(item(u"filesRef"_s)->property("displayText").toString(), u"old"_s);
+        QTRY_COMPARE(tree->rowCount(), 8);
+        QTRY_COMPARE(item(u"fileTree"_s)->property("currentIndex").toInt(), 2);
         QTRY_VERIFY(item(u"splitScrollBar"_s)); // for the long line
         item(u"diffNew"_s)->forceActiveFocus();
         QMetaObject::invokeMethod(item(u"diffNew"_s), "selectAll");
         QTest::keyClick(root, Qt::Key_C, Qt::ControlModifier);
         QVERIFY(QGuiApplication::clipboard()->text().startsWith("int first;\n\nint xxx"_L1));
-        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
-            QTest::qWait(500);
-            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-tree.png"_L1)));
-        }
 
         // Folding a folder takes all that is in it away, and brings it back.
-        history->toggleTree(0);
-        QCOMPARE(tree->rowCount(), 5);
-        history->toggleTree(0);
-        QTRY_VERIFY(text().contains("int first;"_L1));
-        const int last = tree->rowCount() - 1;
-        history->toggleTree(last);
-        auto *content = tree->index(last, 0).data(CommitTreeModel::ContentRole).value<FileDiff *>();
-        QVERIFY(content);
-        QTRY_VERIFY(content->isLoaded());
-        QCOMPARE(content->property("diffError").toString(), u"This is a binary file"_s);
+        browser->toggle(0);
+        QCOMPARE(tree->rowCount(), 6);
+        browser->toggle(0);
+        QTRY_COMPARE(tree->rowCount(), 8);
+        browser->open(u"zero.bin"_s);
+        QTRY_COMPARE(browser->content()->diffPath(), u"zero.bin"_s);
+        QCOMPARE(browser->content()->diffError(), u"This is a binary file"_s);
+        browser->toggle(0);
 
-        trigger(u"showCommitChanges"_s);
-        QTRY_VERIFY(item(u"commitFile"_s) && !item(u"treeFile"_s));
-        QCOMPARE(tree->rowCount(), 0);
+        // A file is found by a part of its path, and shown in the tree afterwards.
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"browserSearch"_s) && item(u"browserSearch"_s)->hasActiveFocus());
+        for (const QChar letter : u"DEEP co"_s) {
+            QTest::keyClick(root, letter.toLatin1());
+        }
+        QTRY_COMPARE(browser->found(), QStringList{u"src/deep/code.cpp"_s});
+        QTRY_VERIFY(item(u"foundFiles"_s) && !item(u"fileTree"_s));
+        QTest::keyClick(root, Qt::Key_Down);
+        QTest::keyClick(root, Qt::Key_Down);
+        QTRY_VERIFY(text().contains("int first;"_L1));
+        trigger(u"searchButton"_s);
+        QTRY_VERIFY(item(u"fileTree"_s) && !item(u"foundFiles"_s));
+        QTRY_COMPARE(item(u"fileTree"_s)->property("currentIndex").toInt(), 2);
+
+        // From the file to its history, and from a commit back to all files as they were then
+        HistoryController *history = backend->history();
+        browser->chooseRef(u"refs/heads/main"_s);
+        QMetaObject::invokeMethod(item(u"fileHistory"_s), "clicked");
+        QTRY_VERIFY(item(u"commits"_s) && !item(u"fileTree"_s));
+        QTRY_COMPARE(history->commits()->rowCount(), 2);
+        QCOMPARE(item(u"historySearch"_s)->property("text").toString(), u"src/deep/code.cpp"_s);
+        auto *menu = root->findChild<QObject *>(u"commitMenu"_s);
+        QVERIFY(menu);
+        menu->setProperty("index", 1);
+        const QString hash = history->hash(1);
+        QMetaObject::invokeMethod(menu->findChild<QObject *>(u"browseFiles"_s), "triggered");
+        QTRY_VERIFY(item(u"fileTree"_s) && !item(u"commits"_s));
+        QTRY_COMPARE(item(u"filesRef"_s)->property("displayText").toString(), hash.first(10) == test->git({u"rev-parse"_s, u"old"_s}).first(10) ? hash.first(10) : QString());
+        QTRY_VERIFY(text().contains("int first;"_L1));
+
+        // What is not in a branch cannot be shown there.
+        test->git({u"rm"_s, u"--quiet"_s, u"src/deep/code.cpp"_s});
+        test->commitAll(u"Gone"_s);
+        browser->chooseRef(u"refs/heads/main"_s);
+        browser->refresh();
+        QTRY_COMPARE(browser->path(), u"README.md"_s);
+        QTRY_VERIFY(text().endsWith("# Read this"_L1));
     }
 
     void periodOfTheHistory()
@@ -1412,9 +1471,8 @@ eval "$last"
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-commitpicture.png"_L1)));
         }
-        history->setShowsTree(true);
-        QTRY_VERIFY(history->tree()->rowCount() > 0);
-        history->toggleTree(0);
+        QTest::keyClick(root, Qt::Key_3, Qt::ControlModifier);
+        backend->browser()->open(u"0.png"_s);
         QTRY_VERIFY(item(u"newImage"_s) && !item(u"oldImage"_s));
     }
 
@@ -1483,7 +1541,7 @@ eval "$last"
                 backend->setShowActionText(text);
                 root->setWidth(width);
                 QTest::qWait(400);
-                for (const QString &name : {u"searchButton"_s, u"showChanges"_s, u"showHistory"_s, u"menuButton"_s}) {
+                for (const QString &name : {u"searchButton"_s, u"showChanges"_s, u"showHistory"_s, u"showFiles"_s, u"menuButton"_s}) {
                     QVERIFY2(button(name), qPrintable(name));
                     QVERIFY(rightEnd(button(name)) <= width);
                     if (!text || width > 1400) {
@@ -1491,7 +1549,9 @@ eval "$last"
                     }
                 }
                 QVERIFY(rightEnd(button(u"searchButton"_s)) < rightEnd(button(u"showChanges"_s)));
-                QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"menuButton"_s)));
+                QVERIFY(rightEnd(button(u"showChanges"_s)) < rightEnd(button(u"showHistory"_s)));
+                QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"showFiles"_s)));
+                QVERIFY(rightEnd(button(u"showFiles"_s)) < rightEnd(button(u"menuButton"_s)));
                 QVERIFY(rightEnd(button(u"menuButton"_s)) > width - 20); // Nothing comes after it.
                 QTest::mouseClick(root, Qt::LeftButton, {}, button(u"menuButton"_s)->mapToScene(QPointF(10, 10)).toPoint());
                 QTest::qWait(400);
@@ -1519,14 +1579,14 @@ eval "$last"
         // The last view is remembered, also for the next start.
         trigger(u"showHistory"_s);
         QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"allFiles"_s));
-        QVERIFY(Backend().lastViewIsHistory());
+        QCOMPARE(Backend().lastView(), 2);
         reopen();
         QTRY_VERIFY(item(u"commits"_s) && item(u"refs"_s) && !item(u"allFiles"_s));
         QTRY_VERIFY(backend->history()->commits()->rowCount() > 0);
         // Conflicts are shown among the changes, but that is not what the user has chosen.
         Q_EMIT repository->conflicted();
         QTRY_VERIFY(item(u"allFiles"_s) && !item(u"commits"_s));
-        QVERIFY(backend->lastViewIsHistory());
+        QCOMPARE(backend->lastView(), 2);
         // Or it is always the same one.
         backend->setStartView(int(Backend::StartView::Changes));
         QCOMPARE(Backend().startView(), 1);
@@ -1536,30 +1596,17 @@ eval "$last"
         trigger(u"showChanges"_s);
         reopen();
         QTRY_VERIFY(item(u"commits"_s) && !item(u"allFiles"_s));
-        // What is shown of a commit is chosen in the toolbar, and only in the history. The other
-        // buttons do not move for that.
-        QTRY_VERIFY(button(u"showCommitChanges"_s) && button(u"showCommitFiles"_s));
-        QVERIFY(root->findChild<QObject *>(u"showCommitChanges"_s)->property("text") != root->findChild<QObject *>(u"showChanges"_s)->property("text"));
+        backend->setStartView(int(Backend::StartView::Files));
+        reopen();
+        QTRY_VERIFY(item(u"fileTree"_s) && !item(u"commits"_s));
+        // The buttons do not move when the view changes. Those of the page before go a little later.
+        QTRY_VERIFY(button(u"searchButton"_s));
         QTest::qWait(300);
         const double place = button(u"searchButton"_s)->mapToScene({}).x();
-        QVERIFY(button(u"showCommitFiles"_s)->mapToScene({}).x() < place);
-        trigger(u"showChanges"_s);
-        QTRY_VERIFY(!button(u"showCommitChanges"_s) && !button(u"showCommitFiles"_s));
+        trigger(u"showHistory"_s);
+        QTRY_VERIFY(item(u"commits"_s) && !item(u"fileTree"_s));
         QTest::qWait(300);
         QCOMPARE(button(u"searchButton"_s)->mapToScene({}).x(), place);
-        trigger(u"showHistory"_s);
-        QTRY_VERIFY(button(u"showCommitChanges"_s) && button(u"showCommitFiles"_s));
-        // In a narrow window, all of them still have a place.
-        const int width = root->width();
-        root->setWidth(root->minimumWidth());
-        QTest::qWait(400);
-        for (const QString &name : {u"showCommitChanges"_s, u"showCommitFiles"_s, u"searchButton"_s, u"showChanges"_s, u"showHistory"_s, u"menuButton"_s}) {
-            QVERIFY2(button(name), qPrintable(name));
-        }
-        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
-            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refsnarrow.png"_L1)));
-        }
-        root->setWidth(width);
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refs.png"_L1)));

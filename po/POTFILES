@@ -27,6 +27,7 @@ src/ui/qml/DiffView.qml
 src/ui/qml/ErrorMessage.qml
 src/ui/qml/FileList.qml
 src/ui/qml/FileMenu.qml
+src/ui/qml/FilesView.qml
 src/ui/qml/HistoryView.qml
 src/ui/qml/ImageDiff.qml
 src/ui/qml/Main.qml
@@ -41,7 +42,6 @@ src/ui/qml/RemotesDialog.qml
 src/ui/qml/SettingsPage.qml
 src/ui/qml/ShortcutsPage.qml
 src/ui/qml/SubmodulesDialog.qml
-src/ui/qml/TreeFile.qml
 src/ui/qml/WelcomePage.qml
 src/ui/remotecontroller.cpp
 src/ui/repositorycontroller.cpp

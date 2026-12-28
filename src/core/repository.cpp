@@ -997,14 +997,10 @@ git::Expected<void> Repository::updateSubmodules(git::Task &task) const
     return withoutOutput(git::run(m_root, {u"submodule"_s, u"update"_s, u"--init"_s, u"--recursive"_s, u"--checkout"_s, u"--progress"_s}, task));
 }
 
-git::Expected<QList<TreeEntry>> Repository::tree(const QString &hash) const
+static QList<TreeEntry> parseTree(const QByteArray &output)
 {
-    const auto output = git::run(m_root, {u"ls-tree"_s, u"-z"_s, u"--full-tree"_s, hash});
-    if (!output) {
-        return std::unexpected(output.error());
-    }
     QList<TreeEntry> entries;
-    for (const QByteArray &line : output->split('\0')) {
+    for (const QByteArray &line : output.split('\0')) {
         // "100644 blob <hash>\t<name>"
         const qsizetype tab = line.indexOf('\t');
         if (tab < 0) {
@@ -1016,6 +1012,16 @@ git::Expected<QList<TreeEntry>> Repository::tree(const QString &hash) const
         const Kind kind = mode == "040000" ? Kind::Folder : mode == "120000" ? Kind::Link : mode == "160000" ? Kind::Submodule : Kind::File;
         entries.append({kind, QString::fromUtf8(line.sliced(tab + 1)), QString::fromLatin1(fields.last())});
     }
+    return entries;
+}
+
+git::Expected<QList<TreeEntry>> Repository::tree(const QString &hash) const
+{
+    const auto output = git::run(m_root, {u"ls-tree"_s, u"-z"_s, u"--full-tree"_s, hash});
+    if (!output) {
+        return std::unexpected(output.error());
+    }
+    QList<TreeEntry> entries = parseTree(*output);
     QCollator collator;
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
@@ -1025,6 +1031,33 @@ git::Expected<QList<TreeEntry>> Repository::tree(const QString &hash) const
         return aIsFolder != bIsFolder ? aIsFolder : collator.compare(a.name, b.name) < 0;
     });
     return entries;
+}
+
+std::optional<TreeEntry> Repository::entry(const QString &commit, const QString &path) const
+{
+    const auto output = git::run(m_root, {u"ls-tree"_s, u"-z"_s, u"--full-tree"_s, commit, u"--"_s, path});
+    const auto entries = output ? parseTree(*output) : QList<TreeEntry>();
+    return entries.isEmpty() ? std::nullopt : std::optional(entries.first());
+}
+
+QStringList Repository::filePaths(const QString &commit) const
+{
+    QStringList paths;
+    const auto output = git::run(m_root, {u"ls-tree"_s, u"-r"_s, u"-z"_s, u"--full-tree"_s, commit});
+    for (const TreeEntry &entry : output ? parseTree(*output) : QList<TreeEntry>()) {
+        if (entry.kind != TreeEntry::Kind::Submodule) {
+            paths.append(entry.name);
+        }
+    }
+    return paths;
+}
+
+std::optional<Commit> Repository::lastChange(const QString &commit, const QString &path) const
+{
+    // Not with log(), whose order needs the whole history first
+    const auto output = git::run(m_root, {u"log"_s, u"-z"_s, u"--max-count=1"_s, u"--no-show-signature"_s, u"--no-color"_s, u"--encoding=UTF-8"_s, QString::fromLatin1(LogFormat), commit, u"--"_s, path});
+    const auto commits = output ? parseLog(*output) : QList<Commit>();
+    return commits.isEmpty() ? std::nullopt : std::optional(commits.first());
 }
 
 git::Expected<QByteArray> Repository::content(const TreeEntry &file) const

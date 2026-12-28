@@ -21,9 +21,11 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - A window has its own `Backend` and engine, all in one process (`Windows`); in the sandbox, a
   second process would end with the first. `shareSettings()` keeps their settings the same.
 - Every shortcut is listed in `ShortcutsPage`; add new ones there.
-- Whether the changes or all files of a commit are shown is chosen in the toolbar, only in the
-  history, with "Diff" and "Files". It is not called "Changes", because that is the other view.
-  These two are the first buttons, so that the others do not move when the view changes.
+- There are three views, in this order: Changes, History and Files. Files is **a section of its own**,
+  inspired by GitHub: a branch or tag is chosen above the tree, and the file is shown beside it with
+  the commit that changed it last. It starts with the README. It shows what is committed, and not
+  what is in the folder. A commit in the history only shows its changes; "Browse Files" in its menu
+  leads to all files as they were then. (Files was a way to show a commit at first; do not go back.)
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds.
 - Search and the views are buttons at the right end of the toolbar; only
@@ -41,9 +43,9 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
-- All files of a commit are a tree on the same page as its changes, unfolded in place, and not in
-  panes of their own. `FileDiff::setContent()` shows a file as one hunk without changes, so that
-  colors, numbers and copying are those of a change.
+- `FileDiff::setContent()` shows a file as one hunk without changes, so that colors, numbers and
+  copying are those of a change.
+- `Repository::lastChange()` does not use `log()`, whose order needs the whole history first.
 - The history is filtered by the day on which a commit was written, because the list shows that
   one. `git log --since` is about the last change to the commit, so `Repository::log()` compares.
 - Whatever cannot be undone asks first, through `requestDiscard()`. Before a branch or tag is
@@ -102,14 +104,15 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/diffsource.cpp` | `DiffSource`: what `DiffView` shows and copies, the base of `RepositoryController` and `FileDiff` |
 | `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |
 | `src/ui/theme.cpp` | Color themes, the same as in Caki; change both |
-| `src/ui/committreemodel.cpp` | All files of a commit as a tree; folders are read when they unfold |
+| `src/ui/filebrowser.cpp` | `FileBrowser`, `browser` in QML: the files of a branch, tag or commit |
+| `src/ui/committreemodel.cpp` | Its tree; folders are read when they unfold |
 | `src/ui/remotecontroller.cpp` | Fetch, pull, push and clone |
 | `src/ui/askpass.cpp` | Questions of git and ssh, such as for a password |
 | `src/ui/filemodel.cpp` | The list of changed files; `filefilter.cpp` is what one list shows of it |
 | `src/ui/images.cpp` | Reads the pictures of a change; `imageview.cpp` paints one, `ImageDiff.qml` compares them |
 | `src/ui/difflines.cpp` | Line numbers and colors of the lines of a diff |
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
-| `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, or `HistoryView` |
+| `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, `HistoryView`, or `FilesView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
 | `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ThemeCard`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |

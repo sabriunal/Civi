@@ -1,5 +1,6 @@
 #pragma once
 
+#include "filebrowser.h"
 #include "historycontroller.h"
 #include "remotecontroller.h"
 #include "repositorycontroller.h"
@@ -18,6 +19,7 @@ class Backend : public QObject
     Q_PROPERTY(civi::RepositoryController *repository READ repository CONSTANT)
     Q_PROPERTY(civi::RemoteController *remote READ remote CONSTANT)
     Q_PROPERTY(civi::HistoryController *history READ history CONSTANT)
+    Q_PROPERTY(civi::FileBrowser *browser READ browser CONSTANT)
     /// Folders, the one opened last first
     Q_PROPERTY(QStringList recentRepositories READ recentRepositories NOTIFY recentRepositoriesChanged)
     /// Groups of choices for colorTheme; empty if Breeze is not installed.
@@ -30,7 +32,8 @@ class Backend : public QObject
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
     /// What is shown when a repository opens; a StartView
     Q_PROPERTY(int startView READ startView WRITE setStartView NOTIFY viewChanged)
-    Q_PROPERTY(bool lastViewIsHistory READ lastViewIsHistory WRITE setLastViewIsHistory NOTIFY viewChanged)
+    /// The one that the user has chosen last; also a StartView, but not Last
+    Q_PROPERTY(int lastView READ lastView WRITE setLastView NOTIFY viewChanged)
     /// Whether the buttons of the toolbars have text beside their icons
     Q_PROPERTY(bool showActionText READ showActionText WRITE setShowActionText NOTIFY showActionTextChanged)
     // How changes are shown; see DiffOptions
@@ -42,13 +45,14 @@ class Backend : public QObject
     Q_PROPERTY(KAboutData aboutData READ aboutData CONSTANT)
 
 public:
-    enum class StartView { Last, Changes, History };
+    enum class StartView { Last, Changes, History, Files };
 
     Backend();
 
     RepositoryController *repository() { return &m_repository; }
     RemoteController *remote() { return &m_remote; }
     HistoryController *history() { return &m_history; }
+    FileBrowser *browser() { return &m_browser; }
     QStringList recentRepositories() const { return m_recentRepositories; }
     QVariantList colorThemes() const;
     QString colorTheme() const { return m_theme; }
@@ -58,8 +62,8 @@ public:
     void setSplitDiff(bool split);
     int startView() const { return int(m_startView); }
     void setStartView(int view);
-    bool lastViewIsHistory() const { return m_lastViewIsHistory; }
-    void setLastViewIsHistory(bool isHistory);
+    int lastView() const { return int(m_lastView); }
+    void setLastView(int view);
     bool showActionText() const { return m_showActionText; }
     void setShowActionText(bool show);
     bool ignoreWhitespace() const { return m_diffOptions.ignoresWhitespace; }
@@ -104,11 +108,12 @@ private:
     DiffOptions m_diffOptions;
     int m_tabWidth;
     StartView m_startView;
-    bool m_lastViewIsHistory;
+    StartView m_lastView;
     bool m_showActionText;
     RepositoryController m_repository;
     RemoteController m_remote{m_repository};
     HistoryController m_history;
+    FileBrowser m_browser;
 };
 
 } // namespace civi

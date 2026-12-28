@@ -2,7 +2,6 @@
 
 #include "commitfilemodel.h"
 #include "commitmodel.h"
-#include "committreemodel.h"
 #include "core/repository.h"
 
 #include <QSettings>
@@ -40,9 +39,6 @@ class HistoryController : public QObject
     /// there is none.
     Q_PROPERTY(QVariantMap commit READ commit NOTIFY commitChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
-    /// Whether all files of the commit are shown as a tree, instead of the changed ones
-    Q_PROPERTY(bool showsTree READ showsTree WRITE setShowsTree NOTIFY showsTreeChanged)
-    Q_PROPERTY(QAbstractItemModel *tree READ tree CONSTANT)
     /// How many files of the commit are not in the list; see showMoreFiles()
     Q_PROPERTY(int hiddenFiles READ hiddenFiles NOTIFY filesChanged)
     Q_PROPERTY(bool allExpanded READ allExpanded NOTIFY filesChanged)
@@ -82,10 +78,6 @@ public:
     void setCurrentIndex(int index);
     QVariantMap commit() const { return m_commit; }
     QAbstractItemModel *files() { return &m_files; }
-    bool showsTree() const { return m_showsTree; }
-    void setShowsTree(bool shows);
-    QAbstractItemModel *tree() { return &m_tree; }
-    Q_INVOKABLE void toggleTree(int row) { m_tree.toggle(row); }
     int hiddenFiles() const { return int(m_files.files().size()) - m_files.rowCount(); }
     bool allExpanded() const;
     bool bodyExpanded() const { return m_bodyExpanded; }
@@ -110,7 +102,6 @@ Q_SIGNALS:
     void currentIndexChanged();
     void commitChanged();
     void filesChanged();
-    void showsTreeChanged();
     void bodyExpandedChanged();
 
 private:
@@ -126,8 +117,6 @@ private:
     /// Unfolds the files if the user wants that, but not more than can be shown at once.
     void expandAsWanted();
     void loadDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file);
-    void loadFolder(const QString &path, const QString &hash, int generation);
-    void loadContent(const std::shared_ptr<FileDiff> &content, const QString &path, const QString &hash);
     void setLoading(bool loading, const QString &error = {});
 
     QThreadPool m_pool;
@@ -154,11 +143,9 @@ private:
     Commit m_shown; // the commit that the files belong to
     CommitFileModel m_files;
     DiffOptions m_diffOptions;
-    CommitTreeModel m_tree;
     QSettings m_settings;
     bool m_bodyExpanded;
     bool m_filesExpanded;
-    bool m_showsTree;
     QStringList m_foldedRefs;
 };
 

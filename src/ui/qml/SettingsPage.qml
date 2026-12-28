@@ -22,7 +22,7 @@ FormCard.FormCardPage {
             description: i18n("What is shown when a repository is opened")
             displayMode: FormCard.FormComboBoxDelegate.ComboBox
             // In the order of Backend::StartView
-            model: [i18n("The last one used"), i18n("Changes"), i18n("History")]
+            model: [i18n("The last one used"), i18n("Changes"), i18n("History"), i18n("Files")]
             Component.onCompleted: currentIndex = startView
             onActivated: index => startView = index
         }

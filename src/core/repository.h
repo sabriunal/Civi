@@ -192,6 +192,12 @@ public:
     Versions versions(const Commit &commit, const FileChange &file) const;
     /// What is in a folder, given by its hash or that of a commit; folders come first.
     git::Expected<QList<TreeEntry>> tree(const QString &hash) const;
+    /// One of the files or folders of a commit, by its path
+    std::optional<TreeEntry> entry(const QString &commit, const QString &path) const;
+    /// All files of a commit, without submodules
+    QStringList filePaths(const QString &commit) const;
+    /// The last commit before `commit`, or this one, that changed the file or folder
+    std::optional<Commit> lastChange(const QString &commit, const QString &path) const;
     git::Expected<QByteArray> content(const TreeEntry &file) const;
     /// The same for a file that is not text, which may be larger
     std::optional<QByteArray> blob(const QString &name) const;

@@ -107,18 +107,19 @@ Kirigami.ApplicationWindow {
         page.dialog.closing.connect(() => page.destroy(1000));
     }
 
-    property bool showsHistory: false
+    /// 1: the changes, 2: the history, 3: the files, as in Backend::StartView
+    property int view: 1
 
     /// What the user has chosen is remembered.
-    function show(history: bool): void {
-        showsHistory = history;
-        lastViewIsHistory = history;
+    function show(which: int): void {
+        view = which;
+        lastView = which;
     }
 
     Connections {
         target: repository
         function onRepositoryChanged(): void {
-            root.showsHistory = startView === 0 ? lastViewIsHistory : startView === 2;
+            root.view = startView || lastView;
         }
         function onNoticed(text: string): void {
             root.showPassiveNotification(text);
@@ -127,12 +128,17 @@ Kirigami.ApplicationWindow {
     Shortcut {
         sequence: "Ctrl+1"
         enabled: repository.isOpen
-        onActivated: root.show(false)
+        onActivated: root.show(1)
     }
     Shortcut {
         sequence: "Ctrl+2"
         enabled: repository.isOpen
-        onActivated: root.show(true)
+        onActivated: root.show(2)
+    }
+    Shortcut {
+        sequence: "Ctrl+3"
+        enabled: repository.isOpen
+        onActivated: root.show(3)
     }
 
     Component {
@@ -237,9 +243,9 @@ Kirigami.ApplicationWindow {
             shortcutsAction: root.shortcutsAction
             settingsAction: root.settingsAction
             aboutAction: root.aboutAction
-            showsHistory: root.showsHistory
-            onViewRequested: history => root.show(history)
-            onConflictsRequested: root.showsHistory = false
+            view: root.view
+            onViewRequested: which => root.show(which)
+            onConflictsRequested: root.view = 1
         }
     }
 }
