@@ -9,7 +9,7 @@
 
 #include <QDateTime>
 #include <QFont>
-#include <QFontDatabase>
+#include <QWindow>
 #include <QSettings>
 #include <QVariantList>
 
@@ -58,9 +58,8 @@ class Backend : public QObject
     Q_PROPERTY(bool historySideBySide READ historySideBySide WRITE setHistorySideBySide NOTIFY viewOptionsChanged)
     /// Whether pictures of authors are taken from Gravatar
     Q_PROPERTY(bool showAvatars READ showAvatars WRITE setShowAvatars NOTIFY viewOptionsChanged)
-    /// Empty for the font of the system, and then codeFont means nothing
-    Q_PROPERTY(QString codeFontFamily READ codeFontFamily WRITE setCodeFontFamily NOTIFY viewOptionsChanged)
-    Q_PROPERTY(int codeFontSize READ codeFontSize WRITE setCodeFontSize NOTIFY viewOptionsChanged)
+    /// Whether the code has the monospace font of the system, and not codeFont
+    Q_PROPERTY(bool usesSystemFont READ usesSystemFont WRITE setUsesSystemFont NOTIFY viewOptionsChanged)
     Q_PROPERTY(QFont codeFont READ codeFont NOTIFY viewOptionsChanged)
     Q_PROPERTY(bool highlightCode READ highlightCode WRITE setHighlightCode NOTIFY viewOptionsChanged)
     /// Themes of KSyntaxHighlighting for light and dark interfaces; empty for that of the interface
@@ -129,11 +128,14 @@ public:
     void setHistorySideBySide(bool beside) { set(m_historySideBySide, beside, "historySideBySide", &Backend::viewOptionsChanged); }
     bool showAvatars() const { return m_showAvatars; }
     void setShowAvatars(bool show) { set(m_showAvatars, show, "showAvatars", &Backend::viewOptionsChanged); }
-    QString codeFontFamily() const { return m_codeFontFamily; }
-    void setCodeFontFamily(const QString &family) { set(m_codeFontFamily, family, "codeFontFamily", &Backend::viewOptionsChanged); }
-    int codeFontSize() const { return m_codeFontSize; }
-    void setCodeFontSize(int size) { set(m_codeFontSize, size, "codeFontSize", &Backend::viewOptionsChanged); }
-    QFont codeFont() const { return QFont(m_codeFontFamily, m_codeFontSize); }
+    bool usesSystemFont() const { return m_usesSystemFont; }
+    void setUsesSystemFont(bool uses) { set(m_usesSystemFont, uses, "useSystemFont", &Backend::viewOptionsChanged); }
+    QFont codeFont() const;
+    void setCodeFont(const QFont &font);
+    /// Opens the font dialog of KDE above `window`.
+    Q_INVOKABLE void chooseCodeFont(QWindow *window);
+    /// Such as "Hack Bold 11"
+    Q_INVOKABLE static QString fontName(const QFont &font);
     bool highlightCode() const { return m_highlightCode; }
     void setHighlightCode(bool highlight) { set(m_highlightCode, highlight, "highlightCode", &Backend::viewOptionsChanged); }
     QString lightCodeScheme() const { return m_lightCodeScheme; }
@@ -157,8 +159,7 @@ public:
     Q_INVOKABLE void restart();
     /// What can be chosen as spellingLanguage, with `value` and `text`
     Q_INVOKABLE QVariantList dictionaries() const;
-    /// What can be chosen for codeFontFamily and for the schemes, with `value` and `text`
-    Q_INVOKABLE QVariantList codeFonts() const;
+    /// What can be chosen for the schemes, with `value` and `text`
     Q_INVOKABLE QVariantList codeSchemes(bool dark) const;
     /// A time as the user wants to read it. QML gives dateFormat, to notice when it changes.
     Q_INVOKABLE QString formatTime(const QDateTime &time, const QString &format) const;
@@ -222,8 +223,8 @@ private:
     QString m_spellingLanguage = m_settings.value("spellingLanguage").toString();
     bool m_historySideBySide = m_settings.value("historySideBySide", false).toBool();
     bool m_showAvatars = m_settings.value("showAvatars", false).toBool();
-    QString m_codeFontFamily = m_settings.value("codeFontFamily").toString();
-    int m_codeFontSize = std::clamp(m_settings.value("codeFontSize", QFontDatabase::systemFont(QFontDatabase::FixedFont).pointSize()).toInt(), 6, 48);
+    bool m_usesSystemFont = m_settings.value("useSystemFont", true).toBool();
+    QString m_codeFont = m_settings.value("codeFont").toString(); // see QFont::toString(); empty until one is chosen
     bool m_highlightCode = m_settings.value("highlightCode", true).toBool();
     QString m_lightCodeScheme = m_settings.value("lightCodeScheme").toString();
     QString m_darkCodeScheme = m_settings.value("darkCodeScheme").toString();

@@ -23,6 +23,7 @@ kde = [
   dependency('KF6CoreAddons', method: 'cmake', modules: ['KF6::CoreAddons']),
   dependency('KF6Sonnet', method: 'cmake', modules: ['KF6::SonnetCore']),
   dependency('KF6SyntaxHighlighting', method: 'cmake', modules: ['KF6::SyntaxHighlighting']),
+  dependency('KF6WidgetsAddons', method: 'cmake', modules: ['KF6::WidgetsAddons']),
 ]
 
 install_data('LICENSE', install_dir: get_option('datadir') / 'licenses' / 'civi')

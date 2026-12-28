@@ -24,8 +24,8 @@ TextEdit {
     onCodeThemeChanged: Qt.callLater(reloadRequested)
 
     // The height of the lines depends on the font.
-    readonly property string fontName: codeFontFamily + codeFontSize
-    onFontNameChanged: Qt.callLater(startAnew)
+    readonly property string usedFont: fontName(font)
+    onUsedFontChanged: Qt.callLater(startAnew)
     function startAnew(): void {
         clear();
         reloadRequested();
@@ -67,7 +67,7 @@ TextEdit {
     persistentSelection: true
     activeFocusOnTab: true
     textFormat: TextEdit.PlainText
-    font: codeFontFamily ? codeFont : Kirigami.Theme.fixedWidthFont
+    font: usesSystemFont ? Kirigami.Theme.fixedWidthFont : codeFont
     tabStopDistance: tabWidth * character.advanceWidth
     color: Kirigami.Theme.textColor
     selectionColor: Kirigami.Theme.highlightColor

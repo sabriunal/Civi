@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 01:22+0300\n"
+"POT-Creation-Date: 2026-12-29 01:49+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -186,31 +186,31 @@ msgid ""
 "owner has published."
 msgstr ""
 
-#: src/ui/backend.cpp:209 src/ui/language.cpp:44
+#: src/ui/backend.cpp:213 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr ""
 
-#: src/ui/backend.cpp:210
+#: src/ui/backend.cpp:214
 msgid "Light"
 msgstr ""
 
-#: src/ui/backend.cpp:211
+#: src/ui/backend.cpp:215
 msgid "Dark"
 msgstr ""
 
-#: src/ui/backend.cpp:213
+#: src/ui/backend.cpp:217
 msgid "Dark Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:214
+#: src/ui/backend.cpp:218
 msgid "Light Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:337 src/ui/qml/SettingsPage.qml:117
-msgid "As in the system: {example}"
+#: src/ui/backend.cpp:358
+msgid "Choose a Font"
 msgstr ""
 
-#: src/ui/backend.cpp:348
+#: src/ui/backend.cpp:378
 msgid "As the color theme"
 msgstr ""
 
@@ -271,15 +271,15 @@ msgstr ""
 msgid "Submodule"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:301 src/ui/qml/SettingsPage.qml:380
+#: src/ui/historycontroller.cpp:301 src/ui/qml/SettingsPage.qml:375
 msgid "All Commits"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:302 src/ui/qml/SettingsPage.qml:380
+#: src/ui/historycontroller.cpp:302 src/ui/qml/SettingsPage.qml:375
 msgid "All Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:304 src/ui/qml/SettingsPage.qml:479
+#: src/ui/historycontroller.cpp:304 src/ui/qml/SettingsPage.qml:474
 msgid "Branches"
 msgstr ""
 
@@ -543,7 +543,7 @@ msgstr ""
 msgid "Commit"
 msgstr ""
 
-#: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:341
+#: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:336
 #: src/ui/qml/ShortcutsPage.qml:129
 msgid "Previous Messages"
 msgstr ""
@@ -872,7 +872,7 @@ msgid "Search in"
 msgstr ""
 
 #: src/ui/qml/HistoryView.qml:148 src/ui/qml/SettingsPage.qml:29
-#: src/ui/qml/SettingsPage.qml:500
+#: src/ui/qml/SettingsPage.qml:495
 msgid "Commits"
 msgstr ""
 
@@ -974,11 +974,11 @@ msgstr ""
 msgid "Amend previous commit"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:172 src/ui/qml/SettingsPage.qml:269
+#: src/ui/qml/MessageEditor.qml:172 src/ui/qml/SettingsPage.qml:264
 msgid "Add Signed-off-by signature"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:178 src/ui/qml/SettingsPage.qml:276
+#: src/ui/qml/MessageEditor.qml:178 src/ui/qml/SettingsPage.qml:271
 msgid "Add signature"
 msgstr ""
 
@@ -1231,6 +1231,10 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
+#: src/ui/qml/SettingsPage.qml:117
+msgid "As in the system: {example}"
+msgstr ""
+
 #: src/ui/qml/SettingsPage.qml:120
 msgid "Custom"
 msgstr ""
@@ -1264,167 +1268,167 @@ msgid "Font"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:203
-msgid "For code and commit messages"
+msgid "Use the monospace font of the system"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:214
-msgid "Size"
+#: src/ui/qml/SettingsPage.qml:211
+msgid "Font for code and commit messages"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:223
+#: src/ui/qml/SettingsPage.qml:218
 msgid "Colors of the Code"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:228
+#: src/ui/qml/SettingsPage.qml:223
 msgid "Color the code after its language"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:238
+#: src/ui/qml/SettingsPage.qml:233
 msgid "Colors while the interface is dark"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:238
+#: src/ui/qml/SettingsPage.qml:233
 msgid "Colors while the interface is light"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:270
+#: src/ui/qml/SettingsPage.qml:265
 msgid "A line with your name at the end of each message"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:277
+#: src/ui/qml/SettingsPage.qml:272
 msgid "With the key from the configuration of Git"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:284
+#: src/ui/qml/SettingsPage.qml:279
 msgid "Commit Message"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:289
+#: src/ui/qml/SettingsPage.qml:284
 msgid "Mark where the first line should end"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:290
+#: src/ui/qml/SettingsPage.qml:285
 msgid "A short vertical line in the first line"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:297 src/ui/qml/SettingsPage.qml:314
+#: src/ui/qml/SettingsPage.qml:292 src/ui/qml/SettingsPage.qml:309
 msgid "Column"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:306
+#: src/ui/qml/SettingsPage.qml:301
 msgid "Mark where the other lines should end"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:307
+#: src/ui/qml/SettingsPage.qml:302
 msgid "A vertical line from top to bottom"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:323
+#: src/ui/qml/SettingsPage.qml:318
 msgid "Check spelling"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:330
+#: src/ui/qml/SettingsPage.qml:325
 msgid "Language of the messages"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:346
+#: src/ui/qml/SettingsPage.qml:341
 msgid "Messages to keep at most"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:356
+#: src/ui/qml/SettingsPage.qml:351
 msgid "Days to keep them at most"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:376
+#: src/ui/qml/SettingsPage.qml:371
 msgid "Default selection"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:377
+#: src/ui/qml/SettingsPage.qml:372
 msgid "Which commits are shown when a repository is opened"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:380
+#: src/ui/qml/SettingsPage.qml:375
 msgid "Current Branch"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:387
+#: src/ui/qml/SettingsPage.qml:382
 msgid "Show the commit beside the list"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:388
+#: src/ui/qml/SettingsPage.qml:383
 msgid "In a wide window; otherwise it is below the list"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:395
+#: src/ui/qml/SettingsPage.qml:390
 msgid "Show pictures of the authors"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:396
+#: src/ui/qml/SettingsPage.qml:391
 msgid "From gravatar.com, which gets a code made from each e-mail address"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:403
+#: src/ui/qml/SettingsPage.qml:398
 msgid "Columns"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:408
+#: src/ui/qml/SettingsPage.qml:403
 msgid "Show the names of the columns"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:450
+#: src/ui/qml/SettingsPage.qml:445
 msgid "Move “{name}” to the left"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:462
+#: src/ui/qml/SettingsPage.qml:457
 msgid "Move “{name}” to the right"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:484
+#: src/ui/qml/SettingsPage.qml:479
 msgid "Sort by last activity"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:485
+#: src/ui/qml/SettingsPage.qml:480
 msgid "Otherwise by name"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:492
+#: src/ui/qml/SettingsPage.qml:487
 msgid "Show the remote branch with the local one"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:493
+#: src/ui/qml/SettingsPage.qml:488
 msgid "Also shows commits that have not been pulled yet"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:505
+#: src/ui/qml/SettingsPage.qml:500
 msgid "Collapse inactive lines"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:506
+#: src/ui/qml/SettingsPage.qml:501
 msgid ""
 "A line without commits ends with an arrow and comes back at its next commit"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:513
+#: src/ui/qml/SettingsPage.qml:508
 msgid "Early or late"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:514
+#: src/ui/qml/SettingsPage.qml:509
 msgid "After {count} commits"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:524
+#: src/ui/qml/SettingsPage.qml:519
 msgid "Keep the current branch at the left"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:525
+#: src/ui/qml/SettingsPage.qml:520
 msgid "Its line goes straight down"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:532
+#: src/ui/qml/SettingsPage.qml:527
 msgid "Keep the commits of a branch together"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:533
+#: src/ui/qml/SettingsPage.qml:528
 msgid "Topological order, otherwise by time"
 msgstr ""
 

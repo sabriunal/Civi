@@ -198,24 +198,19 @@ FormCard.FormCardPage {
             title: i18n("Font")
         }
         FormCard.FormCard {
-            FormCard.FormComboBoxDelegate {
-                objectName: "fontSetting"
-                text: i18n("For code and commit messages")
-                displayMode: FormCard.FormComboBoxDelegate.ComboBox
-                textRole: "text"
-                valueRole: "value"
-                model: codeFonts()
-                Component.onCompleted: currentIndex = Math.max(0, indexOfValue(codeFontFamily))
-                onActivated: codeFontFamily = currentValue
+            FormCard.FormSwitchDelegate {
+                objectName: "systemFontSetting"
+                text: i18n("Use the monospace font of the system")
+                description: fontName(Kirigami.Theme.fixedWidthFont)
+                checked: usesSystemFont
+                onToggled: usesSystemFont = checked
             }
-            FormCard.FormSpinBoxDelegate {
-                objectName: "fontSizeSetting"
-                visible: codeFontFamily !== ""
-                label: i18n("Size")
-                from: 6
-                to: 48
-                value: codeFontSize
-                onValueModified: codeFontSize = value
+            FormCard.FormButtonDelegate {
+                objectName: "fontSetting"
+                visible: !usesSystemFont
+                text: i18n("Font for code and commit messages")
+                description: fontName(codeFont)
+                onClicked: chooseCodeFont(Window.window)
             }
         }
 

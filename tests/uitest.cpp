@@ -7,6 +7,8 @@
 #include "ui/language.h"
 #include "ui/askpass.h"
 
+#include <KFontChooserDialog>
+
 #include <QApplication>
 #include <QClipboard>
 #include <QDesktopServices>
@@ -19,6 +21,7 @@
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QBuffer>
+#include <QFontDatabase>
 #include <QCryptographicHash>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -89,6 +92,16 @@ class UiTest : public QObject
         for (const QChar letter : letters) {
             QTest::keyClick(commitWindow(), letter.toLatin1());
         }
+    }
+
+    static KFontChooserDialog *fontDialog()
+    {
+        for (QWidget *widget : QApplication::topLevelWidgets()) {
+            if (widget->objectName() == "fontDialog"_L1) {
+                return qobject_cast<KFontChooserDialog *>(widget);
+            }
+        }
+        return nullptr;
     }
 
     static QQuickItem *itemOf(QQuickWindow *window, const QString &name)
@@ -470,23 +483,48 @@ private Q_SLOTS:
         dark ? backend->setDarkCodeScheme(u"Dracula"_s) : backend->setLightCodeScheme(u"Solarized Light"_s);
         QTRY_VERIFY(!colors().isEmpty() && colors() != usual);
 
-        const QStringList fonts = names(backend->codeFonts());
-        QCOMPARE(fonts.first(), QString());
-        if (fonts.size() < 2) {
-            QSKIP("There is no font for code.");
-        }
-        const double height = item(u"diff"_s)->height();
-        backend->setCodeFontSize(30);
-        backend->setCodeFontFamily(fonts.last());
-        QTRY_COMPARE(item(u"diff"_s)->property("font").value<QFont>().family(), fonts.last());
+        // The font only counts if that of the system is not wanted.
+        const auto used = [this] {
+            return item(u"diff"_s)->property("font").value<QFont>();
+        };
+        const QFont system = used();
+        QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        font.setPointSize(30);
+        font.setBold(true);
+        backend->setCodeFont(font);
+        QTest::qWait(50);
+        QCOMPARE(used(), system);
+        backend->setUsesSystemFont(false);
+        QTRY_COMPARE(used().pointSize(), 30);
+        QVERIFY(used().bold());
         QTRY_VERIFY(diffText().contains("int main"_L1));
-        QCOMPARE(item(u"diff"_s)->property("font").value<QFont>().pointSize(), 30);
-        QVERIFY(item(u"diff"_s)->property("contentHeight").toDouble() > 0 && height > 0);
-        // Beside each other, all lines have the same height, which has to be that of the new font.
         backend->setSplitDiff(true);
+        QTRY_VERIFY(!item(u"diff"_s));
+        backend->setSplitDiff(false);
+        QTRY_VERIFY(item(u"diff"_s));
         const Backend next;
-        QCOMPARE(next.codeFont().pointSize(), 30);
-        QCOMPARE(next.codeFontFamily(), fonts.last());
+        QVERIFY(!next.usesSystemFont());
+        QCOMPARE(next.codeFont(), backend->codeFont());
+        QVERIFY(Backend::fontName(font).endsWith(" 30"_L1));
+
+        // The dialog of KDE
+        for (const bool accept : {false, true}) {
+            backend->chooseCodeFont(root);
+            QTRY_VERIFY(fontDialog() && fontDialog()->isVisible());
+            QCOMPARE(fontDialog()->windowHandle()->transientParent(), root);
+            QCOMPARE(fontDialog()->font().pointSize(), 30);
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QTest::qWait(500);
+                QVERIFY(fontDialog()->grab().save(QString(file).replace(".png"_L1, "-font.png"_L1)));
+            }
+            QFont other = font;
+            other.setPointSize(17);
+            fontDialog()->setFont(other, true);
+            accept ? fontDialog()->accept() : fontDialog()->reject();
+            QCOMPARE(backend->codeFont().pointSize(), accept ? 17 : 30);
+            QTRY_VERIFY(!fontDialog());
+        }
+        QTRY_COMPARE(used().pointSize(), 17);
     }
 
     void changesOfOtherPrograms()
@@ -2447,7 +2485,15 @@ eval "$last"
                 backend->setDateFormat(u"dd/MM"_s);
                 itemOf(page->window(), u"settingsTabs"_s)->setProperty("currentIndex", 1);
                 QTRY_VERIFY(itemOf(page->window(), u"schemeSetting"_s) && itemOf(page->window(), u"contextSetting"_s));
-                QVERIFY(!itemOf(page->window(), u"fontSizeSetting"_s));
+                QVERIFY(!itemOf(page->window(), u"fontSetting"_s));
+                QMetaObject::invokeMethod(itemOf(page->window(), u"systemFontSetting"_s), "click");
+                QVERIFY(!backend->usesSystemFont());
+                QTRY_VERIFY(itemOf(page->window(), u"fontSetting"_s));
+                QMetaObject::invokeMethod(itemOf(page->window(), u"fontSetting"_s), "click");
+                QTRY_VERIFY(fontDialog() && fontDialog()->isVisible());
+                QCOMPARE(fontDialog()->windowHandle()->transientParent(), page->window());
+                fontDialog()->reject();
+                QTRY_VERIFY(!fontDialog());
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                     QTest::qWait(500);
                     QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingschanges.png"_L1)));

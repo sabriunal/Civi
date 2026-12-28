@@ -38,7 +38,7 @@ What changed for the people who use Civi, newest version first.
   and the folder of a repository in the file manager
 - The Flatpak only sees the repositories that you open, and no longer all of your files
 - Changes that other programs make with Git appear by themselves
-- Choose the font and the colors of the code, or no colors
+- Choose the font of the code in the dialog of KDE, and its colors, or no colors
 - Choose the columns of the history and their order: also the committer, the date of the commit and the hash
 - Show the commit beside the history, and pictures of the authors from Gravatar
 - Settings for the history: what is shown first, the order of the branches and commits, the remote

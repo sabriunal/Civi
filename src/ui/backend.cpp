@@ -7,7 +7,11 @@
 #include "spelling.h"
 #include "theme.h"
 
+#include <KFontChooserDialog>
+
 #include <QApplication>
+#include <QFontInfo>
+#include <QFontDatabase>
 #include <QDir>
 #include <QKeySequence>
 #include <QLocale>
@@ -124,8 +128,8 @@ void Backend::shareSettings(Backend &other)
     connect(this, &Backend::viewOptionsChanged, &other, [this, &other] {
         other.setHistorySideBySide(m_historySideBySide);
         other.setShowAvatars(m_showAvatars);
-        other.setCodeFontFamily(m_codeFontFamily);
-        other.setCodeFontSize(m_codeFontSize);
+        other.setUsesSystemFont(m_usesSystemFont);
+        other.set(other.m_codeFont, m_codeFont, "codeFont", &Backend::viewOptionsChanged);
         other.setHighlightCode(m_highlightCode);
         other.setLightCodeScheme(m_lightCodeScheme);
         other.setDarkCodeScheme(m_darkCodeScheme);
@@ -330,17 +334,43 @@ QVariantList Backend::dictionaries() const
     return spelling::dictionaries();
 }
 
-QVariantList Backend::codeFonts() const
+QFont Backend::codeFont() const
 {
-    const QFont system = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    const QString name = system.family() + u' ' + QString::number(system.pointSize());
-    QVariantList list{QVariantMap{{u"value"_s, QString()}, {u"text"_s, QString(_("As in the system: {example}")).replace("{example}"_L1, name)}}};
-    for (const QString &family : QFontDatabase::families()) {
-        if (QFontDatabase::isFixedPitch(family) && !QFontDatabase::isPrivateFamily(family)) {
-            list.append(QVariantMap{{u"value"_s, family}, {u"text"_s, family}});
-        }
+    QFont font;
+    if (m_codeFont.isEmpty() || !font.fromString(m_codeFont)) {
+        return QFontDatabase::systemFont(QFontDatabase::FixedFont);
     }
-    return list;
+    return font;
+}
+
+void Backend::setCodeFont(const QFont &font)
+{
+    QFont readable = font;
+    readable.setPointSizeF(std::clamp(font.pointSizeF(), 6.0, 48.0));
+    set(m_codeFont, readable.toString(), "codeFont", &Backend::viewOptionsChanged);
+}
+
+void Backend::chooseCodeFont(QWindow *window)
+{
+    auto *dialog = new KFontChooserDialog(KFontChooser::FixedFontsOnly);
+    dialog->setObjectName("fontDialog"_L1);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(_("Choose a Font"));
+    dialog->setFont(codeFont(), true);
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        setCodeFont(dialog->font());
+    });
+    connect(this, &QObject::destroyed, dialog, &QObject::deleteLater);
+    dialog->winId(); // makes windowHandle()
+    dialog->windowHandle()->setTransientParent(window);
+    dialog->open();
+}
+
+QString Backend::fontName(const QFont &font)
+{
+    const QString style = QFontInfo(font).styleName();
+    const bool isUsual = style.isEmpty() || (font.weight() == QFont::Normal && !font.italic());
+    return font.family() + (isUsual ? QString() : u' ' + style) + u' ' + QString::number(font.pointSizeF());
 }
 
 QVariantList Backend::codeSchemes(bool dark) const
