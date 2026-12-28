@@ -19,6 +19,11 @@
     <content_rating type="oars-1.1"/>
     <translation type="gettext">civi</translation>
 
+    <branding>
+        <color type="primary" scheme_preference="light">#ffd5d2</color>
+        <color type="primary" scheme_preference="dark">#5a1a20</color>
+    </branding>
+
     <provides>
         <binary>civi</binary>
     </provides>
