@@ -64,6 +64,7 @@ if get_option('ui_tests')
     'optionsForChanges',
     'pictures',
     'submodules',
+    'changesBesideTheMessageAreRemembered',
     'languageFromTheSettings',
     'toolBar',
     'buttonsBelowTheDiff',

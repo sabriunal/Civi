@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 00:36+0300\n"
+"POT-Creation-Date: 2026-12-29 00:50+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -39,7 +39,7 @@ msgstr "git;commit;stage;diff;history;branch;repository;işleme;hazırlama;fark;
 msgid "Write commits with the changes in view"
 msgstr "Değişiklikleri görerek işleme yazın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:32
+#: data/io.github.sabriunal.civi.metainfo.xml.in:37
 msgid ""
 "Civi is a small Git client. The commit message is written beside the staged "
 "changes, so that you can browse them and copy from them while you write."
@@ -48,33 +48,33 @@ msgstr ""
 "değişikliklerin yanında yazılır; böylece yazarken bunlar arasında "
 "gezinebilir ve metin kopyalayabilirsiniz."
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:37
+#: data/io.github.sabriunal.civi.metainfo.xml.in:42
 msgid "Stage, unstage and discard files, hunks and single lines"
 msgstr ""
 "Dosyaları, parçaları ve tek tek satırları hazırlayın, hazırlık dışı tutun ya "
 "da gözden çıkarın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:38
+#: data/io.github.sabriunal.civi.metainfo.xml.in:43
 msgid "Move through the staged files without leaving the message"
 msgstr "İletiden ayrılmadan hazır dosyalar arasında gezinin"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:39
+#: data/io.github.sabriunal.civi.metainfo.xml.in:44
 msgid "Copy code from a change without the plus and minus signs"
 msgstr "Değişikliklerdeki kodu artı ve eksi imleri olmadan kopyalayın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:40
+#: data/io.github.sabriunal.civi.metainfo.xml.in:45
 msgid "Add the selected text to the message with one key"
 msgstr "Seçili metni tek kısayolla iletiye ekleyin"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:41
+#: data/io.github.sabriunal.civi.metainfo.xml.in:46
 msgid "Use the message of an earlier commit again"
 msgstr "Önceki bir işlemenin iletisini yeniden kullanın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:42
+#: data/io.github.sabriunal.civi.metainfo.xml.in:47
 msgid "Browse and search the history, with the lines of its branches"
 msgstr "Geçmişe dal çizgileriyle göz atın, geçmişte arama yapın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:43
+#: data/io.github.sabriunal.civi.metainfo.xml.in:48
 msgid "Commit, or amend the previous commit"
 msgstr "Değişiklikleri işleyin ya da önceki işlemeyi düzeltin"
 
@@ -198,23 +198,23 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:166 src/ui/language.cpp:44
+#: src/ui/backend.cpp:167 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:167
+#: src/ui/backend.cpp:168
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:168
+#: src/ui/backend.cpp:169
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:170
+#: src/ui/backend.cpp:171
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:171
+#: src/ui/backend.cpp:172
 msgid "Light Themes"
 msgstr "Açık Temalar"
 
@@ -530,7 +530,7 @@ msgstr "İşleme seçilmedi"
 msgid "Commit to {branch}"
 msgstr "{branch} dalına işle"
 
-#: src/ui/qml/CommitWindow.qml:16 src/ui/qml/MessageEditor.qml:191
+#: src/ui/qml/CommitWindow.qml:16 src/ui/qml/MessageEditor.qml:158
 #: src/ui/qml/ShortcutsPage.qml:125
 msgid "Commit"
 msgstr "İşle"
@@ -571,7 +571,7 @@ msgstr "Sonraki Dosya"
 msgid "Next Staged File"
 msgstr "Sonraki Hazır Dosya"
 
-#: src/ui/qml/CommitWindow.qml:132
+#: src/ui/qml/CommitWindow.qml:133
 msgid "Show Changes"
 msgstr "Değişiklikleri Göster"
 
@@ -648,7 +648,7 @@ msgstr "+ ve − İmleriyle Kopyala"
 msgid "Select All"
 msgstr "Tümünü Seç"
 
-#: src/ui/qml/DiffModeSwitch.qml:24 src/ui/qml/MessageEditor.qml:136
+#: src/ui/qml/DiffModeSwitch.qml:24 src/ui/qml/MessageEditor.qml:103
 msgid "Options"
 msgstr "Seçenekler"
 
@@ -729,7 +729,7 @@ msgstr "Parçayı Gözden Çıkar…"
 msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 
-#: src/ui/qml/ErrorMessage.qml:12 src/ui/qml/MessageEditor.qml:181
+#: src/ui/qml/ErrorMessage.qml:12 src/ui/qml/MessageEditor.qml:148
 #: src/ui/qml/ShortcutsPage.qml:141
 msgid "Close"
 msgstr "Kapat"
@@ -958,35 +958,35 @@ msgstr "Çivi Hakkında"
 msgid "Clone Repository…"
 msgstr "Depo Klonla…"
 
-#: src/ui/qml/MessageEditor.qml:102 src/ui/qml/MessageEditor.qml:103
+#: src/ui/qml/MessageEditor.qml:69 src/ui/qml/MessageEditor.qml:70
 msgid "Commit message"
 msgstr "İşleme iletisi"
 
-#: src/ui/qml/MessageEditor.qml:129
+#: src/ui/qml/MessageEditor.qml:96
 msgid "Amend previous commit"
 msgstr "Önceki işlemeyi düzelt"
 
-#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:92
+#: src/ui/qml/MessageEditor.qml:112 src/ui/qml/SettingsPage.qml:92
 msgid "Add Signed-off-by signature"
 msgstr "Signed-off-by imzası ekle"
 
-#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:99
+#: src/ui/qml/MessageEditor.qml:118 src/ui/qml/SettingsPage.qml:99
 msgid "Add signature"
 msgstr "İmza ekle"
 
-#: src/ui/qml/MessageEditor.qml:157
+#: src/ui/qml/MessageEditor.qml:124
 msgid "Skip commit hooks once"
 msgstr "İşleme kancalarını bir kez atla"
 
-#: src/ui/qml/MessageEditor.qml:172
+#: src/ui/qml/MessageEditor.qml:139
 msgid "Length of the first line"
 msgstr "İlk satırın uzunluğu"
 
-#: src/ui/qml/MessageEditor.qml:177
+#: src/ui/qml/MessageEditor.qml:144
 msgid "Length of the first line; up to 72 is common"
 msgstr "İlk satırın uzunluğu; en çok 72 yaygındır"
 
-#: src/ui/qml/MessageEditor.qml:185
+#: src/ui/qml/MessageEditor.qml:152
 msgid "The message is kept"
 msgstr "İleti saklanır"
 

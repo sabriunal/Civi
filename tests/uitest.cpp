@@ -169,6 +169,24 @@ private Q_SLOTS:
         QVERIFY2(ours.isEmpty(), qPrintable(ours.join(u'\n')));
     }
 
+    void changesBesideTheMessageAreRemembered()
+    {
+        openCommitWindow();
+        auto *action = commitWindow()->findChild<QObject *>(u"changesAction"_s);
+        QVERIFY(action && action->property("checked").toBool());
+        QVERIFY(itemOf(commitWindow(), u"stagedFiles"_s));
+        for (const bool shown : {false, true}) {
+            QMetaObject::invokeMethod(action, "trigger");
+            QCOMPARE(action->property("checked").toBool(), shown);
+            QTRY_COMPARE(itemOf(commitWindow(), u"stagedFiles"_s) != nullptr, shown);
+            QCOMPARE(Backend().showStagedChanges(), shown); // as at the next start
+            // Also when it is not the button that changes it
+            backend->setShowStagedChanges(!shown);
+            QCOMPARE(action->property("checked").toBool(), !shown);
+            backend->setShowStagedChanges(shown);
+        }
+    }
+
     void languageFromTheSettings()
     {
         const QByteArray before = qgetenv("LANGUAGE");

@@ -129,11 +129,13 @@ QQC2.ApplicationWindow {
     Kirigami.Action {
         id: changesAction
 
+        objectName: "changesAction"
         text: i18n("Show Changes")
         icon.name: "view-split-left-right"
         displayHint: window.actionHint
         checkable: true
-        checked: true
+        checked: showStagedChanges
+        onCheckedChanged: checked => showStagedChanges = checked
     }
 
     header: ColumnLayout {

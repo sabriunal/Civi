@@ -17,6 +17,7 @@ Backend::Backend()
     : m_recentRepositories(m_settings.value("recentRepositories"_L1).toStringList())
     , m_theme(m_settings.value("theme"_L1).toString())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
+    , m_showStagedChanges(m_settings.value("showStagedChanges"_L1, true).toBool())
     , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
     , m_startView(StartView(std::clamp(m_settings.value("startView"_L1, 0).toInt(), 0, 3)))
     , m_lastView(StartView(std::clamp(m_settings.value("lastView"_L1, 1).toInt(), 1, 3)))
@@ -271,6 +272,15 @@ void Backend::setLastView(int view)
         m_lastView = StartView(std::clamp(view, 1, 3));
         m_settings.setValue("lastView"_L1, lastView());
         Q_EMIT viewChanged();
+    }
+}
+
+void Backend::setShowStagedChanges(bool show)
+{
+    if (show != m_showStagedChanges) {
+        m_showStagedChanges = show;
+        m_settings.setValue("showStagedChanges"_L1, show);
+        Q_EMIT showStagedChangesChanged();
     }
 }
 

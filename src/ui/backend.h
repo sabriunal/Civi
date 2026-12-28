@@ -39,6 +39,8 @@ class Backend : public QObject
     Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
     /// Whether changes are shown with the old text beside the new one
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
+    /// Whether the window for the commit message has the staged changes beside it
+    Q_PROPERTY(bool showStagedChanges READ showStagedChanges WRITE setShowStagedChanges NOTIFY showStagedChangesChanged)
     /// What is shown when a repository opens; a StartView
     Q_PROPERTY(int startView READ startView WRITE setStartView NOTIFY viewChanged)
     /// The one that the user has chosen last; also a StartView, but not Last
@@ -75,6 +77,8 @@ public:
     void setColorTheme(const QString &id);
     QString syntaxTheme() const;
     bool splitDiff() const { return m_splitDiff; }
+    bool showStagedChanges() const { return m_showStagedChanges; }
+    void setShowStagedChanges(bool show);
     void setSplitDiff(bool split);
     int startView() const { return int(m_startView); }
     void setStartView(int view);
@@ -111,6 +115,7 @@ Q_SIGNALS:
     void languageChanged();
     void colorThemeChanged();
     void splitDiffChanged();
+    void showStagedChangesChanged();
     void diffOptionsChanged();
     void viewChanged();
     void showActionTextChanged();
@@ -128,6 +133,7 @@ private:
     QString m_lightTheme;
     QString m_darkTheme;
     bool m_splitDiff;
+    bool m_showStagedChanges;
     DiffOptions m_diffOptions;
     int m_tabWidth;
     StartView m_startView;

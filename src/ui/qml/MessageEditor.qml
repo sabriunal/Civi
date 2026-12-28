@@ -52,46 +52,13 @@ ColumnLayout {
         }
     }
 
-    TextMetrics {
-        id: subjectColumns
-
-        font: area.font
-        text: "0".repeat(50)
-    }
-    TextMetrics {
-        id: bodyColumns
-
-        font: area.font
-        text: "0".repeat(72)
-    }
-
     QQC2.ScrollView {
-        id: scroll
-
         Layout.fillWidth: true
         Layout.fillHeight: true
         Kirigami.Theme.colorSet: Kirigami.Theme.View
         Kirigami.Theme.inherit: false
         background: Rectangle {
             color: Kirigami.Theme.backgroundColor
-            clip: true
-
-            // Where the first line should end, and where the others should be broken
-            Rectangle {
-                x: area.leftPadding + subjectColumns.advanceWidth
-                y: area.topPadding - scroll.contentItem.contentY
-                width: 1
-                height: subjectColumns.height
-                color: Kirigami.Theme.disabledTextColor
-            }
-            Rectangle {
-                objectName: "bodyGuide"
-                x: area.leftPadding + bodyColumns.advanceWidth
-                width: 1
-                height: parent.height
-                color: Kirigami.Theme.disabledTextColor
-                opacity: 0.4
-            }
         }
 
         // The style checks the spelling.
