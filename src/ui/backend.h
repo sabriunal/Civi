@@ -132,6 +132,9 @@ public:
     void setUsesSystemFont(bool uses) { set(m_usesSystemFont, uses, "useSystemFont", &Backend::viewOptionsChanged); }
     QFont codeFont() const;
     void setCodeFont(const QFont &font);
+    /// All settings as they were at first. The details of the author, which belong to git, stay, and so
+    /// do the list of repositories, drafts and earlier messages.
+    Q_INVOKABLE void resetSettings();
     /// Opens the font dialog of KDE above `window`.
     Q_INVOKABLE void chooseCodeFont(QWindow *window);
     /// Such as "Hack Bold 11"
@@ -188,6 +191,7 @@ Q_SIGNALS:
     void spellingLanguageChanged();
     void dateFormatChanged();
     void viewOptionsChanged();
+    void settingsReset();
     void diffOptionsChanged();
     void viewChanged();
     void showActionTextChanged();

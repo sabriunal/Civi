@@ -110,6 +110,8 @@ void Backend::shareSettings(Backend &other)
         other.setRecentRepositories(m_recentRepositories);
     });
     connect(this, &Backend::colorThemeChanged, &other, [this, &other] {
+        other.m_lightTheme = m_lightTheme;
+        other.m_darkTheme = m_darkTheme;
         other.setColorTheme(m_theme);
     });
     connect(this, &Backend::showActionTextChanged, &other, [this, &other] {
@@ -142,6 +144,10 @@ void Backend::shareSettings(Backend &other)
     });
     connect(this, &Backend::dateFormatChanged, &other, [this, &other] {
         other.setDateFormat(m_dateFormat);
+    });
+    connect(&m_repository, &RepositoryController::commitOptionsChanged, &other, [this, &other] {
+        other.m_repository.setSignOff(m_repository.signOff());
+        other.m_repository.setSign(m_repository.sign());
     });
     connect(&m_repository, &RepositoryController::pastLimitsChanged, &other, [this, &other] {
         other.m_repository.setMaxPastMessages(m_repository.maxPastMessages());
@@ -348,6 +354,58 @@ void Backend::setCodeFont(const QFont &font)
     QFont readable = font;
     readable.setPointSizeF(std::clamp(font.pointSizeF(), 6.0, 48.0));
     set(m_codeFont, readable.toString(), "codeFont", &Backend::viewOptionsChanged);
+}
+
+void Backend::resetSettings()
+{
+    const auto forget = [this] {
+        for (const char *key : {"language", "theme", "lightTheme", "darkTheme", "splitDiff", "tabWidth", "contextLines", "startView", "showActionText",
+                                "showSubjectGuide", "subjectColumn", "showBodyGuide", "bodyColumn", "checkSpelling", "spellingLanguage",
+                                "historySideBySide", "showAvatars", "useSystemFont", "codeFont", "highlightCode", "lightCodeScheme", "darkCodeScheme", "dateFormat",
+                                "signOff", "sign", "maxPastMessages", "maxPastDays", "watchRepository",
+                                "historySelection", "sortByActivity", "showUpstream", "topologicalOrder", "collapseLines", "collapseAfter", "keepMainline",
+                                "historyColumns", "historyHeader"}) {
+            m_settings.remove(QLatin1StringView(key));
+        }
+    };
+    forget();
+    // Another one, which finds no settings, knows how they are at first.
+    const Backend first;
+    setLanguage(first.m_language);
+    m_lightTheme = first.m_lightTheme;
+    m_darkTheme = first.m_darkTheme;
+    setColorTheme(first.m_theme);
+    Q_EMIT colorThemeChanged(); // The last light and dark ones may have changed alone.
+    setSplitDiff(first.m_splitDiff);
+    setTabWidth(first.m_tabWidth);
+    if (contextLines() != first.contextLines()) {
+        setContextLines(first.contextLines());
+    }
+    setStartView(first.startView());
+    setShowActionText(first.m_showActionText);
+    setShowSubjectGuide(first.m_showSubjectGuide);
+    setSubjectColumn(first.m_subjectColumn);
+    setShowBodyGuide(first.m_showBodyGuide);
+    setBodyColumn(first.m_bodyColumn);
+    setCheckSpelling(first.m_checkSpelling);
+    setSpellingLanguage(first.m_spellingLanguage);
+    setHistorySideBySide(first.m_historySideBySide);
+    setShowAvatars(first.m_showAvatars);
+    setUsesSystemFont(first.m_usesSystemFont);
+    set(m_codeFont, first.m_codeFont, "codeFont", &Backend::viewOptionsChanged);
+    setHighlightCode(first.m_highlightCode);
+    setLightCodeScheme(first.m_lightCodeScheme);
+    setDarkCodeScheme(first.m_darkCodeScheme);
+    setDateFormat(first.m_dateFormat);
+    m_repository.setSignOff(first.m_repository.signOff());
+    m_repository.setSign(first.m_repository.sign());
+    m_repository.setMaxPastMessages(first.m_repository.maxPastMessages());
+    m_repository.setMaxPastDays(first.m_repository.maxPastDays());
+    m_repository.setWatched(first.m_repository.isWatched());
+    m_history.useOptionsOf(first.m_history);
+    // What was not chosen may be different in a later version.
+    forget();
+    Q_EMIT settingsReset();
 }
 
 void Backend::chooseCodeFont(QWindow *window)

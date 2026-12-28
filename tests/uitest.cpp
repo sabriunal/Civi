@@ -672,6 +672,87 @@ private Q_SLOTS:
         QCOMPARE(HistoryController().columns(), QStringList({u"time"_s, u"subject"_s, u"author"_s, u"-committer"_s, u"-commitTime"_s, u"-hash"_s}));
     }
 
+    void settingsAreReset()
+    {
+        // A second window follows.
+        Backend other;
+        backend->shareSettings(other);
+        other.shareSettings(*backend);
+        QSettings().remove("historySelection"_L1); // that of the tests
+        test->git({u"config"_s, u"user.name"_s, u"Only Here"_s});
+        QSettings().setValue("drafts/x"_L1, u"Draft"_s);
+        const QStringList repositories = backend->recentRepositories();
+        QVERIFY(!repositories.isEmpty());
+
+        trigger(u"settingsAction"_s);
+        QTRY_VERIFY(root->findChild<QQuickItem *>(u"settingsPage"_s));
+        auto *page = root->findChild<QQuickItem *>(u"settingsPage"_s);
+        QTRY_VERIFY(page->window() && page->window() != root && itemOf(page->window(), u"actionTextSetting"_s));
+        const auto setting = [page](const QString &name) {
+            return itemOf(page->window(), name);
+        };
+        QMetaObject::invokeMethod(setting(u"actionTextSetting"_s), "click");
+        backend->setLanguage(u"de"_s);
+        backend->setColorTheme(u"dark"_s);
+        backend->setDateFormat(u"yyyy"_s);
+        backend->setStartView(2);
+        backend->setSplitDiff(true);
+        backend->setTabWidth(4);
+        backend->setContextLines(10);
+        backend->setShowAvatars(true);
+        backend->setHighlightCode(false);
+        backend->repository()->setSignOff(true);
+        backend->repository()->setMaxPastDays(5);
+        backend->history()->showColumn(u"hash"_s, true);
+        backend->history()->setCollapseAfter(10);
+        QVERIFY(!backend->showActionText() && !other.showActionText());
+        QVERIFY(other.repository()->signOff() && other.history()->shownColumns().contains(u"hash"_s));
+
+        // Nothing happens without an answer.
+        auto *dialog = page->findChild<QObject *>(u"resetDialog"_s);
+        QVERIFY(dialog);
+        QMetaObject::invokeMethod(setting(u"resetSettings"_s), "click");
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        QCOMPARE(dialog->property("parent").value<QQuickItem *>()->window(), page->window());
+        QVERIFY(!backend->showActionText());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-reset.png"_L1)));
+        }
+        QMetaObject::invokeMethod(dialog, "close");
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        QVERIFY(!backend->showActionText());
+
+        QMetaObject::invokeMethod(setting(u"resetSettings"_s), "click");
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        QMetaObject::invokeMethod(page->findChild<QObject *>(u"confirmReset"_s), "trigger");
+        for (Backend *window : {backend.get(), &other}) {
+            QVERIFY(window->showActionText() && window->highlightCode() && !window->showAvatars() && !window->splitDiff());
+            QCOMPARE(window->colorTheme(), u"system"_s);
+            QCOMPARE(window->dateFormat(), QString());
+            QCOMPARE(window->startView(), 0);
+            QCOMPARE(window->tabWidth(), 8);
+            QCOMPARE(window->contextLines(), 3);
+            QVERIFY(!window->repository()->signOff());
+            QCOMPARE(window->repository()->maxPastDays(), 365);
+            QCOMPARE(window->history()->shownColumns(), QStringList({u"subject"_s, u"author"_s, u"time"_s}));
+            QCOMPARE(window->history()->collapseAfter(), 30);
+        }
+        QCOMPARE(backend->language(), QString());
+        // The page shows it, also where the user has changed something before.
+        QTRY_VERIFY(setting(u"actionTextSetting"_s) && setting(u"actionTextSetting"_s)->property("checked").toBool());
+        QCOMPARE(setting(u"startViewSetting"_s)->property("currentIndex").toInt(), 0);
+
+        // Only what is no setting is left.
+        QCOMPARE(test->git({u"config"_s, u"user.name"_s}), u"Only Here\n"_s);
+        QCOMPARE(backend->recentRepositories(), repositories);
+        QCOMPARE(QSettings().value("drafts/x"_L1).toString(), u"Draft"_s);
+        for (const QString &key : QSettings().childKeys()) {
+            QVERIFY2(QStringList({u"recentRepositories"_s, u"lastView"_s, u"showStagedChanges"_s, u"foldedRefs"_s, u"bodyExpanded"_s, u"filesExpanded"_s, u"showsBlame"_s}).contains(key), qPrintable(key));
+        }
+        backend->repository()->setWatched(false);
+    }
+
     void commitBesideTheList()
     {
         // The window remembers its size from one run to the next.
@@ -2516,6 +2597,18 @@ eval "$last"
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
                 QVERIFY(backend->repository()->signOff());
                 QQuickItem *tabs = itemOf(page->window(), u"settingsTabs"_s);
+                // The tabs stay above the settings when the window gets larger.
+                const int width = page->window()->width();
+                page->window()->setWidth(1800);
+                const auto middle = [](const QQuickItem *item) {
+                    return item->mapToScene({item->width() / 2, 0}).x();
+                };
+                QTRY_VERIFY(page->window()->contentItem()->width() == 1800 && std::abs(middle(tabs) - 900) < 2);
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingswide.png"_L1)));
+                }
+                page->window()->setWidth(width);
                 QCOMPARE(tabs->property("count").toInt(), 6);
                 backend->setDateFormat({});
                 tabs->setProperty("currentIndex", 0);

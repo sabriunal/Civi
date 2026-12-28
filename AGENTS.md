@@ -173,6 +173,7 @@ flatpak run io.github.sabriunal.civi
 - `RepositoryController::look()` compares `Repository::stamp()` every two seconds, because the document portal
   does not pass on what QFileSystemWatcher needs. Changed files alone are only noticed when the window is
   activated. Tests turn it off.
+- A new option also goes into `Backend::resetSettings()`, with its key, and into `Backend::shareSettings()`.
 - Pictures of authors come from Gravatar, which gets the hash of each address. They are therefore **off by
   default**, and tests use a server of their own (`AuthorPicture::setServer()`).
 - The options of the history and their defaults are those of gitg. Its "Filter unknown references" is missing,

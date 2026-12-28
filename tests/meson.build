@@ -75,6 +75,7 @@ if get_option('ui_tests')
     'picturesOfAuthors',
     'columnsOfTheHistory',
     'commitBesideTheList',
+    'settingsAreReset',
     'languageFromTheSettings',
     'toolBar',
     'buttonsBelowTheDiff',
