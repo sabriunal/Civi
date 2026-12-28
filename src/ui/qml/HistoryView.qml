@@ -13,27 +13,16 @@ QQC2.SplitView {
     signal insertRequested(text: string)
 
     readonly property alias search: search
-    /// That of the toolbar
-    property int actionHint: 0
 
-    // For the toolbar of the page
-    property Kirigami.Action previousFile: Kirigami.Action {
-        text: i18n("Previous File")
-        icon.name: "go-up"
-        shortcut: "Ctrl+PgUp"
-        displayHint: view.actionHint
-        visible: view.visible
-        enabled: visible && commitView.currentFile > 0
-        onTriggered: commitView.goToFile(commitView.currentFile - 1)
+    Shortcut {
+        sequence: "Ctrl+PgUp"
+        enabled: view.visible && commitView.currentFile > 0
+        onActivated: commitView.goToFile(commitView.currentFile - 1)
     }
-    property Kirigami.Action nextFile: Kirigami.Action {
-        text: i18n("Next File")
-        icon.name: "go-down"
-        shortcut: "Ctrl+PgDown"
-        displayHint: view.actionHint
-        visible: view.visible
-        enabled: visible && commitView.currentFile + 1 < commitView.fileCount
-        onTriggered: commitView.goToFile(commitView.currentFile + 1)
+    Shortcut {
+        sequence: "Ctrl+PgDown"
+        enabled: view.visible && commitView.currentFile + 1 < commitView.fileCount
+        onActivated: commitView.goToFile(commitView.currentFile + 1)
     }
 
     orientation: Qt.Vertical

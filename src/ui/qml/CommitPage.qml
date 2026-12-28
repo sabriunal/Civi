@@ -26,7 +26,7 @@ Kirigami.Page {
     readonly property SearchBar search: showsHistory ? historyView.search : files.search
 
     // In a narrow window there is only room for the icons.
-    readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 40
+    readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 32
     // Without room, a button loses its text before it goes to another menu.
     readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showsText ? 0 : Kirigami.DisplayHint.IconOnly)
 
@@ -67,7 +67,7 @@ Kirigami.Page {
             Layout.minimumWidth: page.showsText ? 0 : maximumContentWidth
             alignment: Qt.AlignRight
             // The menu is the last one, at the right end.
-            actions: [commitAction, previousAction, nextAction, historyView.previousFile, historyView.nextFile, pullAction, pushAction, searchAction, changesAction, historyAction, menuAction]
+            actions: [searchAction, changesAction, historyAction, menuAction]
         }
     }
 
@@ -123,41 +123,26 @@ Kirigami.Page {
         onActivated: page.search.show()
     }
 
-    Kirigami.Action {
-        id: commitAction
+    // Without staged files, the previous commit can still be amended.
+    readonly property bool canCommit: (repository.stagedCount > 0 || repository.hasCommits) && repository.conflictCount === 0
+    Shortcut {
+        id: commitShortcut
 
-        text: i18n("Commit…")
-        icon.name: "vcs-commit"
-        displayHint: page.actionHint
-        shortcut: "Ctrl+Return"
-        // Without staged files, the previous commit can still be amended.
-        enabled: (repository.stagedCount > 0 || repository.hasCommits) && repository.conflictCount === 0
-        onTriggered: commitWindow.open()
+        sequence: "Ctrl+Return"
+        enabled: page.canCommit
+        onActivated: commitWindow.open()
     }
-    Kirigami.Action {
-        id: previousAction
+    Shortcut {
+        sequence: "Ctrl+PgUp"
+        enabled: !page.showsHistory && repository.stagedCount > 0
+        onActivated: repository.selectStaged(-1)
+    }
+    Shortcut {
+        sequence: "Ctrl+PgDown"
+        enabled: !page.showsHistory && repository.stagedCount > 0
+        onActivated: repository.selectStaged(1)
+    }
 
-        text: i18n("Previous File")
-        tooltip: i18n("Previous Staged File")
-        icon.name: "go-up"
-        shortcut: "Ctrl+PgUp"
-        displayHint: page.actionHint
-        visible: !page.showsHistory
-        enabled: visible && repository.stagedCount > 0
-        onTriggered: repository.selectStaged(-1)
-    }
-    Kirigami.Action {
-        id: nextAction
-
-        text: i18n("Next File")
-        tooltip: i18n("Next Staged File")
-        icon.name: "go-down"
-        shortcut: "Ctrl+PgDown"
-        displayHint: page.actionHint
-        visible: !page.showsHistory
-        enabled: visible && repository.stagedCount > 0
-        onTriggered: repository.selectStaged(1)
-    }
     Kirigami.Action {
         id: refreshAction
 
@@ -173,27 +158,6 @@ Kirigami.Page {
         icon.name: "vcs-stash"
         enabled: repository.fileCount > 0 && repository.hasCommits && repository.conflictCount === 0 && !repository.isMerging
         onTriggered: stashDialog.ask("stash", "")
-    }
-    Kirigami.Action {
-        id: pullAction
-
-        text: repository.behind > 0 ? i18n("Pull ({count})").replace("{count}", repository.behind) : i18n("Pull")
-        tooltip: i18n("Gets the commits of {name} and merges them").replace("{name}", () => repository.upstream)
-        icon.name: "vcs-pull"
-        displayHint: page.actionHint
-        visible: repository.upstream !== ""
-        enabled: visible && !remote.busy && !repository.isMerging && repository.conflictCount === 0
-        onTriggered: remote.pull()
-    }
-    Kirigami.Action {
-        id: pushAction
-
-        text: repository.ahead > 0 ? i18n("Push ({count})…").replace("{count}", repository.ahead) : i18n("Push…")
-        icon.name: "vcs-push"
-        displayHint: page.actionHint
-        visible: repository.remotes.length > 0
-        enabled: visible && !remote.busy && repository.branch !== "" && repository.hasCommits
-        onTriggered: remote.pushCurrent()
     }
     Kirigami.Action {
         id: fetchAction
@@ -291,13 +255,35 @@ Kirigami.Page {
             QQC2.SplitView {
                 orientation: Qt.Horizontal
 
-                FileList {
-                    id: files
-
-                    objectName: "allFiles"
+                ColumnLayout {
                     QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
-                    onInsertRequested: text => page.addToMessage(text)
+                    spacing: 0
+
+                    FileList {
+                        id: files
+
+                        objectName: "allFiles"
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        onInsertRequested: text => page.addToMessage(text)
+                    }
+                    Kirigami.Separator {
+                        Layout.fillWidth: true
+                    }
+                    QQC2.Button {
+                        objectName: "openCommit"
+                        Layout.fillWidth: true
+                        Layout.margins: Kirigami.Units.smallSpacing
+                        text: i18n("Commit…")
+                        icon.name: "vcs-commit"
+                        enabled: page.canCommit
+                        onClicked: commitWindow.open()
+
+                        QQC2.ToolTip.text: commitShortcut.nativeText
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
                 }
                 DiffView {
                     QQC2.SplitView.fillWidth: true
@@ -317,8 +303,6 @@ Kirigami.Page {
 
                     QQC2.SplitView.fillWidth: true
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
-
-                    actionHint: page.actionHint
 
                     onInsertRequested: text => page.addToMessage(text)
                 }

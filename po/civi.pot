@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:00+0300\n"
+"POT-Creation-Date: 2026-12-28 20:17+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -354,73 +354,35 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:129 src/ui/qml/ConflictMessage.qml:27
-msgid "Commit…"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:140 src/ui/qml/CommitWindow.qml:108
-#: src/ui/qml/HistoryView.qml:21
-msgid "Previous File"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:141 src/ui/qml/CommitWindow.qml:109
-msgid "Previous Staged File"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:152 src/ui/qml/CommitWindow.qml:120
-#: src/ui/qml/HistoryView.qml:30
-msgid "Next File"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:153 src/ui/qml/CommitWindow.qml:121
-msgid "Next Staged File"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:164
+#: src/ui/qml/CommitPage.qml:149
 msgid "Refresh"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:172
+#: src/ui/qml/CommitPage.qml:157
 msgid "Stash Changes…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:180
-msgid "Pull ({count})"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:180
-msgid "Pull"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:181
-msgid "Gets the commits of {name} and merges them"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:191
-msgid "Push ({count})…"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:191 src/ui/qml/RefList.qml:90
-msgid "Push…"
-msgstr ""
-
-#: src/ui/qml/CommitPage.qml:201
+#: src/ui/qml/CommitPage.qml:165 src/ui/qml/RefList.qml:145
 msgid "Fetch"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:202
+#: src/ui/qml/CommitPage.qml:166
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:211
+#: src/ui/qml/CommitPage.qml:175
 msgid "Remote Repositories…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:218
+#: src/ui/qml/CommitPage.qml:182
 msgid "Submodules…"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:91
+#: src/ui/qml/CommitPage.qml:278 src/ui/qml/ConflictMessage.qml:27
+msgid "Commit…"
+msgstr ""
+
+#: src/ui/qml/CommitView.qml:159 src/ui/qml/HistoryView.qml:80
 msgid "Author"
 msgstr ""
 
@@ -428,7 +390,7 @@ msgstr ""
 msgid "Committer"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:171
+#: src/ui/qml/CommitView.qml:182 src/ui/qml/HistoryView.qml:160
 msgid "Copy Hash"
 msgstr ""
 
@@ -490,6 +452,22 @@ msgstr ""
 
 #: src/ui/qml/CommitWindow.qml:98
 msgid "Next commit message"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:108
+msgid "Previous File"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:109
+msgid "Previous Staged File"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:120
+msgid "Next File"
+msgstr ""
+
+#: src/ui/qml/CommitWindow.qml:121
+msgid "Next Staged File"
 msgstr ""
 
 #: src/ui/qml/CommitWindow.qml:132
@@ -677,7 +655,7 @@ msgid "Use Incoming Version…"
 msgstr ""
 
 #: src/ui/qml/FileList.qml:135 src/ui/qml/FileMenu.qml:13
-#: src/ui/qml/RefList.qml:127
+#: src/ui/qml/RefList.qml:120
 msgid "Copy Name"
 msgstr ""
 
@@ -729,63 +707,63 @@ msgstr ""
 msgid "Show History of File"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:66
+#: src/ui/qml/HistoryView.qml:55
 msgid "Search commits…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:91
+#: src/ui/qml/HistoryView.qml:80
 msgid "Message or hash"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:91
+#: src/ui/qml/HistoryView.qml:80
 msgid "File or folder"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:94
+#: src/ui/qml/HistoryView.qml:83
 msgid "Search in"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:112 src/ui/qml/SettingsPage.qml:40
+#: src/ui/qml/HistoryView.qml:101 src/ui/qml/SettingsPage.qml:40
 msgid "Commits"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:155
+#: src/ui/qml/HistoryView.qml:144
 msgid "Save Patch"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:158
+#: src/ui/qml/HistoryView.qml:147
 msgid "Patches"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:176
+#: src/ui/qml/HistoryView.qml:165
 msgid "Copy Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:182
+#: src/ui/qml/HistoryView.qml:171
 msgid "Add to Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:190
+#: src/ui/qml/HistoryView.qml:179
 msgid "Cherry-Pick onto “{branch}”…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:196
+#: src/ui/qml/HistoryView.qml:185
 msgid "Create Patch…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:207 src/ui/qml/RefList.qml:116
+#: src/ui/qml/HistoryView.qml:196 src/ui/qml/RefList.qml:109
 msgid "New Branch Here…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:212 src/ui/qml/RefList.qml:122
+#: src/ui/qml/HistoryView.qml:201 src/ui/qml/RefList.qml:115
 msgid "New Tag Here…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:324
+#: src/ui/qml/HistoryView.qml:313
 msgid "No commits found"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:324
+#: src/ui/qml/HistoryView.qml:313
 msgid "There are no commits yet"
 msgstr ""
 
@@ -817,7 +795,7 @@ msgstr ""
 msgid "About Civi"
 msgstr ""
 
-#: src/ui/qml/Main.qml:156
+#: src/ui/qml/Main.qml:163
 msgid "Clone Repository…"
 msgstr ""
 
@@ -970,39 +948,55 @@ msgstr ""
 msgid "Branches and tags"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:75
+#: src/ui/qml/RefList.qml:76
 msgid "Switch to Branch"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:82
+#: src/ui/qml/RefList.qml:83
 msgid "Merge into “{branch}”…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:98
+#: src/ui/qml/RefList.qml:91
 msgid "Bring Back"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:104
+#: src/ui/qml/RefList.qml:97
 msgid "Bring Back and Keep in Stash"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:111 src/ui/qml/RefList.qml:140
+#: src/ui/qml/RefList.qml:104 src/ui/qml/RefList.qml:133
 msgid "Delete…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:133
+#: src/ui/qml/RefList.qml:126
 msgid "Rename…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:205
+#: src/ui/qml/RefList.qml:154
+msgid "Pull ({count})"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:154
+msgid "Pull"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:162
+msgid "Push ({count})…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:162
+msgid "Push…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:227
 msgid "New Branch…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:215
+#: src/ui/qml/RefList.qml:237
 msgid "Current branch: {branch}"
 msgstr ""
 
-#: src/ui/qml/RemoteMessage.qml:31
+#: src/ui/qml/RemoteMessage.qml:35
 msgid "Cancel"
 msgstr ""
 

@@ -142,10 +142,17 @@ Kirigami.ApplicationWindow {
             ErrorMessage {
                 Layout.fillWidth: true
             }
-            RemoteMessage {
-                Layout.fillWidth: true
-            }
         }
+    }
+    RemoteMessage {
+        parent: root.contentItem
+        z: 1000
+        anchors {
+            right: parent.right
+            bottom: parent.bottom
+            margins: Kirigami.Units.largeSpacing
+        }
+        width: Math.min(Kirigami.Units.gridUnit * 24, parent.width - Kirigami.Units.largeSpacing * 2)
     }
 
     QuestionDialog {}

@@ -1137,15 +1137,20 @@ eval "$last"
             QMetaObject::invokeMethod(confirmation, "close");
             QVERIFY(remote->busy());
         };
+        const QPointF place = item(u"allFiles"_s)->mapToScene({});
+        const qreal height = item(u"allFiles"_s)->height();
         push();
         QTRY_VERIFY(item(u"question"_s));
         QCOMPARE(remote->questionKind(), 2);
         QVERIFY(!item(u"answer"_s) && item(u"remoteMessage"_s));
         const QQuickItem *bar = item(u"remoteMessage"_s);
-        QTRY_COMPARE(bar->width(), root->width());
-        QCOMPARE(bar->mapToScene({}).x(), 0.0);
+        // It floats at the bottom, and nothing moves.
+        QTRY_VERIFY(bar->height() > 0 && bar->mapToScene(QPointF(0, bar->height())).y() > root->height() - 20);
+        QVERIFY(bar->mapToScene({}).y() > root->height() / 2);
+        QCOMPARE(item(u"allFiles"_s)->mapToScene({}), place);
+        QCOMPARE(item(u"allFiles"_s)->height(), height);
         const QQuickItem *cancel = item(u"cancelRemote"_s);
-        QTRY_VERIFY(cancel->mapToScene(QPointF(cancel->width(), 0)).x() > root->width() - 20);
+        QTRY_VERIFY(cancel->mapToScene(QPointF(cancel->width(), 0)).x() > root->width() - 40);
         QMetaObject::invokeMethod(root->findChild<QObject *>(u"questionDialog"_s), "submit");
         QTRY_VERIFY(item(u"answer"_s) && item(u"answer"_s)->hasActiveFocus());
         QCOMPARE(item(u"question"_s)->property("text").toString(), u"Password for me@host"_s);
@@ -1209,11 +1214,36 @@ eval "$last"
         remote->fetch();
         QTRY_COMPARE(repository->behind(), 1);
         QTRY_VERIFY(!remote->busy());
+        // Pulling is in the menu of the current branch.
+        trigger(u"showHistory"_s);
+        QTRY_VERIFY(item(u"refs"_s) && !backend->history()->refs().isEmpty());
+        QObject *menu = root->findChild<QObject *>(u"refMenu"_s);
+        QQuickItem *main = nullptr;
+        const auto findMain = [&] {
+            QList<QQuickItem *> items{item(u"refs"_s)};
+            for (int n = 0; n < items.size(); ++n) {
+                if (items[n]->property("modelData").toMap()[u"isCurrent"_s].toBool()) {
+                    main = items[n];
+                }
+                items += items[n]->childItems();
+            }
+            return main != nullptr;
+        };
+        QTRY_VERIFY(findMain());
+        QTest::qWait(200);
+        QTest::mouseClick(root, Qt::RightButton, {}, main->mapToScene(QPointF(40, main->height() / 2)).toPoint());
+        QTRY_VERIFY(menu->property("opened").toBool());
+        const auto *pull = menu->findChild<QQuickItem *>(u"pullRef"_s);
+        QTRY_VERIFY(pull->isEnabled() && pull->property("text").toString().contains("(1)"_L1));
+        const auto *push = menu->findChild<QQuickItem *>(u"pushRef"_s);
+        QTRY_VERIFY(pull->isVisible() && pull->height() > 10 && push->y() >= pull->y() + pull->height());
+        QTRY_VERIFY(menu->property("height").toReal() > push->y());
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-pull.png"_L1)));
         }
-        remote->pull();
+        QMetaObject::invokeMethod(menu, "close");
+        choose(u"branch"_s, u"main"_s, u"pullRef"_s);
         QTRY_VERIFY(QFile::exists(test->path() + "/theirs.txt"_L1));
         QTRY_COMPARE(repository->behind(), 0);
         QCOMPARE(repository->fileCount(), files); // Changes stay.
@@ -1427,7 +1457,7 @@ eval "$last"
             return item->mapToScene({item->width(), 0}).x();
         };
         constexpr int IconOnly = 0; // AbstractButton.IconOnly
-        // The buttons for a remote repository need room, too.
+        // A remote repository adds no buttons.
         test->git({u"remote"_s, u"add"_s, u"origin"_s, u"/nowhere"_s});
         test->git({u"update-ref"_s, u"refs/remotes/origin/main"_s, u"HEAD"_s});
         test->git({u"branch"_s, u"--quiet"_s, u"--set-upstream-to=origin/main"_s});
@@ -1460,6 +1490,8 @@ eval "$last"
             }
         }
         QVERIFY(!Backend().showActionText()); // It is kept.
+        QMetaObject::invokeMethod(item(u"openCommit"_s), "clicked");
+        QTRY_VERIFY(commitWindow() && commitWindow()->isVisible());
     }
 
     void backAndDefaultView()

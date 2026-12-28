@@ -24,6 +24,11 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   **the menu is to the right of them**. The toolbar is the
   `titleDelegate` of `CommitPage`, with the way back to the repositories. A search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
+- The toolbar has nothing else, because more was too crowded. Fetch, pull and push are in the menu
+  of a branch, as in gitg; "Commit…" is below the changed files; going from file to file has
+  only shortcuts.
+- What is done over the network is shown in a card that floats at the bottom (`RemoteMessage`).
+  Nothing may move when it comes and goes.
 - The buttons of the toolbars have text beside their icons by default, as in Caki; that is a
   setting. The menu is an action of our own, because the one that Kirigami makes of what has no
   room cannot have a text. All actions are `KeepVisible`, so they lose their text instead.

@@ -63,9 +63,12 @@ QQC2.ScrollView {
             component RefItem: QQC2.MenuItem {
                 /// For which kinds this is
                 property list<string> kinds: ["branch", "remote", "tag"]
+                property bool offered: true
 
-                visible: kinds.includes(menu.ref.kind)
-                height: visible ? implicitHeight : 0
+                // Not the height by `visible`, which is false for all until the menu is open
+                readonly property bool shown: offered && kinds.includes(menu.ref.kind)
+                visible: shown
+                height: shown ? implicitHeight : 0
             }
 
             objectName: "refMenu"
@@ -83,14 +86,6 @@ QQC2.ScrollView {
                 icon.name: "vcs-merge"
                 enabled: !menu.ref.isCurrent && repository.branch !== "" && !repository.isMerging && repository.conflictCount === 0
                 onTriggered: repository.merge(menu.ref.id)
-            }
-            RefItem {
-                objectName: "pushRef"
-                kinds: ["branch", "tag"]
-                text: i18n("Push…")
-                icon.name: "vcs-push"
-                enabled: repository.remotes.length > 0 && !remote.busy
-                onTriggered: remote.push(menu.ref.id)
             }
             RefItem {
                 objectName: "popStash"
@@ -141,6 +136,35 @@ QQC2.ScrollView {
                 icon.name: "edit-delete"
                 enabled: !menu.ref.isCurrent
                 onTriggered: repository.deleteRef(menu.ref.id)
+            }
+            QQC2.MenuSeparator {
+                visible: menu.ref.kind !== "stash"
+                height: menu.ref.kind !== "stash" ? implicitHeight : 0
+            }
+            RefItem {
+                objectName: "fetchRefs"
+                kinds: ["branch", "remote"]
+                text: i18n("Fetch")
+                icon.name: "download"
+                enabled: repository.remotes.length > 0 && !remote.busy
+                onTriggered: remote.fetch()
+            }
+            RefItem {
+                objectName: "pullRef"
+                kinds: ["branch"]
+                offered: menu.ref.isCurrent ?? false
+                text: repository.behind > 0 ? i18n("Pull ({count})").replace("{count}", repository.behind) : i18n("Pull")
+                icon.name: "vcs-pull"
+                enabled: repository.upstream !== "" && !remote.busy && !repository.isMerging && repository.conflictCount === 0
+                onTriggered: remote.pull()
+            }
+            RefItem {
+                objectName: "pushRef"
+                kinds: ["branch", "tag"]
+                text: menu.ref.isCurrent && repository.ahead > 0 ? i18n("Push ({count})…").replace("{count}", repository.ahead) : i18n("Push…")
+                icon.name: "vcs-push"
+                enabled: repository.remotes.length > 0 && !remote.busy
+                onTriggered: remote.push(menu.ref.id)
             }
         }
 
