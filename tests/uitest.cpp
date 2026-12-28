@@ -1745,10 +1745,30 @@ eval "$last"
             auto *page = root->findChild<QQuickItem *>(name);
             QTRY_VERIFY(page->window() && page->window() != root && page->window()->isVisible());
             if (name == "settingsPage"_L1) {
-                QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s));
+                QTRY_VERIFY(itemOf(page->window(), u"theme-system"_s));
+                QVERIFY(!itemOf(page->window(), u"theme-dracula"_s));
                 QVERIFY(!backend->repository()->signOff());
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
                 QVERIFY(backend->repository()->signOff());
+                QQuickItem *tabs = itemOf(page->window(), u"settingsTabs"_s);
+                QCOMPARE(tabs->property("count").toInt(), 3);
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settingsgeneral.png"_L1)));
+                }
+                // The general settings need no scrolling, and each tab starts at its top.
+                auto *flickable = page->property("flickable").value<QQuickItem *>();
+                const auto top = [flickable] {
+                    return flickable->property("originY").toDouble() - flickable->property("topMargin").toDouble();
+                };
+                const auto isWhole = [flickable] {
+                    return flickable->property("contentHeight").toDouble() + flickable->property("topMargin").toDouble() + flickable->property("bottomMargin").toDouble() <= flickable->height() + 1;
+                };
+                QTRY_VERIFY(isWhole());
+                tabs->setProperty("currentIndex", 1);
+                QTRY_VERIFY(!isWhole());
+                QTRY_COMPARE(flickable->property("contentY").toDouble(), top());
+                QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s) && !itemOf(page->window(), u"signOffSetting"_s));
                 QMetaObject::invokeMethod(itemOf(page->window(), u"theme-dracula"_s), "click");
                 QTRY_COMPARE(item(u"diff"_s)->property("codeTheme").toString(), u"Dracula"_s);
                 QTRY_VERIFY(item(u"diff"_s)->property("dark").toBool());

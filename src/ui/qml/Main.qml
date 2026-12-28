@@ -87,7 +87,7 @@ Kirigami.ApplicationWindow {
         objectName: "settingsAction"
         text: i18n("Settings")
         icon.name: "settings-configure"
-        onTriggered: root.openDialog(settingsPage, 36)
+        onTriggered: root.openDialog(settingsPage, 39)
     }
     property Kirigami.Action aboutAction: Kirigami.Action {
         objectName: "aboutAction"

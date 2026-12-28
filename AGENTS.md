@@ -20,6 +20,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   sets that. A change of the view that Civi makes itself is not remembered.
 - A window has its own `Backend` and engine, all in one process (`Windows`); in the sandbox, a
   second process would end with the first. `shareSettings()` keeps their settings the same.
+- The settings have tabs, because the color themes made one page too long: General, with the choice
+  between the system, light and dark, and one tab each for the dark and the light themes.
 - Every shortcut is listed in `ShortcutsPage`; add new ones there.
 - There are three views, in this order: Changes, History and Files. Files is **a section of its own**,
   inspired by GitHub: a branch or tag is chosen above the tree, and the file is shown beside it with

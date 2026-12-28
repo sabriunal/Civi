@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 22:25+0300\n"
+"POT-Creation-Date: 2026-12-28 22:59+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -445,19 +445,19 @@ msgstr "Dosya bul"
 msgid "Filter files"
 msgstr "Dosyaları süz"
 
-#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:25
-#: src/ui/qml/SettingsPage.qml:60 src/ui/qml/ShortcutsPage.qml:61
+#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/SettingsPage.qml:87 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr "Değişiklikler"
 
-#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:52
 #: src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
 #: src/ui/qml/CommitPage.qml:169 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:52
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
@@ -872,7 +872,7 @@ msgstr "Dosya ya da klasör"
 msgid "Search in"
 msgstr "Arama yeri"
 
-#: src/ui/qml/HistoryView.qml:103 src/ui/qml/SettingsPage.qml:40
+#: src/ui/qml/HistoryView.qml:103 src/ui/qml/SettingsPage.qml:67
 msgid "Commits"
 msgstr "İşlemeler"
 
@@ -970,11 +970,11 @@ msgstr "İşleme iletisi"
 msgid "Amend previous commit"
 msgstr "Önceki işlemeyi düzelt"
 
-#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:45
+#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:72
 msgid "Add Signed-off-by signature"
 msgstr "Signed-off-by imzası ekle"
 
-#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:79
 msgid "Add signature"
 msgstr "İmza ekle"
 
@@ -1179,47 +1179,47 @@ msgstr "Adresi Değiştir…"
 msgid "Remove…"
 msgstr "Kaldır…"
 
-#: src/ui/qml/SettingsPage.qml:16 src/ui/qml/ShortcutsPage.qml:31
+#: src/ui/qml/SettingsPage.qml:25 src/ui/qml/ShortcutsPage.qml:31
 msgid "General"
 msgstr "Genel"
 
-#: src/ui/qml/SettingsPage.qml:21
+#: src/ui/qml/SettingsPage.qml:48
 msgid "Default view"
 msgstr "Öntanımlı görünüm"
 
-#: src/ui/qml/SettingsPage.qml:22
+#: src/ui/qml/SettingsPage.qml:49
 msgid "What is shown when a repository is opened"
 msgstr "Bir depo açıldığında gösterilecek görünüm"
 
-#: src/ui/qml/SettingsPage.qml:25
+#: src/ui/qml/SettingsPage.qml:52
 msgid "The last one used"
 msgstr "Son kullanılan"
 
-#: src/ui/qml/SettingsPage.qml:32
+#: src/ui/qml/SettingsPage.qml:59
 msgid "Show text beside the icons"
 msgstr "Simgelerin yanında metin göster"
 
-#: src/ui/qml/SettingsPage.qml:33
+#: src/ui/qml/SettingsPage.qml:60
 msgid "For the buttons of the toolbars"
 msgstr "Araç çubuklarındaki düğmeler için"
 
-#: src/ui/qml/SettingsPage.qml:46
+#: src/ui/qml/SettingsPage.qml:73
 msgid "A line with your name at the end of each message"
 msgstr "Her iletinin sonunda adınızın olduğu bir satır"
 
-#: src/ui/qml/SettingsPage.qml:53
+#: src/ui/qml/SettingsPage.qml:80
 msgid "With the key from the configuration of Git"
 msgstr "Git yapılandırmasındaki anahtarla"
 
-#: src/ui/qml/SettingsPage.qml:65
+#: src/ui/qml/SettingsPage.qml:92
 msgid "Lines around changes"
 msgstr "Değişikliğin çevresindeki satırlar"
 
-#: src/ui/qml/SettingsPage.qml:70
+#: src/ui/qml/SettingsPage.qml:97
 msgid "Whole file"
 msgstr "Tüm dosya"
 
-#: src/ui/qml/SettingsPage.qml:78
+#: src/ui/qml/SettingsPage.qml:105
 msgid "Tab width"
 msgstr "Sekme genişliği"
 
