@@ -122,7 +122,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 ## Building and testing
 
 ```sh
-flatpak run --filesystem="$PWD" --command=bash --devel org.kde.Sdk//6.11
+flatpak run --filesystem="$PWD" --command=bash --devel org.kde.Sdk//6.12
 meson setup build -Dui_tests=true
 meson compile -C build
 meson test -C build
@@ -130,6 +130,9 @@ meson test -C build
 
 `CIVI_SCREENSHOT=/some/file.png build/tests/uitest screenshot` saves a picture of the window;
 set the environment that `tests/meson.build` sets, too.
+
+The SDK does not have `appstreamcli`, so the test of the metainfo is left out there. Run
+`flatpak run --filesystem="$PWD":ro org.freedesktop.appstream.cli validate --no-net --explain FILE`.
 
 As a Flatpak:
 

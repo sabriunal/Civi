@@ -7,6 +7,9 @@ project(
   default_options: ['cpp_std=c++23', 'warning_level=2', 'buildtype=debugoptimized'],
 )
 
+# GCC 16 warns about what a designated initializer leaves out, which is what they are for.
+add_project_arguments('-Wno-missing-field-initializers', language: 'cpp')
+
 app_id = 'io.github.sabriunal.civi'
 i18n = import('i18n')
 qt = import('qt6')

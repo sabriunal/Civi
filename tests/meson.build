@@ -71,6 +71,8 @@ if get_option('ui_tests')
     'recentRepositories',
     'screenshot',
   ]
-    test('uitest ' + name, uitest, args: name, env: ui_env, timeout: 60)
+    # It measures time, and Meson fills all freed memory, which takes long with glibc 2.44.
+    more_env = name == 'coloringLongChanges' ? {'MALLOC_PERTURB_': '0'} : {}
+    test('uitest ' + name, uitest, args: name, env: ui_env + more_env, timeout: 60)
   endforeach
 endif

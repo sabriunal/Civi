@@ -1,6 +1,6 @@
 id: io.github.sabriunal.civi
 runtime: org.kde.Platform
-runtime-version: '6.11'
+runtime-version: '6.12'
 sdk: org.kde.Sdk
 command: civi
 finish-args:
