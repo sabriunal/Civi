@@ -11,14 +11,19 @@ Kirigami.Action {
     visible: colorThemes.length > 0
 
     displayComponent: Item {
-        implicitWidth: row.implicitWidth + 2 * Kirigami.Units.gridUnit
+        id: item
+
+        readonly property real buttonSize: Kirigami.Units.gridUnit * 2.25
+
+        implicitWidth: 3 * buttonSize + 4 * Kirigami.Units.gridUnit
         implicitHeight: row.implicitHeight + 2 * Kirigami.Units.largeSpacing
 
         Row {
             id: row
 
             anchors.centerIn: parent
-            spacing: Kirigami.Units.gridUnit
+            // A menu can be too narrow for the whole space.
+            spacing: Math.min(Kirigami.Units.gridUnit, (item.width - 3 * item.buttonSize) / 4)
 
             Repeater {
                 model: colorThemes.length > 0 ? colorThemes[0].themes : []
@@ -30,7 +35,7 @@ Kirigami.Action {
                     required property var modelData
 
                     objectName: "quick-" + modelData.value
-                    implicitWidth: Kirigami.Units.gridUnit * 2.25
+                    implicitWidth: item.buttonSize
                     implicitHeight: implicitWidth
                     text: modelData.text
                     hoverEnabled: true

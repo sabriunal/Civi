@@ -362,6 +362,7 @@ Kirigami.Page {
                         objectName: "openCommit"
                         Layout.fillWidth: true
                         Layout.margins: Kirigami.Units.smallSpacing
+                        Layout.preferredHeight: Math.max(implicitHeight, diffView.buttonsHeight) // one line with those
                         text: i18n("Commit…")
                         icon.name: "vcs-commit"
                         enabled: page.canCommit
@@ -373,6 +374,8 @@ Kirigami.Page {
                     }
                 }
                 DiffView {
+                    id: diffView
+
                     QQC2.SplitView.fillWidth: true
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
                     onInsertRequested: text => page.addToMessage(text)

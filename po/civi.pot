@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:27+0300\n"
+"POT-Creation-Date: 2026-12-28 23:36+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -380,15 +380,15 @@ msgstr ""
 msgid "{added} lines added, {removed} removed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:103 src/ui/qml/DiffView.qml:181
+#: src/ui/qml/CommitFile.qml:103 src/ui/qml/DiffView.qml:169
 msgid "Picture"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:349
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:330
 msgid "Nothing but whitespace has changed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:351
+#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:332
 msgid "The content is empty or has not changed"
 msgstr ""
 
@@ -617,15 +617,15 @@ msgstr ""
 msgid "Add Selection to Message"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:378
+#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:391
 msgid "Copy"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:384
+#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:397
 msgid "Copy with + and − Signs"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:390
+#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:403
 msgid "Select All"
 msgstr ""
 
@@ -706,7 +706,7 @@ msgstr ""
 msgid "Discard Hunk…"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:351
+#: src/ui/qml/DiffView.qml:332
 msgid "There are no changes to be committed"
 msgstr ""
 

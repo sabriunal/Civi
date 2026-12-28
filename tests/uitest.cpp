@@ -1722,6 +1722,53 @@ eval "$last"
         QTRY_VERIFY(commitWindow() && commitWindow()->isVisible());
     }
 
+    void buttonsBelowTheDiff()
+    {
+        // c.txt is not staged, so all of them are there.
+        backend->repository()->setCurrentIndex(2);
+        QTRY_VERIFY(diffText().contains("three"_L1));
+        const auto visibleButtons = [&] {
+            QList<QQuickItem *> buttons;
+            QList<QQuickItem *> found{item(u"diffButtons"_s)};
+            for (qsizetype i = 0; i < found.size(); ++i) {
+                if (found[i]->isVisible() && found[i]->property("action").value<QObject *>()) {
+                    buttons.append(found[i]);
+                }
+                found += found[i]->childItems();
+            }
+            std::ranges::sort(buttons, {}, [](const QQuickItem *button) { return button->mapToScene({}).x(); });
+            return buttons;
+        };
+        for (const bool selected : {false, true}) {
+            if (selected) {
+                QMetaObject::invokeMethod(item(u"diff"_s), "selectAll");
+            }
+            for (const int width : {1440, 1100, 900, 760, 648}) {
+                root->setWidth(width);
+                QTest::qWait(300);
+                const QList<QQuickItem *> buttons = visibleButtons();
+                QCOMPARE(buttons.size(), 5);
+                double end = item(u"diffButtons"_s)->mapToScene({}).x();
+                QVERIFY(buttons.first()->mapToScene({}).y() > root->height() - 60);
+                for (const QQuickItem *button : buttons) {
+                    QVERIFY(button->mapToScene({}).x() >= end);
+                    end = button->mapToScene({button->width(), 0}).x();
+                    QVERIFY(end <= width);
+                    if (width == 1440) {
+                        QVERIFY(button->property("display").toInt() != 0 /* not only the icon */);
+                    }
+                }
+                QCOMPARE(buttons[0]->property("display"), buttons[1]->property("display"));
+                // Staging stays at the edge.
+                QCOMPARE(buttons.last()->property("text").toString().remove(u'&'), backend->i18n(selected ? u"Stage Selection"_s : u"Stage Hunk"_s));
+                QVERIFY(end > width - 20);
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-below%1%2.png"_s.arg(width).arg(selected))));
+                }
+            }
+        }
+    }
+
     void themesInWelcomeMenu()
     {
         QMetaObject::invokeMethod(item(u"backButton"_s), "clicked");

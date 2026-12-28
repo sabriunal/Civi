@@ -24,6 +24,8 @@ ColumnLayout {
     readonly property Flickable scroller: split ? splitFlickable : flickable
 
     readonly property bool hasSelection: area.hasSelection
+    /// For a bar beside the one with the buttons
+    readonly property real buttonsHeight: buttons.implicitHeight
 
     readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 24
     // Without room, a button loses its text before it goes to another menu.
@@ -96,7 +98,7 @@ ColumnLayout {
         text: i18n("Previous Hunk")
         icon.name: "go-up-skip"
         shortcut: "Ctrl+Up"
-        displayHint: view.actionHint
+        displayHint: buttons.navigationHint
         enabled: view.visible && view.hasHunk(view.position, -1)
         onTriggered: view.goToHunk(-1)
     }
@@ -106,7 +108,7 @@ ColumnLayout {
         text: i18n("Next Hunk")
         icon.name: "go-down-skip"
         shortcut: "Ctrl+Down"
-        displayHint: view.actionHint
+        displayHint: buttons.navigationHint
         enabled: view.visible && view.hasHunk(view.position, 1)
         onTriggered: view.goToHunk(1)
     }
@@ -147,11 +149,6 @@ ColumnLayout {
         onTriggered: repository.discardLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
 
-    component Buttons: Kirigami.ActionToolBar {
-        // The last ones lose their text first.
-        actions: [previousHunk, nextHunk, toggleAction, discardAction, insertAction]
-    }
-
     RowLayout {
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
@@ -165,13 +162,6 @@ ColumnLayout {
             text: repository.diffPath
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
-        }
-        Buttons {
-            visible: !view.showsText
-            Layout.fillWidth: true
-            Layout.preferredWidth: maximumContentWidth
-            Layout.maximumWidth: maximumContentWidth
-            alignment: Qt.AlignRight
         }
         QQC2.ToolButton {
             id: imageButton
@@ -189,13 +179,6 @@ ColumnLayout {
             showsText: view.showsText
             onChosen: split => splitDiff = split
         }
-    }
-    // With text, they need the whole width.
-    Buttons {
-        visible: view.showsText && repository.diffPath !== ""
-        Layout.fillWidth: true
-        Layout.margins: Kirigami.Units.smallSpacing
-        Layout.topMargin: 0
     }
     Kirigami.Separator {
         Layout.fillWidth: true
@@ -367,6 +350,50 @@ ColumnLayout {
             anchors.fill: parent
             anchors.margins: Kirigami.Units.largeSpacing
             source: repository
+        }
+    }
+
+    // What can be done with the hunk or the selection is below the change, as in gitg.
+    Kirigami.Separator {
+        Layout.fillWidth: true
+        visible: buttons.visible
+    }
+    RowLayout {
+        id: buttons
+
+        // Without room, those to go to another hunk lose their text first, both of them.
+        readonly property real iconsWidth: Kirigami.Units.gridUnit * 5
+        readonly property bool hasRoom: view.width - changes.maximumContentWidth > previousText.advanceWidth + nextText.advanceWidth + Kirigami.Units.gridUnit * 6
+        readonly property int navigationHint: Kirigami.DisplayHint.KeepVisible | (view.showsText && hasRoom ? 0 : Kirigami.DisplayHint.IconOnly)
+
+        objectName: "diffButtons"
+        visible: repository.diffPath !== ""
+        Layout.fillWidth: true
+        Layout.margins: Kirigami.Units.smallSpacing
+        spacing: Kirigami.Units.smallSpacing
+
+        TextMetrics {
+            id: previousText
+            text: previousHunk.text
+        }
+        TextMetrics {
+            id: nextText
+            text: nextHunk.text
+        }
+        Kirigami.ActionToolBar {
+            Layout.minimumWidth: buttons.iconsWidth
+            alignment: Qt.AlignLeft
+            actions: [previousHunk, nextHunk]
+        }
+        Kirigami.ActionToolBar {
+            id: changes
+
+            Layout.fillWidth: false
+            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - buttons.iconsWidth - 3 * Kirigami.Units.smallSpacing)
+            alignment: Qt.AlignRight
+            flat: false
+            // The one used most stays at the edge, whatever the others are.
+            actions: [insertAction, discardAction, toggleAction]
         }
     }
 
