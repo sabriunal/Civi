@@ -3,6 +3,7 @@
 #include "testrepository.h"
 
 #include "ui/application.h"
+#include "ui/language.h"
 #include "ui/askpass.h"
 
 #include <QApplication>
@@ -168,6 +169,40 @@ private Q_SLOTS:
         QVERIFY2(ours.isEmpty(), qPrintable(ours.join(u'\n')));
     }
 
+    void languageFromTheSettings()
+    {
+        const QByteArray before = qgetenv("LANGUAGE");
+        const QLocale locale;
+        const auto restore = qScopeGuard([&] {
+            QSettings().remove("language"_L1);
+            language::apply();
+            qputenv("LANGUAGE", before);
+            QLocale::setDefault(locale);
+        });
+        Backend &settings = *backend;
+        QCOMPARE(settings.language(), QString());
+        QVERIFY(!settings.languageNeedsRestart());
+        const QVariantList choices = settings.languages();
+        QVERIFY(choices.size() >= 2);
+        QCOMPARE(choices[0].toMap()[u"value"_s].toString(), QString());
+        QCOMPARE(choices[1].toMap()[u"text"_s].toString(), u"English"_s);
+
+        settings.setLanguage(u"en"_s);
+        QVERIFY(settings.languageNeedsRestart());
+        qputenv("LANGUAGE", "tr");
+        language::apply(); // as at the next start
+        QVERIFY(!settings.languageNeedsRestart());
+        QCOMPARE(qgetenv("LANGUAGE"), "en");
+        QCOMPARE(QLocale().language(), QLocale::English);
+
+        // There is no such translation, so nothing changes.
+        qputenv("LANGUAGE", "tr");
+        QSettings().setValue("language"_L1, u"xx"_s);
+        language::apply();
+        QCOMPARE(language::current(), QString());
+        QCOMPARE(qgetenv("LANGUAGE"), "tr");
+    }
+
     /// Runs in Turkish and alone, since the texts of the first window were English.
     void textsOfTheLibraries()
     {
@@ -187,7 +222,8 @@ private Q_SLOTS:
             texts.append(object->property("tooltip").toString());
         }
         QVERIFY(texts.contains(u"Daha fazla eylem"_s));
-        for (const QString &text : {u"More Actions"_s, u"Select All"_s, u"Copy"_s, u"Close"_s, u"Quit"_s}) {
+        // Not those that the application has too, whose translations may not be installed yet
+        for (const QString &text : {u"More Actions"_s, u"Clear search"_s}) {
             QVERIFY2(!texts.contains(text), qPrintable(text));
         }
         // A standard key was only a number in the tooltips.
@@ -1928,9 +1964,13 @@ eval "$last"
                     return flickable->property("contentHeight").toDouble() + flickable->property("topMargin").toDouble() + flickable->property("bottomMargin").toDouble() <= flickable->height() + 1;
                 };
                 QTRY_VERIFY(isWhole());
-                tabs->setProperty("currentIndex", 1);
+                const int height = page->window()->height();
+                page->window()->setHeight(400);
                 QTRY_VERIFY(!isWhole());
+                flickable->setProperty("contentY", top() + 100);
+                tabs->setProperty("currentIndex", 1);
                 QTRY_COMPARE(flickable->property("contentY").toDouble(), top());
+                page->window()->setHeight(height);
                 QTRY_VERIFY(itemOf(page->window(), u"theme-dracula"_s) && !itemOf(page->window(), u"signOffSetting"_s));
                 QMetaObject::invokeMethod(itemOf(page->window(), u"theme-dracula"_s), "click");
                 QTRY_COMPARE(item(u"diff"_s)->property("codeTheme").toString(), u"Dracula"_s);
@@ -1945,6 +1985,15 @@ eval "$last"
                 // Light and dark bring back what was chosen last, also at the next start.
                 tabs->setProperty("currentIndex", 0);
                 QTRY_VERIFY(itemOf(page->window(), u"mode-light"_s));
+                QVERIFY(itemOf(page->window(), u"languageSetting"_s) && !itemOf(page->window(), u"restartButton"_s));
+                backend->setLanguage(u"en"_s);
+                QTRY_VERIFY(itemOf(page->window(), u"restartButton"_s));
+                if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                    QTest::qWait(500);
+                    QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-language.png"_L1)));
+                }
+                backend->setLanguage({});
+                QTRY_VERIFY(!itemOf(page->window(), u"restartButton"_s));
                 QVERIFY(itemOf(page->window(), u"mode-dark"_s)->property("checked").toBool());
                 QMetaObject::invokeMethod(itemOf(page->window(), u"mode-light"_s), "click");
                 QCOMPARE(backend->colorTheme(), u"light"_s);

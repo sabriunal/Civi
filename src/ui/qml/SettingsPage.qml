@@ -43,6 +43,26 @@ FormCard.FormCardPage {
 
         FormCard.FormCard {
             Layout.topMargin: Kirigami.Units.largeSpacing
+
+            FormCard.FormComboBoxDelegate {
+                objectName: "languageSetting"
+                text: i18n("Language")
+                displayMode: FormCard.FormComboBoxDelegate.ComboBox
+                textRole: "text"
+                valueRole: "value"
+                model: languages
+                Component.onCompleted: currentIndex = Math.max(0, indexOfValue(language))
+                onActivated: language = currentValue
+            }
+            FormCard.FormButtonDelegate {
+                objectName: "restartButton"
+                visible: languageNeedsRestart
+                text: i18n("Restart Now")
+                description: i18n("The language changes when Civi starts again")
+                icon.name: "system-reboot"
+                onClicked: restart()
+            }
+            FormCard.FormDelegateSeparator {}
             FormCard.FormComboBoxDelegate {
                 objectName: "startViewSetting"
                 text: i18n("Default view")

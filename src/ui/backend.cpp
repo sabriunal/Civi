@@ -2,6 +2,7 @@
 
 #include "core/i18n.h"
 #include "core/sandbox.h"
+#include "language.h"
 #include "theme.h"
 
 #include <QApplication>
@@ -111,6 +112,31 @@ void Backend::shareSettings(Backend &other)
             other.setContextLines(contextLines());
         }
     });
+}
+
+QVariantList Backend::languages() const
+{
+    return language::choices();
+}
+
+void Backend::setLanguage(const QString &code)
+{
+    if (code != m_language) {
+        m_language = code;
+        m_settings.setValue("language"_L1, code);
+        Q_EMIT languageChanged();
+    }
+}
+
+bool Backend::languageNeedsRestart() const
+{
+    return m_language != language::current();
+}
+
+void Backend::restart()
+{
+    m_settings.sync();
+    language::restart(m_repository.folder());
 }
 
 QVariantList Backend::colorThemes() const

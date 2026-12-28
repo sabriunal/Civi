@@ -64,6 +64,7 @@ if get_option('ui_tests')
     'optionsForChanges',
     'pictures',
     'submodules',
+    'languageFromTheSettings',
     'toolBar',
     'buttonsBelowTheDiff',
     'themesInWelcomeMenu',

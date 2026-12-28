@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 00:22+0300\n"
+"POT-Creation-Date: 2026-12-29 00:24+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -174,7 +174,7 @@ msgstr "Adresin sonunda depo adı yok"
 msgid "This file is too large to show"
 msgstr "Bu dosya gösterilemeyecek kadar büyük"
 
-#: src/main.cpp:29
+#: src/main.cpp:28
 msgid "Folder of the repository to open"
 msgstr "Açılacak deponun klasörü"
 
@@ -198,27 +198,27 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:138
+#: src/ui/backend.cpp:164
 msgid "Color Theme"
 msgstr "Renk Teması"
 
-#: src/ui/backend.cpp:140
+#: src/ui/backend.cpp:166 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:141
+#: src/ui/backend.cpp:167
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:142
+#: src/ui/backend.cpp:168
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:144
+#: src/ui/backend.cpp:170
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:145
+#: src/ui/backend.cpp:171
 msgid "Light Themes"
 msgstr "Açık Temalar"
 
@@ -445,19 +445,19 @@ msgstr "Dosya bul"
 msgid "Filter files"
 msgstr "Dosyaları süz"
 
-#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:52
-#: src/ui/qml/SettingsPage.qml:87 src/ui/qml/ShortcutsPage.qml:61
+#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:72
+#: src/ui/qml/SettingsPage.qml:107 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr "Değişiklikler"
 
-#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
 #: src/ui/qml/CommitPage.qml:169 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
@@ -872,7 +872,7 @@ msgstr "Dosya ya da klasör"
 msgid "Search in"
 msgstr "Arama yeri"
 
-#: src/ui/qml/HistoryView.qml:103 src/ui/qml/SettingsPage.qml:67
+#: src/ui/qml/HistoryView.qml:103 src/ui/qml/SettingsPage.qml:87
 msgid "Commits"
 msgstr "İşlemeler"
 
@@ -970,11 +970,11 @@ msgstr "İşleme iletisi"
 msgid "Amend previous commit"
 msgstr "Önceki işlemeyi düzelt"
 
-#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:72
+#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:92
 msgid "Add Signed-off-by signature"
 msgstr "Signed-off-by imzası ekle"
 
-#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:79
+#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:99
 msgid "Add signature"
 msgstr "İmza ekle"
 
@@ -1183,43 +1183,55 @@ msgstr "Kaldır…"
 msgid "General"
 msgstr "Genel"
 
-#: src/ui/qml/SettingsPage.qml:48
+#: src/ui/qml/SettingsPage.qml:49
+msgid "Language"
+msgstr "Dil"
+
+#: src/ui/qml/SettingsPage.qml:60
+msgid "Restart Now"
+msgstr "Şimdi Yeniden Başlat"
+
+#: src/ui/qml/SettingsPage.qml:61
+msgid "The language changes when Civi starts again"
+msgstr "Dil, Çivi yeniden başlayınca değişir"
+
+#: src/ui/qml/SettingsPage.qml:68
 msgid "Default view"
 msgstr "Öntanımlı görünüm"
 
-#: src/ui/qml/SettingsPage.qml:49
+#: src/ui/qml/SettingsPage.qml:69
 msgid "What is shown when a repository is opened"
 msgstr "Bir depo açıldığında gösterilecek görünüm"
 
-#: src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/SettingsPage.qml:72
 msgid "The last one used"
 msgstr "Son kullanılan"
 
-#: src/ui/qml/SettingsPage.qml:59
+#: src/ui/qml/SettingsPage.qml:79
 msgid "Show text beside the icons"
 msgstr "Simgelerin yanında metin göster"
 
-#: src/ui/qml/SettingsPage.qml:60
+#: src/ui/qml/SettingsPage.qml:80
 msgid "For the buttons of the toolbars"
 msgstr "Araç çubuklarındaki düğmeler için"
 
-#: src/ui/qml/SettingsPage.qml:73
+#: src/ui/qml/SettingsPage.qml:93
 msgid "A line with your name at the end of each message"
 msgstr "Her iletinin sonunda adınızın olduğu bir satır"
 
-#: src/ui/qml/SettingsPage.qml:80
+#: src/ui/qml/SettingsPage.qml:100
 msgid "With the key from the configuration of Git"
 msgstr "Git yapılandırmasındaki anahtarla"
 
-#: src/ui/qml/SettingsPage.qml:92
+#: src/ui/qml/SettingsPage.qml:112
 msgid "Lines around changes"
 msgstr "Değişikliğin çevresindeki satırlar"
 
-#: src/ui/qml/SettingsPage.qml:97
+#: src/ui/qml/SettingsPage.qml:117
 msgid "Whole file"
 msgstr "Tüm dosya"
 
-#: src/ui/qml/SettingsPage.qml:105
+#: src/ui/qml/SettingsPage.qml:125
 msgid "Tab width"
 msgstr "Sekme genişliği"
 

@@ -38,4 +38,4 @@ What changed for the people who use Civi, newest version first.
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
   and the folder of a repository in the file manager
 - The Flatpak only sees the repositories that you open, and no longer all of your files
-- Choose whether the buttons have text beside their icons
+- Choose the language, and whether the buttons have text beside their icons

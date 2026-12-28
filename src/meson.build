@@ -42,6 +42,7 @@ ui = static_library(
   'ui/historycontroller.cpp',
   'ui/images.cpp',
   'ui/imageview.cpp',
+  'ui/language.cpp',
   'ui/remotecontroller.cpp',
   'ui/repositorycontroller.cpp',
   'ui/theme.cpp',

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 00:22+0300\n"
+"POT-Creation-Date: 2026-12-29 00:24+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -164,7 +164,7 @@ msgstr ""
 msgid "This file is too large to show"
 msgstr ""
 
-#: src/main.cpp:29
+#: src/main.cpp:28
 msgid "Folder of the repository to open"
 msgstr ""
 
@@ -186,27 +186,27 @@ msgid ""
 "owner has published."
 msgstr ""
 
-#: src/ui/backend.cpp:138
+#: src/ui/backend.cpp:164
 msgid "Color Theme"
 msgstr ""
 
-#: src/ui/backend.cpp:140
+#: src/ui/backend.cpp:166 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr ""
 
-#: src/ui/backend.cpp:141
+#: src/ui/backend.cpp:167
 msgid "Light"
 msgstr ""
 
-#: src/ui/backend.cpp:142
+#: src/ui/backend.cpp:168
 msgid "Dark"
 msgstr ""
 
-#: src/ui/backend.cpp:144
+#: src/ui/backend.cpp:170
 msgid "Dark Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:145
+#: src/ui/backend.cpp:171
 msgid "Light Themes"
 msgstr ""
 
@@ -428,19 +428,19 @@ msgstr ""
 msgid "Filter files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:52
-#: src/ui/qml/SettingsPage.qml:87 src/ui/qml/ShortcutsPage.qml:61
+#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:72
+#: src/ui/qml/SettingsPage.qml:107 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/CommitPage.qml:159 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:169 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:52
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:72
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr ""
@@ -849,7 +849,7 @@ msgstr ""
 msgid "Search in"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:103 src/ui/qml/SettingsPage.qml:67
+#: src/ui/qml/HistoryView.qml:103 src/ui/qml/SettingsPage.qml:87
 msgid "Commits"
 msgstr ""
 
@@ -947,11 +947,11 @@ msgstr ""
 msgid "Amend previous commit"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:72
+#: src/ui/qml/MessageEditor.qml:145 src/ui/qml/SettingsPage.qml:92
 msgid "Add Signed-off-by signature"
 msgstr ""
 
-#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:79
+#: src/ui/qml/MessageEditor.qml:151 src/ui/qml/SettingsPage.qml:99
 msgid "Add signature"
 msgstr ""
 
@@ -1160,43 +1160,55 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:48
-msgid "Default view"
-msgstr ""
-
 #: src/ui/qml/SettingsPage.qml:49
-msgid "What is shown when a repository is opened"
-msgstr ""
-
-#: src/ui/qml/SettingsPage.qml:52
-msgid "The last one used"
-msgstr ""
-
-#: src/ui/qml/SettingsPage.qml:59
-msgid "Show text beside the icons"
+msgid "Language"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:60
-msgid "For the buttons of the toolbars"
+msgid "Restart Now"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:73
-msgid "A line with your name at the end of each message"
+#: src/ui/qml/SettingsPage.qml:61
+msgid "The language changes when Civi starts again"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:68
+msgid "Default view"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:69
+msgid "What is shown when a repository is opened"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:72
+msgid "The last one used"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:79
+msgid "Show text beside the icons"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:80
+msgid "For the buttons of the toolbars"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:93
+msgid "A line with your name at the end of each message"
+msgstr ""
+
+#: src/ui/qml/SettingsPage.qml:100
 msgid "With the key from the configuration of Git"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:92
+#: src/ui/qml/SettingsPage.qml:112
 msgid "Lines around changes"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:97
+#: src/ui/qml/SettingsPage.qml:117
 msgid "Whole file"
 msgstr ""
 
-#: src/ui/qml/SettingsPage.qml:105
+#: src/ui/qml/SettingsPage.qml:125
 msgid "Tab width"
 msgstr ""
 
