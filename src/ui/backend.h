@@ -86,9 +86,6 @@ public:
     Q_INVOKABLE void forgetRepository(const QString &folder);
     /// The keys as the user reads them; takes a text or a StandardKey.
     Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
-    /// The keys for the shortcut of an action; takes a StandardKey, of which Kirigami would only
-    /// show the number in the tooltip.
-    Q_INVOKABLE QString standardKeys(int key) const;
     /// The path as the user knows it
     Q_INVOKABLE QString shownPath(const QString &path) const;
     /// Whether the folder is there, and may be used

@@ -10,6 +10,7 @@
 #include <QDesktopServices>
 #include <QQuickItem>
 #include <QQuickTextDocument>
+#include <QQmlListReference>
 #include <QQuickWindow>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -382,6 +383,24 @@ private Q_SLOTS:
         // This opens the window with the message.
         QTRY_COMPARE(backend->repository()->message(), u"two a.txt"_s);
         QTRY_VERIFY(commitWindow()->isVisible());
+    }
+
+    void shortcutsOfTheMenu()
+    {
+        // The menu does not show them, but they work.
+        const auto *menu = root->findChild<QObject *>(u"menuButton"_s);
+        QVERIFY(menu);
+        const QQmlListReference entries(const_cast<QObject *>(menu), "children");
+        QVERIFY(entries.count() > 8);
+        for (qsizetype i = 0; i < entries.count(); ++i) {
+            QVERIFY2(entries.at(i)->property("shortcut").value<QKeySequence>().isEmpty(), qPrintable(entries.at(i)->property("text").toString()));
+        }
+        for (const auto &[keys, name] : {std::pair(QKeySequence::Refresh, u"refreshAction"_s), std::pair(QKeySequence::Open, u"openAction"_s)}) {
+            QSignalSpy spy(root->findChild<QObject *>(name), SIGNAL(triggered(QObject *)));
+            QVERIFY(spy.isValid());
+            QTest::keySequence(root, QKeySequence(keys));
+            QTRY_COMPARE(spy.count(), 1);
+        }
     }
 
     void shortcutsAfterTheMenu_data()

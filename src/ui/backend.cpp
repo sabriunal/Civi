@@ -84,11 +84,6 @@ bool Backend::canReach(const QString &folder) const
     return QDir(folder).exists();
 }
 
-QString Backend::standardKeys(int key) const
-{
-    return QKeySequence(QKeySequence::StandardKey(key)).toString(QKeySequence::PortableText);
-}
-
 QString Backend::shortcutText(const QVariant &keys) const
 {
     const bool isStandard = keys.typeId() != QMetaType::QString;

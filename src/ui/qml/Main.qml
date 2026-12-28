@@ -44,10 +44,16 @@ Kirigami.ApplicationWindow {
         onActivated: root.shortcutsAction.trigger()
     }
 
+    // Not in the action, since the menu would show it. The same goes for refreshing in CommitPage.
+    Shortcut {
+        sequences: [StandardKey.Open]
+        onActivated: root.openAction.trigger()
+    }
+
     property Kirigami.Action openAction: Kirigami.Action {
+        objectName: "openAction"
         text: i18n("Open Repository…")
         icon.name: "document-open-folder"
-        shortcut: standardKeys(StandardKey.Open)
         onTriggered: folderDialog.open()
     }
 

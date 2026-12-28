@@ -40,6 +40,7 @@ if get_option('ui_tests')
     'stagingLines',
     'addingToTheMessage',
     'selectingWithTheMouse',
+    'shortcutsOfTheMenu',
     'shortcutsAfterTheMenu',
     'messagesOfEarlierCommits',
     'drafts',

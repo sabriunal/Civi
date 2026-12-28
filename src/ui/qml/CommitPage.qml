@@ -198,6 +198,10 @@ Kirigami.Page {
     }
 
     Shortcut {
+        sequences: [StandardKey.Refresh]
+        onActivated: refreshAction.trigger()
+    }
+    Shortcut {
         sequences: [StandardKey.Find]
         onActivated: page.search.show()
     }
@@ -225,9 +229,9 @@ Kirigami.Page {
     Kirigami.Action {
         id: refreshAction
 
+        objectName: "refreshAction"
         text: i18n("Refresh")
         icon.name: "view-refresh"
-        shortcut: standardKeys(StandardKey.Refresh)
         onTriggered: repository.refresh()
     }
     Kirigami.Action {
