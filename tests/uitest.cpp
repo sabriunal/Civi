@@ -1944,7 +1944,7 @@ eval "$last"
             auto *page = root->findChild<QQuickItem *>(name);
             QTRY_VERIFY(page->window() && page->window() != root && page->window()->isVisible());
             if (name == "settingsPage"_L1) {
-                QTRY_VERIFY(itemOf(page->window(), u"mode-system"_s));
+                QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
                 QVERIFY(!itemOf(page->window(), u"theme-dracula"_s));
                 QVERIFY(!backend->repository()->signOff());
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
@@ -1984,8 +1984,8 @@ eval "$last"
                 }
                 // Light and dark bring back what was chosen last, also at the next start.
                 tabs->setProperty("currentIndex", 0);
-                QTRY_VERIFY(itemOf(page->window(), u"mode-light"_s));
-                QVERIFY(itemOf(page->window(), u"languageSetting"_s) && !itemOf(page->window(), u"restartButton"_s));
+                QTRY_VERIFY(itemOf(page->window(), u"languageSetting"_s));
+                QVERIFY( !itemOf(page->window(), u"restartButton"_s));
                 backend->setLanguage(u"en"_s);
                 QTRY_VERIFY(itemOf(page->window(), u"restartButton"_s));
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
@@ -1994,13 +1994,13 @@ eval "$last"
                 }
                 backend->setLanguage({});
                 QTRY_VERIFY(!itemOf(page->window(), u"restartButton"_s));
-                QVERIFY(itemOf(page->window(), u"mode-dark"_s)->property("checked").toBool());
-                QMetaObject::invokeMethod(itemOf(page->window(), u"mode-light"_s), "click");
+                QCOMPARE(backend->colorMode(), u"dark"_s);
+                backend->setColorMode(u"light"_s);
                 QCOMPARE(backend->colorTheme(), u"light"_s);
                 backend->setColorTheme(u"solarized-light"_s);
-                QMetaObject::invokeMethod(itemOf(page->window(), u"mode-dark"_s), "click");
+                backend->setColorMode(u"dark"_s);
                 QCOMPARE(backend->colorTheme(), u"dracula"_s);
-                QMetaObject::invokeMethod(itemOf(page->window(), u"mode-system"_s), "click");
+                backend->setColorMode(u"system"_s);
                 QCOMPARE(backend->colorTheme(), u"system"_s);
                 Backend next;
                 next.setColorMode(u"dark"_s);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 00:24+0300\n"
+"POT-Creation-Date: 2026-12-29 00:36+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -184,10 +184,6 @@ msgstr ""
 msgid ""
 "This server is not known yet. Compare its fingerprint with the one that its "
 "owner has published."
-msgstr ""
-
-#: src/ui/backend.cpp:164
-msgid "Color Theme"
 msgstr ""
 
 #: src/ui/backend.cpp:166 src/ui/language.cpp:44

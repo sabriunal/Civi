@@ -20,10 +20,10 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   sets that. A change of the view that Civi makes itself is not remembered.
 - A window has its own `Backend` and engine, all in one process (`Windows`); in the sandbox, a
   second process would end with the first. `shareSettings()` keeps their settings the same.
-- The settings have tabs, because the color themes made one page too long: General, with the choice
-  between the system, light and dark, and one tab each for the dark and the light themes.
-  Light and dark, there and in the menu, are the theme of this kind chosen last (`colorMode`); Breeze
-  itself is the first one on each tab. Caki does the same.
+- The settings have tabs, because the color themes made one page too long: General, and one
+  tab each for the dark and the light themes. The choice between the system, light and dark is only in
+  the menu; light and dark are the theme of this kind chosen last (`colorMode`). Breeze itself is the
+  first one on each tab.
 - The translations of Kirigami are loaded before the interface (`loadLibraryTranslations()`), or the first
   window has English tooltips and menus.
 - The language can be chosen in the settings (`ui/language.cpp`). It is set before Qt starts, so changing
