@@ -144,11 +144,22 @@ FormCard.FormCardPage {
                         ThemeCard {
                             required property var modelData
 
-                            objectName: "theme-" + modelData.value
+                            readonly property bool isMode: group.index === 0
+
+                            objectName: (isMode ? "mode-" : "theme-") + modelData.value
                             Layout.fillWidth: true
-                            theme: modelData
-                            checked: colorTheme === modelData.value
-                            onClicked: colorTheme = modelData.value
+                            theme: isMode ? {
+                                text: modelData.text,
+                                previews: modePreviews[modelData.value]
+                            } : modelData
+                            checked: (isMode ? colorMode : colorTheme) === modelData.value
+                            onClicked: {
+                                if (isMode) {
+                                    colorMode = modelData.value;
+                                } else {
+                                    colorTheme = modelData.value;
+                                }
+                            }
                         }
                     }
                 }

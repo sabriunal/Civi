@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:09+0300\n"
+"POT-Creation-Date: 2026-12-28 23:27+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -198,27 +198,27 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:133
+#: src/ui/backend.cpp:138
 msgid "Color Theme"
 msgstr "Renk Teması"
 
-#: src/ui/backend.cpp:135
+#: src/ui/backend.cpp:140
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:136
+#: src/ui/backend.cpp:141
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:137
+#: src/ui/backend.cpp:142
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:139
+#: src/ui/backend.cpp:144
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:140
+#: src/ui/backend.cpp:145
 msgid "Light Themes"
 msgstr "Açık Temalar"
 

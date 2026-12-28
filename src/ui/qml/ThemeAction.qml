@@ -3,7 +3,8 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 // The first entry of a menu: round buttons to follow the system, or to be light or dark. The menu
-// stays open, so that one can see what changes. The other themes are in the settings.
+// stays open, so that one can see what changes. Light and dark are the themes of the settings that
+// were chosen last.
 Kirigami.Action {
     id: action
 
@@ -33,8 +34,8 @@ Kirigami.Action {
                     implicitHeight: implicitWidth
                     text: modelData.text
                     hoverEnabled: true
-                    checked: colorTheme === modelData.value
-                    onClicked: colorTheme = modelData.value
+                    checked: colorMode === modelData.value
+                    onClicked: colorMode = modelData.value
                     Accessible.role: Accessible.RadioButton
                     Accessible.checkable: true
                     Accessible.checked: checked
@@ -45,10 +46,12 @@ Kirigami.Action {
 
                     contentItem: Item {
                         Canvas {
+                            readonly property var colors: modePreviews[button.modelData.value].map(preview => preview.background)
+
                             anchors.fill: parent
+                            onColorsChanged: requestPaint()
                             onPaint: {
                                 const context = getContext("2d");
-                                const colors = button.modelData.previews.map(preview => preview.background);
                                 const middle = width / 2;
                                 context.reset();
                                 context.fillStyle = colors[0];

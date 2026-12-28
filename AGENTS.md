@@ -22,6 +22,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   second process would end with the first. `shareSettings()` keeps their settings the same.
 - The settings have tabs, because the color themes made one page too long: General, with the choice
   between the system, light and dark, and one tab each for the dark and the light themes.
+  Light and dark, there and in the menu, are the theme of this kind chosen last (`colorMode`); Breeze
+  itself is the first one on each tab. Caki does the same.
 - Every shortcut is listed in `ShortcutsPage`; add new ones there.
 - There are three views, in this order: Changes, History and Files. Files is **a section of its own**,
   inspired by GitHub: a branch or tag is chosen above the tree, and the file is shown beside it with

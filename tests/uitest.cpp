@@ -1702,6 +1702,13 @@ eval "$last"
             QTRY_VERIFY(item("quick-"_L1 + id) && item("quick-"_L1 + id)->property("checked").toBool());
         }
         QVERIFY(!item(u"quick-system"_s)->property("checked").toBool());
+        // Another dark theme is the one of this button from then on.
+        backend->setColorTheme(u"dracula"_s);
+        QTRY_VERIFY(item(u"quick-dark"_s)->property("checked").toBool());
+        for (const QString &id : {u"light"_s, u"dark"_s}) {
+            QMetaObject::invokeMethod(item("quick-"_L1 + id), "click");
+        }
+        QCOMPARE(backend->colorTheme(), u"dracula"_s);
         QTRY_VERIFY(item(u"diff"_s)->property("dark").toBool());
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
@@ -1805,7 +1812,7 @@ eval "$last"
             auto *page = root->findChild<QQuickItem *>(name);
             QTRY_VERIFY(page->window() && page->window() != root && page->window()->isVisible());
             if (name == "settingsPage"_L1) {
-                QTRY_VERIFY(itemOf(page->window(), u"theme-system"_s));
+                QTRY_VERIFY(itemOf(page->window(), u"mode-system"_s));
                 QVERIFY(!itemOf(page->window(), u"theme-dracula"_s));
                 QVERIFY(!backend->repository()->signOff());
                 QMetaObject::invokeMethod(itemOf(page->window(), u"signOffSetting"_s), "click");
@@ -1839,6 +1846,22 @@ eval "$last"
                     QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-dark.png"_L1)));
                     QVERIFY(page->window()->grabWindow().save(QString(file).replace(".png"_L1, "-settings.png"_L1)));
                 }
+                // Light and dark bring back what was chosen last, also at the next start.
+                tabs->setProperty("currentIndex", 0);
+                QTRY_VERIFY(itemOf(page->window(), u"mode-light"_s));
+                QVERIFY(itemOf(page->window(), u"mode-dark"_s)->property("checked").toBool());
+                QMetaObject::invokeMethod(itemOf(page->window(), u"mode-light"_s), "click");
+                QCOMPARE(backend->colorTheme(), u"light"_s);
+                backend->setColorTheme(u"solarized-light"_s);
+                QMetaObject::invokeMethod(itemOf(page->window(), u"mode-dark"_s), "click");
+                QCOMPARE(backend->colorTheme(), u"dracula"_s);
+                QMetaObject::invokeMethod(itemOf(page->window(), u"mode-system"_s), "click");
+                QCOMPARE(backend->colorTheme(), u"system"_s);
+                Backend next;
+                next.setColorMode(u"dark"_s);
+                QCOMPARE(next.colorTheme(), u"dracula"_s);
+                next.setColorMode(u"light"_s);
+                QCOMPARE(next.colorTheme(), u"solarized-light"_s);
                 backend->setColorTheme(u"system"_s);
             }
             if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); name == "shortcutsPage"_L1 && !file.isEmpty()) {

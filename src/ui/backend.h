@@ -22,9 +22,13 @@ class Backend : public QObject
     Q_PROPERTY(civi::FileBrowser *browser READ browser CONSTANT)
     /// Folders, the one opened last first
     Q_PROPERTY(QStringList recentRepositories READ recentRepositories NOTIFY recentRepositoriesChanged)
-    /// Groups of choices for colorTheme; empty if Breeze is not installed.
-    /// Each choice has the previews to draw: two for the one that follows the system.
+    /// Groups of choices, empty if Breeze is not installed: first those for colorMode, whose
+    /// previews are in modePreviews, then the dark and the light ones for colorTheme.
     Q_PROPERTY(QVariantList colorThemes READ colorThemes CONSTANT)
+    /// "system", "light" or "dark". The last two bring back the theme of this kind chosen last.
+    Q_PROPERTY(QString colorMode READ colorMode WRITE setColorMode NOTIFY colorThemeChanged)
+    /// What to draw for each mode: two previews for the one that follows the system
+    Q_PROPERTY(QVariantMap modePreviews READ modePreviews NOTIFY colorThemeChanged)
     Q_PROPERTY(QString colorTheme READ colorTheme WRITE setColorTheme NOTIFY colorThemeChanged)
     /// Empty for the usual one, light or dark as the interface
     Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
@@ -55,6 +59,9 @@ public:
     FileBrowser *browser() { return &m_browser; }
     QStringList recentRepositories() const { return m_recentRepositories; }
     QVariantList colorThemes() const;
+    QString colorMode() const;
+    void setColorMode(const QString &mode);
+    QVariantMap modePreviews() const;
     QString colorTheme() const { return m_theme; }
     void setColorTheme(const QString &id);
     QString syntaxTheme() const;
@@ -98,12 +105,16 @@ Q_SIGNALS:
     void showActionTextChanged();
 
 private:
+    void rememberTheme();
     void setDiffOptions(const DiffOptions &options);
     void setRecentRepositories(const QStringList &folders);
 
     QSettings m_settings;
     QStringList m_recentRepositories;
     QString m_theme;
+    // Chosen last, for colorMode
+    QString m_lightTheme;
+    QString m_darkTheme;
     bool m_splitDiff;
     DiffOptions m_diffOptions;
     int m_tabWidth;
