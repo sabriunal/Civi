@@ -129,7 +129,7 @@ ColumnLayout {
             }
             return view.hasSelection ? i18n("Stage Selection") : i18n("Stage Hunk");
         }
-        icon.name: repository.diffIsStaged ? "go-down" : "go-up"
+        icon.name: repository.diffIsStaged ? "value-decrease" : "value-increase"
         displayHint: view.actionHint
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly

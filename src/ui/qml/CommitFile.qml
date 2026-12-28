@@ -107,6 +107,8 @@ Column {
             DiffModeSwitch {
                 visible: file.expanded && !file.showsImages && (file.source?.hasHunks === true || (ignoreWhitespace && file.added + file.removed > 0))
                 hasLines: file.source?.hasHunks === true
+                // The name of the file needs the room more.
+                showsText: showActionText && file.width > Kirigami.Units.gridUnit * 36
                 onChosen: split => file.modeRequested(split)
             }
         }

@@ -42,28 +42,36 @@ RowLayout {
         }
     }
 
-    QQC2.Button {
-        objectName: "unified"
+    component ModeButton: QQC2.Button {
+        id: mode
+
+        required property bool split
+
         visible: modes.hasLines
-        text: i18n("Unified")
+        display: modes.showsText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
         checkable: true
-        checked: !splitDiff
+        checked: splitDiff === split
         focusPolicy: Qt.TabFocus
         onClicked: {
-            modes.chosen(false);
-            checked = Qt.binding(() => !splitDiff);
+            modes.chosen(split);
+            checked = Qt.binding(() => splitDiff === mode.split);
         }
+
+        QQC2.ToolTip.text: text
+        QQC2.ToolTip.visible: hovered && display === QQC2.AbstractButton.IconOnly
+        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
-    QQC2.Button {
+
+    ModeButton {
+        objectName: "unified"
+        text: i18n("Unified")
+        icon.name: "format-justify-fill"
+        split: false
+    }
+    ModeButton {
         objectName: "split"
-        visible: modes.hasLines
         text: i18n("Split")
-        checkable: true
-        checked: splitDiff
-        focusPolicy: Qt.TabFocus
-        onClicked: {
-            modes.chosen(true);
-            checked = Qt.binding(() => splitDiff);
-        }
+        icon.name: "view-dual-symbolic"
+        split: true
     }
 }

@@ -98,7 +98,7 @@ Rectangle {
 
                     QQC2.MenuItem {
                         text: menu.staged ? i18n("Unstage") : menu.conflicted ? i18n("Mark as Resolved") : i18n("Stage")
-                        icon.name: menu.staged ? "go-down" : "go-up"
+                        icon.name: menu.staged ? "value-decrease" : menu.conflicted ? "checkmark" : "value-increase"
                         visible: !view.stagedOnly
                         onTriggered: repository.toggle(menu.index)
                     }
@@ -161,7 +161,7 @@ Rectangle {
                             }
                             return header.staged ? i18n("Unstage All") : i18n("Stage All");
                         }
-                        icon.name: header.staged ? "go-down" : "go-up"
+                        icon.name: header.staged ? "value-decrease" : "value-increase"
                         // Only what is shown, never a file that the filter hides
                         onClicked: repository.changeAll(filter.rows(header.staged), !header.staged)
                     }

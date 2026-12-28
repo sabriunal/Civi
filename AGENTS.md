@@ -42,6 +42,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The buttons of the toolbars have text beside their icons by default, as in Caki; that is a
   setting. The menu is an action of our own, because the one that Kirigami makes of what has no
   room cannot have a text. All actions are `KeepVisible`, so they lose their text instead.
+- Staging has the icon + (`value-increase`) and unstaging − (`value-decrease`), everywhere. In Breeze,
+  `list-remove` is a red cross, which looks like deleting. Arrows are only for going to another hunk or file.
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.

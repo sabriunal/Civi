@@ -1038,6 +1038,13 @@ private Q_SLOTS:
         QTRY_COMPARE(backend->history()->files()->rowCount(), 1);
         backend->history()->setAllExpanded(true);
         QTRY_VERIFY(item(u"diffOld"_s) && text(item(u"diffNew"_s)).contains("int more;"_L1));
+        // Both ways to show it have a place, however narrow the window is.
+        root->setWidth(root->minimumWidth());
+        QTest::qWait(400);
+        for (const QString &name : {u"unified"_s, u"split"_s}) {
+            const QQuickItem *mode = item(name);
+            QVERIFY(mode && mode->mapToScene({mode->width(), 0}).x() <= root->width());
+        }
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-split.png"_L1)));
