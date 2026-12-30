@@ -175,17 +175,8 @@ QQC2.ScrollView {
 
             objectName: modelData.isHeader ? "refs-" + modelData.kind : ""
             text: modelData.name
-            icon.name: {
-                if (modelData.isHeader) {
-                    return modelData.expanded ? "arrow-down" : "arrow-right";
-                }
-                return ({
-                        branch: "vcs-branch",
-                        remote: "folder-remote-symbolic",
-                        tag: "tag-symbolic",
-                        stash: "vcs-stash"
-                    })[modelData.kind] ?? (modelData.id ? "vcs-branch" : "view-history");
-            }
+            // Only the kinds have one; the others are indented below them instead.
+            icon.name: !modelData.isHeader ? "" : modelData.expanded ? "arrow-down" : "arrow-right"
             font.bold: modelData.isHeader || modelData.isCurrent
             highlighted: ListView.isCurrentItem
             onClicked: {
@@ -212,11 +203,15 @@ QQC2.ScrollView {
                 spacing: Kirigami.Units.smallSpacing
 
                 Delegates.DefaultContentItem {
+                    objectName: "refContent"
                     Layout.fillWidth: true
+                    // Where the name of a kind starts, and a bit further for what is in it
+                    Layout.leftMargin: entry.modelData.isHeader ? 0 : entry.icon.width + entry.spacing + (entry.modelData.kind !== "" ? Kirigami.Units.largeSpacing : 0)
                     itemDelegate: entry
                 }
                 QQC2.Label {
-                    visible: entry.modelData.isHeader
+                    // How many there are can be seen if they are shown.
+                    visible: entry.modelData.isHeader && !entry.modelData.expanded
                     text: entry.modelData.count ?? ""
                     color: Kirigami.Theme.disabledTextColor
                 }

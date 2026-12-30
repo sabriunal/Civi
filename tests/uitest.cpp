@@ -1776,6 +1776,26 @@ private Q_SLOTS:
 
         // The menu of a branch
         QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
+        // Only the kinds have an icon, and the branches are indented below theirs.
+        qreal kindStart = 0;
+        qreal branchStart = 0;
+        QList<QQuickItem *> found{item(u"refs"_s)};
+        for (qsizetype i = 0; i < found.size(); ++i) {
+            const QQuickItem *content = found[i];
+            found += content->childItems();
+            if (content->objectName() != "refContent"_L1 || !content->isVisible()) {
+                continue;
+            }
+            const auto *icon = content->property("iconItem").value<QQuickItem *>();
+            const auto *label = content->property("labelItem").value<QQuickItem *>();
+            const qreal start = label->mapToScene({}).x();
+            if (icon->isVisible()) {
+                kindStart = start;
+            } else if (label->property("text").toString() == main) {
+                branchStart = start;
+            }
+        }
+        QVERIFY(kindStart > 0 && branchStart > kindStart);
         choose(u"branch"_s, main, u"switchToRef"_s);
         QTRY_COMPARE(repository->branch(), main);
 
@@ -1949,6 +1969,10 @@ private Q_SLOTS:
         backend->repository()->refresh();
         QTRY_VERIFY(item(u"aheadBehind"_s));
         QCOMPARE(item(u"aheadBehind"_s)->property("text").toString(), u"1 ahead"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refs.png"_L1)));
+        }
     }
 
     void parentsOfAMerge()

@@ -41,7 +41,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   what is in the folder. A commit in the history only shows its changes; "Browse Files" in its menu
   leads to all files as they were then. (Files was a way to show a commit at first; do not go back.)
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
-  there may be hundreds.
+  there may be hundreds. Only the kinds have an icon, the arrow; what is in them is indented, as in gitg.
+  Their number is only shown while they are folded.
 - The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), so the toolbar has no
   search for this view, and "Staged", "Unstaged" and
   "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.
