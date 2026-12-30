@@ -120,7 +120,6 @@ Column {
         id: fileMenu
 
         path: file.path
-        onInsertRequested: text => file.insertRequested(text)
         onHistoryRequested: path => file.historyRequested(path)
     }
 

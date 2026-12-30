@@ -237,7 +237,6 @@ QQC2.SplitView {
                         id: fileMenu
 
                         path: ""
-                        onInsertRequested: text => view.insertRequested(text)
                         onHistoryRequested: path => view.historyRequested(path)
                     }
                 }

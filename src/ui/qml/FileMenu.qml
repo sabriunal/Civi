@@ -7,18 +7,12 @@ QQC2.Menu {
 
     required property string path
 
-    signal insertRequested(text: string)
     signal historyRequested(path: string)
 
     QQC2.MenuItem {
         text: i18n("Copy Name")
         icon.name: "edit-copy"
         onTriggered: repository.copyText(menu.path)
-    }
-    QQC2.MenuItem {
-        text: i18n("Add Name to Message")
-        icon.name: "insert-text"
-        onTriggered: menu.insertRequested(menu.path)
     }
     QQC2.MenuItem {
         text: i18n("Show History of File")

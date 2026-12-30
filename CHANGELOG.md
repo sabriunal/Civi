@@ -8,7 +8,7 @@ What changed for the people who use Civi, newest version first.
 - Write the commit message in a window of its own, with the staged changes beside it to
   browse and to copy from
 - Use the message of an earlier commit again, from a list with a search or one after the other
-- Add selected text, or the name of a file, to the message
+- Add selected text to the message
 - The code of a change has the colors of its language
 - Filter the changed files by name, in a field above them
 - New files and submodules have groups of their own beside the staged and unstaged files

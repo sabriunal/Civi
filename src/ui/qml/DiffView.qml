@@ -74,6 +74,8 @@ ColumnLayout {
         scrollTo(area.positionToRectangle(area.cursorPosition).y - area.topPadding);
     }
 
+    readonly property string selectionHint: hasSelection ? i18n("The selected lines") : i18n("The marked hunk, or the lines that you select")
+
     function hasHunk(position: int, step: int): bool {
         return repository.diff !== "" && repository.hunkFrom(position, step) >= 0;
     }
@@ -116,37 +118,35 @@ ColumnLayout {
     Kirigami.Action {
         id: insertAction
 
-        text: view.hasSelection ? i18n("Add Selection to Message") : i18n("Add Name to Message")
+        text: i18n("Add Selection to Message")
         icon.name: "insert-text"
         displayHint: view.actionHint
         shortcut: "Ctrl+Shift+M"
-        enabled: view.visible && repository.diffPath !== ""
-        onTriggered: view.insertRequested(view.hasSelection ? view.area.selectedCode() : repository.diffPath)
+        visible: view.hasSelection
+        enabled: view.visible && view.hasSelection
+        onTriggered: view.insertRequested(view.area.selectedCode())
     }
     Kirigami.Action {
         id: toggleAction
 
-        text: {
-            if (repository.diffIsStaged) {
-                return view.hasSelection ? i18n("Unstage Selection") : i18n("Unstage Hunk");
-            }
-            return view.hasSelection ? i18n("Stage Selection") : i18n("Stage Hunk");
-        }
+        // The words are those of gitg, also for the marked hunk, which it is about without a selection.
+        text: repository.diffIsStaged ? i18n("Unstage Selection") : i18n("Stage Selection")
         icon.name: repository.diffIsStaged ? "value-decrease" : "value-increase"
         displayHint: view.actionHint
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
         enabled: view.visible && visible && repository.canChangeLines && !view.showsImages
-        tooltip: repository.hasHunks && !repository.canChangeLines ? i18n("Not possible while whitespace is ignored") : text
+        tooltip: repository.hasHunks && !repository.canChangeLines ? i18n("Not possible while whitespace is ignored") : view.selectionHint
         onTriggered: repository.toggleLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
     Kirigami.Action {
         id: discardAction
 
-        text: view.hasSelection ? i18n("Discard Selection…") : i18n("Discard Hunk…")
+        text: i18n("Discard Selection…")
         icon.name: "edit-undo"
         displayHint: view.actionHint
         visible: !view.readOnly && repository.canDiscardLines && !view.showsImages
+        tooltip: view.selectionHint
         onTriggered: repository.discardLines(view.area.selectionStart, view.area.selectionEnd, view.side)
     }
 
@@ -407,11 +407,12 @@ ColumnLayout {
             visible: !view.readOnly
             text: i18n("Commit…")
             icon.name: "vcs-commit"
+            display: showActionText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
             highlighted: enabled
             enabled: view.canCommit
             onClicked: view.commitRequested()
 
-            QQC2.ToolTip.text: shortcutText("Ctrl+Return")
+            QQC2.ToolTip.text: (showActionText ? "" : text + " – ") + shortcutText("Ctrl+Return")
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }

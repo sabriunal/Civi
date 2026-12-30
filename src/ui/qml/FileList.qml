@@ -10,8 +10,6 @@ Rectangle {
     /// Shows only the staged files, and does not change them
     property bool stagedOnly: false
 
-    signal insertRequested(text: string)
-
     readonly property alias search: search
 
     /// Whether the changes of all files of a group are shown
@@ -144,11 +142,6 @@ Rectangle {
                     }
                     QQC2.MenuSeparator {
                         visible: !view.stagedOnly
-                    }
-                    QQC2.MenuItem {
-                        text: i18n("Add Name to Message")
-                        icon.name: "insert-text"
-                        onTriggered: view.insertRequested(repository.path(menu.index))
                     }
                     QQC2.MenuItem {
                         text: i18n("Copy Name")

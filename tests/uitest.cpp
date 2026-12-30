@@ -994,11 +994,11 @@ private Q_SLOTS:
         QCOMPARE(backend->repository()->message(), u"Use two a.txt"_s);
         QVERIFY(item(u"message"_s)->hasActiveFocus());
 
-        // Without a selection it is the name of the file.
+        // Without a selection there is nothing to add.
         backend->repository()->setMessage({});
         QMetaObject::invokeMethod(item(u"diff"_s), "deselect");
         QTest::keyClick(commitWindow(), Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
-        QCOMPARE(backend->repository()->message(), u"a.txt"_s);
+        QCOMPARE(backend->repository()->message(), QString());
         // The header of a hunk has no code, so its text is taken as it is.
         QCOMPARE(backend->repository()->code(0, 5), u"@@ -1"_s);
     }
@@ -2445,6 +2445,13 @@ eval "$last"
         QTest::keyClick(root, Qt::Key_Escape);
         QTest::qWait(200);
         QVERIFY(!Backend().showActionText()); // It is kept.
+        // The button to commit follows it, too, and still has its name for screen readers.
+        const double narrow = item(u"openCommit"_s)->width();
+        QCOMPARE(item(u"openCommit"_s)->property("display").toInt(), IconOnly);
+        backend->setShowActionText(true);
+        QTRY_VERIFY(item(u"openCommit"_s)->width() > narrow + 20);
+        backend->setShowActionText(false);
+        QTRY_COMPARE(item(u"openCommit"_s)->width(), narrow);
         QMetaObject::invokeMethod(item(u"openCommit"_s), "clicked");
         QTRY_VERIFY(commitWindow() && commitWindow()->isVisible());
     }
@@ -2474,7 +2481,7 @@ eval "$last"
                 root->setWidth(width);
                 QTest::qWait(300);
                 const QList<QQuickItem *> buttons = visibleButtons();
-                QCOMPARE(buttons.size(), 5);
+                QCOMPARE(buttons.size(), selected ? 5 : 4);
                 double end = item(u"diffButtons"_s)->mapToScene({}).x();
                 QVERIFY(buttons.first()->mapToScene({}).y() > root->height() - 60);
                 for (const QQuickItem *button : buttons) {
@@ -2487,7 +2494,7 @@ eval "$last"
                 }
                 QCOMPARE(buttons[0]->property("display"), buttons[1]->property("display"));
                 // Staging stays where it is, and committing is at the edge.
-                QCOMPARE(buttons.last()->property("text").toString().remove(u'&'), backend->i18n(selected ? u"Stage Selection"_s : u"Stage Hunk"_s));
+                QCOMPARE(buttons.last()->property("text").toString().remove(u'&'), backend->i18n(u"Stage Selection"_s));
                 const QQuickItem *commit = item(u"openCommit"_s);
                 QVERIFY(commit->mapToScene({}).x() >= end && commit->mapToScene({}).x() < end + 20);
                 end = commit->mapToScene({commit->width(), 0}).x();

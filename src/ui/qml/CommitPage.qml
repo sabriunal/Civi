@@ -338,7 +338,6 @@ Kirigami.Page {
                     objectName: "allFiles"
                     QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 17
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
-                    onInsertRequested: text => page.addToMessage(text)
                 }
                 StackLayout {
                     QQC2.SplitView.fillWidth: true

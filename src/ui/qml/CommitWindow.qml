@@ -198,7 +198,6 @@ QQC2.ApplicationWindow {
                 stagedOnly: true
                 QQC2.SplitView.preferredHeight: Kirigami.Units.gridUnit * 9
                 QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 4
-                onInsertRequested: text => editor.insert(text)
             }
             DiffView {
                 readOnly: true

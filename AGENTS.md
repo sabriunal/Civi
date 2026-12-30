@@ -68,6 +68,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   `list-remove` is a red cross, which looks like deleting. Arrows are only for going to another hunk or file.
 - What has happened to a file is shown with symbolic icons in the color of the text, as in gitg: a pencil, a bin,
   + for a new file, and that of a merge for a conflict. The colored ones of Breeze (`vcs-added` and the like) were too loud; do not go back.
+- "Stage Selection" and "Discard Selection…" have the words of gitg, also when nothing is selected and they are about
+  the marked hunk; their tooltip says so. Names of files are not added to the message; they can be copied.
 - The buttons for a hunk or the selection are below the change, as in gitg: on the left those to go to
   another hunk, on the right those that do something, then "Commit…" at the edge.
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side

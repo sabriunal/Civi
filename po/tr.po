@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:19+0300\n"
+"POT-Creation-Date: 2026-12-30 21:30+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -460,11 +460,11 @@ msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 msgid "Picture"
 msgstr "Resim"
 
-#: src/ui/qml/CommitFile.qml:156 src/ui/qml/DiffView.qml:335
+#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:335
 msgid "Nothing but whitespace has changed"
 msgstr "Yalnızca boşluklar değişmiş"
 
-#: src/ui/qml/CommitFile.qml:156 src/ui/qml/DiffView.qml:337
+#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:337
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -509,7 +509,7 @@ msgid "History"
 msgstr "Geçmiş"
 
 #: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/FilesView.qml:259 src/ui/qml/SettingsPage.qml:126
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
@@ -672,7 +672,7 @@ msgstr "Birleştirmeden Vazgeç…"
 msgid "Change"
 msgstr "Değişiklik"
 
-#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:119
+#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:121
 msgid "Add Selection to Message"
 msgstr "Seçimi İletiye Ekle"
 
@@ -724,46 +724,37 @@ msgstr "Tüm Dosya"
 msgid "Tab Width"
 msgstr "Sekme Genişliği"
 
-#: src/ui/qml/DiffView.qml:99 src/ui/qml/ShortcutsPage.qml:111
+#: src/ui/qml/DiffView.qml:77
+msgid "The selected lines"
+msgstr "Seçili satırlar"
+
+#: src/ui/qml/DiffView.qml:77
+msgid "The marked hunk, or the lines that you select"
+msgstr "İşaretli parça ya da seçtiğiniz satırlar"
+
+#: src/ui/qml/DiffView.qml:101 src/ui/qml/ShortcutsPage.qml:111
 msgid "Previous Hunk"
 msgstr "Önceki Parça"
 
-#: src/ui/qml/DiffView.qml:109 src/ui/qml/ShortcutsPage.qml:115
+#: src/ui/qml/DiffView.qml:111 src/ui/qml/ShortcutsPage.qml:115
 msgid "Next Hunk"
 msgstr "Sonraki Parça"
 
-#: src/ui/qml/DiffView.qml:119 src/ui/qml/FileList.qml:149
-#: src/ui/qml/FileMenu.qml:19
-msgid "Add Name to Message"
-msgstr "Adı İletiye Ekle"
-
-#: src/ui/qml/DiffView.qml:131
+#: src/ui/qml/DiffView.qml:133
 msgid "Unstage Selection"
 msgstr "Seçimi Hazırlık Dışı Tut"
-
-#: src/ui/qml/DiffView.qml:131
-msgid "Unstage Hunk"
-msgstr "Parçayı Hazırlık Dışı Tut"
 
 #: src/ui/qml/DiffView.qml:133
 msgid "Stage Selection"
 msgstr "Seçimi Hazırla"
 
-#: src/ui/qml/DiffView.qml:133
-msgid "Stage Hunk"
-msgstr "Parçayı Hazırla"
-
-#: src/ui/qml/DiffView.qml:140
+#: src/ui/qml/DiffView.qml:139
 msgid "Not possible while whitespace is ignored"
 msgstr "Boşluklar yok sayılırken yapılamaz"
 
-#: src/ui/qml/DiffView.qml:146
+#: src/ui/qml/DiffView.qml:145
 msgid "Discard Selection…"
 msgstr "Seçimi Gözden Çıkar…"
-
-#: src/ui/qml/DiffView.qml:146
-msgid "Discard Hunk…"
-msgstr "Parçayı Gözden Çıkar…"
 
 #: src/ui/qml/DiffView.qml:337
 msgid "There are no changes to be committed"
@@ -810,11 +801,11 @@ msgstr "Tümünü Çıkar"
 msgid "Stage All"
 msgstr "Tümünü Hazırla"
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:285
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
 msgid "No files found"
 msgstr "Dosya bulunamadı"
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FileList.qml:277
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FileList.qml:273
 msgid "No staged files"
 msgstr "Hazır dosya yok"
 
@@ -830,52 +821,52 @@ msgstr "İzlenmeyen dosya yok"
 msgid "No changed submodules"
 msgstr "Değişen alt modül yok"
 
-#: src/ui/qml/FileList.qml:46
+#: src/ui/qml/FileList.qml:44
 msgid "Filter files…"
 msgstr "Dosyaları süz…"
 
-#: src/ui/qml/FileList.qml:67
+#: src/ui/qml/FileList.qml:65
 msgid "Changed files"
 msgstr "Değişen dosyalar"
 
-#: src/ui/qml/FileList.qml:119
+#: src/ui/qml/FileList.qml:117
 msgid "Unstage"
 msgstr "Hazırlık Dışı Tut"
 
-#: src/ui/qml/FileList.qml:119
+#: src/ui/qml/FileList.qml:117
 msgid "Mark as Resolved"
 msgstr "Çözüldü Olarak İşaretle"
 
-#: src/ui/qml/FileList.qml:119 src/ui/repositorycontroller.cpp:481
+#: src/ui/qml/FileList.qml:117 src/ui/repositorycontroller.cpp:481
 msgid "Stage"
 msgstr "Hazırla"
 
-#: src/ui/qml/FileList.qml:125
+#: src/ui/qml/FileList.qml:123
 msgid "Discard Changes…"
 msgstr "Değişiklikleri Gözden Çıkar…"
 
-#: src/ui/qml/FileList.qml:132
+#: src/ui/qml/FileList.qml:130
 msgid "Use Version of This Branch…"
 msgstr "Bu Dalın Sürümünü Kullan…"
 
-#: src/ui/qml/FileList.qml:139
+#: src/ui/qml/FileList.qml:137
 msgid "Use Incoming Version…"
 msgstr "Gelen Sürümü Kullan…"
 
-#: src/ui/qml/FileList.qml:154 src/ui/qml/FileMenu.qml:14
+#: src/ui/qml/FileList.qml:147 src/ui/qml/FileMenu.qml:13
 #: src/ui/qml/RefList.qml:122
 msgid "Copy Name"
 msgstr "Adı Kopyala"
 
-#: src/ui/qml/FileList.qml:159
+#: src/ui/qml/FileList.qml:152
 msgid "Open Submodule"
 msgstr "Alt Modülü Aç"
 
-#: src/ui/qml/FileList.qml:159
+#: src/ui/qml/FileList.qml:152
 msgid "Open File"
 msgstr "Dosyayı Aç"
 
-#: src/ui/qml/FileMenu.qml:24 src/ui/qml/FilesView.qml:367
+#: src/ui/qml/FileMenu.qml:18 src/ui/qml/FilesView.qml:366
 msgid "Show History of File"
 msgstr "Dosyanın Geçmişini Göster"
 
@@ -891,23 +882,23 @@ msgstr "Dosyaları gösterilen dal ya da etiket"
 msgid "Find a file…"
 msgstr "Dosya bul…"
 
-#: src/ui/qml/FilesView.qml:349
+#: src/ui/qml/FilesView.qml:348
 msgid "Blame"
 msgstr "Satır Yazarları"
 
-#: src/ui/qml/FilesView.qml:360
+#: src/ui/qml/FilesView.qml:359
 msgid "Who changed each line last"
 msgstr "Her satırı en son kim değiştirmiş"
 
-#: src/ui/qml/FilesView.qml:477
+#: src/ui/qml/FilesView.qml:476
 msgid "The file is empty"
 msgstr "Dosya boş"
 
-#: src/ui/qml/FilesView.qml:479
+#: src/ui/qml/FilesView.qml:478
 msgid "No file is selected"
 msgstr "Seçili dosya yok"
 
-#: src/ui/qml/FilesView.qml:479 src/ui/qml/HistoryView.qml:423
+#: src/ui/qml/FilesView.qml:478 src/ui/qml/HistoryView.qml:423
 msgid "There are no commits yet"
 msgstr "Henüz işleme yok"
 
@@ -1694,7 +1685,8 @@ msgstr ""
 msgid ""
 "Only files in these submodules have changed. Open them and commit there "
 "first."
-msgstr "Bu alt modüllerde yalnızca dosyalar değişmiş. Önce onları açıp orada işleyin."
+msgstr ""
+"Bu alt modüllerde yalnızca dosyalar değişmiş. Önce onları açıp orada işleyin."
 
 #: src/ui/repositorycontroller.cpp:593
 msgid "This submodule is not fetched yet"
@@ -1882,6 +1874,18 @@ msgstr "Dalı Sil"
 #: src/ui/spelling.cpp:17
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid "Add Name to Message"
+#~ msgstr "Adı İletiye Ekle"
+
+#~ msgid "Unstage Hunk"
+#~ msgstr "Parçayı Hazırlık Dışı Tut"
+
+#~ msgid "Stage Hunk"
+#~ msgstr "Parçayı Hazırla"
+
+#~ msgid "Discard Hunk…"
+#~ msgstr "Parçayı Gözden Çıkar…"
 
 #~ msgid "Show all staged changes"
 #~ msgstr "Hazır olan tüm değişiklikleri göster"

@@ -110,11 +110,12 @@ ColumnLayout {
         Layout.margins: Kirigami.Units.smallSpacing
         text: i18n("Commit…")
         icon.name: "vcs-commit"
+        display: showActionText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
         highlighted: enabled
         enabled: view.canCommit
         onClicked: view.commitRequested()
 
-        QQC2.ToolTip.text: shortcutText("Ctrl+Return")
+        QQC2.ToolTip.text: (showActionText ? "" : text + " – ") + shortcutText("Ctrl+Return")
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
     }

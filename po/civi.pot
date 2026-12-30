@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:19+0300\n"
+"POT-Creation-Date: 2026-12-30 21:30+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -443,11 +443,11 @@ msgstr ""
 msgid "Picture"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:156 src/ui/qml/DiffView.qml:335
+#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:335
 msgid "Nothing but whitespace has changed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:156 src/ui/qml/DiffView.qml:337
+#: src/ui/qml/CommitFile.qml:155 src/ui/qml/DiffView.qml:337
 msgid "The content is empty or has not changed"
 msgstr ""
 
@@ -492,7 +492,7 @@ msgid "History"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/FilesView.qml:259 src/ui/qml/SettingsPage.qml:126
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr ""
@@ -649,7 +649,7 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:119
+#: src/ui/qml/DiffMenu.qml:15 src/ui/qml/DiffView.qml:121
 msgid "Add Selection to Message"
 msgstr ""
 
@@ -701,45 +701,36 @@ msgstr ""
 msgid "Tab Width"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:99 src/ui/qml/ShortcutsPage.qml:111
+#: src/ui/qml/DiffView.qml:77
+msgid "The selected lines"
+msgstr ""
+
+#: src/ui/qml/DiffView.qml:77
+msgid "The marked hunk, or the lines that you select"
+msgstr ""
+
+#: src/ui/qml/DiffView.qml:101 src/ui/qml/ShortcutsPage.qml:111
 msgid "Previous Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:109 src/ui/qml/ShortcutsPage.qml:115
+#: src/ui/qml/DiffView.qml:111 src/ui/qml/ShortcutsPage.qml:115
 msgid "Next Hunk"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:119 src/ui/qml/FileList.qml:149
-#: src/ui/qml/FileMenu.qml:19
-msgid "Add Name to Message"
-msgstr ""
-
-#: src/ui/qml/DiffView.qml:131
+#: src/ui/qml/DiffView.qml:133
 msgid "Unstage Selection"
-msgstr ""
-
-#: src/ui/qml/DiffView.qml:131
-msgid "Unstage Hunk"
 msgstr ""
 
 #: src/ui/qml/DiffView.qml:133
 msgid "Stage Selection"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:133
-msgid "Stage Hunk"
-msgstr ""
-
-#: src/ui/qml/DiffView.qml:140
+#: src/ui/qml/DiffView.qml:139
 msgid "Not possible while whitespace is ignored"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:146
+#: src/ui/qml/DiffView.qml:145
 msgid "Discard Selection…"
-msgstr ""
-
-#: src/ui/qml/DiffView.qml:146
-msgid "Discard Hunk…"
 msgstr ""
 
 #: src/ui/qml/DiffView.qml:337
@@ -787,11 +778,11 @@ msgstr ""
 msgid "Stage All"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:285
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
 msgid "No files found"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FileList.qml:277
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FileList.qml:273
 msgid "No staged files"
 msgstr ""
 
@@ -807,52 +798,52 @@ msgstr ""
 msgid "No changed submodules"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:46
+#: src/ui/qml/FileList.qml:44
 msgid "Filter files…"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:67
+#: src/ui/qml/FileList.qml:65
 msgid "Changed files"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:119
+#: src/ui/qml/FileList.qml:117
 msgid "Unstage"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:119
+#: src/ui/qml/FileList.qml:117
 msgid "Mark as Resolved"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:119 src/ui/repositorycontroller.cpp:481
+#: src/ui/qml/FileList.qml:117 src/ui/repositorycontroller.cpp:481
 msgid "Stage"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:125
+#: src/ui/qml/FileList.qml:123
 msgid "Discard Changes…"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:132
+#: src/ui/qml/FileList.qml:130
 msgid "Use Version of This Branch…"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:139
+#: src/ui/qml/FileList.qml:137
 msgid "Use Incoming Version…"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:154 src/ui/qml/FileMenu.qml:14
+#: src/ui/qml/FileList.qml:147 src/ui/qml/FileMenu.qml:13
 #: src/ui/qml/RefList.qml:122
 msgid "Copy Name"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:159
+#: src/ui/qml/FileList.qml:152
 msgid "Open Submodule"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:159
+#: src/ui/qml/FileList.qml:152
 msgid "Open File"
 msgstr ""
 
-#: src/ui/qml/FileMenu.qml:24 src/ui/qml/FilesView.qml:367
+#: src/ui/qml/FileMenu.qml:18 src/ui/qml/FilesView.qml:366
 msgid "Show History of File"
 msgstr ""
 
@@ -868,23 +859,23 @@ msgstr ""
 msgid "Find a file…"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:349
+#: src/ui/qml/FilesView.qml:348
 msgid "Blame"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:360
+#: src/ui/qml/FilesView.qml:359
 msgid "Who changed each line last"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:477
+#: src/ui/qml/FilesView.qml:476
 msgid "The file is empty"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:479
+#: src/ui/qml/FilesView.qml:478
 msgid "No file is selected"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:479 src/ui/qml/HistoryView.qml:423
+#: src/ui/qml/FilesView.qml:478 src/ui/qml/HistoryView.qml:423
 msgid "There are no commits yet"
 msgstr ""
 
