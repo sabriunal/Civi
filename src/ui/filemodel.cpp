@@ -8,20 +8,20 @@ namespace {
 
 using Kind = civi::FileChange::Kind;
 
+/// Only icons in the color of the text; that of `edit-delete` stays red, even as a mask.
 QString iconOf(Kind kind)
 {
     switch (kind) {
     case Kind::Added:
     case Kind::Copied:
-        return u"vcs-added"_s;
-    case Kind::Deleted:
-        return u"vcs-removed"_s;
     case Kind::Untracked:
-        return u"vcs-update-required"_s;
+        return u"list-add"_s;
+    case Kind::Deleted:
+        return u"trash-empty-symbolic"_s;
     case Kind::Conflicted:
-        return u"vcs-conflicting"_s;
+        return u"vcs-merge"_s;
     default:
-        return u"vcs-locally-modified"_s;
+        return u"document-edit"_s;
     }
 }
 

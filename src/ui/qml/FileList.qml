@@ -221,6 +221,8 @@ Rectangle {
                         }
                         Kirigami.Icon {
                             source: item.iconName
+                            isMask: true
+                            color: item.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                             implicitWidth: Kirigami.Units.iconSizes.small
                             implicitHeight: Kirigami.Units.iconSizes.small
                         }
