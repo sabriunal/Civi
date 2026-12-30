@@ -117,7 +117,7 @@ Kirigami.Page {
             Layout.minimumWidth: page.showsText ? 0 : maximumContentWidth
             alignment: Qt.AlignRight
             // The menu is the last one, at the right end.
-            actions: [searchAction, changesAction, historyAction, filesAction, menuAction]
+            actions: [searchAction, filesAction, historyAction, changesAction, menuAction]
         }
     }
 
@@ -126,9 +126,9 @@ Kirigami.Page {
 
         objectName: "searchButton"
         text: i18n("Search")
-        tooltip: page.showsHistory ? i18n("Search commits") : i18n("Find a file")
-        // The list of changed files always has its field.
-        visible: !page.showsChanges
+        tooltip: i18n("Search commits")
+        // The lists of files always have their fields.
+        visible: page.showsHistory
         icon.name: "search"
         displayHint: page.actionHint
         active: page.search.open

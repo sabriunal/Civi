@@ -21,6 +21,7 @@ What changed for the people who use Civi, newest version first.
   changed it last
 - Blame: see beside each line of a file who changed it last, when and with which commit, show
   that commit, and go back to the file as it was before
+- The field to find a file is always above the files, and the views are in the order files, history, changes
 - Create, rename and delete branches, create and delete tags, and switch to a branch
 - Open a file of a commit, or the folder it is in, and copy its path, from its menu in the history
 - Remotes, tags and the stash unfold also when they are empty, and say so

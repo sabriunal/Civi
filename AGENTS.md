@@ -46,8 +46,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   and the current branch has a check mark. There is no "All Branches", because it showed nearly the same as "All Commits".
   All kinds are always there, also if they are empty, but without numbers and buttons: a new branch,
   adding or fetching remotes, and stashing are in the menus of their headings, as in gitg.
-- The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), so the toolbar has no
-  search for this view, and "Staged", "Unstaged" and
+- The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), as in the files, so the
+  toolbar only has a search for the history, and "Staged", "Unstaged" and
   "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.
   A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All".
   The folder stands before the name in one line; below the name it took too much room and was overlooked. A click
@@ -55,7 +55,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   selected. Parts can only be staged in `DiffView`. The files have no boxes to
   check, also as in gitg: a double click, Space or the menu stages one. (There were boxes; do not go back.)
 - The first page has "Clone…" and "Add…" on the left and search and the menu on the right, as in gitg.
-- Search and the views are buttons at the right end of the toolbar; only
+- Search and the views (files, history, changes, as in gitg) are buttons at the right end of the toolbar; only
   **the menu is to the right of them**. The toolbar is the
   `titleDelegate` of `CommitPage`, with the way back to the repositories. Any other search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.

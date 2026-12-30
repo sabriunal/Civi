@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:38+0300\n"
+"POT-Creation-Date: 2026-12-31 00:22+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -393,7 +393,7 @@ msgid "All changed submodules"
 msgstr "Değişen tüm alt modüller"
 
 #: src/ui/qml/ChangesOverview.qml:97 src/ui/qml/CommitView.qml:281
-#: src/ui/qml/FilesView.qml:199
+#: src/ui/qml/FilesView.qml:200
 msgid "Show more files ({count})"
 msgstr "Daha fazla dosya göster ({count})"
 
@@ -493,10 +493,6 @@ msgstr "Ara"
 msgid "Search commits"
 msgstr "İşlemelerde ara"
 
-#: src/ui/qml/CommitPage.qml:129
-msgid "Find a file"
-msgstr "Dosya bul"
-
 #: src/ui/qml/CommitPage.qml:141 src/ui/qml/SettingsPage.qml:33
 #: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
@@ -508,8 +504,8 @@ msgstr "Değişiklikler"
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:259 src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:146
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:126
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
@@ -808,7 +804,7 @@ msgstr "Tümünü Çıkar"
 msgid "Stage All"
 msgstr "Tümünü Hazırla"
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:285
 msgid "No files found"
 msgstr "Dosya bulunamadı"
 
@@ -880,7 +876,7 @@ msgstr "İçeren Klasörü Aç"
 msgid "Copy File Path"
 msgstr "Dosya Yolunu Kopyala"
 
-#: src/ui/qml/FileMenu.qml:38 src/ui/qml/FilesView.qml:366
+#: src/ui/qml/FileMenu.qml:38 src/ui/qml/FilesView.qml:367
 msgid "Show History of File"
 msgstr "Dosyanın Geçmişini Göster"
 
@@ -892,27 +888,27 @@ msgstr "Dal ya da etiket"
 msgid "Branch or tag whose files are shown"
 msgstr "Dosyaları gösterilen dal ya da etiket"
 
-#: src/ui/qml/FilesView.qml:124
+#: src/ui/qml/FilesView.qml:125
 msgid "Find a file…"
 msgstr "Dosya bul…"
 
-#: src/ui/qml/FilesView.qml:348
+#: src/ui/qml/FilesView.qml:349
 msgid "Blame"
 msgstr "Satır Yazarları"
 
-#: src/ui/qml/FilesView.qml:359
+#: src/ui/qml/FilesView.qml:360
 msgid "Who changed each line last"
 msgstr "Her satırı en son kim değiştirmiş"
 
-#: src/ui/qml/FilesView.qml:476
+#: src/ui/qml/FilesView.qml:477
 msgid "The file is empty"
 msgstr "Dosya boş"
 
-#: src/ui/qml/FilesView.qml:478
+#: src/ui/qml/FilesView.qml:479
 msgid "No file is selected"
 msgstr "Seçili dosya yok"
 
-#: src/ui/qml/FilesView.qml:478 src/ui/qml/HistoryView.qml:423
+#: src/ui/qml/FilesView.qml:479 src/ui/qml/HistoryView.qml:423
 msgid "There are no commits yet"
 msgstr "Henüz işleme yok"
 
@@ -1956,6 +1952,9 @@ msgstr "Dalı Sil"
 #: src/ui/spelling.cpp:16
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid "Find a file"
+#~ msgstr "Dosya bul"
 
 #~ msgid "Remote Branches"
 #~ msgstr "Uzak Dallar"

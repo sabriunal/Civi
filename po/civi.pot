@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:38+0300\n"
+"POT-Creation-Date: 2026-12-31 00:22+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -376,7 +376,7 @@ msgid "All changed submodules"
 msgstr ""
 
 #: src/ui/qml/ChangesOverview.qml:97 src/ui/qml/CommitView.qml:281
-#: src/ui/qml/FilesView.qml:199
+#: src/ui/qml/FilesView.qml:200
 msgid "Show more files ({count})"
 msgstr ""
 
@@ -476,10 +476,6 @@ msgstr ""
 msgid "Search commits"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:129
-msgid "Find a file"
-msgstr ""
-
 #: src/ui/qml/CommitPage.qml:141 src/ui/qml/SettingsPage.qml:33
 #: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
@@ -491,8 +487,8 @@ msgstr ""
 msgid "History"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:259 src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:146
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:126
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr ""
@@ -785,7 +781,7 @@ msgstr ""
 msgid "Stage All"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:285
 msgid "No files found"
 msgstr ""
 
@@ -857,7 +853,7 @@ msgstr ""
 msgid "Copy File Path"
 msgstr ""
 
-#: src/ui/qml/FileMenu.qml:38 src/ui/qml/FilesView.qml:366
+#: src/ui/qml/FileMenu.qml:38 src/ui/qml/FilesView.qml:367
 msgid "Show History of File"
 msgstr ""
 
@@ -869,27 +865,27 @@ msgstr ""
 msgid "Branch or tag whose files are shown"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:124
+#: src/ui/qml/FilesView.qml:125
 msgid "Find a file…"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:348
+#: src/ui/qml/FilesView.qml:349
 msgid "Blame"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:359
+#: src/ui/qml/FilesView.qml:360
 msgid "Who changed each line last"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:476
+#: src/ui/qml/FilesView.qml:477
 msgid "The file is empty"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:478
+#: src/ui/qml/FilesView.qml:479
 msgid "No file is selected"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:478 src/ui/qml/HistoryView.qml:423
+#: src/ui/qml/FilesView.qml:479 src/ui/qml/HistoryView.qml:423
 msgid "There are no commits yet"
 msgstr ""
 

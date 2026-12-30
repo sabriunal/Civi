@@ -2637,9 +2637,9 @@ eval "$last"
                     }
                 }
                 QVERIFY(!button(u"searchButton"_s)); // The changes have their own field.
-                QVERIFY(rightEnd(button(u"showChanges"_s)) < rightEnd(button(u"showHistory"_s)));
-                QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"showFiles"_s)));
-                QVERIFY(rightEnd(button(u"showFiles"_s)) < rightEnd(button(u"menuButton"_s)));
+                QVERIFY(rightEnd(button(u"showFiles"_s)) < rightEnd(button(u"showHistory"_s)));
+                QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"showChanges"_s)));
+                QVERIFY(rightEnd(button(u"showChanges"_s)) < rightEnd(button(u"menuButton"_s)));
                 QVERIFY(rightEnd(button(u"menuButton"_s)) > width - 20); // Nothing comes after it.
                 QTest::mouseClick(root, Qt::LeftButton, {}, button(u"menuButton"_s)->mapToScene(QPointF(10, 10)).toPoint());
                 QTest::qWait(400);
@@ -2805,13 +2805,15 @@ eval "$last"
         reopen();
         QTRY_VERIFY(item(u"fileTree"_s) && !item(u"commits"_s));
         // The buttons do not move when the view changes. Those of the page before go a little later.
-        QTRY_VERIFY(button(u"searchButton"_s));
+        QTRY_VERIFY(button(u"showFiles"_s));
         QTest::qWait(300);
-        const double place = button(u"searchButton"_s)->mapToScene({}).x();
+        QVERIFY(item(u"browserSearch"_s) && !button(u"searchButton"_s)); // The field is always there.
+        const double place = button(u"showFiles"_s)->mapToScene({}).x();
         trigger(u"showHistory"_s);
         QTRY_VERIFY(item(u"commits"_s) && !item(u"fileTree"_s));
         QTest::qWait(300);
-        QCOMPARE(button(u"searchButton"_s)->mapToScene({}).x(), place);
+        QCOMPARE(button(u"showFiles"_s)->mapToScene({}).x(), place);
+        QVERIFY(button(u"searchButton"_s)->mapToScene({}).x() < place);
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-refs.png"_L1)));

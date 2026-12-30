@@ -120,6 +120,7 @@ QQC2.SplitView {
                 id: search
 
                 fieldName: "browserSearch"
+                pinned: true
                 list: browser.searchText.trim() === "" ? tree : found
                 placeholderText: i18n("Find a file…")
                 onTextChanged: browser.searchText = text
