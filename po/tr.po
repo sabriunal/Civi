@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:05+0300\n"
+"POT-Creation-Date: 2026-12-30 21:01+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -174,7 +174,7 @@ msgstr "Adresin sonunda depo adı yok"
 msgid "This file is too large to show"
 msgstr "Bu dosya gösterilemeyecek kadar büyük"
 
-#: src/main.cpp:28
+#: src/main.cpp:38
 msgid "Folder of the repository to open"
 msgstr "Açılacak deponun klasörü"
 
@@ -226,7 +226,7 @@ msgstr "Yazı Tipi Seç"
 msgid "As the color theme"
 msgstr "Renk temasıyla aynı"
 
-#: src/ui/commitfilemodel.cpp:26
+#: src/ui/commitfilemodel.cpp:29
 msgid "This is a binary file"
 msgstr "Bu bir ikili dosya"
 
@@ -270,8 +270,8 @@ msgstr "Türü değişti"
 msgid "New file"
 msgstr "Yeni dosya"
 
-#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:322
-#: src/ui/repositorycontroller.cpp:367 src/ui/repositorycontroller.cpp:640
+#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:435
+#: src/ui/repositorycontroller.cpp:480 src/ui/repositorycontroller.cpp:753
 msgid "Conflict"
 msgstr "Çakışma"
 
@@ -376,6 +376,24 @@ msgstr "Dosyanın Bu Değişiklikten Önceki Hâli"
 msgid "Copy Hash"
 msgstr "SHA Değerini Kopyala"
 
+#: src/ui/qml/ChangesOverview.qml:28
+msgid "All staged changes"
+msgstr "Hazır olan tüm değişiklikler"
+
+#: src/ui/qml/ChangesOverview.qml:28
+msgid "All unstaged changes"
+msgstr "Hazırlık dışı tüm değişiklikler"
+
+#: src/ui/qml/ChangesOverview.qml:97 src/ui/qml/CommitView.qml:258
+#: src/ui/qml/FilesView.qml:199
+msgid "Show more files ({count})"
+msgstr "Daha fazla dosya göster ({count})"
+
+#: src/ui/qml/ChangesOverview.qml:111 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/DiffView.qml:408 src/ui/qml/ShortcutsPage.qml:81
+msgid "Commit…"
+msgstr "İşle…"
+
 #: src/ui/qml/CloneDialog.qml:23
 msgid "Clone Repository"
 msgstr "Depo Klonla"
@@ -426,19 +444,19 @@ msgstr "İşleme Tarihi"
 msgid "Hash"
 msgstr "SHA Değeri"
 
-#: src/ui/qml/CommitFile.qml:45
+#: src/ui/qml/CommitFile.qml:47
 msgid "{added} lines added, {removed} removed"
 msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 
-#: src/ui/qml/CommitFile.qml:103 src/ui/qml/DiffView.qml:172
+#: src/ui/qml/CommitFile.qml:105 src/ui/qml/DiffView.qml:172
 msgid "Picture"
 msgstr "Resim"
 
-#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:333
+#: src/ui/qml/CommitFile.qml:156 src/ui/qml/DiffView.qml:335
 msgid "Nothing but whitespace has changed"
 msgstr "Yalnızca boşluklar değişmiş"
 
-#: src/ui/qml/CommitFile.qml:157 src/ui/qml/DiffView.qml:335
+#: src/ui/qml/CommitFile.qml:156 src/ui/qml/DiffView.qml:337
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -459,6 +477,7 @@ msgid "Back to History"
 msgstr "Geçmişe Dön"
 
 #: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
+#: src/ui/qml/WelcomePage.qml:77
 msgid "Search"
 msgstr "Ara"
 
@@ -470,56 +489,52 @@ msgstr "İşlemelerde ara"
 msgid "Find a file"
 msgstr "Dosya bul"
 
-#: src/ui/qml/CommitPage.qml:129
-msgid "Filter files"
-msgstr "Dosyaları süz"
-
-#: src/ui/qml/CommitPage.qml:139 src/ui/qml/SettingsPage.qml:33
+#: src/ui/qml/CommitPage.qml:141 src/ui/qml/SettingsPage.qml:33
 #: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr "Değişiklikler"
 
-#: src/ui/qml/CommitPage.qml:149 src/ui/qml/SettingsPage.qml:39
+#: src/ui/qml/CommitPage.qml:151 src/ui/qml/SettingsPage.qml:39
 #: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/ui/qml/CommitPage.qml:159 src/ui/qml/FilesView.qml:145
+#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:145
 #: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:126
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
 
-#: src/ui/qml/CommitPage.qml:170 src/ui/qml/WelcomePage.qml:30
+#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:106
 msgid "Menu"
 msgstr "Menü"
 
-#: src/ui/qml/CommitPage.qml:221 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:224 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr "Yenile"
 
-#: src/ui/qml/CommitPage.qml:229
+#: src/ui/qml/CommitPage.qml:232
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:236
+#: src/ui/qml/CommitPage.qml:239
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
-#: src/ui/qml/CommitPage.qml:244 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:247 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr "Getir"
 
-#: src/ui/qml/CommitPage.qml:245
+#: src/ui/qml/CommitPage.qml:248
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr "Tüm uzak depolardaki yenilikleri alır, dallarınızı değiştirmez"
 
-#: src/ui/qml/CommitPage.qml:254
+#: src/ui/qml/CommitPage.qml:257
 msgid "Remote Repositories…"
 msgstr "Uzak Depolar…"
 
-#: src/ui/qml/CommitPage.qml:261
+#: src/ui/qml/CommitPage.qml:264
 msgid "Submodules…"
 msgstr "Alt Modüller…"
 
@@ -539,15 +554,11 @@ msgstr "Tümünü Daralt"
 msgid "Expand All"
 msgstr "Tümünü Genişlet"
 
-#: src/ui/qml/CommitView.qml:253 src/ui/qml/FilesView.qml:199
-msgid "Show more files ({count})"
-msgstr "Daha fazla dosya göster ({count})"
-
-#: src/ui/qml/CommitView.qml:258
+#: src/ui/qml/CommitView.qml:263
 msgid "This commit changes no files"
 msgstr "Bu işleme hiçbir dosyayı değiştirmiyor"
 
-#: src/ui/qml/CommitView.qml:269
+#: src/ui/qml/CommitView.qml:274
 msgid "No commit is selected"
 msgstr "İşleme seçilmedi"
 
@@ -556,16 +567,16 @@ msgid "Commit to {branch}"
 msgstr "{branch} dalına işle"
 
 #: src/ui/qml/CommitWindow.qml:16 src/ui/qml/MessageEditor.qml:218
-#: src/ui/qml/ShortcutsPage.qml:125
+#: src/ui/qml/ShortcutsPage.qml:129
 msgid "Commit"
 msgstr "İşle"
 
 #: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:406
-#: src/ui/qml/ShortcutsPage.qml:129
+#: src/ui/qml/ShortcutsPage.qml:133
 msgid "Previous Messages"
 msgstr "Önceki İletiler"
 
-#: src/ui/qml/CommitWindow.qml:86 src/ui/qml/ShortcutsPage.qml:133
+#: src/ui/qml/CommitWindow.qml:86 src/ui/qml/ShortcutsPage.qml:137
 msgid "Earlier Message"
 msgstr "Önceki İleti"
 
@@ -573,7 +584,7 @@ msgstr "Önceki İleti"
 msgid "Previous commit message"
 msgstr "Önceki işleme iletisi"
 
-#: src/ui/qml/CommitWindow.qml:97 src/ui/qml/ShortcutsPage.qml:137
+#: src/ui/qml/CommitWindow.qml:97 src/ui/qml/ShortcutsPage.qml:141
 msgid "Later Message"
 msgstr "Sonraki İleti"
 
@@ -641,11 +652,6 @@ msgstr ""
 msgid "Files with conflicts: {count}. Resolve them, then stage them."
 msgstr "Çakışan dosya sayısı: {count}. Bunları çözüp hazırlayın."
 
-#: src/ui/qml/ConflictMessage.qml:27 src/ui/qml/DiffView.qml:406
-#: src/ui/qml/ShortcutsPage.qml:81
-msgid "Commit…"
-msgstr "İşle…"
-
 #: src/ui/qml/ConflictMessage.qml:34
 msgid "Abort Cherry-Pick…"
 msgstr "Seçerek Almayı İptal Et…"
@@ -662,15 +668,15 @@ msgstr "Değişiklik"
 msgid "Add Selection to Message"
 msgstr "Seçimi İletiye Ekle"
 
-#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:423
+#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:425
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:429
+#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:431
 msgid "Copy with + and − Signs"
 msgstr "+ ve − İmleriyle Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:435
+#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:437
 msgid "Select All"
 msgstr "Tümünü Seç"
 
@@ -710,15 +716,15 @@ msgstr "Tüm Dosya"
 msgid "Tab Width"
 msgstr "Sekme Genişliği"
 
-#: src/ui/qml/DiffView.qml:99 src/ui/qml/ShortcutsPage.qml:107
+#: src/ui/qml/DiffView.qml:99 src/ui/qml/ShortcutsPage.qml:111
 msgid "Previous Hunk"
 msgstr "Önceki Parça"
 
-#: src/ui/qml/DiffView.qml:109 src/ui/qml/ShortcutsPage.qml:111
+#: src/ui/qml/DiffView.qml:109 src/ui/qml/ShortcutsPage.qml:115
 msgid "Next Hunk"
 msgstr "Sonraki Parça"
 
-#: src/ui/qml/DiffView.qml:119 src/ui/qml/FileList.qml:130
+#: src/ui/qml/DiffView.qml:119 src/ui/qml/FileList.qml:157
 #: src/ui/qml/FileMenu.qml:19
 msgid "Add Name to Message"
 msgstr "Adı İletiye Ekle"
@@ -751,96 +757,104 @@ msgstr "Seçimi Gözden Çıkar…"
 msgid "Discard Hunk…"
 msgstr "Parçayı Gözden Çıkar…"
 
-#: src/ui/qml/DiffView.qml:335
+#: src/ui/qml/DiffView.qml:337
 msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 
+#: src/ui/qml/EmptyGroup.qml:24 src/ui/qml/FilesView.qml:285
+msgid "No files found"
+msgstr "Dosya bulunamadı"
+
+#: src/ui/qml/EmptyGroup.qml:24 src/ui/qml/FileList.qml:273
+msgid "No staged files"
+msgstr "Hazır dosya yok"
+
+#: src/ui/qml/EmptyGroup.qml:24
+msgid "No unstaged files"
+msgstr "Hazırlık dışı dosya yok"
+
 #: src/ui/qml/ErrorMessage.qml:12 src/ui/qml/MessageEditor.qml:208
-#: src/ui/qml/ShortcutsPage.qml:141
+#: src/ui/qml/ShortcutsPage.qml:145
 msgid "Close"
 msgstr "Kapat"
 
-#: src/ui/qml/FileList.qml:37
+#: src/ui/qml/FileGroup.qml:17
+msgid "Staged"
+msgstr "Hazır"
+
+#: src/ui/qml/FileGroup.qml:17
+msgid "Unstaged"
+msgstr "Hazırlık Dışı"
+
+#: src/ui/qml/FileGroup.qml:23
+msgid "Show all staged changes"
+msgstr "Hazır olan tüm değişiklikleri göster"
+
+#: src/ui/qml/FileGroup.qml:23
+msgid "Show all unstaged changes"
+msgstr "Hazırlık dışı tüm değişiklikleri göster"
+
+#: src/ui/qml/FileGroup.qml:38
+msgid "Unstage Matching"
+msgstr "Eşleşenleri Çıkar"
+
+#: src/ui/qml/FileGroup.qml:38
+msgid "Stage Matching"
+msgstr "Eşleşenleri Hazırla"
+
+#: src/ui/qml/FileGroup.qml:40
+msgid "Unstage All"
+msgstr "Tümünü Çıkar"
+
+#: src/ui/qml/FileGroup.qml:40
+msgid "Stage All"
+msgstr "Tümünü Hazırla"
+
+#: src/ui/qml/FileList.qml:48
 msgid "Filter files…"
 msgstr "Dosyaları süz…"
 
-#: src/ui/qml/FileList.qml:56
+#: src/ui/qml/FileList.qml:74
 msgid "Changed files"
 msgstr "Değişen dosyalar"
 
-#: src/ui/qml/FileList.qml:100 src/ui/qml/FileList.qml:220
+#: src/ui/qml/FileList.qml:127 src/ui/qml/FileList.qml:241
 msgid "Unstage"
 msgstr "Hazırlık Dışı Tut"
 
-#: src/ui/qml/FileList.qml:100
+#: src/ui/qml/FileList.qml:127
 msgid "Mark as Resolved"
 msgstr "Çözüldü Olarak İşaretle"
 
-#: src/ui/qml/FileList.qml:100 src/ui/qml/FileList.qml:220
-#: src/ui/repositorycontroller.cpp:368
+#: src/ui/qml/FileList.qml:127 src/ui/qml/FileList.qml:241
+#: src/ui/repositorycontroller.cpp:481
 msgid "Stage"
 msgstr "Hazırla"
 
-#: src/ui/qml/FileList.qml:106
+#: src/ui/qml/FileList.qml:133
 msgid "Discard Changes…"
 msgstr "Değişiklikleri Gözden Çıkar…"
 
-#: src/ui/qml/FileList.qml:113
+#: src/ui/qml/FileList.qml:140
 msgid "Use Version of This Branch…"
 msgstr "Bu Dalın Sürümünü Kullan…"
 
-#: src/ui/qml/FileList.qml:120
+#: src/ui/qml/FileList.qml:147
 msgid "Use Incoming Version…"
 msgstr "Gelen Sürümü Kullan…"
 
-#: src/ui/qml/FileList.qml:135 src/ui/qml/FileMenu.qml:14
+#: src/ui/qml/FileList.qml:162 src/ui/qml/FileMenu.qml:14
 #: src/ui/qml/RefList.qml:122
 msgid "Copy Name"
 msgstr "Adı Kopyala"
 
-#: src/ui/qml/FileList.qml:140
+#: src/ui/qml/FileList.qml:167
 msgid "Open Submodule"
 msgstr "Alt Modülü Aç"
 
-#: src/ui/qml/FileList.qml:140
+#: src/ui/qml/FileList.qml:167
 msgid "Open File"
 msgstr "Dosyayı Aç"
-
-#: src/ui/qml/FileList.qml:154
-msgid "Staged"
-msgstr "Hazır"
-
-#: src/ui/qml/FileList.qml:154
-msgid "Unstaged"
-msgstr "Hazırlık Dışı"
-
-#: src/ui/qml/FileList.qml:160
-msgid "Unstage Matching"
-msgstr "Eşleşenleri Çıkar"
-
-#: src/ui/qml/FileList.qml:160
-msgid "Stage Matching"
-msgstr "Eşleşenleri Hazırla"
-
-#: src/ui/qml/FileList.qml:162
-msgid "Unstage All"
-msgstr "Tümünü Çıkar"
-
-#: src/ui/qml/FileList.qml:162
-msgid "Stage All"
-msgstr "Tümünü Hazırla"
-
-#: src/ui/qml/FileList.qml:244 src/ui/qml/FilesView.qml:285
-msgid "No files found"
-msgstr "Dosya bulunamadı"
-
-#: src/ui/qml/FileList.qml:246
-msgid "No staged files"
-msgstr "Hazır dosya yok"
-
-#: src/ui/qml/FileList.qml:246
-msgid "No changes"
-msgstr "Değişiklik yok"
 
 #: src/ui/qml/FileMenu.qml:24 src/ui/qml/FilesView.qml:367
 msgid "Show History of File"
@@ -911,7 +925,7 @@ msgstr "Yamalar"
 msgid "Copy Message"
 msgstr "İletiyi Kopyala"
 
-#: src/ui/qml/HistoryView.qml:245 src/ui/qml/ShortcutsPage.qml:115
+#: src/ui/qml/HistoryView.qml:245 src/ui/qml/ShortcutsPage.qml:119
 msgid "Add to Message"
 msgstr "İletiye Ekle"
 
@@ -1186,7 +1200,7 @@ msgstr "İptal"
 msgid "Remote Repositories"
 msgstr "Uzak Depolar"
 
-#: src/ui/qml/RemotesDialog.qml:19
+#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:67
 msgid "Add…"
 msgstr "Ekle…"
 
@@ -1493,10 +1507,14 @@ msgid "Stage or unstage the file"
 msgstr "Dosyayı hazırla veya hazırlık dışı tut"
 
 #: src/ui/qml/ShortcutsPage.qml:103
+msgid "Show the changes of all files in the group"
+msgstr "Gruptaki tüm dosyaların değişikliklerini göster"
+
+#: src/ui/qml/ShortcutsPage.qml:107
 msgid "Stage or unstage the hunk or the selected lines"
 msgstr "Parçayı veya seçili satırları hazırla ya da hazırlık dışı tut"
 
-#: src/ui/qml/ShortcutsPage.qml:121
+#: src/ui/qml/ShortcutsPage.qml:125
 msgid "Window with the message"
 msgstr "İleti penceresi"
 
@@ -1517,21 +1535,37 @@ msgid ""
 "Updating brings all of them to the commits that belong to this repository."
 msgstr "Güncelleme, hepsini bu depoda kayıtlı olan işlemelere getirir."
 
-#: src/ui/qml/WelcomePage.qml:23
+#: src/ui/qml/WelcomePage.qml:24
 msgid "Repositories"
 msgstr "Depolar"
 
-#: src/ui/qml/WelcomePage.qml:77
+#: src/ui/qml/WelcomePage.qml:56
+msgid "Clone…"
+msgstr "Klonla…"
+
+#: src/ui/qml/WelcomePage.qml:78
+msgid "Find a repository"
+msgstr "Depo bul"
+
+#: src/ui/qml/WelcomePage.qml:98
+msgid "Find a repository…"
+msgstr "Depo bul…"
+
+#: src/ui/qml/WelcomePage.qml:156
 msgid "Remove from List"
 msgstr "Listeden Çıkar"
 
-#: src/ui/qml/WelcomePage.qml:94
+#: src/ui/qml/WelcomePage.qml:173
 msgid "No repositories yet"
 msgstr "Henüz depo yok"
 
-#: src/ui/qml/WelcomePage.qml:95
+#: src/ui/qml/WelcomePage.qml:174
 msgid "Open a folder with a Git repository to begin."
 msgstr "Başlamak için Git deposu olan bir klasör açın."
+
+#: src/ui/qml/WelcomePage.qml:182
+msgid "No repositories found"
+msgstr "Depo bulunamadı"
 
 #: src/ui/remotecontroller.cpp:74
 msgid "Fetching from all remotes…"
@@ -1607,25 +1641,25 @@ msgstr "Alt modüller güncelleniyor…"
 msgid "The submodules are up to date"
 msgstr "Alt modüller güncel"
 
-#: src/ui/repositorycontroller.cpp:120
+#: src/ui/repositorycontroller.cpp:147
 msgid "Civi may not read “{file}”, so files that it ignores are shown as new."
 msgstr ""
 "Çivi'nin “{file}” dosyasını okuma izni yok, bu yüzden orada yok sayılan "
 "dosyalar yeni olarak görünür."
 
-#: src/ui/repositorycontroller.cpp:320
+#: src/ui/repositorycontroller.cpp:433
 msgid "Not fetched yet"
 msgstr "Henüz getirilmedi"
 
-#: src/ui/repositorycontroller.cpp:321
+#: src/ui/repositorycontroller.cpp:434
 msgid "At another commit than the one that belongs to this repository"
 msgstr "Bu depoda kayıtlı olandan başka bir işlemede"
 
-#: src/ui/repositorycontroller.cpp:323
+#: src/ui/repositorycontroller.cpp:436
 msgid "Up to date"
 msgstr "Güncel"
 
-#: src/ui/repositorycontroller.cpp:367
+#: src/ui/repositorycontroller.cpp:480
 msgid ""
 "The file “{file}” still has lines that mark a conflict. Do you want to stage "
 "it with them?"
@@ -1633,7 +1667,7 @@ msgstr ""
 "“{file}” dosyasında hâlâ çakışmayı belirten satırlar var. Dosyayı bunlarla "
 "birlikte hazırlamak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:375
+#: src/ui/repositorycontroller.cpp:488
 msgid ""
 "Only files in this submodule have changed. Open it and commit them there "
 "first."
@@ -1641,11 +1675,11 @@ msgstr ""
 "Bu alt modülde yalnızca dosyalar değişmiş. Önce alt modülü açıp "
 "değişiklikleri orada işleyin."
 
-#: src/ui/repositorycontroller.cpp:474
+#: src/ui/repositorycontroller.cpp:587
 msgid "This submodule is not fetched yet"
 msgstr "Bu alt modül henüz getirilmedi"
 
-#: src/ui/repositorycontroller.cpp:511
+#: src/ui/repositorycontroller.cpp:624
 msgid ""
 "These lines cannot be taken alone. Select changed lines, and all of them if "
 "the end of the file has no line break."
@@ -1653,34 +1687,34 @@ msgstr ""
 "Bu satırlar tek başına alınamaz. Değişen satırları seçin; dosyanın sonunda "
 "satır sonu yoksa tümünü seçin."
 
-#: src/ui/repositorycontroller.cpp:561 src/ui/repositorycontroller.cpp:574
+#: src/ui/repositorycontroller.cpp:674 src/ui/repositorycontroller.cpp:687
 msgid "Discard changes"
 msgstr "Değişiklikleri gözden çıkar"
 
-#: src/ui/repositorycontroller.cpp:561
+#: src/ui/repositorycontroller.cpp:674
 msgid "Do you want to permanently discard the selected changes?"
 msgstr "Seçili değişiklikleri kalıcı olarak gözden çıkarmak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:561 src/ui/repositorycontroller.cpp:574
+#: src/ui/repositorycontroller.cpp:674 src/ui/repositorycontroller.cpp:687
 msgid "Discard"
 msgstr "Gözden Çıkar"
 
-#: src/ui/repositorycontroller.cpp:572
+#: src/ui/repositorycontroller.cpp:685
 msgid "Do you want to move the new file “{file}” to the trash?"
 msgstr "Yeni “{file}” dosyasını çöpe taşımak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:573
+#: src/ui/repositorycontroller.cpp:686
 msgid ""
 "Do you want to permanently discard all unstaged changes of the file “{file}”?"
 msgstr ""
 "“{file}” dosyasının hazırlık dışı tüm değişikliklerini kalıcı olarak gözden "
 "çıkarmak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:582
+#: src/ui/repositorycontroller.cpp:695
 msgid "The trash cannot be used here. The file is now in “{folder}”."
 msgstr "Çöp burada kullanılamıyor. Dosya artık “{folder}” klasöründe."
 
-#: src/ui/repositorycontroller.cpp:638
+#: src/ui/repositorycontroller.cpp:751
 msgid ""
 "Do you want to use the version of this branch for the file “{file}”? "
 "Everything else in it is lost."
@@ -1688,7 +1722,7 @@ msgstr ""
 "“{file}” dosyası için bu dalın sürümünü kullanmak istiyor musunuz? Dosyadaki "
 "diğer her şey kaybolur."
 
-#: src/ui/repositorycontroller.cpp:639
+#: src/ui/repositorycontroller.cpp:752
 msgid ""
 "Do you want to use the incoming version of the file “{file}”? Everything "
 "else in it is lost."
@@ -1696,39 +1730,39 @@ msgstr ""
 "“{file}” dosyasının gelen sürümünü kullanmak istiyor musunuz? Dosyadaki "
 "diğer her şey kaybolur."
 
-#: src/ui/repositorycontroller.cpp:640
+#: src/ui/repositorycontroller.cpp:753
 msgid "Use"
 msgstr "Kullan"
 
-#: src/ui/repositorycontroller.cpp:704
+#: src/ui/repositorycontroller.cpp:817
 msgid "“{branch}” already has everything of “{name}”"
 msgstr "“{name}” içindeki her şey zaten “{branch}” dalında var"
 
-#: src/ui/repositorycontroller.cpp:713
+#: src/ui/repositorycontroller.cpp:826
 msgid "The merge has conflicts"
 msgstr "Birleştirmede çakışmalar var"
 
-#: src/ui/repositorycontroller.cpp:717
+#: src/ui/repositorycontroller.cpp:830
 msgid "“{name}” was merged into “{branch}”"
 msgstr "“{name}”, “{branch}” dalı içine birleştirildi"
 
-#: src/ui/repositorycontroller.cpp:725
+#: src/ui/repositorycontroller.cpp:838
 msgid "Do you want to merge “{name}” into “{branch}”?"
 msgstr "“{name}”, “{branch}” dalı içine birleştirilsin mi?"
 
-#: src/ui/repositorycontroller.cpp:726
+#: src/ui/repositorycontroller.cpp:839
 msgid "Commits that come with it: {count}"
 msgstr "Birlikte gelecek işleme sayısı: {count}"
 
-#: src/ui/repositorycontroller.cpp:727
+#: src/ui/repositorycontroller.cpp:840
 msgid "Merge"
 msgstr "Birleştir"
 
-#: src/ui/repositorycontroller.cpp:736
+#: src/ui/repositorycontroller.cpp:849
 msgid "Cherry-Pick"
 msgstr "Seçerek Al"
 
-#: src/ui/repositorycontroller.cpp:736
+#: src/ui/repositorycontroller.cpp:849
 msgid ""
 "Do you want to cherry-pick “{subject}” onto “{branch}”? Its changes become a "
 "new commit there."
@@ -1736,27 +1770,27 @@ msgstr ""
 "“{subject}” işlemesi “{branch}” üstüne seçerek alınsın mı? Değişiklikleri "
 "orada yeni bir işleme olur."
 
-#: src/ui/repositorycontroller.cpp:742
+#: src/ui/repositorycontroller.cpp:855
 msgid "The cherry-pick has conflicts"
 msgstr "Seçerek almada çakışmalar var"
 
-#: src/ui/repositorycontroller.cpp:746
+#: src/ui/repositorycontroller.cpp:859
 msgid "“{branch}” already has the changes of “{subject}”"
 msgstr "“{subject}” işlemesinin değişiklikleri zaten “{branch}” içinde var"
 
-#: src/ui/repositorycontroller.cpp:748
+#: src/ui/repositorycontroller.cpp:861
 msgid "“{subject}” was cherry-picked onto “{branch}”"
 msgstr "“{subject}”, “{branch}” üstüne seçerek alındı"
 
-#: src/ui/repositorycontroller.cpp:772
+#: src/ui/repositorycontroller.cpp:885
 msgid "Saved as “{file}”"
 msgstr "“{file}” olarak kaydedildi"
 
-#: src/ui/repositorycontroller.cpp:795
+#: src/ui/repositorycontroller.cpp:908
 msgid "Remove Remote Repository"
 msgstr "Uzak Depoyu Kaldır"
 
-#: src/ui/repositorycontroller.cpp:796
+#: src/ui/repositorycontroller.cpp:909
 msgid ""
 "Do you want to remove “{name}” from this repository? Its branches are no "
 "longer listed here, but nothing is deleted there."
@@ -1764,69 +1798,75 @@ msgstr ""
 "“{name}” bu depodan kaldırılsın mı? Dalları artık burada listelenmez, ama "
 "uzak depoda hiçbir şey silinmez."
 
-#: src/ui/repositorycontroller.cpp:797
+#: src/ui/repositorycontroller.cpp:910
 msgid "Remove"
 msgstr "Kaldır"
 
-#: src/ui/repositorycontroller.cpp:805
+#: src/ui/repositorycontroller.cpp:918
 msgid "Abort Cherry-Pick"
 msgstr "Seçerek Almayı İptal Et"
 
-#: src/ui/repositorycontroller.cpp:805
+#: src/ui/repositorycontroller.cpp:918
 msgid ""
 "Do you want to abort the cherry-pick? What you have resolved so far is lost."
 msgstr "Seçerek alma iptal edilsin mi? Şimdiye kadar çözdükleriniz kaybolur."
 
-#: src/ui/repositorycontroller.cpp:810
+#: src/ui/repositorycontroller.cpp:923
 msgid "Abort Merge"
 msgstr "Birleştirmeden Vazgeç"
 
-#: src/ui/repositorycontroller.cpp:810
+#: src/ui/repositorycontroller.cpp:923
 msgid "Do you want to abort the merge? What you have resolved so far is lost."
 msgstr ""
 "Birleştirmeden vazgeçmek istiyor musunuz? Şimdiye kadar çözdükleriniz "
 "kaybolur."
 
-#: src/ui/repositorycontroller.cpp:836
+#: src/ui/repositorycontroller.cpp:949
 msgid "The changes have conflicts. The stash was kept."
 msgstr "Değişikliklerde çakışmalar var. Zula silinmedi."
 
-#: src/ui/repositorycontroller.cpp:842
+#: src/ui/repositorycontroller.cpp:955
 msgid "Delete Stash"
 msgstr "Zulayı Sil"
 
-#: src/ui/repositorycontroller.cpp:842
+#: src/ui/repositorycontroller.cpp:955
 msgid "Do you want to permanently delete the stashed changes “{name}”?"
 msgstr ""
 "“{name}” zulasındaki değişiklikleri kalıcı olarak silmek istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:842 src/ui/repositorycontroller.cpp:865
+#: src/ui/repositorycontroller.cpp:955 src/ui/repositorycontroller.cpp:978
 msgid "Delete"
 msgstr "Sil"
 
-#: src/ui/repositorycontroller.cpp:860
+#: src/ui/repositorycontroller.cpp:973
 msgid "Do you want to delete the tag “{name}”?"
 msgstr "“{name}” etiketini silmek istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:860
+#: src/ui/repositorycontroller.cpp:973
 msgid "Do you want to delete the branch “{name}”?"
 msgstr "“{name}” dalını silmek istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:863
+#: src/ui/repositorycontroller.cpp:976
 msgid "Commits that are nowhere else and would be lost: {count}"
 msgstr "Başka hiçbir yerde olmayan ve kaybolacak işleme sayısı: {count}"
 
-#: src/ui/repositorycontroller.cpp:865
+#: src/ui/repositorycontroller.cpp:978
 msgid "Delete Tag"
 msgstr "Etiketi Sil"
 
-#: src/ui/repositorycontroller.cpp:865
+#: src/ui/repositorycontroller.cpp:978
 msgid "Delete Branch"
 msgstr "Dalı Sil"
 
 #: src/ui/spelling.cpp:17
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid "Filter files"
+#~ msgstr "Dosyaları süz"
+
+#~ msgid "No changes"
+#~ msgstr "Değişiklik yok"
 
 #~ msgid "For code and commit messages"
 #~ msgstr "Kod ve işleme iletileri için"

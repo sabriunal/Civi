@@ -86,6 +86,7 @@ if get_option('ui_tests')
     'severalWindows',
     'startingWithARepository',
     'noChangesOnlyWhenRead',
+    'allChangesOfAGroup',
     'openingTheFolder',
     'recentRepositories',
     'screenshot',

@@ -71,6 +71,13 @@ Kirigami.ApplicationWindow {
         onAccepted: repository.open(selectedFolder)
     }
 
+    // Not in the pages: one that was replaced lives for another second, and two shortcuts with the
+    // same key do nothing.
+    Shortcut {
+        sequences: [StandardKey.Find]
+        onActivated: root.pageStack.currentItem?.search.show()
+    }
+
     Shortcut {
         sequences: [StandardKey.Preferences]
         onActivated: root.settingsAction.trigger()

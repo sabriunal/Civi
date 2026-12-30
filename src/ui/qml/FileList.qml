@@ -14,6 +14,16 @@ Rectangle {
 
     readonly property alias search: search
 
+    // How many files of each kind the filter lets through
+    readonly property int stagedShown: {
+        repository.stagedCount; // The number of rows stays the same when a file is staged.
+        return list.count > 0 ? filter.rows(true).length : 0;
+    }
+    readonly property int unstagedShown: list.count - stagedShown
+    /// Whether the changes of all staged or all unstaged files are shown
+    readonly property bool showsAll: !stagedOnly && repository.overview >= 0
+    readonly property bool showsAllStaged: repository.overview === 1
+
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
     color: Kirigami.Theme.backgroundColor
@@ -33,8 +43,16 @@ Rectangle {
             id: search
 
             fieldName: "fileSearch"
+            pinned: !view.stagedOnly
             list: list
             placeholderText: i18n("Filter files…")
+        }
+        // Not the header of the list, which would move the list when it comes and goes
+        EmptyGroup {
+            Layout.fillWidth: true
+            visible: !view.stagedOnly && repository.isRead && view.stagedShown === 0
+            staged: true
+            filtered: repository.stagedCount > 0
         }
         QQC2.ScrollView {
             Layout.fillWidth: true
@@ -77,8 +95,17 @@ Rectangle {
                 Keys.onUpPressed: select(currentIndex - 1)
                 Keys.onDownPressed: select(currentIndex + 1)
                 Keys.onSpacePressed: {
-                    if (!view.stagedOnly && currentIndex >= 0) {
+                    if (view.showsAll) {
+                        repository.changeAll(filter.rows(view.showsAllStaged), !view.showsAllStaged);
+                    } else if (!view.stagedOnly && currentIndex >= 0) {
                         repository.toggle(repository.currentIndex);
+                    }
+                }
+
+                Keys.onPressed: event => {
+                    if (event.matches(StandardKey.SelectAll) && !view.stagedOnly && currentIndex >= 0) {
+                        repository.showOverview(repository.currentIsStaged);
+                        event.accepted = true;
                     }
                 }
 
@@ -144,27 +171,21 @@ Rectangle {
                 }
 
                 section.property: view.stagedOnly ? "" : "staged"
-                section.delegate: Kirigami.ListSectionHeader {
-                    id: header
-
+                section.delegate: FileGroup {
                     required property string section
-                    readonly property bool staged: section === "true"
 
                     width: ListView.view.width
-                    text: staged ? i18n("Staged") : i18n("Unstaged")
-
-                    QQC2.ToolButton {
-                        objectName: header.staged ? "unstageAll" : "stageAll"
-                        text: {
-                            if (search.text) {
-                                return header.staged ? i18n("Unstage Matching") : i18n("Stage Matching");
-                            }
-                            return header.staged ? i18n("Unstage All") : i18n("Stage All");
-                        }
-                        icon.name: header.staged ? "value-decrease" : "value-increase"
-                        // Only what is shown, never a file that the filter hides
-                        onClicked: repository.changeAll(filter.rows(header.staged), !header.staged)
-                    }
+                    staged: section === "true"
+                    filtered: search.text !== ""
+                    // Only what is shown, never a file that the filter hides
+                    onChangeRequested: repository.changeAll(filter.rows(staged), !staged)
+                }
+                footer: EmptyGroup {
+                    width: ListView.view.width
+                    height: visible ? implicitHeight : 0
+                    visible: !view.stagedOnly && repository.isRead && view.unstagedShown === 0
+                    staged: false
+                    filtered: repository.fileCount > repository.stagedCount
                 }
 
                 delegate: QQC2.ItemDelegate {
@@ -180,7 +201,7 @@ Rectangle {
 
                     width: ListView.view.width
                     text: name
-                    highlighted: ListView.isCurrentItem
+                    highlighted: view.showsAll ? staged === view.showsAllStaged : ListView.isCurrentItem
                     Accessible.name: kind + " " + name
                     Accessible.description: folder
                     onClicked: {
@@ -218,6 +239,9 @@ Rectangle {
                             onClicked: repository.toggle(item.row)
                             focusPolicy: Qt.NoFocus
                             Accessible.name: item.staged ? i18n("Unstage") : i18n("Stage")
+                            QQC2.ToolTip.text: Accessible.name
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         }
                         Kirigami.Icon {
                             source: item.iconName
@@ -244,14 +268,9 @@ Rectangle {
                     anchors.centerIn: parent
                     width: parent.width - Kirigami.Units.gridUnit * 2
                     objectName: "noFiles"
-                    visible: list.count === 0 && repository.isRead
+                    visible: view.stagedOnly && list.count === 0 && repository.isRead
                     icon.name: "vcs-normal"
-                    text: {
-                        if (search.text) {
-                            return i18n("No files found");
-                        }
-                        return view.stagedOnly ? i18n("No staged files") : i18n("No changes");
-                    }
+                    text: i18n("No staged files")
                 }
             }
         }

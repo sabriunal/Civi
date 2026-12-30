@@ -42,9 +42,14 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   leads to all files as they were then. (Files was a way to show a commit at first; do not go back.)
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds.
+- The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), so the toolbar has no
+  search for this view, and "Staged" and "Unstaged" are always there, with a note if they have no files. A click
+  on one shows the changes of all its files (`ChangesOverview`, `overview` of the controller) until a file is
+  selected. Parts can only be staged in `DiffView`. The boxes stay: they stage a file with one click.
+- The first page has "Clone…" and "Add…" on the left and search and the menu on the right, as in gitg.
 - Search and the views are buttons at the right end of the toolbar; only
   **the menu is to the right of them**. The toolbar is the
-  `titleDelegate` of `CommitPage`, with the way back to the repositories. A search field takes no
+  `titleDelegate` of `CommitPage`, with the way back to the repositories. Any other search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
 - The repository and its branch are only in the title of the window, not in the toolbar too.
 - The toolbar has nothing else than these, because more was too crowded. Fetch, pull and push are in the menu
@@ -212,6 +217,8 @@ flatpak run io.github.sabriunal.civi
   only while `view.visible`. `SearchField` always has Ctrl+F; set `focusSequences`, not `focusSequence`.
 - `CommitWindow` has no `transientParent`. Qt takes a window as active while one that belongs to
   it is, so the shortcuts of the main window would run in both.
+- A page that was replaced lives for another second, with its shortcuts, and a second one with the same key would
+  block both. What `WelcomePage` and `CommitPage` both have, such as Ctrl+F, is therefore in `Main`.
 - An action must not do nothing without a sign: disable it, or let it work on the current hunk.
 - Coloring text that is already in a document takes quadratic time for long text.
   `DiffHighlighter::prepare()` finds the colors before `DiffView` sets the text.

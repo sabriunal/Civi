@@ -41,6 +41,13 @@ public:
 
     const QList<CommitFile> &files() const { return m_files; }
     void setFiles(const QList<CommitFile> &files);
+    /// Files that are still there keep their change, and whether they are unfolded.
+    void updateFiles(const QList<CommitFile> &files);
+    /// Asks for the changes of all files, also those that are folded.
+    void loadAll();
+    void setCounts(const FileDiff *diff, int added, int removed, bool isBinary);
+    /// Unfolds a file, unless more than `maxLines` lines would be unfolded then.
+    void expandWithin(const FileDiff *diff, int maxLines);
     void showMore();
     /// Asks again for all changes that are there.
     void reload();
@@ -56,6 +63,9 @@ Q_SIGNALS:
     void diffWanted(const std::shared_ptr<civi::FileDiff> &diff, const civi::FileChange &file);
 
 private:
+    void makeDiff(int row);
+    int rowOf(const FileDiff *diff) const;
+
     QList<CommitFile> m_files;
     QList<bool> m_expanded;
     QList<std::shared_ptr<FileDiff>> m_diffs; // null until they are wanted

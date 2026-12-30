@@ -10,7 +10,8 @@ What changed for the people who use Civi, newest version first.
 - Use the message of an earlier commit again, from a list with a search or one after the other
 - Add selected text, or the name of a file, to the message
 - The code of a change has the colors of its language
-- Filter the changed files by name
+- Filter the changed files by name, in a field above them
+- Click on "Staged" or "Unstaged" to see the changes of all these files at once
 - Browse the history with the lines of its branches, search it by message, hash, author or
   file. The message and the change of each file unfold, and can be copied
 - Changes unified, or split with the old text beside the new one
@@ -30,7 +31,7 @@ What changed for the people who use Civi, newest version first.
   the menu to follow the system or to be light or dark, with the theme of this kind chosen last
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
-- A list of the repositories opened last, and a button to go back to it. After "Show History of
+- A list of the repositories opened last, with a search, and a button to go back to it. After "Show History of
   File" and the like, it goes back to where you were first
 - A repository opens with the view that was used last, or always with its changes, its
   history or its files

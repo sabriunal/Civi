@@ -4,6 +4,9 @@
 #include "filemodel.h"
 
 #include <QQmlEngine>
+#include <QSet>
+
+#include <algorithm>
 
 namespace civi {
 namespace {
@@ -46,6 +49,110 @@ void CommitFileModel::setFiles(const QList<CommitFile> &files)
     endResetModel();
 }
 
+void CommitFileModel::makeDiff(int row)
+{
+    // Qt deletes it only after the view has let go of it.
+    m_diffs[row] = std::shared_ptr<FileDiff>(new FileDiff, [](FileDiff *diff) {
+        diff->deleteLater();
+    });
+    QQmlEngine::setObjectOwnership(m_diffs[row].get(), QQmlEngine::CppOwnership);
+}
+
+int CommitFileModel::rowOf(const FileDiff *diff) const
+{
+    const auto found = std::ranges::find(m_diffs, diff, &std::shared_ptr<FileDiff>::get);
+    return found == m_diffs.end() ? -1 : int(found - m_diffs.begin());
+}
+
+void CommitFileModel::updateFiles(const QList<CommitFile> &files)
+{
+    // What is not shown yet is simply replaced.
+    m_files.resize(m_count);
+    m_expanded.resize(m_count);
+    m_diffs.resize(m_count);
+    const int count = int(std::min(files.size(), std::max<qsizetype>(m_count, FilesAtOnce)));
+    QSet<QString> paths;
+    for (const CommitFile &file : files.first(count)) {
+        paths.insert(file.change.path);
+    }
+    const auto remove = [this](int row) {
+        const auto old = m_diffs[row]; // It has to outlive its row.
+        beginRemoveRows({}, row, row);
+        m_files.removeAt(row);
+        m_expanded.removeAt(row);
+        m_diffs.removeAt(row);
+        --m_count;
+        endRemoveRows();
+    };
+    for (int row = 0; row < count; ++row) {
+        while (row < m_count && !paths.contains(m_files[row].change.path)) {
+            remove(row);
+        }
+        if (row < m_count && m_files[row].change.path == files[row].change.path) {
+            if (m_files[row].change != files[row].change) {
+                m_files[row].change = files[row].change;
+                Q_EMIT dataChanged(index(row), index(row), {OldPathRole, KindRole});
+            }
+            continue;
+        }
+        beginInsertRows({}, row, row);
+        m_files.insert(row, files[row]);
+        m_expanded.insert(row, false);
+        m_diffs.insert(row, nullptr);
+        ++m_count;
+        endInsertRows();
+    }
+    while (m_count > count) {
+        remove(m_count - 1);
+    }
+    m_files.append(files.sliced(count));
+    m_expanded.resize(files.size());
+    m_diffs.resize(files.size());
+}
+
+void CommitFileModel::loadAll()
+{
+    for (int row = 0; row < m_count; ++row) {
+        if (!m_diffs[row]) {
+            makeDiff(row);
+            Q_EMIT dataChanged(index(row), index(row), {DiffRole});
+        }
+        Q_EMIT diffWanted(m_diffs[row], m_files[row].change);
+    }
+}
+
+void CommitFileModel::setCounts(const FileDiff *diff, int added, int removed, bool isBinary)
+{
+    const int row = rowOf(diff);
+    if (row < 0) {
+        return;
+    }
+    CommitFile &file = m_files[row];
+    if (file.added != added || file.removed != removed || file.isBinary != isBinary) {
+        file.added = added;
+        file.removed = removed;
+        file.isBinary = isBinary;
+        Q_EMIT dataChanged(index(row), index(row), {AddedRole, RemovedRole, IsBinaryRole});
+    }
+}
+
+void CommitFileModel::expandWithin(const FileDiff *diff, int maxLines)
+{
+    const int row = rowOf(diff);
+    if (row < 0) {
+        return;
+    }
+    int lines = m_files[row].added + m_files[row].removed;
+    for (int other = 0; other < m_count; ++other) {
+        if (other != row && m_expanded[other]) {
+            lines += m_files[other].added + m_files[other].removed;
+        }
+    }
+    if (lines <= maxLines) {
+        setExpanded(row, true);
+    }
+}
+
 void CommitFileModel::showMore()
 {
     const int count = int(std::min(m_files.size(), m_count + FilesAtOnce));
@@ -73,11 +180,7 @@ void CommitFileModel::setExpanded(int row, bool expanded)
     m_expanded[row] = expanded;
     const bool isWanted = !m_diffs[row];
     if (isWanted) {
-        // Qt deletes it only after the view has let go of it.
-        m_diffs[row] = std::shared_ptr<FileDiff>(new FileDiff, [](FileDiff *diff) {
-            diff->deleteLater();
-        });
-        QQmlEngine::setObjectOwnership(m_diffs[row].get(), QQmlEngine::CppOwnership);
+        makeDiff(row);
     }
     Q_EMIT dataChanged(index(row), index(row), {ExpandedRole, DiffRole});
     if (isWanted) {

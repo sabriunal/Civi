@@ -1,5 +1,6 @@
 #pragma once
 
+#include "commitfilemodel.h"
 #include "core/repository.h"
 #include "diffsource.h"
 #include "filemodel.h"
@@ -9,6 +10,7 @@
 #include <QTimer>
 #include <QUrl>
 
+#include <atomic>
 #include <functional>
 
 namespace civi {
@@ -45,6 +47,12 @@ class RepositoryController : public DiffSource
     /// The row whose diff is shown; -1 if there is none
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool currentIsStaged READ currentIsStaged NOTIFY currentIndexChanged)
+    /// Whether the changes of all files are shown instead: 1 for the staged ones, 0 for the others, or -1.
+    /// Ends when a file is selected.
+    Q_PROPERTY(int overview READ overview NOTIFY overviewChanged)
+    Q_PROPERTY(QAbstractItemModel *overviewFiles READ overviewFiles CONSTANT)
+    /// How many files are left out, because there are very many
+    Q_PROPERTY(int overviewHidden READ overviewHidden NOTIFY overviewChanged)
     Q_PROPERTY(QString message READ message WRITE setMessage NOTIFY messageChanged)
     /// Whether it is refreshed when another program has changed something with git
     Q_PROPERTY(bool isWatched READ isWatched WRITE setWatched NOTIFY watchedChanged)
@@ -68,6 +76,13 @@ public:
     const Repository &repository() const { return m_repository; }
     bool isOpen() const { return !m_repository.isNull(); }
     bool isRead() const { return m_isRead; }
+    int overview() const { return m_overview; }
+    QAbstractItemModel *overviewFiles() { return &m_overviewFiles; }
+    int overviewHidden() const { return int(m_overviewFiles.files().size()) - m_overviewFiles.rowCount(); }
+    /// Does nothing if there are no such files.
+    Q_INVOKABLE void showOverview(bool staged);
+    Q_INVOKABLE void setOverviewExpanded(int row, bool expanded) { m_overviewFiles.setExpanded(row, expanded); }
+    Q_INVOKABLE void showMoreOverview();
     QString folder() const { return m_repository.root(); }
     QString name() const;
     QString branch() const { return m_status.branch; }
@@ -193,6 +208,7 @@ Q_SIGNALS:
     void readChanged();
     void statusChanged();
     void currentIndexChanged();
+    void overviewChanged();
     /// The state was read again, whether it is another one or not.
     void refreshed();
     void messageChanged();
@@ -242,6 +258,10 @@ private:
     void setRead(bool read);
     void setStatus(const Status &status);
     void loadDiff();
+    void setOverview(int overview);
+    /// Reads the files of the overview again.
+    void updateOverview();
+    void loadOverviewDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file);
 
     QThreadPool m_pool;
     Repository m_repository;
@@ -251,6 +271,9 @@ private:
     Status m_status;
     FileModel m_files;
     int m_index = -1;
+    int m_overview = -1;
+    CommitFileModel m_overviewFiles;
+    std::atomic_int m_overviewRound = 0; // What was asked for in an earlier one is not read any more.
     QString m_message;
     QSettings m_settings;
     QTimer m_watchTimer;

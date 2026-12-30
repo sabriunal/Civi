@@ -238,6 +238,11 @@ Rectangle {
                             viewTop: flickable.contentY - column.y - list.y - y
                             viewHeight: flickable.height
                             onInsertRequested: text => view.insertRequested(text)
+                            onExpandRequested: expand => history.setFileExpanded(index, expand)
+                            onHistoryRequested: path => {
+                                history.searchField = 2;
+                                history.searchText = path;
+                            }
                             onModeRequested: split => {
                                 // All changes get another height, but this one stays where it is.
                                 const before = file.mapToItem(flickable, 0, 0).y;

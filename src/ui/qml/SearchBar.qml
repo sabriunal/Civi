@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// A search field that is only there while it is wanted. Without it, nothing is hidden by a search.
+// A search field that is only there while it is wanted, or always if it is pinned. Without it, nothing
+// is hidden by a search.
 RowLayout {
     id: bar
 
     property bool open: false
+    property bool pinned: false
     property alias text: field.text
     property alias placeholderText: field.placeholderText
     property string fieldName
@@ -34,7 +36,7 @@ RowLayout {
 
     Layout.margins: Kirigami.Units.smallSpacing
     spacing: Kirigami.Units.smallSpacing
-    visible: open
+    visible: open || pinned
 
     Kirigami.SearchField {
         id: field

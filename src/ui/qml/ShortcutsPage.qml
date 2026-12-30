@@ -100,6 +100,10 @@ FormCard.FormCardPage {
             keys: "Space"
         }
         Keys {
+            text: i18n("Show the changes of all files in the group")
+            keys: StandardKey.SelectAll
+        }
+        Keys {
             text: i18n("Stage or unstage the hunk or the selected lines")
             keys: "Ctrl+Shift+S"
         }

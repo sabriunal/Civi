@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.delegates as Delegates
 
@@ -19,9 +20,81 @@ Kirigami.ScrollablePage {
     /// Civi may not use this folder until the user has chosen it.
     signal chooseRequested(folder: string)
 
+    readonly property SearchBar search: searchBar
+
     objectName: "welcomePage"
     title: i18n("Repositories")
-    actions: [openAction, cloneAction, menuAction]
+
+    // As in gitg: what adds a repository on the left, the rest on the right.
+    titleDelegate: RowLayout {
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.preferredWidth: page.width
+        spacing: Kirigami.Units.smallSpacing
+
+        // Both sides are equally wide, so that the title is in the middle.
+        Kirigami.ActionToolBar {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            alignment: Qt.AlignLeft
+            actions: [cloneButton, addButton]
+        }
+        Kirigami.Heading {
+            text: page.title
+            level: 2
+        }
+        Kirigami.ActionToolBar {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            alignment: Qt.AlignRight
+            actions: [searchAction, menuAction]
+        }
+    }
+
+    Kirigami.Action {
+        id: cloneButton
+
+        objectName: "cloneButton"
+        text: i18n("Clone…")
+        tooltip: page.cloneAction.text
+        icon.name: page.cloneAction.icon.name
+        displayHint: page.actionHint
+        enabled: page.cloneAction.enabled
+        onTriggered: page.cloneAction.trigger()
+    }
+    Kirigami.Action {
+        id: addButton
+
+        objectName: "addButton"
+        text: i18n("Add…")
+        tooltip: page.openAction.text
+        icon.name: page.openAction.icon.name
+        displayHint: page.actionHint
+        onTriggered: page.openAction.trigger()
+    }
+    HeaderAction {
+        id: searchAction
+
+        objectName: "searchRepositories"
+        text: i18n("Search")
+        tooltip: i18n("Find a repository")
+        icon.name: "search"
+        displayHint: page.actionHint
+        active: page.search.open
+        onWanted: page.search.open ? page.search.close() : page.search.show()
+    }
+
+    header: ColumnLayout {
+        spacing: 0
+
+        SearchBar {
+            id: searchBar
+
+            fieldName: "repositorySearch"
+            list: list
+            placeholderText: i18n("Find a repository…")
+        }
+    }
 
     Kirigami.Action {
         id: menuAction
@@ -51,7 +124,10 @@ Kirigami.ScrollablePage {
         id: list
 
         objectName: "recentRepositories"
-        model: recentRepositories
+        model: {
+            const wanted = page.search.text.toLowerCase();
+            return recentRepositories.filter(folder => shownPath(folder).toLowerCase().includes(wanted));
+        }
         Accessible.name: page.title
 
         delegate: Delegates.RoundedItemDelegate {
@@ -89,11 +165,18 @@ Kirigami.ScrollablePage {
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: list.count === 0
+            visible: recentRepositories.length === 0
             icon.name: "folder-git"
             text: i18n("No repositories yet")
             explanation: i18n("Open a folder with a Git repository to begin.")
             helpfulAction: page.openAction
+        }
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width - Kirigami.Units.gridUnit * 4
+            visible: list.count === 0 && recentRepositories.length > 0
+            icon.name: "search"
+            text: i18n("No repositories found")
         }
     }
 }

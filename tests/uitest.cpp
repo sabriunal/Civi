@@ -883,10 +883,10 @@ private Q_SLOTS:
         test->write(u"src/b.cpp"_s, "x\n");
         repository->refresh();
         QTRY_COMPARE(item(u"files"_s)->property("count").toInt(), 5);
-        // The field is only there while it is wanted.
-        QVERIFY(!item(u"fileSearch"_s));
-        trigger(u"searchButton"_s);
-        QTRY_VERIFY(item(u"fileSearch"_s) && item(u"fileSearch"_s)->hasActiveFocus());
+        // The field is always there, so the toolbar has no button for it.
+        QVERIFY(item(u"fileSearch"_s) && !button(u"searchButton"_s));
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"fileSearch"_s)->hasActiveFocus());
         item(u"fileSearch"_s)->setProperty("text", u"SRC/"_s);
         QCOMPARE(item(u"files"_s)->property("count").toInt(), 2);
         // A click selects the file that is shown at this place.
@@ -903,11 +903,10 @@ private Q_SLOTS:
         QTRY_VERIFY(item(u"unstageAll"_s));
         QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
         QTRY_COMPARE(repository->stagedCount(), 2);
-        // Without the field, nothing may be hidden.
         QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
         QTRY_VERIFY(item(u"fileSearch"_s)->hasActiveFocus());
         QTest::keyClick(root, Qt::Key_Escape);
-        QTRY_VERIFY(!item(u"fileSearch"_s));
+        QTRY_VERIFY(item(u"fileSearch"_s)->property("text").toString().isEmpty());
         QCOMPARE(files->property("count").toInt(), 5);
         QVERIFY(files->hasActiveFocus());
     }
@@ -955,8 +954,6 @@ private Q_SLOTS:
         });
         since.start();
         timer.start(0);
-        trigger(u"searchButton"_s);
-        QTRY_VERIFY(item(u"fileSearch"_s));
         item(u"fileSearch"_s)->setProperty("text", u"long"_s);
         item(u"files"_s)->forceActiveFocus();
         QTest::keyClick(root, Qt::Key_Down);
@@ -2363,14 +2360,14 @@ eval "$last"
                 backend->setShowActionText(text);
                 root->setWidth(width);
                 QTest::qWait(400);
-                for (const QString &name : {u"searchButton"_s, u"showChanges"_s, u"showHistory"_s, u"showFiles"_s, u"menuButton"_s}) {
+                for (const QString &name : {u"showChanges"_s, u"showHistory"_s, u"showFiles"_s, u"menuButton"_s}) {
                     QVERIFY2(button(name), qPrintable(name));
                     QVERIFY(rightEnd(button(name)) <= width);
                     if (!text || width > 1400) {
                         QCOMPARE(button(name)->property("display").toInt() == IconOnly, !text);
                     }
                 }
-                QVERIFY(rightEnd(button(u"searchButton"_s)) < rightEnd(button(u"showChanges"_s)));
+                QVERIFY(!button(u"searchButton"_s)); // The changes have their own field.
                 QVERIFY(rightEnd(button(u"showChanges"_s)) < rightEnd(button(u"showHistory"_s)));
                 QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"showFiles"_s)));
                 QVERIFY(rightEnd(button(u"showFiles"_s)) < rightEnd(button(u"menuButton"_s)));
@@ -2829,7 +2826,7 @@ eval "$last"
         backend->setStartView(int(Backend::StartView::Changes));
         int wrong = 0;
         const auto look = [&] {
-            wrong += item(u"noFiles"_s) || item(u"noDiff"_s);
+            wrong += item(u"noStagedFiles"_s) || item(u"noUnstagedFiles"_s) || item(u"noDiff"_s);
         };
         // At every step until the change is there
         for (auto signal : {&RepositoryController::repositoryChanged, &RepositoryController::readChanged, &RepositoryController::statusChanged, &RepositoryController::refreshed}) {
@@ -2847,8 +2844,73 @@ eval "$last"
         // Without changes it says so.
         test->commitAll(u"All"_s);
         repository->openNow(test->path());
-        QVERIFY(!item(u"noFiles"_s) && !item(u"noDiff"_s));
-        QTRY_VERIFY(item(u"noFiles"_s) && item(u"noDiff"_s));
+        QVERIFY(!item(u"noStagedFiles"_s) && !item(u"noUnstagedFiles"_s) && !item(u"noDiff"_s));
+        QTRY_VERIFY(item(u"noStagedFiles"_s) && item(u"noUnstagedFiles"_s) && item(u"noDiff"_s));
+    }
+
+    void allChangesOfAGroup()
+    {
+        RepositoryController *repository = backend->repository();
+        const auto texts = [this] {
+            QStringList found;
+            QList<QQuickItem *> items{item(u"changesOverview"_s)};
+            for (qsizetype i = 0; i < items.size(); ++i) {
+                if (items[i]->objectName() == "diff"_L1 && items[i]->isVisible()) {
+                    found.append(items[i]->property("text").toString());
+                }
+                items += items[i]->childItems();
+            }
+            return found.join(u'\n');
+        };
+        const auto click = [this](const QString &name) {
+            QQuickItem *header = item(name);
+            QTest::mouseClick(root, Qt::LeftButton, {}, header->mapToScene({20, header->height() / 2}).toPoint());
+        };
+        test->write(u"d.txt"_s, "new d\n");
+        repository->refresh();
+        QTRY_COMPARE(repository->fileCount(), 4);
+        QVERIFY(!item(u"changesOverview"_s));
+        QTRY_VERIFY(item(u"stagedGroup"_s));
+        click(u"stagedGroup"_s);
+        QCOMPARE(repository->overview(), 1);
+        QTRY_VERIFY(item(u"changesOverview"_s) && texts().contains("two a.txt"_L1) && texts().contains("two b.txt"_L1));
+        QVERIFY(!texts().contains("+three"_L1));
+        click(u"unstagedGroup"_s);
+        QTRY_VERIFY(texts().contains("+three"_L1) && texts().contains("new d"_L1) && !texts().contains("two a.txt"_L1));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-overview.png"_L1)));
+        }
+        // What the filter hides in the list is hidden here, too.
+        item(u"fileSearch"_s)->setProperty("text", u"d.txt"_s);
+        QTRY_VERIFY(texts().contains("new d"_L1) && !texts().contains("+three"_L1));
+        QTRY_VERIFY(item(u"noStagedFiles"_s)); // none that is found
+        item(u"fileSearch"_s)->setProperty("text", QString());
+        // It follows the files.
+        test->write(u"d.txt"_s, "other d\n");
+        test->write(u"0.txt"_s, "zero\n");
+        repository->refresh();
+        QTRY_VERIFY(texts().contains("other d"_L1) && texts().contains("zero"_L1) && texts().contains("+three"_L1));
+        // A file that is selected is shown alone, also the one from before.
+        repository->setCurrentIndex(repository->currentIndex());
+        QCOMPARE(repository->overview(), -1);
+        QTRY_VERIFY(!item(u"changesOverview"_s) && item(u"diffButtons"_s));
+        // Ctrl+A in the list does the same as a click. Without files, it ends.
+        repository->setCurrentIndex(repository->fileCount() - 1);
+        item(u"files"_s)->forceActiveFocus();
+        QTest::keyClick(root, Qt::Key_A, Qt::ControlModifier);
+        QCOMPARE(repository->overview(), 0);
+        QMetaObject::invokeMethod(item(u"stageAll"_s), "clicked");
+        QTRY_COMPARE(repository->overview(), -1);
+        QTRY_VERIFY(item(u"noUnstagedFiles"_s) && !item(u"noStagedFiles"_s) && !item(u"stageAll"_s));
+        repository->showOverview(false);
+        QCOMPARE(repository->overview(), -1);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
+            QTRY_COMPARE(repository->stagedCount(), 0);
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-unstaged.png"_L1)));
+        }
     }
 
     void openingTheFolder()
@@ -2868,6 +2930,35 @@ eval "$last"
         QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 1);
         backend->repository()->openPath(settings->path());
         QTRY_VERIFY(!backend->repository()->error().isEmpty());
+        // The search looks at the path, too.
+        QVERIFY(!item(u"repositorySearch"_s));
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"repositorySearch"_s) && item(u"repositorySearch"_s)->hasActiveFocus());
+        item(u"repositorySearch"_s)->setProperty("text", u"nothing like this"_s);
+        QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 0);
+        item(u"repositorySearch"_s)->setProperty("text", test->path().toUpper());
+        QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 1);
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!item(u"repositorySearch"_s));
+        // Adding is on the left, the menu on the right.
+        const auto place = [this](const QString &name) {
+            QList<QQuickItem *> found{root->contentItem()};
+            for (qsizetype i = 0; i < found.size(); ++i) {
+                const auto *action = found[i]->property("action").value<QObject *>();
+                if (found[i]->isVisible() && action && action->objectName() == name) {
+                    return found[i]->mapToScene({}).x();
+                }
+                found += found[i]->childItems();
+            }
+            return -1.0;
+        };
+        QTRY_VERIFY(place(u"cloneButton"_s) >= 0 && place(u"addButton"_s) > place(u"cloneButton"_s));
+        QVERIFY(place(u"addButton"_s) < root->width() / 2);
+        QVERIFY(place(u"searchRepositories"_s) > root->width() / 2 && place(u"welcomeMenu"_s) > place(u"searchRepositories"_s));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(400);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-repositories.png"_L1)));
+        }
         backend->forgetRepository(test->path());
         QCOMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 0);
     }

@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import io.github.sabriunal.civi
 import org.kde.kirigami as Kirigami
 
-// A file of a commit. It unfolds to show what was changed.
+// A file of a commit, or of ChangesOverview. It unfolds to show what was changed.
 Column {
     id: file
 
@@ -24,6 +24,8 @@ Column {
     property real viewHeight: 0
 
     signal insertRequested(text: string)
+    signal expandRequested(expand: bool)
+    signal historyRequested(path: string)
     signal modeRequested(split: bool)
     /// Asks to scroll to a part of `item`.
     signal revealRequested(item: Item, place: rect)
@@ -44,7 +46,7 @@ Column {
         Accessible.name: file.kind + " " + file.path
         Accessible.description: i18n("{added} lines added, {removed} removed").replace("{added}", file.added).replace("{removed}", file.removed)
         activeFocusOnTab: true
-        onClicked: history.setFileExpanded(file.index, !file.expanded)
+        onClicked: file.expandRequested(!file.expanded)
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
 
@@ -119,10 +121,7 @@ Column {
 
         path: file.path
         onInsertRequested: text => file.insertRequested(text)
-        onHistoryRequested: path => {
-            history.searchField = 2;
-            history.searchText = path;
-        }
+        onHistoryRequested: path => file.historyRequested(path)
     }
 
     Loader {

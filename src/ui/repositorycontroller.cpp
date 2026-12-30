@@ -16,6 +16,20 @@ namespace {
 // As in gitg; the user can set less or more.
 constexpr int MaxPastMessages = 100;
 constexpr int MaxPastDays = 365;
+// Of all files together, so that the window does not stop; as in the history
+constexpr int MaxOverviewLines = 3000;
+
+using FileContent = std::pair<git::Expected<QByteArray>, Images>;
+
+FileContent readChange(const Repository &repository, const FileChange &file, const DiffOptions &options)
+{
+    Images images;
+    if (isImage(file.path)) {
+        images = readImages(repository.versions(file));
+        images.isConflict = file.kind == FileChange::Kind::Conflicted;
+    }
+    return {repository.diff(file, options), images};
+}
 
 /// Git adds this line when signing off, so it does not make another message.
 QString withoutSignOff(const QString &message)
@@ -47,6 +61,7 @@ RepositoryController::RepositoryController()
     if (m_settings.value("watchRepository"_L1, true).toBool()) {
         m_watchTimer.start();
     }
+    connect(&m_overviewFiles, &CommitFileModel::diffWanted, this, &RepositoryController::loadOverviewDiff);
     connect(this, &RepositoryController::statusChanged, this, &RepositoryController::canCommitChanged);
     connect(this, &RepositoryController::messageChanged, this, &RepositoryController::canCommitChanged);
     connect(this, &RepositoryController::amendChanged, this, &RepositoryController::canCommitChanged);
@@ -55,6 +70,7 @@ RepositoryController::RepositoryController()
 RepositoryController::~RepositoryController()
 {
     saveDraft();
+    ++m_overviewRound;
     // Not in the middle of a commit
     m_pool.waitForDone();
 }
@@ -258,14 +274,17 @@ void RepositoryController::setStatus(const Status &status)
         const auto conflict = std::ranges::find(m_status.files, FileChange::Kind::Conflicted, &FileChange::kind);
         if (conflict != m_status.files.end()) {
             m_index = int(conflict - m_status.files.begin());
+            setOverview(-1);
             Q_EMIT currentIndexChanged();
         }
     }
     loadDiff(); // The content may be another one, although the status is the same.
+    updateOverview();
 }
 
 void RepositoryController::setCurrentIndex(int index)
 {
+    setOverview(-1); // also for the file that was selected before
     if (index != m_index && index >= -1 && index < m_status.files.size()) {
         m_index = index;
         Q_EMIT currentIndexChanged();
@@ -289,15 +308,10 @@ void RepositoryController::loadDiff()
         setDiff({}, {}, {}, {});
         return;
     }
-    using Result = std::pair<git::Expected<QByteArray>, Images>;
+    using Result = FileContent;
     run(
-        [file = m_status.files[m_index], options = m_diffOptions](const Repository &repository) -> Result {
-            Images images;
-            if (isImage(file.path)) {
-                images = readImages(repository.versions(file));
-                images.isConflict = file.kind == FileChange::Kind::Conflicted;
-            }
-            return {repository.diff(file, options), images};
+        [file = m_status.files[m_index], options = m_diffOptions](const Repository &repository) {
+            return readChange(repository, file, options);
         },
         [this, request, file = m_status.files[m_index], ignoresWhitespace = m_diffOptions.ignoresWhitespace](const Result &result) {
             if (request != m_diffRequest) {
@@ -316,6 +330,85 @@ void RepositoryController::setDiffOptions(const DiffOptions &options)
 {
     m_diffOptions = options;
     loadDiff();
+    updateOverview();
+}
+
+void RepositoryController::showOverview(bool staged)
+{
+    if (std::ranges::contains(m_status.files, staged, &FileChange::staged)) {
+        setOverview(staged ? 1 : 0);
+    }
+}
+
+void RepositoryController::setOverview(int overview)
+{
+    if (overview != m_overview) {
+        m_overview = overview;
+        m_overviewFiles.setFiles({}); // The other files are not kept.
+        Q_EMIT overviewChanged();
+        updateOverview();
+    }
+}
+
+void RepositoryController::updateOverview()
+{
+    ++m_overviewRound;
+    if (m_overview < 0) {
+        return;
+    }
+    QList<CommitFile> files;
+    for (const FileChange &file : m_status.files) {
+        if (file.staged == (m_overview == 1)) {
+            files.append({.change = file});
+        }
+    }
+    if (files.isEmpty()) {
+        setOverview(-1); // such as after "Stage All"
+        return;
+    }
+    m_overviewFiles.updateFiles(files);
+    m_overviewFiles.loadAll();
+    Q_EMIT overviewChanged();
+}
+
+void RepositoryController::showMoreOverview()
+{
+    m_overviewFiles.showMore();
+    ++m_overviewRound;
+    m_overviewFiles.loadAll();
+    Q_EMIT overviewChanged();
+}
+
+void RepositoryController::loadOverviewDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file)
+{
+    const std::weak_ptr<FileDiff> target = diff;
+    run(
+        [this, file, options = m_diffOptions, round = m_overviewRound.load()](const Repository &repository) -> std::optional<FileContent> {
+            // The destructor waits for this thread.
+            if (round != m_overviewRound) {
+                return std::nullopt;
+            }
+            return readChange(repository, file, options);
+        },
+        [this, target, file](const std::optional<FileContent> &result) {
+            const auto diff = target.lock();
+            if (!diff || !result) {
+                return;
+            }
+            const bool isFirst = !diff->isLoaded();
+            diff->set(file, result->first, file.staged ? u"staged"_s : u"unstaged"_s, result->second);
+            int added = 0;
+            int removed = 0;
+            const QStringList lines = diff->hasHunks() ? diff->diff().split(u'\n') : QStringList();
+            for (const QString &line : lines) {
+                added += line.startsWith(u'+');
+                removed += line.startsWith(u'-');
+            }
+            m_overviewFiles.setCounts(diff.get(), added, removed, !diff->hasHunks());
+            if (isFirst) {
+                m_overviewFiles.expandWithin(diff.get(), MaxOverviewLines);
+            }
+        });
 }
 
 bool RepositoryController::isSubmodule(int index) const

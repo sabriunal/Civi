@@ -126,7 +126,9 @@ Kirigami.Page {
 
         objectName: "searchButton"
         text: i18n("Search")
-        tooltip: page.showsHistory ? i18n("Search commits") : page.showsFiles ? i18n("Find a file") : i18n("Filter files")
+        tooltip: page.showsHistory ? i18n("Search commits") : i18n("Find a file")
+        // The list of changed files always has its field.
+        visible: !page.showsChanges
         icon.name: "search"
         displayHint: page.actionHint
         active: page.search.open
@@ -190,10 +192,6 @@ Kirigami.Page {
     Shortcut {
         sequences: [StandardKey.Refresh]
         onActivated: refreshAction.trigger()
-    }
-    Shortcut {
-        sequences: [StandardKey.Find]
-        onActivated: page.search.show()
     }
 
     // Without staged files, the previous commit can still be amended.
@@ -342,12 +340,25 @@ Kirigami.Page {
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 10
                     onInsertRequested: text => page.addToMessage(text)
                 }
-                DiffView {
-                    canCommit: page.canCommit
+                StackLayout {
                     QQC2.SplitView.fillWidth: true
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
-                    onCommitRequested: commitWindow.open()
-                    onInsertRequested: text => page.addToMessage(text)
+                    currentIndex: repository.overview >= 0 ? 1 : 0
+
+                    DiffView {
+                        Layout.minimumWidth: 0
+                        canCommit: page.canCommit
+                        onCommitRequested: commitWindow.open()
+                        onInsertRequested: text => page.addToMessage(text)
+                    }
+                    ChangesOverview {
+                        Layout.minimumWidth: 0
+                        canCommit: page.canCommit
+                        filter: files.search.text
+                        onCommitRequested: commitWindow.open()
+                        onInsertRequested: text => page.addToMessage(text)
+                        onHistoryRequested: path => page.searchHistory("", 2, path)
+                    }
                 }
             }
             QQC2.SplitView {
