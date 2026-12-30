@@ -2823,6 +2823,34 @@ eval "$last"
         QCOMPARE(first->recentRepositories().first(), test->path());
     }
 
+    void noChangesOnlyWhenRead()
+    {
+        RepositoryController *repository = backend->repository();
+        backend->setStartView(int(Backend::StartView::Changes));
+        int wrong = 0;
+        const auto look = [&] {
+            wrong += item(u"noFiles"_s) || item(u"noDiff"_s);
+        };
+        // At every step until the change is there
+        for (auto signal : {&RepositoryController::repositoryChanged, &RepositoryController::readChanged, &RepositoryController::statusChanged, &RepositoryController::refreshed}) {
+            connect(repository, signal, this, look);
+        }
+        repository->openNow(test->path());
+        QVERIFY(!repository->isRead());
+        look();
+        QTRY_VERIFY(repository->isRead());
+        look();
+        QTRY_VERIFY(diffText().contains("two a.txt"_L1));
+        look();
+        QCOMPARE(wrong, 0);
+        disconnect(repository, nullptr, this, nullptr);
+        // Without changes it says so.
+        test->commitAll(u"All"_s);
+        repository->openNow(test->path());
+        QVERIFY(!item(u"noFiles"_s) && !item(u"noDiff"_s));
+        QTRY_VERIFY(item(u"noFiles"_s) && item(u"noDiff"_s));
+    }
+
     void openingTheFolder()
     {
         FolderHandler handler;

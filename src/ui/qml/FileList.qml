@@ -234,10 +234,15 @@ Rectangle {
                     }
                 }
 
+                QQC2.BusyIndicator {
+                    anchors.centerIn: parent
+                    visible: !repository.isRead && repository.error === ""
+                }
                 Kirigami.PlaceholderMessage {
                     anchors.centerIn: parent
                     width: parent.width - Kirigami.Units.gridUnit * 2
-                    visible: list.count === 0
+                    objectName: "noFiles"
+                    visible: list.count === 0 && repository.isRead
                     icon.name: "vcs-normal"
                     text: {
                         if (search.text) {

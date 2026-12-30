@@ -324,7 +324,9 @@ ColumnLayout {
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: repository.diff === ""
+            objectName: "noDiff"
+            // Not while the files, or the change of the first one, are still being read
+            visible: repository.diff === "" && repository.isRead && (repository.diffPath !== "" || repository.currentIndex < 0)
             text: {
                 if (repository.diffError) {
                     return repository.diffError;

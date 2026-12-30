@@ -158,8 +158,17 @@ void RepositoryController::setRepository(const Repository &repository)
     m_submodules.clear();
     Q_EMIT submodulesChanged();
     Q_EMIT pastMessagesChanged();
+    setRead(false);
     setStatus({});
     Q_EMIT repositoryChanged();
+}
+
+void RepositoryController::setRead(bool read)
+{
+    if (read != m_isRead) {
+        m_isRead = read;
+        Q_EMIT readChanged();
+    }
 }
 
 void RepositoryController::setWatched(bool watched)
@@ -205,6 +214,7 @@ void RepositoryController::refresh()
             m_stamp = stamp;
             if (result) {
                 setStatus(*result);
+                setRead(true);
             } else {
                 setError(result.error());
             }

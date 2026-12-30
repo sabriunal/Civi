@@ -21,6 +21,8 @@ class RepositoryController : public DiffSource
     Q_PROPERTY(bool isOpen READ isOpen NOTIFY repositoryChanged)
     Q_PROPERTY(QString folder READ folder NOTIFY repositoryChanged)
     Q_PROPERTY(QString name READ name NOTIFY repositoryChanged)
+    /// Whether the changed files are known. Before, nothing may say that there are none.
+    Q_PROPERTY(bool isRead READ isRead NOTIFY readChanged)
     /// Empty if HEAD is detached
     Q_PROPERTY(QString branch READ branch NOTIFY statusChanged)
     Q_PROPERTY(bool hasCommits READ hasCommits NOTIFY statusChanged)
@@ -65,6 +67,7 @@ public:
 
     const Repository &repository() const { return m_repository; }
     bool isOpen() const { return !m_repository.isNull(); }
+    bool isRead() const { return m_isRead; }
     QString folder() const { return m_repository.root(); }
     QString name() const;
     QString branch() const { return m_status.branch; }
@@ -187,6 +190,7 @@ public:
 Q_SIGNALS:
     void opened(const QString &folder);
     void repositoryChanged();
+    void readChanged();
     void statusChanged();
     void currentIndexChanged();
     /// The state was read again, whether it is another one or not.
@@ -235,6 +239,7 @@ private:
     /// Shows a repository that was opened, or why it was not.
     void use(const git::Expected<Repository> &result);
     void setRepository(const Repository &repository);
+    void setRead(bool read);
     void setStatus(const Status &status);
     void loadDiff();
 
@@ -242,6 +247,7 @@ private:
     Repository m_repository;
     int m_generation = 0; // counts the repositories
     int m_diffRequest = 0;
+    bool m_isRead = false;
     Status m_status;
     FileModel m_files;
     int m_index = -1;

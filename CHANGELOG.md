@@ -34,7 +34,7 @@ What changed for the people who use Civi, newest version first.
   File" and the like, it goes back to where you were first
 - A repository opens with the view that was used last, or always with its changes, its
   history or its files
-- Started in the folder of a repository, Civi opens it. The Flatpak needs access to the folder for that
+- Started in the folder of a repository, Civi opens it at once. The Flatpak needs access to the folder for that
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
   and the folder of a repository in the file manager
 - The Flatpak only sees the repositories that you open, and no longer all of your files
