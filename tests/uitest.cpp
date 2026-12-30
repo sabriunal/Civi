@@ -1932,6 +1932,60 @@ private Q_SLOTS:
         QCOMPARE(repository->error(), QString());
     }
 
+    void aheadAndBehind()
+    {
+        QTemporaryDir remote;
+        test->git({u"clone"_s, u"--quiet"_s, u"--bare"_s, u"."_s, remote.path()});
+        test->git({u"remote"_s, u"add"_s, u"origin"_s, remote.path()});
+        test->git({u"fetch"_s, u"--quiet"_s, u"origin"_s});
+        test->git({u"branch"_s, u"--quiet"_s, u"--set-upstream-to=origin/main"_s});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        backend->repository()->refresh();
+        QTRY_VERIFY(item(u"refs"_s));
+        QTest::qWait(300);
+        QVERIFY(!item(u"aheadBehind"_s));
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"More"_s});
+        backend->repository()->refresh();
+        QTRY_VERIFY(item(u"aheadBehind"_s));
+        QCOMPARE(item(u"aheadBehind"_s)->property("text").toString(), u"1 ahead"_s);
+    }
+
+    void parentsOfAMerge()
+    {
+        test->git({u"stash"_s, u"--quiet"_s, u"--include-untracked"_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"side"_s});
+        test->write(u"side.txt"_s, "side\n");
+        test->commitAll(u"On the side"_s);
+        test->git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test->write(u"main.txt"_s, "main\n");
+        test->commitAll(u"On main"_s);
+        test->git({u"merge"_s, u"--quiet"_s, u"--no-edit"_s, u"side"_s});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        const auto file = [this] {
+            const QAbstractItemModel *files = backend->history()->files();
+            return files->rowCount() == 1 ? files->index(0, 0).data(files->roleNames().key("path")).toString() : QString();
+        };
+        QTRY_COMPARE(file(), u"side.txt"_s);
+        QTRY_VERIFY(item(u"parent1"_s));
+        QVERIFY(item(u"parent0"_s)->property("checked").toBool());
+        QVERIFY(item(u"parent0"_s)->property("text").toString().endsWith("On main"_L1));
+        if (const QString picture = qEnvironmentVariable("CIVI_SCREENSHOT"); !picture.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(picture).replace(".png"_L1, "-parents.png"_L1)));
+        }
+        QMetaObject::invokeMethod(item(u"parent1"_s), "click");
+        QTRY_COMPARE(file(), u"main.txt"_s);
+        QVERIFY(item(u"parent1"_s)->property("checked").toBool());
+        QVERIFY(!item(u"parent0"_s)->property("checked").toBool());
+
+        // The next commit has one parent, and the merge starts with the first one again.
+        backend->history()->setCurrentIndex(1);
+        QTRY_VERIFY(!item(u"parent0"_s));
+        backend->history()->setCurrentIndex(0);
+        QTRY_COMPARE(file(), u"side.txt"_s);
+        QVERIFY(item(u"parent0"_s)->property("checked").toBool());
+    }
+
     void remotes()
     {
         RepositoryController *repository = backend->repository();

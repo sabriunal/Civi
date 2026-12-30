@@ -208,10 +208,33 @@ Rectangle {
                 }
                 QQC2.Label {
                     Layout.fillWidth: true
-                    visible: view.commit.isMerge === true
-                    text: i18n("A merge. The changes are those compared with its first parent.")
+                    visible: parents.count > 0
+                    text: i18n("A merge. Show the changes compared with this parent:")
                     wrapMode: Text.Wrap
                     color: Kirigami.Theme.disabledTextColor
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: parents.count > 0
+                    spacing: 0
+
+                    Repeater {
+                        id: parents
+
+                        // Only the number, so that the buttons and the focus stay when another one is chosen
+                        model: view.commit.parents?.length ?? 0
+
+                        delegate: QQC2.RadioButton {
+                            required property int index
+                            readonly property var parentCommit: view.commit.parents?.[index]
+
+                            objectName: "parent" + index
+                            Layout.fillWidth: true
+                            text: (parentCommit?.hash ?? "").slice(0, 10) + "  " + (parentCommit?.subject ?? "")
+                            checked: view.commit.parent === index
+                            onClicked: history.compareWithParent(index)
+                        }
+                    }
                 }
 
                 Fold {

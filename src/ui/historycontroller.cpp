@@ -519,6 +519,9 @@ void HistoryController::setCurrentIndex(int index)
 void HistoryController::select(int index)
 {
     m_index = index;
+    if (hash(index) != m_shown.hash) {
+        m_parent = 0;
+    }
     Q_EMIT currentIndexChanged(); // also if it is the same, because the list was reset
     ++m_commitRequest;
     if (index < 0) {
@@ -534,12 +537,20 @@ void HistoryController::select(int index)
 
 void HistoryController::loadCommit()
 {
-    const Commit commit = m_commits.commits().value(m_index);
+    Commit commit = m_commits.commits().value(m_index);
+    QVariantList parents;
+    if (commit.parents.size() > 1) {
+        for (const QString &parent : std::as_const(commit.parents)) {
+            const auto known = std::ranges::find(m_commits.commits(), parent, &Commit::hash);
+            parents.append(QVariantMap{{u"hash"_s, parent}, {u"subject"_s, known == m_commits.commits().end() ? QString() : known->subject}});
+        }
+        commit.parents.move(m_parent, 0);
+    }
     run(
         [commit](const Repository &repository) {
             return repository.details(commit);
         },
-        [this, commit, request = ++m_commitRequest](const git::Expected<CommitDetails> &result) {
+        [this, commit, parents, parent = m_parent, request = ++m_commitRequest](const git::Expected<CommitDetails> &result) {
             if (request != m_commitRequest) {
                 return;
             }
@@ -553,6 +564,8 @@ void HistoryController::loadCommit()
                         {u"email"_s, commit.email},
                         {u"time"_s, commit.time},
                         {u"isMerge"_s, commit.parents.size() > 1},
+                        {u"parents"_s, parents},
+                        {u"parent"_s, parent},
                         {u"committer"_s, details.committer},
                         {u"committerEmail"_s, details.committerEmail},
                         {u"commitTime"_s, details.commitTime},
@@ -622,6 +635,14 @@ void HistoryController::showMoreFiles()
     Q_EMIT filesChanged();
 }
 
+void HistoryController::compareWithParent(int index)
+{
+    if (index != m_parent && index >= 0 && index < m_shown.parents.size() && hash(m_index) == m_shown.hash) {
+        m_parent = index;
+        loadCommit();
+    }
+}
+
 void HistoryController::setBodyExpanded(bool expanded)
 {
     if (expanded != m_bodyExpanded) {
@@ -642,9 +663,9 @@ void HistoryController::loadDiff(const std::shared_ptr<FileDiff> &diff, const Fi
             }
             return {repository.diff(commit, file, options), isImage(file.path) ? readImages(repository.versions(commit, file)) : Images()};
         },
-        [target, file, hash = m_shown.hash](const Result &result) {
+        [target, file, origin = m_shown.hash + m_shown.parents.value(0)](const Result &result) {
             if (const auto diff = target.lock()) {
-                diff->set(file, result.first, hash, result.second);
+                diff->set(file, result.first, origin, result.second);
             }
         });
 }

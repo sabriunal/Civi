@@ -22,6 +22,8 @@ What changed for the people who use Civi, newest version first.
 - Blame: see beside each line of a file who changed it last, when and with which commit, show
   that commit, and go back to the file as it was before
 - Create, rename and delete branches, create and delete tags, and switch to a branch
+- See how many commits the current branch is ahead of or behind the one it follows, and compare a merge with
+  any of its parents
 - Merge branches and resolve conflicts, and stash changes
 - Fetch, pull, push and clone, and add, change and remove remote repositories
 - Cherry-pick commits, and save them as patches

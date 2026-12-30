@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:30+0300\n"
+"POT-Creation-Date: 2026-12-30 21:34+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -375,7 +375,7 @@ msgstr ""
 msgid "All changed submodules"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:97 src/ui/qml/CommitView.qml:258
+#: src/ui/qml/ChangesOverview.qml:97 src/ui/qml/CommitView.qml:281
 #: src/ui/qml/FilesView.qml:199
 msgid "Show more files ({count})"
 msgstr ""
@@ -534,22 +534,22 @@ msgid "Message body"
 msgstr ""
 
 #: src/ui/qml/CommitView.qml:212
-msgid "A merge. The changes are those compared with its first parent."
+msgid "A merge. Show the changes compared with this parent:"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:220
+#: src/ui/qml/CommitView.qml:243
 msgid "Collapse All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:220
+#: src/ui/qml/CommitView.qml:243
 msgid "Expand All"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:263
+#: src/ui/qml/CommitView.qml:286
 msgid "This commit changes no files"
 msgstr ""
 
-#: src/ui/qml/CommitView.qml:274
+#: src/ui/qml/CommitView.qml:297
 msgid "No commit is selected"
 msgstr ""
 
@@ -653,15 +653,15 @@ msgstr ""
 msgid "Add Selection to Message"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:425
+#: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:426
 msgid "Copy"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:431
+#: src/ui/qml/DiffMenu.qml:30 src/ui/qml/DiffView.qml:432
 msgid "Copy with + and − Signs"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:437
+#: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:438
 msgid "Select All"
 msgstr ""
 
@@ -1171,11 +1171,19 @@ msgstr ""
 msgid "Push…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:229
+#: src/ui/qml/RefList.qml:226
+msgid "{count} ahead"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:226
+msgid "{count} behind"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:236
 msgid "New Branch…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:239
+#: src/ui/qml/RefList.qml:246
 msgid "Current branch: {branch}"
 msgstr ""
 

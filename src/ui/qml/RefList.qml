@@ -220,6 +220,13 @@ QQC2.ScrollView {
                     text: entry.modelData.count ?? ""
                     color: Kirigami.Theme.disabledTextColor
                 }
+                QQC2.Label {
+                    objectName: "aheadBehind"
+                    visible: entry.modelData.isCurrent === true && text !== ""
+                    text: [repository.ahead > 0 ? i18n("{count} ahead").replace("{count}", repository.ahead) : "", repository.behind > 0 ? i18n("{count} behind").replace("{count}", repository.behind) : ""].filter(part => part !== "").join(", ")
+                    font: Kirigami.Theme.smallFont
+                    color: Kirigami.Theme.disabledTextColor
+                }
                 QQC2.ToolButton {
                     objectName: "newBranch"
                     Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium

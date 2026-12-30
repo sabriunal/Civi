@@ -53,8 +53,9 @@ class HistoryController : public QObject
     Q_PROPERTY(QAbstractItemModel *commits READ commits CONSTANT)
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     /// The selected commit: a map with `hash`, `author`, `email`, `time`, the same of the
-    /// committer, `isCommittedLater`, `subject`, `body`, `message` and `isMerge`. Empty if
-    /// there is none.
+    /// committer, `isCommittedLater`, `subject`, `body`, `message` and `isMerge`. Those with several
+    /// parents have `parents`, maps with `hash` and `subject`, and in `parent` the index of the
+    /// one that the files are compared with. Empty if there is none.
     Q_PROPERTY(QVariantMap commit READ commit NOTIFY commitChanged)
     Q_PROPERTY(QAbstractItemModel *files READ files CONSTANT)
     /// How many files of the commit are not in the list; see showMoreFiles()
@@ -135,6 +136,8 @@ public:
     /// Also decides how the files of the commits that are selected next are shown.
     Q_INVOKABLE void setAllExpanded(bool expanded);
     Q_INVOKABLE void showMoreFiles();
+    /// Compares the selected commit with another one of its parents, until another commit is selected.
+    Q_INVOKABLE void compareWithParent(int index);
 
 Q_SIGNALS:
     void activeChanged();
@@ -189,7 +192,8 @@ private:
     QTimer m_commitTimer;
     int m_commitRequest = 0;
     QVariantMap m_commit;
-    Commit m_shown; // the commit that the files belong to
+    Commit m_shown; // the commit that the files belong to; the parent it is compared with is first
+    int m_parent = 0;
     CommitFileModel m_files;
     DiffOptions m_diffOptions;
     QSettings m_settings;

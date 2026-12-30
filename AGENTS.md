@@ -199,7 +199,8 @@ flatpak run io.github.sabriunal.civi
 - "Expand All" is remembered for the commits that are selected next. Files beyond
   `MaxExpandedLines` stay folded then, so that the window does not stop.
 - Each file of a commit has a `DiffSource` of its own, `FileDiff`, read when it is unfolded.
-- Merges and stashes are compared with their first parent.
+- Merges and stashes are compared with their first parent, until another one is chosen: `HistoryController` then
+  puts that one first in `m_shown.parents`, which is all that `Repository` looks at.
 - The state is read again when the window becomes active and after each change.
 - Paths go to git through stdin and are never patterns (`GIT_LITERAL_PATHSPECS`).
 - An unfinished message is in the settings under `drafts/`, but never that of an amended commit.
