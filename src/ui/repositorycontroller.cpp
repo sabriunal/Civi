@@ -333,10 +333,10 @@ void RepositoryController::setDiffOptions(const DiffOptions &options)
     updateOverview();
 }
 
-void RepositoryController::showOverview(bool staged)
+void RepositoryController::showOverview(int group)
 {
-    if (std::ranges::contains(m_status.files, staged, &FileChange::staged)) {
-        setOverview(staged ? 1 : 0);
+    if (std::ranges::contains(m_status.files, FileChange::Group(group), &FileChange::group)) {
+        setOverview(group);
     }
 }
 
@@ -358,7 +358,7 @@ void RepositoryController::updateOverview()
     }
     QList<CommitFile> files;
     for (const FileChange &file : m_status.files) {
-        if (file.staged == (m_overview == 1)) {
+        if (int(file.group()) == m_overview) {
             files.append({.change = file});
         }
     }
@@ -496,6 +496,12 @@ void RepositoryController::toggle(int index)
 void RepositoryController::changeAll(const QList<int> &rows, bool stage)
 {
     QList<FileChange> files;
+    if (stage && !rows.isEmpty() && std::ranges::all_of(rows, [this](int row) {
+            return m_status.files.value(row).isStale;
+        })) {
+        Q_EMIT noticed(_("Only files in these submodules have changed. Open them and commit there first."));
+        return;
+    }
     for (const int row : rows) {
         const FileChange file = m_status.files.value(row);
         if (!file.path.isEmpty() && file.staged != stage && file.kind != FileChange::Kind::Conflicted) {

@@ -11,7 +11,8 @@ What changed for the people who use Civi, newest version first.
 - Add selected text, or the name of a file, to the message
 - The code of a change has the colors of its language
 - Filter the changed files by name, in a field above them
-- Click on "Staged" or "Unstaged" to see the changes of all these files at once
+- New files and submodules have groups of their own beside the staged and unstaged files
+- Click on the name of a group, such as "Staged", to see the changes of all these files at once
 - Browse the history with the lines of its branches, search it by message, hash, author or
   file. The message and the change of each file unfold, and can be copied
 - Changes unified, or split with the old text beside the new one

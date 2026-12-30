@@ -896,8 +896,8 @@ private Q_SLOTS:
         QTest::keyClick(root, Qt::Key_Down);
         QTRY_COMPARE(repository->diffPath(), u"src/other.cpp"_s);
         // The hidden c.txt must not be staged.
-        QTRY_VERIFY(item(u"stageAll"_s));
-        QMetaObject::invokeMethod(item(u"stageAll"_s), "clicked");
+        QTRY_VERIFY(item(u"stageUntracked"_s) && !item(u"stageAll"_s));
+        QMetaObject::invokeMethod(item(u"stageUntracked"_s), "clicked");
         QTRY_COMPARE(repository->stagedCount(), 4);
         QCOMPARE(test->git({u"diff"_s, u"--name-only"_s}), u"c.txt\n"_s);
         QTRY_VERIFY(item(u"unstageAll"_s));
@@ -2313,6 +2313,40 @@ eval "$last"
         QSignalSpy notices(repository, &RepositoryController::noticed);
         repository->toggle(0);
         QCOMPARE(notices.size(), 1);
+        QTRY_VERIFY(item(u"stageSubmodules"_s) && item(u"noStagedFiles"_s) && item(u"noUnstagedFiles"_s) && item(u"noUntrackedFiles"_s));
+        QMetaObject::invokeMethod(item(u"stageSubmodules"_s), "clicked");
+        QCOMPARE(notices.size(), 2);
+        // The groups are in the same order, whatever is in them.
+        test->write(u"0.txt"_s, "new\n");
+        test->write(u"patches/surf.patch"_s, "new\n");
+        test->write(u"z.txt"_s, "new\n");
+        test->git({u"add"_s, u"z.txt"_s});
+        repository->refresh();
+        QTRY_COMPARE(repository->fileCount(), 4);
+        QTest::qWait(300);
+        QStringList paths;
+        QList<QQuickItem *> items{item(u"files"_s)};
+        for (qsizetype i = 0; i < items.size(); ++i) {
+            if (items[i]->objectName() == "filePath"_L1) {
+                paths.append(items[i]->property("text").toString());
+            }
+            items += items[i]->childItems();
+        }
+        QVERIFY(paths.contains(u"patches/surf.patch"_s)); // with its folder, in one line
+        double last = -1;
+        for (const QString &name : {u"stagedGroup"_s, u"unstagedGroup"_s, u"noUnstagedFiles"_s, u"untrackedGroup"_s, u"submoduleGroup"_s}) {
+            QVERIFY2(item(name), qPrintable(name));
+            const double place = item(name)->mapToScene({}).y();
+            QVERIFY2(place > last, qPrintable(name));
+            last = place;
+        }
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-groups.png"_L1)));
+        }
+        test->git({u"rm"_s, u"--quiet"_s, u"--cached"_s, u"z.txt"_s});
+        QFile::remove(test->path() + "/z.txt"_L1);
+        QFile::remove(test->path() + "/0.txt"_L1);
+        QFile::remove(test->path() + "/patches/surf.patch"_L1);
         QVERIFY(git::run(test->path() + "/lib"_L1, {u"commit"_s, u"--quiet"_s, u"--all"_s, u"-m"_s, u"Better library"_s}));
         repository->refresh();
         QTRY_VERIFY(item(u"diff"_s) && diffText().contains("Better library"_L1));
@@ -2334,6 +2368,7 @@ eval "$last"
         QTRY_COMPARE(repository->fileCount(), 0);
         QTRY_VERIFY(repository->submodules().value(0).toMap()[u"state"_s].toString() != before);
         QCOMPARE(repository->error(), QString());
+        QTRY_VERIFY(item(u"noSubmodules"_s)); // but it still has one
 
         QMetaObject::invokeMethod(item(u"openSubmodule"_s), "clicked");
         QTRY_COMPARE(repository->name(), u"lib"_s);
@@ -2872,25 +2907,28 @@ eval "$last"
         QVERIFY(!item(u"changesOverview"_s));
         QTRY_VERIFY(item(u"stagedGroup"_s));
         click(u"stagedGroup"_s);
-        QCOMPARE(repository->overview(), 1);
+        QCOMPARE(repository->overview(), int(FileChange::Group::Staged));
         QTRY_VERIFY(item(u"changesOverview"_s) && texts().contains("two a.txt"_L1) && texts().contains("two b.txt"_L1));
         QVERIFY(!texts().contains("+three"_L1));
         click(u"unstagedGroup"_s);
-        QTRY_VERIFY(texts().contains("+three"_L1) && texts().contains("new d"_L1) && !texts().contains("two a.txt"_L1));
+        QTRY_VERIFY(texts().contains("+three"_L1) && !texts().contains("new d"_L1) && !texts().contains("two a.txt"_L1));
+        click(u"untrackedGroup"_s);
+        QTRY_VERIFY(texts().contains("new d"_L1) && !texts().contains("+three"_L1));
+        QVERIFY(!item(u"submoduleGroup"_s)); // This repository has none.
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-overview.png"_L1)));
         }
         // What the filter hides in the list is hidden here, too.
         item(u"fileSearch"_s)->setProperty("text", u"d.txt"_s);
-        QTRY_VERIFY(texts().contains("new d"_L1) && !texts().contains("+three"_L1));
-        QTRY_VERIFY(item(u"noStagedFiles"_s)); // none that is found
+        QTRY_VERIFY(texts().contains("new d"_L1));
+        QTRY_VERIFY(item(u"noStagedFiles"_s) && item(u"noUnstagedFiles"_s)); // none that is found
         item(u"fileSearch"_s)->setProperty("text", QString());
         // It follows the files.
         test->write(u"d.txt"_s, "other d\n");
         test->write(u"0.txt"_s, "zero\n");
         repository->refresh();
-        QTRY_VERIFY(texts().contains("other d"_L1) && texts().contains("zero"_L1) && texts().contains("+three"_L1));
+        QTRY_VERIFY(texts().contains("other d"_L1) && texts().contains("zero"_L1));
         // A file that is selected is shown alone, also the one from before.
         repository->setCurrentIndex(repository->currentIndex());
         QCOMPARE(repository->overview(), -1);
@@ -2899,11 +2937,12 @@ eval "$last"
         repository->setCurrentIndex(repository->fileCount() - 1);
         item(u"files"_s)->forceActiveFocus();
         QTest::keyClick(root, Qt::Key_A, Qt::ControlModifier);
-        QCOMPARE(repository->overview(), 0);
-        QMetaObject::invokeMethod(item(u"stageAll"_s), "clicked");
+        QCOMPARE(repository->overview(), int(FileChange::Group::Untracked));
+        QMetaObject::invokeMethod(item(u"stageUntracked"_s), "clicked");
         QTRY_COMPARE(repository->overview(), -1);
-        QTRY_VERIFY(item(u"noUnstagedFiles"_s) && !item(u"noStagedFiles"_s) && !item(u"stageAll"_s));
-        repository->showOverview(false);
+        // The other groups stay as they are.
+        QTRY_VERIFY(item(u"noUntrackedFiles"_s) && !item(u"noStagedFiles"_s) && item(u"stageAll"_s));
+        repository->showOverview(int(FileChange::Group::Untracked));
         QCOMPARE(repository->overview(), -1);
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");

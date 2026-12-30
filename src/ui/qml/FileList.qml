@@ -14,15 +14,13 @@ Rectangle {
 
     readonly property alias search: search
 
-    // How many files of each kind the filter lets through
-    readonly property int stagedShown: {
-        repository.stagedCount; // The number of rows stays the same when a file is staged.
-        return list.count > 0 ? filter.rows(true).length : 0;
-    }
-    readonly property int unstagedShown: list.count - stagedShown
-    /// Whether the changes of all staged or all unstaged files are shown
+    /// Whether the changes of all files of a group are shown
     readonly property bool showsAll: !stagedOnly && repository.overview >= 0
-    readonly property bool showsAllStaged: repository.overview === 1
+
+    function changeAll(group: int): void {
+        // Only what is shown, never a file that the filter hides
+        repository.changeAll(filter.rows(group), group !== 0);
+    }
 
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
@@ -47,13 +45,6 @@ Rectangle {
             list: list
             placeholderText: i18n("Filter files…")
         }
-        // Not the header of the list, which would move the list when it comes and goes
-        EmptyGroup {
-            Layout.fillWidth: true
-            visible: !view.stagedOnly && repository.isRead && view.stagedShown === 0
-            staged: true
-            filtered: repository.stagedCount > 0
-        }
         QQC2.ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -67,7 +58,9 @@ Rectangle {
 
                     sourceModel: repository.files
                     stagedOnly: view.stagedOnly
+                    hasSubmodules: repository.hasSubmodules
                     text: search.text
+                    onChanged: list.follow()
                 }
                 clip: true
                 activeFocusOnTab: true
@@ -79,7 +72,6 @@ Rectangle {
                     currentIndex = filter.placeOf(repository.currentIndex);
                 }
                 Component.onCompleted: follow()
-                onCountChanged: follow()
                 Connections {
                     target: repository
                     function onCurrentIndexChanged(): void {
@@ -96,7 +88,7 @@ Rectangle {
                 Keys.onDownPressed: select(currentIndex + 1)
                 Keys.onSpacePressed: {
                     if (view.showsAll) {
-                        repository.changeAll(filter.rows(view.showsAllStaged), !view.showsAllStaged);
+                        view.changeAll(repository.overview);
                     } else if (!view.stagedOnly && currentIndex >= 0) {
                         repository.toggle(repository.currentIndex);
                     }
@@ -104,7 +96,7 @@ Rectangle {
 
                 Keys.onPressed: event => {
                     if (event.matches(StandardKey.SelectAll) && !view.stagedOnly && currentIndex >= 0) {
-                        repository.showOverview(repository.currentIsStaged);
+                        repository.showOverview(filter.groupAt(currentIndex));
                         event.accepted = true;
                     }
                 }
@@ -170,28 +162,14 @@ Rectangle {
                     }
                 }
 
-                section.property: view.stagedOnly ? "" : "staged"
-                section.delegate: FileGroup {
-                    required property string section
-
-                    width: ListView.view.width
-                    staged: section === "true"
-                    filtered: search.text !== ""
-                    // Only what is shown, never a file that the filter hides
-                    onChangeRequested: repository.changeAll(filter.rows(staged), !staged)
-                }
-                footer: EmptyGroup {
-                    width: ListView.view.width
-                    height: visible ? implicitHeight : 0
-                    visible: !view.stagedOnly && repository.isRead && view.unstagedShown === 0
-                    staged: false
-                    filtered: repository.fileCount > repository.stagedCount
-                }
-
-                delegate: QQC2.ItemDelegate {
-                    id: item
+                // The headings belong to the file below them and not to sections of the list, which would
+                // leave out those without files.
+                delegate: Column {
+                    id: entry
 
                     required property int row
+                    required property int group
+                    required property var headings
                     required property string name
                     required property string folder
                     required property string oldPath
@@ -199,51 +177,92 @@ Rectangle {
                     required property string iconName
                     required property bool staged
 
+                    readonly property string path: folder ? folder + "/" + name : name
+
                     width: ListView.view.width
-                    text: name
-                    highlighted: view.showsAll ? staged === view.showsAllStaged : ListView.isCurrentItem
-                    Accessible.name: kind + " " + name
-                    Accessible.description: folder
-                    onClicked: {
-                        list.forceActiveFocus();
-                        repository.currentIndex = row;
-                    }
-                    onDoubleClicked: {
-                        if (!view.stagedOnly) {
-                            repository.toggle(row);
+
+                    Repeater {
+                        model: entry.headings
+
+                        FileGroup {
+                            required property int modelData
+
+                            width: entry.width
+                            group: modelData
+                            isEmpty: group !== entry.group
+                            filtered: search.text !== ""
+                            hasFiles: filter.hasFiles(group)
+                            onChangeRequested: view.changeAll(group)
                         }
                     }
+                    QQC2.ItemDelegate {
+                        id: item
 
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: {
-                            repository.currentIndex = item.row;
-                            menu.index = item.row;
-                            menu.staged = item.staged;
-                            menu.popup();
+                        width: parent.width
+                        text: entry.path
+                        highlighted: view.showsAll ? entry.group === repository.overview : entry.ListView.isCurrentItem
+                        Accessible.name: entry.kind + " " + entry.path
+                        onClicked: {
+                            list.forceActiveFocus();
+                            repository.currentIndex = entry.row;
+                        }
+                        onDoubleClicked: {
+                            if (!view.stagedOnly) {
+                                repository.toggle(entry.row);
+                            }
+                        }
+
+                        TapHandler {
+                            acceptedButtons: Qt.RightButton
+                            onTapped: {
+                                repository.currentIndex = entry.row;
+                                menu.index = entry.row;
+                                menu.staged = entry.staged;
+                                menu.popup();
+                            }
+                        }
+
+                        QQC2.ToolTip.text: entry.kind + ": " + (entry.oldPath ? entry.oldPath + " → " : "") + entry.path
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+
+                        contentItem: RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+
+                            Kirigami.Icon {
+                                source: entry.iconName
+                                isMask: true
+                                color: item.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                                implicitWidth: Kirigami.Units.iconSizes.small
+                                implicitHeight: Kirigami.Units.iconSizes.small
+                            }
+                            QQC2.Label {
+                                objectName: "filePath"
+                                Layout.fillWidth: true
+                                text: entry.path
+                                textFormat: Text.PlainText
+                                // The end is the name, and the tooltip has all of it.
+                                elide: Text.ElideMiddle
+                                color: item.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                            }
                         }
                     }
+                }
+                footer: Column {
+                    width: ListView.view.width
+                    visible: repository.isRead
 
-                    QQC2.ToolTip.text: oldPath ? kind + ": " + oldPath + " → " + (folder ? folder + "/" : "") + name : kind
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    Repeater {
+                        model: filter.emptyGroups
 
-                    contentItem: RowLayout {
-                        spacing: Kirigami.Units.smallSpacing
+                        FileGroup {
+                            required property int modelData
 
-                        Kirigami.Icon {
-                            source: item.iconName
-                            isMask: true
-                            color: item.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
-                            implicitWidth: Kirigami.Units.iconSizes.small
-                            implicitHeight: Kirigami.Units.iconSizes.small
-                        }
-                        Kirigami.TitleSubtitle {
-                            Layout.fillWidth: true
-                            title: item.name
-                            subtitle: item.folder
-                            selected: item.highlighted
-                            elide: Text.ElideMiddle
+                            width: parent.width
+                            group: modelData
+                            isEmpty: true
+                            filtered: search.text !== ""
+                            hasFiles: filter.hasFiles(group)
                         }
                     }
                 }

@@ -12,6 +12,8 @@ namespace civi {
 /// working tree has two.
 struct FileChange {
     enum class Kind { Added, Modified, Deleted, Renamed, Copied, TypeChanged, Untracked, Conflicted };
+    /// In the order in which they are listed
+    enum class Group { Staged, Unstaged, Untracked, Submodule };
 
     QString path; // from the top folder of the repository
     QString oldPath; // of a renamed or copied file
@@ -19,6 +21,9 @@ struct FileChange {
     bool staged = false;
     bool isSubmodule = false; // another repository in a folder of this one
     bool isStale = false; // a submodule whose files have changed, but not its commit
+
+    /// A conflict is unstaged, also that of a submodule.
+    Group group() const;
 
     bool operator==(const FileChange &) const = default;
 };

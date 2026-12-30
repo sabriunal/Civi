@@ -3,7 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// The changes of all staged or all unstaged files, one below the other. Parts of them are staged
+// The changes of all files of a group, such as the staged ones, one below the other. Parts of them are staged
 // in DiffView, which shows the file that is selected in the list.
 ColumnLayout {
     id: view
@@ -25,7 +25,7 @@ ColumnLayout {
     QQC2.Label {
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.largeSpacing
-        text: view.shown === 1 ? i18n("All staged changes") : i18n("All unstaged changes")
+        text: [i18n("All staged changes"), i18n("All unstaged changes"), i18n("All untracked files"), i18n("All changed submodules")][view.shown] ?? ""
         elide: Text.ElideRight
     }
     Kirigami.Separator {

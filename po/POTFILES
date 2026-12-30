@@ -28,7 +28,6 @@ src/ui/qml/DiffMenu.qml
 src/ui/qml/DiffModeSwitch.qml
 src/ui/qml/DiffOptionsMenu.qml
 src/ui/qml/DiffView.qml
-src/ui/qml/EmptyGroup.qml
 src/ui/qml/ErrorMessage.qml
 src/ui/qml/FileGroup.qml
 src/ui/qml/FileList.qml

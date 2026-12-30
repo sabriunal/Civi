@@ -43,7 +43,10 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds.
 - The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), so the toolbar has no
-  search for this view, and "Staged" and "Unstaged" are always there, with a note if they have no files. A click
+  search for this view, and "Staged", "Unstaged" and
+  "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.
+  A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All".
+  The folder stands before the name in one line; below the name it took too much room and was overlooked. A click
   on one shows the changes of all its files (`ChangesOverview`, `overview` of the controller) until a file is
   selected. Parts can only be staged in `DiffView`. The files have no boxes to
   check, also as in gitg: a double click, Space or the menu stages one. (There were boxes; do not go back.)

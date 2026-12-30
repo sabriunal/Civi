@@ -2,6 +2,8 @@
 
 #include <QUrl>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace {
@@ -45,6 +47,17 @@ QString civi::Remote::address() const
     return parsed.password().isEmpty() ? url : parsed.toDisplayString();
 }
 
+civi::FileChange::Group civi::FileChange::group() const
+{
+    if (staged) {
+        return Group::Staged;
+    }
+    if (kind == Kind::Conflicted) {
+        return Group::Unstaged;
+    }
+    return isSubmodule ? Group::Submodule : kind == Kind::Untracked ? Group::Untracked : Group::Unstaged;
+}
+
 civi::Status civi::parseStatus(const QByteArray &output)
 {
     Status status;
@@ -86,6 +99,7 @@ civi::Status civi::parseStatus(const QByteArray &output)
             }
         }
     }
+    std::ranges::stable_sort(unstaged, {}, &FileChange::group);
     status.files += unstaged;
     return status;
 }

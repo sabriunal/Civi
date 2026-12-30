@@ -47,7 +47,7 @@ class RepositoryController : public DiffSource
     /// The row whose diff is shown; -1 if there is none
     Q_PROPERTY(int currentIndex READ currentIndex WRITE setCurrentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool currentIsStaged READ currentIsStaged NOTIFY currentIndexChanged)
-    /// Whether the changes of all files are shown instead: 1 for the staged ones, 0 for the others, or -1.
+    /// The group whose files are all shown instead, a FileChange::Group; or -1
     /// Ends when a file is selected.
     Q_PROPERTY(int overview READ overview NOTIFY overviewChanged)
     Q_PROPERTY(QAbstractItemModel *overviewFiles READ overviewFiles CONSTANT)
@@ -80,7 +80,7 @@ public:
     QAbstractItemModel *overviewFiles() { return &m_overviewFiles; }
     int overviewHidden() const { return int(m_overviewFiles.files().size()) - m_overviewFiles.rowCount(); }
     /// Does nothing if there are no such files.
-    Q_INVOKABLE void showOverview(bool staged);
+    Q_INVOKABLE void showOverview(int group);
     Q_INVOKABLE void setOverviewExpanded(int row, bool expanded) { m_overviewFiles.setExpanded(row, expanded); }
     Q_INVOKABLE void showMoreOverview();
     QString folder() const { return m_repository.root(); }
