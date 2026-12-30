@@ -77,7 +77,6 @@ if get_option('ui_tests')
     'changesOfOtherPrograms',
     'picturesOfAuthors',
     'columnsOfTheHistory',
-    'filesOfTheSelectedCommit',
     'commitBesideTheList',
     'settingsAreReset',
     'languageFromTheSettings',

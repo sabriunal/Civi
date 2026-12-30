@@ -3,15 +3,10 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// All files of a branch, or of the commit that is selected in the history: the tree, and beside it the
-// file that was chosen, with the commit that changed it last.
+// All files of a branch: the tree, and beside it the file that was chosen, with the commit
+// that changed it last.
 QQC2.SplitView {
     id: view
-
-    /// The FileBrowser to show
-    required property var browser
-    /// Whether they are those of a commit that is chosen elsewhere
-    property bool ofCommit: false
 
     signal insertRequested(text: string)
     signal historyRequested(path: string)
@@ -23,7 +18,7 @@ QQC2.SplitView {
     orientation: Qt.Horizontal
 
     Binding {
-        target: view.browser
+        target: browser
         property: "active"
         value: view.visible
     }
@@ -92,19 +87,18 @@ QQC2.SplitView {
             QQC2.ComboBox {
                 id: places
 
-                visible: !view.ofCommit
                 objectName: "filesRef"
                 Layout.fillWidth: true
                 Layout.margins: Kirigami.Units.smallSpacing
-                enabled: view.browser.hasFiles
-                model: view.browser.refs
+                enabled: browser.hasFiles
+                model: browser.refs
                 textRole: "name"
                 valueRole: "id"
-                displayText: view.browser.placeName
-                currentIndex: view.browser.refs.findIndex(ref => ref.id === view.browser.ref)
+                displayText: browser.placeName
+                currentIndex: browser.refs.findIndex(ref => ref.id === browser.ref)
                 onActivated: index => {
-                    view.browser.chooseRef(view.browser.refs[index].id);
-                    currentIndex = Qt.binding(() => view.browser.refs.findIndex(ref => ref.id === view.browser.ref));
+                    browser.chooseRef(browser.refs[index].id);
+                    currentIndex = Qt.binding(() => browser.refs.findIndex(ref => ref.id === browser.ref));
                 }
                 Accessible.name: i18n("Branch or tag")
 
@@ -122,34 +116,18 @@ QQC2.SplitView {
                 QQC2.ToolTip.visible: hovered && !popup.visible
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
-            QQC2.CheckBox {
-                objectName: "onlyChanged"
-                Layout.fillWidth: true
-                Layout.margins: Kirigami.Units.smallSpacing
-                visible: view.ofCommit
-                text: i18n("Only Changed")
-                checked: view.browser.onlyChanged
-                onClicked: {
-                    view.browser.onlyChanged = checked;
-                    checked = Qt.binding(() => view.browser.onlyChanged);
-                }
-
-                QQC2.ToolTip.text: i18n("Show only the files that were added or changed in the selected commit")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-            }
             SearchBar {
                 id: search
 
-                fieldName: view.ofCommit ? "commitFileSearch" : "browserSearch"
-                list: view.browser.searchText.trim() === "" ? tree : found
+                fieldName: "browserSearch"
+                list: browser.searchText.trim() === "" ? tree : found
                 placeholderText: i18n("Find a file…")
-                onTextChanged: view.browser.searchText = text
+                onTextChanged: browser.searchText = text
             }
             QQC2.ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: view.browser.searchText.trim() === ""
+                visible: browser.searchText.trim() === ""
                 QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
                 ListView {
@@ -159,7 +137,7 @@ QQC2.SplitView {
                     property string wanted
 
                     objectName: "fileTree"
-                    model: view.browser.tree
+                    model: browser.tree
                     clip: true
                     reuseItems: true
                     activeFocusOnTab: true
@@ -167,7 +145,7 @@ QQC2.SplitView {
                     Accessible.name: i18n("Files")
 
                     function follow(): void {
-                        currentIndex = view.browser.rowOf(wanted);
+                        currentIndex = browser.rowOf(wanted);
                     }
                     function choose(row: int): void {
                         const item = itemAtIndex(Math.max(0, Math.min(count - 1, row)));
@@ -177,15 +155,15 @@ QQC2.SplitView {
                     }
                     onCountChanged: Qt.callLater(follow)
                     Connections {
-                        target: view.browser
+                        target: browser
                         function onPathChanged(): void {
-                            tree.wanted = view.browser.path;
+                            tree.wanted = browser.path;
                             tree.follow();
                             tree.positionViewAtIndex(tree.currentIndex, ListView.Contain);
                         }
                     }
                     Component.onCompleted: {
-                        wanted = view.browser.path;
+                        wanted = browser.path;
                         follow();
                     }
 
@@ -193,14 +171,14 @@ QQC2.SplitView {
                     Keys.onDownPressed: choose(currentIndex + 1)
                     Keys.onRightPressed: {
                         if (currentItem?.kind === "folder" && !currentItem.expanded) {
-                            view.browser.toggle(currentIndex);
+                            browser.toggle(currentIndex);
                         }
                     }
                     Keys.onLeftPressed: {
                         if (currentItem?.kind === "folder" && currentItem.expanded) {
-                            view.browser.toggle(currentIndex);
+                            browser.toggle(currentIndex);
                         } else if (wanted.includes("/")) {
-                            choose(view.browser.rowOf(wanted.slice(0, wanted.lastIndexOf("/"))));
+                            choose(browser.rowOf(wanted.slice(0, wanted.lastIndexOf("/"))));
                         }
                     }
                     Keys.onReturnPressed: currentItem?.clicked()
@@ -234,14 +212,14 @@ QQC2.SplitView {
                             tree.currentIndex = index;
                             tree.positionViewAtIndex(index, ListView.Contain);
                             if (hiddenCount === 0 && (kind === "file" || kind === "link")) {
-                                view.browser.open(path);
+                                browser.open(path);
                             }
                         }
                         onClicked: {
                             tree.forceActiveFocus();
                             choose();
                             if (kind === "folder" || hiddenCount > 0) {
-                                view.browser.toggle(index);
+                                browser.toggle(index);
                             }
                         }
 
@@ -255,13 +233,6 @@ QQC2.SplitView {
                         }
                     }
 
-                    Kirigami.PlaceholderMessage {
-                        anchors.centerIn: parent
-                        width: parent.width - Kirigami.Units.gridUnit * 2
-                        visible: view.ofCommit && view.browser.onlyChanged && view.browser.hasFiles && !view.browser.hasChanged
-                        text: i18n("No files were added or changed")
-                    }
-
                     FileMenu {
                         id: fileMenu
 
@@ -273,23 +244,23 @@ QQC2.SplitView {
             QQC2.ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: view.browser.searchText.trim() !== ""
+                visible: browser.searchText.trim() !== ""
                 QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
                 ListView {
                     id: found
 
                     objectName: "foundFiles"
-                    model: view.browser.found
+                    model: browser.found
                     clip: true
                     reuseItems: true
                     activeFocusOnTab: true
-                    currentIndex: view.browser.found.indexOf(view.browser.path)
+                    currentIndex: browser.found.indexOf(browser.path)
                     Accessible.name: i18n("Files")
 
                     function choose(row: int): void {
                         if (count > 0) {
-                            view.browser.open(view.browser.found[Math.max(0, Math.min(count - 1, row))]);
+                            browser.open(browser.found[Math.max(0, Math.min(count - 1, row))]);
                         }
                     }
                     Keys.onUpPressed: choose(currentIndex - 1)
@@ -302,7 +273,7 @@ QQC2.SplitView {
                         text: modelData
                         onClicked: {
                             found.forceActiveFocus();
-                            view.browser.open(path);
+                            browser.open(path);
                         }
                     }
 
@@ -326,13 +297,13 @@ QQC2.SplitView {
 
         readonly property int buttonDisplay: showActionText && width > Kirigami.Units.gridUnit * 40 ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
         // The content may still be that of the file before.
-        readonly property bool isThere: view.browser.path !== "" && view.browser.content.diffPath === view.browser.path
+        readonly property bool isThere: browser.path !== "" && browser.content.diffPath === browser.path
 
         RowLayout {
             Layout.fillWidth: true
             Layout.margins: Kirigami.Units.smallSpacing
             Layout.leftMargin: Kirigami.Units.largeSpacing
-            visible: view.browser.path !== ""
+            visible: browser.path !== ""
             spacing: Kirigami.Units.smallSpacing
 
             ColumnLayout {
@@ -341,7 +312,7 @@ QQC2.SplitView {
                 QQC2.Label {
                     objectName: "browserPath"
                     Layout.fillWidth: true
-                    text: view.browser.path
+                    text: browser.path
                     textFormat: Text.PlainText
                     elide: Text.ElideMiddle
                     font.bold: true
@@ -353,20 +324,20 @@ QQC2.SplitView {
                     QQC2.Label {
                         objectName: "lastChange"
                         Layout.fillWidth: true
-                        text: view.browser.lastChange.subject ?? " "
+                        text: browser.lastChange.subject ?? " "
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Kirigami.Theme.disabledTextColor
                     }
                     QQC2.Label {
                         Layout.maximumWidth: Kirigami.Units.gridUnit * 8
-                        text: view.browser.lastChange.author ?? ""
+                        text: browser.lastChange.author ?? ""
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Kirigami.Theme.disabledTextColor
                     }
                     QQC2.Label {
-                        text: view.browser.lastChange.time ? formatTime(view.browser.lastChange.time, dateFormat) : ""
+                        text: browser.lastChange.time ? formatTime(browser.lastChange.time, dateFormat) : ""
                         color: Kirigami.Theme.disabledTextColor
                     }
                 }
@@ -377,12 +348,12 @@ QQC2.SplitView {
                 text: i18n("Blame")
                 icon.name: "user"
                 checkable: true
-                checked: view.browser.showsBlame
+                checked: browser.showsBlame
                 // Only text has lines. The button keeps its place.
-                enabled: !file.isThere || (view.browser.content.hasHunks && !view.browser.content.hasImages)
+                enabled: !file.isThere || (browser.content.hasHunks && !browser.content.hasImages)
                 onClicked: {
-                    view.browser.showsBlame = !view.browser.showsBlame;
-                    checked = Qt.binding(() => view.browser.showsBlame);
+                    browser.showsBlame = !browser.showsBlame;
+                    checked = Qt.binding(() => browser.showsBlame);
                 }
 
                 QQC2.ToolTip.text: i18n("Who changed each line last")
@@ -394,7 +365,7 @@ QQC2.SplitView {
                 display: file.buttonDisplay
                 text: i18n("Show History of File")
                 icon.name: "view-history"
-                onClicked: view.historyRequested(view.browser.path)
+                onClicked: view.historyRequested(browser.path)
 
                 QQC2.ToolTip.text: text
                 QQC2.ToolTip.visible: hovered && display === QQC2.AbstractButton.IconOnly
@@ -403,7 +374,7 @@ QQC2.SplitView {
         }
         Kirigami.Separator {
             Layout.fillWidth: true
-            visible: view.browser.path !== ""
+            visible: browser.path !== ""
         }
 
         Rectangle {
@@ -415,7 +386,7 @@ QQC2.SplitView {
 
             QQC2.ScrollView {
                 anchors.fill: parent
-                visible: file.isThere && view.browser.content.hasHunks && !view.browser.content.hasImages
+                visible: file.isThere && browser.content.hasHunks && !browser.content.hasImages
                 QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
                 Flickable {
@@ -430,8 +401,7 @@ QQC2.SplitView {
                         id: blame
 
                         objectName: "blame"
-                        browser: view.browser
-                        visible: view.browser.showsBlame
+                        visible: browser.showsBlame
                         // The code needs the most of a narrow window.
                         width: Math.min(Kirigami.Units.gridUnit * 16, Math.round(flickable.width * 0.4))
                         height: content.implicitHeight
@@ -446,7 +416,7 @@ QQC2.SplitView {
 
                         property string shownPath
 
-                        source: view.browser.content
+                        source: browser.content
                         contentOnly: true
                         x: blame.visible ? blame.width : 0
                         width: flickable.contentWidth - x
@@ -457,14 +427,14 @@ QQC2.SplitView {
                         function show(): void {
                             load();
                             // The same file of another branch stays where it is.
-                            if (shownPath !== view.browser.content.diffPath) {
-                                shownPath = view.browser.content.diffPath;
+                            if (shownPath !== browser.content.diffPath) {
+                                shownPath = browser.content.diffPath;
                                 flickable.contentY = 0;
                             }
                         }
                         Component.onCompleted: show()
                         Connections {
-                            target: view.browser.content
+                            target: browser.content
                             function onDiffChanged(): void {
                                 content.show();
                             }
@@ -493,19 +463,19 @@ QQC2.SplitView {
             ImageDiff {
                 anchors.fill: parent
                 anchors.margins: Kirigami.Units.largeSpacing
-                visible: file.isThere && view.browser.content.hasImages
-                source: view.browser.content
+                visible: file.isThere && browser.content.hasImages
+                source: browser.content
                 contentOnly: true
             }
             Kirigami.PlaceholderMessage {
                 anchors.centerIn: parent
                 width: parent.width - Kirigami.Units.gridUnit * 4
-                visible: view.browser.path === "" || (file.isThere && !view.browser.content.hasHunks && !view.browser.content.hasImages)
+                visible: browser.path === "" || (file.isThere && !browser.content.hasHunks && !browser.content.hasImages)
                 text: {
-                    if (view.browser.path !== "") {
-                        return view.browser.content.diffError || i18n("The file is empty");
+                    if (browser.path !== "") {
+                        return browser.content.diffError || i18n("The file is empty");
                     }
-                    return view.browser.hasFiles ? i18n("No file is selected") : view.ofCommit ? i18n("No commit is selected") : i18n("There are no commits yet");
+                    return browser.hasFiles ? i18n("No file is selected") : i18n("There are no commits yet");
                 }
             }
         }

@@ -51,7 +51,6 @@ HistoryController::HistoryController()
     , m_columns(validColumns(m_settings.value("historyColumns"_L1).toStringList()))
     , m_showsHeader(m_settings.value("historyHeader"_L1, false).toBool())
     , m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
-    , m_showsFiles(m_settings.value("historyShowsFiles"_L1, false).toBool())
     , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
     // There may be hundreds of these.
     , m_foldedRefs(m_settings.value("foldedRefs"_L1, QStringList{u"remote"_s, u"tag"_s}).toStringList())
@@ -631,26 +630,6 @@ void HistoryController::compareWithParent(int index)
     if (index != m_parent && index >= 0 && index < m_shown.parents.size() && hash(m_index) == m_shown.hash) {
         m_parent = index;
         loadCommit();
-    }
-}
-
-QStringList HistoryController::changedPaths() const
-{
-    QStringList paths;
-    for (const CommitFile &file : m_files.files()) {
-        if (file.change.kind != FileChange::Kind::Deleted) {
-            paths.append(file.change.path);
-        }
-    }
-    return paths;
-}
-
-void HistoryController::setShowsFiles(bool shows)
-{
-    if (shows != m_showsFiles) {
-        m_showsFiles = shows;
-        m_settings.setValue("historyShowsFiles"_L1, shows);
-        Q_EMIT showsFilesChanged();
     }
 }
 

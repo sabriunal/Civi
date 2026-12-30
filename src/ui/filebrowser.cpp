@@ -14,10 +14,8 @@ constexpr qsizetype MaxFound = 200;
 
 } // namespace
 
-FileBrowser::FileBrowser(Place place)
-    : m_place(place)
-    , m_showsBlame(m_settings.value("showsBlame"_L1, false).toBool())
-    , m_onlyChanged(m_settings.value("onlyChangedFiles"_L1, false).toBool())
+FileBrowser::FileBrowser()
+    : m_showsBlame(m_settings.value("showsBlame"_L1, false).toBool())
 {
     m_pool.setMaxThreadCount(1);
     m_blamePool.setMaxThreadCount(1);
@@ -59,7 +57,6 @@ void FileBrowser::setRepository(const Repository &repository)
     m_refs = {};
     m_ref.clear();
     m_commit.clear();
-    m_changed.clear();
     m_tip.clear();
     m_readme.clear();
     m_all.clear();
@@ -84,10 +81,6 @@ void FileBrowser::setActive(bool active)
 void FileBrowser::refresh()
 {
     if (!m_active || m_repository.isNull()) {
-        return;
-    }
-    if (m_place == Place::GivenCommit) {
-        load();
         return;
     }
     run(
@@ -146,45 +139,19 @@ void FileBrowser::chooseCommit(const QString &hash)
     load();
 }
 
-void FileBrowser::showCommit(const QString &hash, const QStringList &changed)
-{
-    if (hash != m_commit || changed != m_changed) {
-        m_commit = hash;
-        m_changed = changed;
-        load();
-    }
-}
-
-void FileBrowser::setOnlyChanged(bool only)
-{
-    if (only != m_onlyChanged) {
-        m_onlyChanged = only;
-        m_settings.setValue("onlyChangedFiles"_L1, only);
-        Q_EMIT onlyChangedChanged();
-        load();
-    }
-}
-
 void FileBrowser::load()
 {
     if (!m_active) {
         return; // It is done when they are shown.
     }
     const auto ref = std::ranges::find(m_refs.list, m_ref, &Ref::id);
-    const QString tip = !m_commit.isEmpty() || m_place == Place::GivenCommit ? m_commit : ref != m_refs.list.end() ? ref->hash : m_refs.head;
+    const QString tip = !m_commit.isEmpty() ? m_commit : ref != m_refs.list.end() ? ref->hash : m_refs.head;
     const bool isOther = tip != m_tip;
     m_tip = tip;
     Q_EMIT refsChanged();
-    const bool isFiltered = m_place == Place::GivenCommit && m_onlyChanged;
-    const bool hasOtherFilter = m_tree.setOnly(isFiltered ? std::optional(m_changed) : std::nullopt);
-    if (isOther || hasOtherFilter) {
+    if (isOther) {
         m_readme.clear();
         m_tree.setCommit(tip);
-    }
-    if (isFiltered && !m_path.isEmpty() && !m_changed.contains(m_path)) {
-        setPath({}); // It is not in the tree.
-    }
-    if (isOther) {
         find();
         if (!m_path.isEmpty()) {
             loadFile(); // the same one, as it was then
@@ -200,8 +167,7 @@ void FileBrowser::loadFolder(const QString &path, const QString &hash, int gener
         },
         [this, path, generation, hash](const git::Expected<QList<TreeEntry>> &result) {
             const auto entries = result.value_or(QList<TreeEntry>());
-            // A commit in the history is not there to be read from the start.
-            if (path.isEmpty() && hash == m_tip && m_place == Place::Chosen) {
+            if (path.isEmpty() && hash == m_tip) {
                 const auto readme = std::ranges::find_if(entries, [](const TreeEntry &entry) {
                     return entry.kind == TreeEntry::Kind::File && entry.name.startsWith("readme"_L1, Qt::CaseInsensitive);
                 });

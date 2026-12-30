@@ -7,8 +7,6 @@ import org.kde.kirigami as Kirigami
 Item {
     id: column
 
-    /// The FileBrowser that shows the file
-    required property var browser
     /// The height of one line of the text, whose first line is at the top of this
     required property real lineHeight
     required property real seenFrom
@@ -18,8 +16,8 @@ Item {
     /// The file as it was after a commit, maybe under another name
     signal fileRequested(hash: string, path: string)
 
-    readonly property int firstBlock: column.browser.blameCount > 0 ? column.browser.blameAt(Math.floor(seenFrom / lineHeight)) : 0
-    readonly property int lastBlock: column.browser.blameCount > 0 ? column.browser.blameAt(Math.floor(seenTo / lineHeight)) : -1
+    readonly property int firstBlock: browser.blameCount > 0 ? browser.blameAt(Math.floor(seenFrom / lineHeight)) : 0
+    readonly property int lastBlock: browser.blameCount > 0 ? browser.blameAt(Math.floor(seenTo / lineHeight)) : -1
 
     clip: true
 
@@ -30,7 +28,7 @@ Item {
             id: block
 
             required property int index
-            readonly property var lines: column.browser.blameBlock(column.firstBlock + index)
+            readonly property var lines: browser.blameBlock(column.firstBlock + index)
 
             objectName: "blameBlock"
             y: (lines.first ?? 0) * column.lineHeight
@@ -139,14 +137,14 @@ Item {
     QQC2.BusyIndicator {
         y: column.seenFrom + Kirigami.Units.largeSpacing
         anchors.horizontalCenter: parent.horizontalCenter
-        visible: column.browser.blameCount === 0 && column.browser.blameError === ""
+        visible: browser.blameCount === 0 && browser.blameError === ""
     }
     QQC2.Label {
         y: column.seenFrom
         width: parent.width
         padding: Kirigami.Units.largeSpacing
-        visible: column.browser.blameError !== ""
-        text: column.browser.blameError
+        visible: browser.blameError !== ""
+        text: browser.blameError
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Kirigami.Theme.disabledTextColor
