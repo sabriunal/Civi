@@ -584,19 +584,42 @@ QString RepositoryController::path(int index) const
 
 void RepositoryController::openFile(int index)
 {
-    if (isSubmodule(index)) {
-        const QString folder = QDir(this->folder()).filePath(path(index));
-        // Without a repository of its own there, git would find this one.
-        if (QFile::exists(folder + "/.git"_L1)) {
-            openPath(folder);
-        } else {
-            Q_EMIT noticed(_("This submodule is not fetched yet"));
-        }
+    openFileAt(path(index));
+}
+
+void RepositoryController::openFileAt(const QString &path)
+{
+    if (path.isEmpty() || !isOpen()) {
         return;
     }
-    if (const QString file = path(index); !file.isEmpty()) {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(QDir(folder()).filePath(file)));
+    const QString file = QDir(folder()).filePath(path);
+    if (QFile::exists(file + "/.git"_L1)) {
+        openPath(file);
+    } else if (std::ranges::any_of(m_status.files, [&path](const auto &changed) { return changed.isSubmodule && changed.path == path; })) {
+        // Without a repository of its own there, git would find this one.
+        Q_EMIT noticed(_("This submodule is not fetched yet"));
+    } else {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(file));
     }
+}
+
+bool RepositoryController::hasFile(const QString &path) const
+{
+    return isOpen() && !path.isEmpty() && QFileInfo::exists(QDir(folder()).filePath(path));
+}
+
+void RepositoryController::openFolderOf(const QString &path) const
+{
+    if (!isOpen()) {
+        return;
+    }
+    // The folder may be gone, too.
+    const QString top = QDir(folder()).absolutePath();
+    QString place = QFileInfo(QDir(top).filePath(path)).absolutePath();
+    while (place.size() > top.size() && !QFileInfo::exists(place)) {
+        place = QFileInfo(place).absolutePath();
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(place));
 }
 
 void RepositoryController::openFolder() const

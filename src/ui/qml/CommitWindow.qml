@@ -103,6 +103,17 @@ QQC2.ApplicationWindow {
         onTriggered: editor.usePast(editor.past - 1)
     }
     Kirigami.Action {
+        id: spellingAction
+
+        objectName: "spellingAction"
+        text: i18n("Check spelling")
+        icon.name: "tools-check-spelling"
+        displayHint: window.actionHint
+        checkable: true
+        checked: checkSpelling
+        onCheckedChanged: checked => checkSpelling = checked
+    }
+    Kirigami.Action {
         id: previousFile
 
         text: i18n("Previous File")
@@ -148,7 +159,7 @@ QQC2.ApplicationWindow {
             Kirigami.ActionToolBar {
                 Layout.fillWidth: true
                 alignment: Qt.AlignLeft
-                actions: [historyAction, olderAction, newerAction]
+                actions: [historyAction, olderAction, newerAction, spellingAction]
             }
             Kirigami.ActionToolBar {
                 Layout.fillWidth: true

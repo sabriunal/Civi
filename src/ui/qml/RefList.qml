@@ -30,7 +30,7 @@ QQC2.ScrollView {
         }
         function step(by: int): void {
             let place = currentIndex + by;
-            while (model[place]?.isHeader) {
+            while (model[place]?.isHeader || model[place]?.isPlaceholder) {
                 place += by;
             }
             if (place >= 0 && place < count) {
@@ -215,7 +215,8 @@ QQC2.ScrollView {
 
             required property var modelData
 
-            objectName: modelData.isHeader ? "refs-" + modelData.kind : ""
+            objectName: modelData.isHeader ? "refs-" + modelData.kind : modelData.isPlaceholder ? "empty-" + modelData.kind : ""
+            enabled: !modelData.isPlaceholder
             text: modelData.name
             // Only the kinds have one; the others are indented below them instead.
             icon.name: !modelData.isHeader ? "" : modelData.expanded ? "arrow-down" : "arrow-right"
@@ -230,9 +231,6 @@ QQC2.ScrollView {
             readonly property string currentText: i18n("Current branch: {branch}").replace("{branch}", () => modelData.name)
             highlighted: ListView.isCurrentItem
             onClicked: {
-                if (modelData.isEmpty) {
-                    return; // It has nothing to show.
-                }
                 if (modelData.isHeader) {
                     // Later, because this item goes away with the old list.
                     const kind = modelData.kind;

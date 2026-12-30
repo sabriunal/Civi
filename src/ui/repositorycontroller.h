@@ -153,6 +153,11 @@ public:
     /// Opens a submodule in Civi, and other files with their program.
     Q_INVOKABLE void openFile(int index);
     Q_INVOKABLE bool isSubmodule(int index) const;
+    /// The same for a file by its path, as it is in the folder now
+    Q_INVOKABLE void openFileAt(const QString &path);
+    Q_INVOKABLE bool hasFile(const QString &path) const;
+    /// Shows the folder that a file is in, also if the file itself is gone.
+    Q_INVOKABLE void openFolderOf(const QString &path) const;
     /// Shows the folder in the file manager.
     Q_INVOKABLE void openFolder() const;
     /// A map with `name` and `email`: those for all repositories, or those only for this one

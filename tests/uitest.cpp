@@ -143,7 +143,7 @@ class UiTest : public QObject
         QVERIFY(menu);
         for (const QVariant &ref : backend->history()->refs()) {
             const QVariantMap map = ref.toMap();
-            if (map[u"kind"_s] == kind && !map[u"isHeader"_s].toBool() && (name.isEmpty() || map[u"name"_s] == name)) {
+            if (map[u"kind"_s] == kind && !map[u"isHeader"_s].toBool() && !map[u"isPlaceholder"_s].toBool() && (name.isEmpty() || map[u"name"_s] == name)) {
                 menu->setProperty("ref", ref);
                 QMetaObject::invokeMethod(menu->findChild<QObject *>(entry), "triggered");
                 return;
@@ -151,6 +151,15 @@ class UiTest : public QObject
         }
         QFAIL(qPrintable("There is no "_L1 + name));
     }
+
+public Q_SLOTS:
+    void keepOpened(const QUrl &url)
+    {
+        m_opened = url;
+    }
+
+private:
+    QUrl m_opened;
 
 private Q_SLOTS:
     void init()
@@ -254,6 +263,9 @@ private Q_SLOTS:
             auto *document = item(u"message"_s)->property("textDocument").value<QQuickTextDocument *>();
             for (QTextBlock block = document->textDocument()->begin(); block.isValid(); block = block.next()) {
                 for (const QTextLayout::FormatRange &range : block.layout()->formats()) {
+                    if (range.format.underlineStyle() != QTextCharFormat::SpellCheckUnderline) {
+                        continue;
+                    }
                     words.append(block.text().mid(range.start, range.length));
                 }
             }
@@ -273,6 +285,52 @@ private Q_SLOTS:
         backend->setSpellingLanguage(u"en_US"_s);
         QTRY_COMPARE(marked(), QStringList{u"mistkae"_s});
         QCOMPARE(Backend().spellingLanguage(), u"en_US"_s);
+
+        // The first line is bold, the others are not.
+        backend->repository()->setMessage(u"The titel mistkae\n\nSome text, src/mistkae.cpp"_s);
+        auto *document = item(u"message"_s)->property("textDocument").value<QQuickTextDocument *>()->textDocument();
+        QCOMPARE(document->begin().layout()->formats().first().format.fontWeight(), int(QFont::Bold));
+        QVERIFY(document->lastBlock().layout()->formats().isEmpty());
+        QTRY_COMPARE(marked(), (QStringList{u"titel"_s, u"mistkae"_s}));
+
+        // A word is left alone while it is written, however long that takes.
+        backend->repository()->setMessage({});
+        item(u"message"_s)->forceActiveFocus();
+        type(u"fol"_s);
+        QTest::qWait(2000);
+        QCOMPARE(marked(), QStringList());
+        type(u"der folx"_s);
+        QTest::qWait(2000);
+        QCOMPARE(marked(), QStringList());
+        type(u" "_s);
+        QCOMPARE(marked(), QStringList()); // not at once
+        QTRY_COMPARE(marked(), QStringList{u"folx"_s});
+        type(u"and"_s);
+        QCOMPARE(marked(), QStringList{u"folx"_s}); // stays while the rest is written
+
+        // The menu puts a suggestion in its place, and the button turns it off.
+        QRectF place;
+        QMetaObject::invokeMethod(item(u"message"_s), "positionToRectangle", Q_RETURN_ARG(QRectF, place), Q_ARG(int, 9));
+        const QPoint wrong = item(u"message"_s)->mapToScene(place.center()).toPoint();
+        QTest::mouseMove(commitWindow(), wrong);
+        QTest::qWait(500); // until the tooltip of a button is gone, which would be clicked instead
+        QTest::mouseClick(commitWindow(), Qt::RightButton, {}, wrong);
+        auto *menu = commitWindow()->findChild<QObject *>(u"messageMenu"_s);
+        QTRY_VERIFY(menu->property("opened").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-spelling.png"_L1)));
+        }
+        QQuickItem *suggestion = nullptr;
+        QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, suggestion), Q_ARG(int, 0));
+        QCOMPARE(suggestion->objectName(), u"suggestion"_s);
+        const QString word = suggestion->property("text").toString();
+        QTest::mouseClick(commitWindow(), Qt::LeftButton, {}, suggestion->mapToScene({10, 10}).toPoint());
+        QTRY_COMPARE(backend->repository()->message(), "folder "_L1 + word + " and"_L1);
+        QTRY_COMPARE(marked(), QStringList());
+        QMetaObject::invokeMethod(commitWindow()->findChild<QObject *>(u"spellingAction"_s), "trigger");
+        QVERIFY(!backend->checkSpelling());
+        backend->setCheckSpelling(true);
     }
 
     void limitsOfEarlierMessages()
@@ -1208,14 +1266,48 @@ private Q_SLOTS:
         };
         QTRY_COMPARE(subject(), u"Second"_s);
         QCOMPARE(history->files()->rowCount(), 2);
-        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 6); // all commits, four headers and main
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 7); // all commits, four headers, main and "Empty" for the stash
         QTRY_VERIFY(item(u"refs-tag"_s)); // Tags are folded at first.
         QMetaObject::invokeMethod(item(u"refs-tag"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 7);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 8);
         QTRY_VERIFY(item(u"refs-branch"_s));
         QMetaObject::invokeMethod(item(u"refs-branch"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 7);
+        // What is empty says so when it is unfolded.
+        QVERIFY(!item(u"empty-remote"_s));
+        QMetaObject::invokeMethod(item(u"refs-remote"_s), "clicked");
+        QTRY_VERIFY(item(u"empty-remote"_s) && !item(u"empty-remote"_s)->isEnabled());
+        QMetaObject::invokeMethod(item(u"refs-remote"_s), "clicked");
+        QTRY_VERIFY(!item(u"empty-remote"_s));
         QVERIFY(!item(u"diff"_s)); // All files are folded.
+
+        // The files of a commit are opened as they are now, and not if they are gone.
+        QDesktopServices::setUrlHandler(u"file"_s, this, "keepOpened");
+        const auto restore = qScopeGuard([] {
+            QDesktopServices::unsetUrlHandler(u"file"_s);
+        });
+        const QDir folder(backend->repository()->folder());
+        QVERIFY(folder.mkpath(u"deep"_s));
+        backend->repository()->openFolderOf(u"deep/a.txt"_s);
+        QCOMPARE(m_opened.toLocalFile(), folder.filePath(u"deep"_s));
+        backend->repository()->openFolderOf(u"gone/for/ever.txt"_s);
+        QCOMPARE(m_opened.toLocalFile(), folder.absolutePath());
+        auto *fileMenu = item(u"commitFile"_s)->parentItem()->findChild<QObject *>(u"fileMenu"_s);
+        const QString path = fileMenu->property("path").toString();
+        QMetaObject::invokeMethod(fileMenu, "open");
+        QTRY_VERIFY(fileMenu->property("opened").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-filemenu.png"_L1)));
+        }
+        QCOMPARE(fileMenu->findChild<QObject *>(u"openFile"_s)->property("enabled").toBool(), folder.exists(path));
+        QVERIFY(folder.exists(path));
+        QMetaObject::invokeMethod(fileMenu->findChild<QObject *>(u"openFile"_s), "triggered");
+        QCOMPARE(m_opened.toLocalFile(), folder.filePath(path));
+        QMetaObject::invokeMethod(fileMenu->findChild<QObject *>(u"copyPath"_s), "triggered");
+        QCOMPARE(QGuiApplication::clipboard()->text(), path);
+        QMetaObject::invokeMethod(fileMenu, "close");
+        QTRY_VERIFY(!fileMenu->property("visible").toBool());
+        QVERIFY(!backend->repository()->hasFile(u"gone.txt"_s));
 
         // The body can be folded, too.
         QCOMPARE(item(u"commitBody"_s)->property("text").toString(), u"With a body"_s);
@@ -1750,7 +1842,7 @@ private Q_SLOTS:
         QCOMPARE(root->title(), repository->name() + " on "_L1 + main);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
         const auto openMenu = [this](const QString &kind, const QString &menu) {
-            QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 6);
+            QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 7);
             QTRY_VERIFY(item("refs-"_L1 + kind));
             QTest::qWait(300); // until the list has its place
             const QQuickItem *header = item("refs-"_L1 + kind);
@@ -1799,7 +1891,7 @@ private Q_SLOTS:
         QCOMPARE(repository->stagedCount(), 2); // Changes come along.
 
         // The menu of a branch
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 7);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 8);
         // Only the kinds have an icon, and the branches are indented below theirs.
         qreal kindStart = 0;
         qreal branchStart = 0;
@@ -1847,7 +1939,7 @@ private Q_SLOTS:
         choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         repository->confirmDiscard();
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 7);
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
     }
 
@@ -1865,7 +1957,7 @@ private Q_SLOTS:
         repository->refresh();
         repository->setMessage(u"My draft"_s);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 7);
+        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 8);
         auto *question = root->findChild<QObject *>(u"discardDialog"_s);
         choose(u"branch"_s, u"other"_s, u"mergeRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
@@ -2085,11 +2177,13 @@ private Q_SLOTS:
         QTRY_COMPARE(repository->fileCount(), 0);
         QTRY_VERIFY(!item(u"refName"_s));
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 7);
+        QTRY_VERIFY(item(u"refs-stash"_s) && !item(u"empty-stash"_s));
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 7);
         choose(u"stash"_s, {}, u"popStash"_s);
         QTRY_COMPARE(repository->fileCount(), files);
         QCOMPARE(repository->stagedCount(), 2);
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
+        QTRY_VERIFY(item(u"empty-stash"_s));
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 7);
     }
 
     void missingSshKeys()

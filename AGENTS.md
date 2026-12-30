@@ -29,8 +29,9 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The language can be chosen in the settings (`ui/language.cpp`). It is set before Qt starts, so changing
   it needs a restart. The manifest has `separate-locales: false`, or only the languages of the
   desktop would be installed.
-- The text area of the style checks the spelling (Sonnet), and its context menu turns that on and off, so
-  `MessageEditor` listens to it. The dictionaries are those of the runtime. The lines at certain columns of the
+- `MessageHighlighter` checks the spelling (Sonnet) and makes the first line bold: two highlighters would
+  overwrite each other. The checker of the style is off, because it marks a word while it is still written, and
+  so is its context menu, which only knows that one. The dictionaries are those of the runtime. The lines at certain columns of the
   message are off by default, because nobody knew what they are.
 - Times are shown with `formatTime(time, dateFormat)`, never with a format of their own.
 - Every shortcut is listed in `ShortcutsPage`; add new ones there. The menu shows none, so its entries

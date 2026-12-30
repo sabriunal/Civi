@@ -6,6 +6,7 @@
 #include "difflines.h"
 #include "filefilter.h"
 #include "imageview.h"
+#include "messagehighlighter.h"
 
 #include <QApplication>
 #include <QIcon>
@@ -88,6 +89,7 @@ std::unique_ptr<QQmlApplicationEngine> civi::createEngine(Backend &backend)
     qmlRegisterType<FileFilter>("io.github.sabriunal.civi", 1, 0, "FileFilter");
     qmlRegisterType<ImageView>("io.github.sabriunal.civi", 1, 0, "ImageView");
     qmlRegisterType<DiffLines>("io.github.sabriunal.civi", 1, 0, "DiffLines");
+    qmlRegisterType<MessageHighlighter>("io.github.sabriunal.civi", 1, 0, "MessageHighlighter");
     auto engine = std::make_unique<QQmlApplicationEngine>();
     // The context object provides `repository`, `i18n()` and the rest to every QML file.
     engine->rootContext()->setContextObject(&backend);

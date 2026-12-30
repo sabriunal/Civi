@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import io.github.sabriunal.civi
 
 ColumnLayout {
     id: editor
@@ -52,17 +53,6 @@ ColumnLayout {
         }
     }
 
-    readonly property bool checksSpelling: checkSpelling
-    readonly property string dictionary: spellingLanguage
-    onChecksSpellingChanged: area.updateSpelling()
-    onDictionaryChanged: {
-        // It is only read at the start.
-        area.restartsSpelling = true;
-        area.Kirigami.SpellCheck.enabled = false;
-        area.restartsSpelling = false;
-        area.updateSpelling();
-    }
-
     TextMetrics {
         id: subjectColumns
 
@@ -111,33 +101,147 @@ ColumnLayout {
         QQC2.TextArea {
             id: area
 
-            // The style checks the spelling, and its context menu can also turn that on and off.
-            function updateSpelling(): void {
-                Kirigami.SpellCheck.enabled = checkSpelling;
-            }
-            Kirigami.SpellCheck.onEnabledChanged: {
-                if (!restartsSpelling) {
-                    checkSpelling = Kirigami.SpellCheck.enabled;
-                }
-            }
-            property bool restartsSpelling: false
-
             objectName: "message"
             Accessible.name: i18n("Commit message")
             placeholderText: i18n("Commit message")
             background: null
+            persistentSelection: true // also while the menu is open
             font: usesSystemFont ? Kirigami.Theme.fixedWidthFont : codeFont
             textFormat: TextEdit.PlainText
             wrapMode: TextEdit.Wrap
-            onTextChanged: repository.message = text
+            // The highlighter reports a change while the area is still empty, and that is not to be kept.
+            property bool isLoaded: false
+            onTextChanged: {
+                if (isLoaded) {
+                    repository.message = text;
+                }
+            }
             Component.onCompleted: {
                 text = repository.message;
-                updateSpelling();
+                isLoaded = true;
+                // The style marks a word while it is still written.
+                Kirigami.SpellCheck.enabled = false;
             }
             Keys.onPressed: event => {
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers & Qt.ControlModifier) {
                     repository.commit();
                     event.accepted = true;
+                }
+            }
+
+            MessageHighlighter {
+                id: highlighter
+
+                textDocument: area.textDocument
+                checksSpelling: checkSpelling
+                language: spellingLanguage
+                misspelledColor: Kirigami.Theme.negativeTextColor
+                cursorPosition: area.activeFocus ? area.cursorPosition : -1
+            }
+
+            // In place of the menu of the style, which only knows its own spell checker
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                cursorShape: Qt.IBeamCursor
+                onClicked: mouse => {
+                    area.forceActiveFocus();
+                    menu.wrong = highlighter.misspelledAt(area.positionAt(mouse.x, mouse.y));
+                    menu.popup();
+                }
+            }
+
+            QQC2.Menu {
+                id: menu
+
+                property var wrong: ({})
+                readonly property bool isWrong: wrong.word !== undefined
+
+                objectName: "messageMenu"
+
+                Instantiator {
+                    model: menu.wrong.suggestions ?? []
+                    delegate: QQC2.MenuItem {
+                        required property string modelData
+
+                        objectName: "suggestion"
+                        text: modelData
+                        onTriggered: {
+                            const wrong = menu.wrong;
+                            area.remove(wrong.start, wrong.end);
+                            area.insert(wrong.start, modelData);
+                        }
+                    }
+                    onObjectAdded: (index, object) => menu.insertItem(index, object)
+                    onObjectRemoved: (index, object) => menu.removeItem(object)
+                }
+                QQC2.MenuItem {
+                    text: i18n("No suggestions")
+                    enabled: false
+                    visible: menu.isWrong && menu.wrong.suggestions.length === 0
+                    height: visible ? implicitHeight : 0
+                }
+                QQC2.MenuSeparator {
+                    visible: menu.isWrong
+                    height: visible ? implicitHeight : 0
+                }
+                QQC2.MenuItem {
+                    objectName: "addToDictionary"
+                    text: i18n("Add to Dictionary")
+                    visible: menu.isWrong
+                    height: visible ? implicitHeight : 0
+                    onTriggered: highlighter.accept(menu.wrong.word, true)
+                }
+                QQC2.MenuItem {
+                    objectName: "ignoreWord"
+                    text: i18n("Ignore Word")
+                    visible: menu.isWrong
+                    height: visible ? implicitHeight : 0
+                    onTriggered: highlighter.accept(menu.wrong.word, false)
+                }
+                QQC2.MenuItem {
+                    text: i18n("Check spelling")
+                    checkable: true
+                    checked: checkSpelling
+                    onToggled: checkSpelling = checked
+                }
+                QQC2.MenuSeparator {}
+                QQC2.MenuItem {
+                    text: i18n("Undo")
+                    icon.name: "edit-undo"
+                    enabled: area.canUndo
+                    onTriggered: area.undo()
+                }
+                QQC2.MenuItem {
+                    text: i18n("Redo")
+                    icon.name: "edit-redo"
+                    enabled: area.canRedo
+                    onTriggered: area.redo()
+                }
+                QQC2.MenuSeparator {}
+                QQC2.MenuItem {
+                    text: i18n("Cut")
+                    icon.name: "edit-cut"
+                    enabled: area.selectedText !== ""
+                    onTriggered: area.cut()
+                }
+                QQC2.MenuItem {
+                    text: i18n("Copy")
+                    icon.name: "edit-copy"
+                    enabled: area.selectedText !== ""
+                    onTriggered: area.copy()
+                }
+                QQC2.MenuItem {
+                    text: i18n("Paste")
+                    icon.name: "edit-paste"
+                    enabled: area.canPaste
+                    onTriggered: area.paste()
+                }
+                QQC2.MenuItem {
+                    text: i18n("Select All")
+                    icon.name: "edit-select-all"
+                    enabled: area.length > 0
+                    onTriggered: area.selectAll()
                 }
             }
         }

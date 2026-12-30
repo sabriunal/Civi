@@ -303,9 +303,13 @@ QVariantList HistoryController::refs() const
     };
     for (const auto &[kind, name, title] : kinds) {
         const auto count = std::ranges::count(m_refs.list, kind, &Ref::kind);
-        const bool expanded = count > 0 && !m_foldedRefs.contains(name);
+        const bool expanded = !m_foldedRefs.contains(name);
         list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, title}, {u"kind"_s, name}, {u"isCurrent"_s, false},
-                                {u"isHeader"_s, true}, {u"isEmpty"_s, count == 0}, {u"expanded"_s, expanded}});
+                                {u"isHeader"_s, true}, {u"expanded"_s, expanded}});
+        if (expanded && count == 0) {
+            // Or it would look as if unfolding did not work
+            list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("Empty")}, {u"kind"_s, name}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}, {u"isPlaceholder"_s, true}});
+        }
         for (const Ref &ref : std::as_const(sorted)) {
             if (expanded && ref.kind == kind) {
                 list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}});

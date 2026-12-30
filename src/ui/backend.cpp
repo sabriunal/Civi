@@ -38,9 +38,6 @@ Backend::Backend()
         const QString id = m_settings.value(mode + "Theme"_L1).toString();
         return theme::exists(id) && theme::isDark(id) == (mode == "dark"_L1) ? id : mode;
     };
-    if (!m_spellingLanguage.isEmpty()) {
-        spelling::use(m_spellingLanguage);
-    }
     m_lightTheme = lastTheme(u"light"_s);
     m_darkTheme = lastTheme(u"dark"_s);
     if (theme::exists(m_theme)) {
@@ -330,7 +327,6 @@ void Backend::setLastView(int view)
 void Backend::setSpellingLanguage(const QString &code)
 {
     if (code != m_spellingLanguage) {
-        spelling::use(code); // before anyone starts to check again
         set(m_spellingLanguage, code, "spellingLanguage", &Backend::spellingLanguageChanged);
     }
 }

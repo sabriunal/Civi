@@ -22,6 +22,8 @@ What changed for the people who use Civi, newest version first.
 - Blame: see beside each line of a file who changed it last, when and with which commit, show
   that commit, and go back to the file as it was before
 - Create, rename and delete branches, create and delete tags, and switch to a branch
+- Open a file of a commit, or the folder it is in, and copy its path, from its menu in the history
+- Remotes, tags and the stash unfold also when they are empty, and say so
 - See how many commits the current branch is ahead of or behind the one it follows, and compare a merge with
   any of its parents
 - Merge branches and resolve conflicts, and stash changes
@@ -51,6 +53,8 @@ What changed for the people who use Civi, newest version first.
 - Settings for the history: what is shown first, the order of the branches and commits, the remote
   branch together with the local one, the current branch always at the left, and lines that are
   cut where nothing happens on them for long
+- The first line of the message is bold. The spelling is checked after a pause and never in the word that is
+  being written, and a button above the message turns it off
 - Check the spelling of the message, and mark the columns where its lines should end
 - Choose how many messages of earlier commits are kept, and how dates are written
 - Choose the language, and whether the buttons have text beside their icons
