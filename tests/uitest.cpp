@@ -3242,6 +3242,13 @@ eval "$last"
                 QVERIFY2(std::abs(place.left() - (size - place.right())) < 2, qPrintable(QString::number(size)));
                 QVERIFY(place.width() > 600 && place.width() < 700);
             }
+            // The frame is around all of them, with space above it.
+            const QQuickItem *frame = item(u"repositoryFrame"_s);
+            QVERIFY(frame);
+            const QRectF around = frame->mapRectToScene(frame->boundingRect());
+            QVERIFY(around.contains(places.first()) && around.contains(places.last()));
+            QVERIFY(around.height() < 4 * places.first().height() + 60);
+            QVERIFY(item(u"recentRepositories"_s)->mapFromScene(around.topLeft()).y() > 20);
             if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                 QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-wide%1.png"_s.arg(size))));
             }

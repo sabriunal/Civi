@@ -39,7 +39,7 @@ What changed for the people who use Civi, newest version first.
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
 - Remove a repository from the list, or move its folder to the trash, from its menu
-- The list of repositories shows the programming language of each, and stays in the middle of a wide window
+- The list of repositories shows the programming language of each, and stays in the middle of a wide window, in a frame
 - A list of the repositories opened last, with a search, and a button to go back to it. After "Show History of
   File" and the like, it goes back to where you were first
 - A repository opens with the view that was used last, or always with its changes, its

@@ -23,7 +23,7 @@ Kirigami.ScrollablePage {
     readonly property SearchBar search: searchBar
 
     // Without this, the buttons would be far away from the names in a wide window.
-    readonly property real sideSpace: Math.max(0, (width - Kirigami.Units.gridUnit * 36) / 2)
+    readonly property real sideSpace: Math.max(Kirigami.Units.largeSpacing * 2, (width - Kirigami.Units.gridUnit * 36) / 2)
 
     onVisibleChanged: {
         if (visible) {
@@ -184,21 +184,50 @@ Kirigami.ScrollablePage {
         }
         Accessible.name: page.title
 
+        // Space above and below the frame
+        header: Item {
+            implicitHeight: Kirigami.Units.gridUnit * 2
+        }
+        footer: Item {
+            implicitHeight: Kirigami.Units.gridUnit * 2
+        }
+        Rectangle {
+            objectName: "repositoryFrame"
+            parent: list.contentItem
+            z: -1
+            visible: list.count > 0
+            x: page.sideSpace
+            y: list.originY + (list.headerItem?.height ?? 0)
+            width: list.width - 2 * x
+            height: list.contentHeight - (list.headerItem?.height ?? 0) - (list.footerItem?.height ?? 0)
+            radius: Kirigami.Units.cornerRadius
+            color: "transparent"
+            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+        }
+
         // The list places its entries itself, so what is in the middle has to be inside of one.
         delegate: FocusScope {
             id: entry
 
             required property string modelData
+            required property int index
 
             width: ListView.view.width
-            implicitHeight: row.implicitHeight
+            implicitHeight: row.implicitHeight + 2 * Kirigami.Units.smallSpacing
 
+            Rectangle {
+                visible: entry.index > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width - 2 * page.sideSpace
+                height: 1
+                color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
+            }
             Delegates.RoundedItemDelegate {
                 id: row
 
                 focus: true
                 listView: entry.ListView
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.centerIn: parent
                 width: parent.width - 2 * page.sideSpace
                 objectName: "repositoryEntry"
                 text: entry.modelData.slice(entry.modelData.lastIndexOf("/") + 1)
