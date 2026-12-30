@@ -25,6 +25,8 @@ class Backend : public QObject
     Q_PROPERTY(civi::RemoteController *remote READ remote CONSTANT)
     Q_PROPERTY(civi::HistoryController *history READ history CONSTANT)
     Q_PROPERTY(civi::FileBrowser *browser READ browser CONSTANT)
+    /// The files of the commit that is selected in the history
+    Q_PROPERTY(civi::FileBrowser *commitBrowser READ commitBrowser CONSTANT)
     /// Folders, the one opened last first
     Q_PROPERTY(QStringList recentRepositories READ recentRepositories NOTIFY recentRepositoriesChanged)
     /// Choices with `value` and `text`; an empty value is the language of the system
@@ -92,6 +94,7 @@ public:
     RemoteController *remote() { return &m_remote; }
     HistoryController *history() { return &m_history; }
     FileBrowser *browser() { return &m_browser; }
+    FileBrowser *commitBrowser() { return &m_commitBrowser; }
     QStringList recentRepositories() const { return m_recentRepositories; }
     QVariantList languages() const;
     QString language() const { return m_language; }
@@ -242,6 +245,7 @@ private:
     RemoteController m_remote{m_repository};
     HistoryController m_history;
     FileBrowser m_browser;
+    FileBrowser m_commitBrowser{FileBrowser::Place::GivenCommit};
 };
 
 } // namespace civi

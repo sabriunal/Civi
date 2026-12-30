@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:06+0300\n"
+"POT-Creation-Date: 2026-12-30 23:18+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -198,31 +198,31 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:219 src/ui/language.cpp:44
+#: src/ui/backend.cpp:223 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:220
+#: src/ui/backend.cpp:224
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:221
+#: src/ui/backend.cpp:225
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:223
+#: src/ui/backend.cpp:227
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:224
+#: src/ui/backend.cpp:228
 msgid "Light Themes"
 msgstr "Açık Temalar"
 
-#: src/ui/backend.cpp:416
+#: src/ui/backend.cpp:420
 msgid "Choose a Font"
 msgstr "Yazı Tipi Seç"
 
-#: src/ui/backend.cpp:436
+#: src/ui/backend.cpp:440
 msgid "As the color theme"
 msgstr "Renk temasıyla aynı"
 
@@ -283,23 +283,23 @@ msgstr "Değiştirildi"
 msgid "Submodule"
 msgstr "Alt modül"
 
-#: src/ui/historycontroller.cpp:297 src/ui/qml/SettingsPage.qml:447
+#: src/ui/historycontroller.cpp:298 src/ui/qml/SettingsPage.qml:447
 msgid "All Commits"
 msgstr "Tüm İşlemeler"
 
-#: src/ui/historycontroller.cpp:299 src/ui/qml/SettingsPage.qml:549
+#: src/ui/historycontroller.cpp:300 src/ui/qml/SettingsPage.qml:549
 msgid "Branches"
 msgstr "Dallar"
 
-#: src/ui/historycontroller.cpp:300
+#: src/ui/historycontroller.cpp:301
 msgid "Remotes"
 msgstr "Uzaklar"
 
-#: src/ui/historycontroller.cpp:301
+#: src/ui/historycontroller.cpp:302
 msgid "Tags"
 msgstr "Etiketler"
 
-#: src/ui/historycontroller.cpp:302
+#: src/ui/historycontroller.cpp:303
 msgid "Stash"
 msgstr "Zula"
 
@@ -359,16 +359,16 @@ msgstr ""
 msgid "These are used in all repositories without details of their own."
 msgstr "Bunlar, kendi ayrıntıları olmayan tüm depolarda kullanılır."
 
-#: src/ui/qml/BlameColumn.qml:117
+#: src/ui/qml/BlameColumn.qml:119
 msgid "Show Commit"
 msgstr "İşlemeyi Göster"
 
-#: src/ui/qml/BlameColumn.qml:123
+#: src/ui/qml/BlameColumn.qml:125
 msgid "File Before This Change"
 msgstr "Dosyanın Bu Değişiklikten Önceki Hâli"
 
-#: src/ui/qml/BlameColumn.qml:130 src/ui/qml/CommitView.qml:177
-#: src/ui/qml/HistoryView.qml:234
+#: src/ui/qml/BlameColumn.qml:132 src/ui/qml/CommitView.qml:177
+#: src/ui/qml/HistoryView.qml:238
 msgid "Copy Hash"
 msgstr "SHA Değerini Kopyala"
 
@@ -389,7 +389,7 @@ msgid "All changed submodules"
 msgstr "Değişen tüm alt modüller"
 
 #: src/ui/qml/ChangesOverview.qml:97 src/ui/qml/CommitView.qml:281
-#: src/ui/qml/FilesView.qml:199
+#: src/ui/qml/FilesView.qml:221
 msgid "Show more files ({count})"
 msgstr "Daha fazla dosya göster ({count})"
 
@@ -428,7 +428,7 @@ msgid "Subject"
 msgstr "Konu"
 
 #: src/ui/qml/ColumnNames.qml:8 src/ui/qml/CommitView.qml:154
-#: src/ui/qml/HistoryView.qml:92
+#: src/ui/qml/HistoryView.qml:96
 msgid "Author"
 msgstr "Yazar"
 
@@ -464,83 +464,91 @@ msgstr "Yalnızca boşluklar değişmiş"
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
-#: src/ui/qml/CommitPage.qml:96
+#: src/ui/qml/CommitPage.qml:98
 msgid "Back"
 msgstr "Geri"
 
-#: src/ui/qml/CommitPage.qml:102
+#: src/ui/qml/CommitPage.qml:104
 msgid "Back to Repositories"
 msgstr "Depolara Dön"
 
-#: src/ui/qml/CommitPage.qml:104
+#: src/ui/qml/CommitPage.qml:106
 msgid "Back to Files"
 msgstr "Dosyalara Dön"
 
-#: src/ui/qml/CommitPage.qml:104
+#: src/ui/qml/CommitPage.qml:106
 msgid "Back to History"
 msgstr "Geçmişe Dön"
 
-#: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
+#: src/ui/qml/CommitPage.qml:130 src/ui/qml/ShortcutsPage.qml:73
 #: src/ui/qml/WelcomePage.qml:79
 msgid "Search"
 msgstr "Ara"
 
-#: src/ui/qml/CommitPage.qml:129
+#: src/ui/qml/CommitPage.qml:131
 msgid "Search commits"
 msgstr "İşlemelerde ara"
 
-#: src/ui/qml/CommitPage.qml:129
+#: src/ui/qml/CommitPage.qml:131
 msgid "Find a file"
 msgstr "Dosya bul"
 
-#: src/ui/qml/CommitPage.qml:141 src/ui/qml/SettingsPage.qml:33
+#: src/ui/qml/CommitPage.qml:143 src/ui/qml/SettingsPage.qml:33
 #: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr "Değişiklikler"
 
-#: src/ui/qml/CommitPage.qml:151 src/ui/qml/SettingsPage.qml:39
+#: src/ui/qml/CommitPage.qml:153 src/ui/qml/SettingsPage.qml:39
 #: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:145
-#: src/ui/qml/FilesView.qml:259 src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/CommitPage.qml:163 src/ui/qml/FilesView.qml:167
+#: src/ui/qml/FilesView.qml:288 src/ui/qml/SettingsPage.qml:126
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
 
-#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:103
+#: src/ui/qml/CommitPage.qml:174 src/ui/qml/WelcomePage.qml:103
 msgid "Menu"
 msgstr "Menü"
 
-#: src/ui/qml/CommitPage.qml:219 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:221 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr "Yenile"
 
-#: src/ui/qml/CommitPage.qml:227
+#: src/ui/qml/CommitPage.qml:229
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:234 src/ui/qml/RefList.qml:206
+#: src/ui/qml/CommitPage.qml:236 src/ui/qml/RefList.qml:206
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
-#: src/ui/qml/CommitPage.qml:242 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:244 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr "Getir"
 
-#: src/ui/qml/CommitPage.qml:243
+#: src/ui/qml/CommitPage.qml:245
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr "Tüm uzak depolardaki yenilikleri alır, dallarınızı değiştirmez"
 
-#: src/ui/qml/CommitPage.qml:252
+#: src/ui/qml/CommitPage.qml:254
 msgid "Remote Repositories…"
 msgstr "Uzak Depolar…"
 
-#: src/ui/qml/CommitPage.qml:259
+#: src/ui/qml/CommitPage.qml:261
 msgid "Submodules…"
 msgstr "Alt Modüller…"
+
+#: src/ui/qml/CommitPage.qml:403
+msgid "Show the changes of the selected commit"
+msgstr "Seçili işlemenin değişikliklerini göster"
+
+#: src/ui/qml/CommitPage.qml:409
+msgid "Show all files of the repository as of the selected commit"
+msgstr "Deponun seçili işlemedeki tüm dosyalarını göster"
 
 #: src/ui/qml/CommitView.qml:195
 msgid "Message body"
@@ -562,7 +570,7 @@ msgstr "Tümünü Genişlet"
 msgid "This commit changes no files"
 msgstr "Bu işleme hiçbir dosyayı değiştirmiyor"
 
-#: src/ui/qml/CommitView.qml:297
+#: src/ui/qml/CommitView.qml:297 src/ui/qml/FilesView.qml:508
 msgid "No commit is selected"
 msgstr "İşleme seçilmedi"
 
@@ -797,7 +805,7 @@ msgstr "Tümünü Çıkar"
 msgid "Stage All"
 msgstr "Tümünü Hazırla"
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:313
 msgid "No files found"
 msgstr "Dosya bulunamadı"
 
@@ -862,100 +870,112 @@ msgstr "Alt Modülü Aç"
 msgid "Open File"
 msgstr "Dosyayı Aç"
 
-#: src/ui/qml/FileMenu.qml:18 src/ui/qml/FilesView.qml:366
+#: src/ui/qml/FileMenu.qml:18 src/ui/qml/FilesView.qml:395
 msgid "Show History of File"
 msgstr "Dosyanın Geçmişini Göster"
 
-#: src/ui/qml/FilesView.qml:103
+#: src/ui/qml/FilesView.qml:109
 msgid "Branch or tag"
 msgstr "Dal ya da etiket"
 
-#: src/ui/qml/FilesView.qml:115
+#: src/ui/qml/FilesView.qml:121
 msgid "Branch or tag whose files are shown"
 msgstr "Dosyaları gösterilen dal ya da etiket"
 
-#: src/ui/qml/FilesView.qml:124
+#: src/ui/qml/FilesView.qml:130
+msgid "Only Changed"
+msgstr "Yalnızca Değişenler"
+
+#: src/ui/qml/FilesView.qml:137
+msgid "Show only the files that were added or changed in the selected commit"
+msgstr "Yalnızca seçili işlemede eklenen veya değiştirilen dosyaları göster"
+
+#: src/ui/qml/FilesView.qml:146
 msgid "Find a file…"
 msgstr "Dosya bul…"
 
-#: src/ui/qml/FilesView.qml:348
+#: src/ui/qml/FilesView.qml:262
+msgid "No files were added or changed"
+msgstr "Eklenen veya değiştirilen dosya yok"
+
+#: src/ui/qml/FilesView.qml:377
 msgid "Blame"
 msgstr "Satır Yazarları"
 
-#: src/ui/qml/FilesView.qml:359
+#: src/ui/qml/FilesView.qml:388
 msgid "Who changed each line last"
 msgstr "Her satırı en son kim değiştirmiş"
 
-#: src/ui/qml/FilesView.qml:476
+#: src/ui/qml/FilesView.qml:506
 msgid "The file is empty"
 msgstr "Dosya boş"
 
-#: src/ui/qml/FilesView.qml:478
+#: src/ui/qml/FilesView.qml:508
 msgid "No file is selected"
 msgstr "Seçili dosya yok"
 
-#: src/ui/qml/FilesView.qml:478 src/ui/qml/HistoryView.qml:423
+#: src/ui/qml/FilesView.qml:508 src/ui/qml/HistoryView.qml:427
 msgid "There are no commits yet"
 msgstr "Henüz işleme yok"
 
-#: src/ui/qml/HistoryView.qml:67
+#: src/ui/qml/HistoryView.qml:71
 msgid "Search commits…"
 msgstr "İşlemelerde ara…"
 
-#: src/ui/qml/HistoryView.qml:92
+#: src/ui/qml/HistoryView.qml:96
 msgid "Message or hash"
 msgstr "İleti ya da SHA"
 
-#: src/ui/qml/HistoryView.qml:92
+#: src/ui/qml/HistoryView.qml:96
 msgid "File or folder"
 msgstr "Dosya ya da klasör"
 
-#: src/ui/qml/HistoryView.qml:95
+#: src/ui/qml/HistoryView.qml:99
 msgid "Search in"
 msgstr "Arama yeri"
 
-#: src/ui/qml/HistoryView.qml:148 src/ui/qml/SettingsPage.qml:36
+#: src/ui/qml/HistoryView.qml:152 src/ui/qml/SettingsPage.qml:36
 #: src/ui/qml/SettingsPage.qml:572
 msgid "Commits"
 msgstr "İşlemeler"
 
-#: src/ui/qml/HistoryView.qml:218
+#: src/ui/qml/HistoryView.qml:222
 msgid "Save Patch"
 msgstr "Yamayı Kaydet"
 
-#: src/ui/qml/HistoryView.qml:221
+#: src/ui/qml/HistoryView.qml:225
 msgid "Patches"
 msgstr "Yamalar"
 
-#: src/ui/qml/HistoryView.qml:239
+#: src/ui/qml/HistoryView.qml:243
 msgid "Copy Message"
 msgstr "İletiyi Kopyala"
 
-#: src/ui/qml/HistoryView.qml:245 src/ui/qml/ShortcutsPage.qml:119
+#: src/ui/qml/HistoryView.qml:249 src/ui/qml/ShortcutsPage.qml:119
 msgid "Add to Message"
 msgstr "İletiye Ekle"
 
-#: src/ui/qml/HistoryView.qml:252
+#: src/ui/qml/HistoryView.qml:256
 msgid "Browse Files"
 msgstr "Dosyalara Göz At"
 
-#: src/ui/qml/HistoryView.qml:259
+#: src/ui/qml/HistoryView.qml:263
 msgid "Cherry-Pick onto “{branch}”…"
 msgstr "“{branch}” Üstüne Seçerek Al…"
 
-#: src/ui/qml/HistoryView.qml:265
+#: src/ui/qml/HistoryView.qml:269
 msgid "Create Patch…"
 msgstr "Yama Oluştur…"
 
-#: src/ui/qml/HistoryView.qml:276 src/ui/qml/RefList.qml:111
+#: src/ui/qml/HistoryView.qml:280 src/ui/qml/RefList.qml:111
 msgid "New Branch Here…"
 msgstr "Burada Yeni Dal…"
 
-#: src/ui/qml/HistoryView.qml:281 src/ui/qml/RefList.qml:117
+#: src/ui/qml/HistoryView.qml:285 src/ui/qml/RefList.qml:117
 msgid "New Tag Here…"
 msgstr "Burada Yeni Etiket…"
 
-#: src/ui/qml/HistoryView.qml:423
+#: src/ui/qml/HistoryView.qml:427
 msgid "No commits found"
 msgstr "İşleme bulunamadı"
 

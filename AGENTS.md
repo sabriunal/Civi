@@ -38,8 +38,10 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - There are three views, in this order: Changes, History and Files. Files is **a section of its own**,
   inspired by GitHub: a branch or tag is chosen above the tree, and the file is shown beside it with
   the commit that changed it last. It starts with the README. It shows what is committed, and not
-  what is in the folder. A commit in the history only shows its changes; "Browse Files" in its menu
-  leads to all files as they were then. (Files was a way to show a commit at first; do not go back.)
+  what is in the folder. "Browse Files" in the menu of a commit leads to all files as they were then.
+- The two buttons below the branches choose what the history shows of the selected commit, as in gitg: its
+  changes, or all files as they were then, or with "Only Changed" those that it has added or changed.
+  That is `FilesView`, too, but with a `FileBrowser` of its own, so that the section Files keeps its place.
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds. Only the kinds have an icon, the arrow; what is in them is indented, as in gitg,
   and the current branch has a check mark. There is no "All Branches", because it showed nearly the same as "All Commits".

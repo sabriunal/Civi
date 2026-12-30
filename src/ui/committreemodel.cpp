@@ -6,6 +6,8 @@ namespace civi {
 namespace {
 
 constexpr qsizetype EntriesAtOnce = 200;
+// Each folder is read on its own.
+constexpr qsizetype MaxUnfolded = 200;
 
 } // namespace
 
@@ -18,6 +20,22 @@ void CommitTreeModel::setCommit(const QString &hash)
     if (!hash.isEmpty()) {
         Q_EMIT folderWanted({}, hash, m_generation);
     }
+}
+
+bool CommitTreeModel::setOnly(const std::optional<QStringList> &paths)
+{
+    if (paths == m_only) {
+        return false;
+    }
+    m_only = paths;
+    m_shown.clear();
+    for (const QString &path : paths.value_or(QStringList())) {
+        m_shown.insert(path);
+        for (qsizetype end = path.indexOf(u'/'); end >= 0; end = path.indexOf(u'/', end + 1)) {
+            m_shown.insert(path.first(end));
+        }
+    }
+    return true;
 }
 
 void CommitTreeModel::setFolder(const QString &path, int generation, const QList<TreeEntry> &entries)
@@ -41,14 +59,23 @@ void CommitTreeModel::setFolder(const QString &path, int generation, const QList
     }
 }
 
-void CommitTreeModel::insert(int at, const QString &folder, int depth, const QList<TreeEntry> &entries)
+void CommitTreeModel::insert(int at, const QString &folder, int depth, const QList<TreeEntry> &all)
 {
+    const auto pathOf = [&folder](const TreeEntry &entry) {
+        return folder.isEmpty() ? entry.name : folder + u'/' + entry.name;
+    };
+    QList<TreeEntry> entries = all;
+    if (m_only) {
+        entries.removeIf([&](const TreeEntry &entry) {
+            return !m_shown.contains(pathOf(entry));
+        });
+    }
     if (entries.isEmpty()) {
         return;
     }
     QList<Row> rows;
     for (const TreeEntry &entry : entries.first(std::min(entries.size(), EntriesAtOnce))) {
-        rows.append(Row{.entry = entry, .path = folder.isEmpty() ? entry.name : folder + u'/' + entry.name, .depth = depth});
+        rows.append(Row{.entry = entry, .path = pathOf(entry), .depth = depth});
     }
     if (entries.size() > EntriesAtOnce) {
         rows.append(Row{.path = folder, .depth = depth, .rest = entries.sliced(EntriesAtOnce)});
@@ -57,7 +84,7 @@ void CommitTreeModel::insert(int at, const QString &folder, int depth, const QLi
     m_rows = m_rows.first(at) + rows + m_rows.sliced(at);
     endInsertRows();
     for (int row = at; row < at + rows.size(); ++row) {
-        if (m_rows[row].rest.isEmpty() && m_open.contains(m_rows[row].path)) {
+        if (m_rows[row].rest.isEmpty() && (m_open.contains(m_rows[row].path) || (m_only && m_shown.size() <= MaxUnfolded))) {
             expand(row);
         }
     }

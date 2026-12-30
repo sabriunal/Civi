@@ -21,6 +21,8 @@ What changed for the people who use Civi, newest version first.
   changed it last
 - Blame: see beside each line of a file who changed it last, when and with which commit, show
   that commit, and go back to the file as it was before
+- The history shows the changes of the selected commit, or all files as they were then, or only those that it has
+  added or changed
 - Create, rename and delete branches, create and delete tags, and switch to a branch
 - See how many commits the current branch is ahead of or behind the one it follows, and compare a merge with
   any of its parents

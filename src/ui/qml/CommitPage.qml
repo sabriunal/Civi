@@ -20,6 +20,8 @@ Kirigami.Page {
     /// 1: the changes, 2: the history, 3: the files, as in Backend::StartView
     required property int view
     readonly property bool showsChanges: view === 1
+    /// That of the view of all files, which has a property of this name itself
+    readonly property var filesBrowser: browser
     readonly property bool showsHistory: view === 2
     readonly property bool showsFiles: view === 3
     signal viewRequested(which: int)
@@ -363,9 +365,52 @@ Kirigami.Page {
             QQC2.SplitView {
                 orientation: Qt.Horizontal
 
-                RefList {
+                ColumnLayout {
                     QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 14
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 8
+                    spacing: 0
+
+                    RefList {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                    }
+                    // What is shown of the selected commit, chosen at the same place as in gitg
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.margins: Kirigami.Units.smallSpacing
+                        spacing: 0
+
+                        component PartButton: QQC2.Button {
+                            id: part
+
+                            required property bool files
+
+                            display: QQC2.AbstractButton.IconOnly
+                            checkable: true
+                            checked: history.showsFiles === files
+                            onClicked: {
+                                history.showsFiles = files;
+                                checked = Qt.binding(() => history.showsFiles === part.files);
+                            }
+
+                            QQC2.ToolTip.text: text
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        }
+
+                        PartButton {
+                            objectName: "commitChanges"
+                            text: i18n("Show the changes of the selected commit")
+                            icon.name: "vcs-diff"
+                            files: false
+                        }
+                        PartButton {
+                            objectName: "commitTree"
+                            text: i18n("Show all files of the repository as of the selected commit")
+                            icon.name: "folder-symbolic"
+                            files: true
+                        }
+                    }
                 }
                 HistoryView {
                     id: historyView
@@ -375,15 +420,18 @@ Kirigami.Page {
 
                     onInsertRequested: text => page.addToMessage(text)
                     onFilesRequested: hash => page.follow(3, () => browser.chooseCommit(hash))
+                    onCommitRequested: hash => page.searchHistory("", 0, hash)
+                    onFileRequested: (hash, path) => page.follow(3, () => browser.openAt(hash, path))
                 }
             }
             FilesView {
                 id: filesView
 
+                browser: page.filesBrowser
                 onInsertRequested: text => page.addToMessage(text)
-                onHistoryRequested: path => page.searchHistory(browser.ref, 2, path)
+                onHistoryRequested: path => page.searchHistory(page.filesBrowser.ref, 2, path)
                 onCommitRequested: hash => page.searchHistory("", 0, hash)
-                onFileRequested: (hash, path) => page.follow(3, () => browser.openAt(hash, path))
+                onFileRequested: (hash, path) => page.follow(3, () => page.filesBrowser.openAt(hash, path))
             }
         }
     }

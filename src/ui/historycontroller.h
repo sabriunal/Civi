@@ -61,6 +61,8 @@ class HistoryController : public QObject
     /// How many files of the commit are not in the list; see showMoreFiles()
     Q_PROPERTY(int hiddenFiles READ hiddenFiles NOTIFY filesChanged)
     Q_PROPERTY(bool allExpanded READ allExpanded NOTIFY filesChanged)
+    /// Whether all files of the commit are shown instead of its changes. This is remembered.
+    Q_PROPERTY(bool showsFiles READ showsFiles WRITE setShowsFiles NOTIFY showsFilesChanged)
     /// Whether the text below the subject is unfolded, for all commits
     Q_PROPERTY(bool bodyExpanded READ bodyExpanded WRITE setBodyExpanded NOTIFY bodyExpandedChanged)
 
@@ -124,6 +126,10 @@ public:
     QAbstractItemModel *files() { return &m_files; }
     int hiddenFiles() const { return int(m_files.files().size()) - m_files.rowCount(); }
     bool allExpanded() const;
+    /// The files that the commit has added or changed; those that it has deleted are not there any more.
+    QStringList changedPaths() const;
+    bool showsFiles() const { return m_showsFiles; }
+    void setShowsFiles(bool shows);
     bool bodyExpanded() const { return m_bodyExpanded; }
     void setBodyExpanded(bool expanded);
 
@@ -150,6 +156,7 @@ Q_SIGNALS:
     void commitChanged();
     void filesChanged();
     void bodyExpandedChanged();
+    void showsFilesChanged();
 
 private:
     template<typename Work, typename Done>
@@ -207,6 +214,7 @@ private:
     QStringList m_columns;
     bool m_showsHeader;
     bool m_bodyExpanded;
+    bool m_showsFiles;
     bool m_filesExpanded;
     QStringList m_foldedRefs;
 };

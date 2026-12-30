@@ -21,17 +21,21 @@ QQC2.SplitView {
     signal insertRequested(text: string)
     /// All files as they were after a commit
     signal filesRequested(hash: string)
+    /// Another commit, in the list
+    signal commitRequested(hash: string)
+    /// A file as it was after another commit
+    signal fileRequested(hash: string, path: string)
 
     readonly property alias search: search
 
     Shortcut {
         sequence: "Ctrl+PgUp"
-        enabled: view.visible && commitView.currentFile > 0
+        enabled: commitView.visible && commitView.currentFile > 0
         onActivated: commitView.goToFile(commitView.currentFile - 1)
     }
     Shortcut {
         sequence: "Ctrl+PgDown"
-        enabled: view.visible && commitView.currentFile + 1 < commitView.fileCount
+        enabled: commitView.visible && commitView.currentFile + 1 < commitView.fileCount
         onActivated: commitView.goToFile(commitView.currentFile + 1)
     }
 
@@ -427,13 +431,31 @@ QQC2.SplitView {
         }
     }
 
-    CommitView {
-        id: commitView
-
+    StackLayout {
         QQC2.SplitView.fillHeight: true
         QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8
         QQC2.SplitView.fillWidth: true
         QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 20
-        onInsertRequested: text => view.insertRequested(text)
+        currentIndex: history.showsFiles ? 1 : 0
+
+        CommitView {
+            id: commitView
+
+            Layout.minimumWidth: 0
+            onInsertRequested: text => view.insertRequested(text)
+        }
+        FilesView {
+            objectName: "commitFiles"
+            Layout.minimumWidth: 0
+            browser: commitBrowser
+            ofCommit: true
+            onInsertRequested: text => view.insertRequested(text)
+            onHistoryRequested: path => {
+                history.searchField = 2;
+                history.searchText = path;
+            }
+            onCommitRequested: hash => view.commitRequested(hash)
+            onFileRequested: (hash, path) => view.fileRequested(hash, path)
+        }
     }
 }

@@ -52,9 +52,13 @@ Backend::Backend()
     connect(&m_repository, &RepositoryController::repositoryChanged, this, [this] {
         m_history.setRepository(m_repository.repository());
         m_browser.setRepository(m_repository.repository());
+        m_commitBrowser.setRepository(m_repository.repository());
     });
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::refreshed, &m_browser, &FileBrowser::refresh);
+    connect(&m_history, &HistoryController::filesChanged, this, [this] {
+        m_commitBrowser.showCommit(m_history.commit()[u"hash"_s].toString(), m_history.changedPaths());
+    });
     connect(&m_repository, &RepositoryController::opened, this, [this](const QString &folder) {
         QStringList folders = recentRepositories();
         // It may be there with its real path, from a time when Civi was not in this sandbox.

@@ -27,6 +27,9 @@ class FileBrowser : public QObject
     Q_PROPERTY(QString placeName READ placeName NOTIFY refsChanged)
     /// Whether there is a commit
     Q_PROPERTY(bool hasFiles READ hasFiles NOTIFY refsChanged)
+    /// Whether only the files that the commit has changed are in the tree; see showCommit(). This is remembered.
+    Q_PROPERTY(bool onlyChanged READ onlyChanged WRITE setOnlyChanged NOTIFY onlyChangedChanged)
+    Q_PROPERTY(bool hasChanged READ hasChanged NOTIFY refsChanged)
     Q_PROPERTY(QAbstractItemModel *tree READ tree CONSTANT)
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchTextChanged)
     /// The paths that contain all words of the text
@@ -43,7 +46,10 @@ class FileBrowser : public QObject
     Q_PROPERTY(QString blameError READ blameError NOTIFY blameChanged)
 
 public:
-    FileBrowser();
+    /// Who decides what is shown: the user, who chooses a branch, or showCommit()
+    enum class Place { Chosen, GivenCommit };
+
+    explicit FileBrowser(Place place = Place::Chosen);
     ~FileBrowser() override;
 
     void setRepository(const Repository &repository);
@@ -56,6 +62,11 @@ public:
     QString ref() const;
     QString placeName() const;
     bool hasFiles() const { return !m_tip.isEmpty(); }
+    bool onlyChanged() const { return m_onlyChanged; }
+    void setOnlyChanged(bool only);
+    bool hasChanged() const { return !m_changed.isEmpty(); }
+    /// Shows the files of a commit, or none for an empty hash. `changed` are the paths of those that it has changed.
+    void showCommit(const QString &hash, const QStringList &changed);
     QAbstractItemModel *tree() { return &m_tree; }
     QString searchText() const { return m_searchText; }
     void setSearchText(const QString &text);
@@ -90,6 +101,7 @@ public:
 Q_SIGNALS:
     void activeChanged();
     void refsChanged();
+    void onlyChangedChanged();
     void searchTextChanged();
     void foundChanged();
     void pathChanged();
@@ -110,6 +122,7 @@ private:
     void find();
     void setPath(const QString &path);
 
+    const Place m_place;
     QThreadPool m_pool;
     Repository m_repository;
     int m_generation = 0; // counts the repositories
@@ -132,6 +145,8 @@ private:
     QVariantMap m_lastChange;
     QSettings m_settings;
     bool m_showsBlame;
+    bool m_onlyChanged;
+    QStringList m_changed;
     QThreadPool m_blamePool; // of its own, because it can take long
     std::shared_ptr<git::Task> m_blameTask;
     QList<BlameBlock> m_blame;

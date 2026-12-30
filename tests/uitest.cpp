@@ -747,9 +747,78 @@ private Q_SLOTS:
         QCOMPARE(backend->recentRepositories(), repositories);
         QCOMPARE(QSettings().value("drafts/x"_L1).toString(), u"Draft"_s);
         for (const QString &key : QSettings().childKeys()) {
-            QVERIFY2(QStringList({u"recentRepositories"_s, u"lastView"_s, u"showStagedChanges"_s, u"foldedRefs"_s, u"bodyExpanded"_s, u"filesExpanded"_s, u"showsBlame"_s}).contains(key), qPrintable(key));
+            QVERIFY2(QStringList({u"recentRepositories"_s, u"lastView"_s, u"showStagedChanges"_s, u"foldedRefs"_s, u"bodyExpanded"_s, u"filesExpanded"_s, u"showsBlame"_s, u"historyShowsFiles"_s, u"onlyChangedFiles"_s}).contains(key), qPrintable(key));
         }
         backend->repository()->setWatched(false);
+    }
+
+    void filesOfTheSelectedCommit()
+    {
+        test->git({u"reset"_s, u"--quiet"_s, u"--hard"_s});
+        test->write(u"src/deep/code.cpp"_s, "int first;\n");
+        test->write(u"other/x.txt"_s, "x\n");
+        test->write(u"README.md"_s, "# Read this\n");
+        test->commitAll(u"Code"_s);
+        test->write(u"src/deep/code.cpp"_s, "int second;\n");
+        test->git({u"rm"_s, u"--quiet"_s, u"b.txt"_s});
+        test->commitAll(u"Later"_s);
+        test->git({u"rm"_s, u"--quiet"_s, u"c.txt"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"-m"_s, u"Only less"_s});
+        backend->repository()->refresh();
+        HistoryController *history = backend->history();
+        FileBrowser *browser = backend->commitBrowser();
+        const auto names = [tree = browser->tree()] {
+            QStringList list;
+            for (int row = 0; row < tree->rowCount(); ++row) {
+                list.append(tree->index(row, 0).data(CommitTreeModel::NameRole).toString());
+            }
+            return list;
+        };
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_COMPARE(history->commits()->rowCount(), 4);
+        QTRY_VERIFY(item(u"commitView"_s) && item(u"commitTree"_s));
+        QVERIFY(!item(u"commitFiles"_s) && !browser->active());
+        QVERIFY(item(u"commitChanges"_s)->property("checked").toBool());
+
+        // All files, as they were then; none is opened by itself.
+        QMetaObject::invokeMethod(item(u"commitTree"_s), "clicked");
+        QTRY_VERIFY(item(u"commitFiles"_s) && !item(u"commitView"_s));
+        QVERIFY(item(u"onlyChanged"_s) && !item(u"filesRef"_s));
+        QTRY_COMPARE(names(), QStringList({u"other"_s, u"src"_s, u"a.txt"_s, u"README.md"_s}));
+        history->setCurrentIndex(1);
+        QTRY_COMPARE(names(), QStringList({u"other"_s, u"src"_s, u"a.txt"_s, u"c.txt"_s, u"README.md"_s}));
+        QCOMPARE(browser->path(), QString());
+
+        // Only those that the commit has changed, with their folders
+        item(u"onlyChanged"_s)->setProperty("checked", true);
+        QMetaObject::invokeMethod(item(u"onlyChanged"_s), "clicked");
+        QTRY_COMPARE(names(), QStringList({u"src"_s, u"deep"_s, u"code.cpp"_s}));
+        browser->open(u"src/deep/code.cpp"_s);
+        QTRY_VERIFY(item(u"diffNew"_s) && item(u"diffNew"_s)->property("text").toString().endsWith("@@\nint second;"_L1));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-commitfiles.png"_L1)));
+        }
+        history->setCurrentIndex(2);
+        QTRY_COMPARE(names(), QStringList({u"other"_s, u"x.txt"_s, u"src"_s, u"deep"_s, u"code.cpp"_s, u"README.md"_s}));
+        QTRY_VERIFY(item(u"diffNew"_s)->property("text").toString().endsWith("@@\nint first;"_L1)); // the same file, as it was
+        history->setCurrentIndex(0); // It only deletes a file.
+        QTRY_VERIFY(browser->hasFiles() && !browser->hasChanged());
+        QTRY_COMPARE(names(), QStringList());
+        QCOMPARE(browser->path(), QString());
+
+        // The view of all files is on its own.
+        QTest::keyClick(root, Qt::Key_3, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"filesRef"_s) && !item(u"onlyChanged"_s));
+        QTRY_COMPARE(backend->browser()->tree()->rowCount(), 4);
+        QTRY_COMPARE(backend->browser()->path(), u"README.md"_s);
+        QVERIFY(!browser->active());
+
+        // Back to the changes
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"commitChanges"_s));
+        QMetaObject::invokeMethod(item(u"commitChanges"_s), "clicked");
+        QTRY_VERIFY(item(u"commitView"_s) && !item(u"commitFiles"_s));
     }
 
     void commitBesideTheList()
@@ -1481,7 +1550,7 @@ private Q_SLOTS:
 
         // To the commit, and to the file as it was before, under its old name
         QMetaObject::invokeMethod(blocks()[1], "clicked");
-        auto *menu = root->findChild<QObject *>(u"blameMenu"_s);
+        auto *menu = item(u"blame"_s)->findChild<QObject *>(u"blameMenu"_s);
         QTRY_VERIFY(menu->property("visible").toBool());
         QMetaObject::invokeMethod(menu, "close");
         QMetaObject::invokeMethod(menu->findChild<QObject *>(u"blameCommit"_s), "triggered");
