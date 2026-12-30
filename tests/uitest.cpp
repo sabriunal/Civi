@@ -3213,17 +3213,41 @@ eval "$last"
         QTRY_VERIFY(item(u"welcomePage"_s));
         QTRY_VERIFY(item(u"repositoryLanguage"_s));
         QCOMPARE(item(u"repositoryLanguage"_s)->property("text").toString(), u"Python"_s);
-        // The list stays in the middle of a wide window.
+        // The list stays in the middle, whatever the width, and all entries are as wide.
         const int width = root->width();
-        root->setWidth(1900);
-        const auto entry = [this] {
-            return item(u"repositoryEntry"_s);
+        const TestRepository others[3];
+        for (const TestRepository &other : others) {
+            backend->repository()->openPath(other.path());
+            QTRY_VERIFY(backend->repository()->isOpen());
+            backend->repository()->close();
+        }
+        QTRY_VERIFY(item(u"welcomePage"_s));
+        const auto entries = [this] {
+            QList<QRectF> places;
+            QList<QQuickItem *> found{root->contentItem()};
+            for (qsizetype i = 0; i < found.size(); ++i) {
+                if (found[i]->objectName() == "repositoryEntry"_L1 && found[i]->isVisible()) {
+                    places.append(found[i]->mapRectToScene(found[i]->boundingRect()));
+                }
+                found += found[i]->childItems();
+            }
+            return places;
         };
-        QTRY_VERIFY(entry() && entry()->width() > 300 && entry()->width() < 1000);
-        QTRY_VERIFY(std::abs(entry()->mapToScene({entry()->width() / 2, 0}).x() - root->width() / 2.0) < 20);
-        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
-            QTest::qWait(500);
-            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-wide.png"_L1)));
+        for (const int size : {1900, 1000, 800, 650, 1300}) {
+            root->setWidth(size);
+            QTest::qWait(400);
+            const QList<QRectF> places = entries();
+            QCOMPARE(places.size(), 4);
+            for (const QRectF &place : places) {
+                QVERIFY2(std::abs(place.left() - (size - place.right())) < 2, qPrintable(QString::number(size)));
+                QVERIFY(place.width() > 600 && place.width() < 700);
+            }
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-wide%1.png"_s.arg(size))));
+            }
+        }
+        for (const TestRepository &other : others) {
+            backend->forgetRepository(other.path());
         }
         root->setWidth(width);
         QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 1);

@@ -23,7 +23,7 @@ Kirigami.ScrollablePage {
     readonly property SearchBar search: searchBar
 
     // Without this, the buttons would be far away from the names in a wide window.
-    readonly property real sideSpace: Math.max(0, (width - Kirigami.Units.gridUnit * 44) / 2)
+    readonly property real sideSpace: Math.max(0, (width - Kirigami.Units.gridUnit * 36) / 2)
 
     onVisibleChanged: {
         if (visible) {
@@ -184,58 +184,68 @@ Kirigami.ScrollablePage {
         }
         Accessible.name: page.title
 
-        delegate: Delegates.RoundedItemDelegate {
-            id: row
+        // The list places its entries itself, so what is in the middle has to be inside of one.
+        delegate: FocusScope {
+            id: entry
 
             required property string modelData
 
-            objectName: "repositoryEntry"
-            x: page.sideSpace
-            width: ListView.view.width - 2 * x
-            text: modelData.slice(modelData.lastIndexOf("/") + 1)
-            icon.name: "folder-git"
-            onClicked: {
-                if (isSandboxed && !canReach(modelData)) {
-                    page.chooseRequested(modelData);
-                } else {
-                    repository.openPath(modelData);
+            width: ListView.view.width
+            implicitHeight: row.implicitHeight
+
+            Delegates.RoundedItemDelegate {
+                id: row
+
+                focus: true
+                listView: entry.ListView
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width - 2 * page.sideSpace
+                objectName: "repositoryEntry"
+                text: entry.modelData.slice(entry.modelData.lastIndexOf("/") + 1)
+                icon.name: "folder-git"
+                onClicked: {
+                    if (isSandboxed && !canReach(entry.modelData)) {
+                        page.chooseRequested(entry.modelData);
+                    } else {
+                        repository.openPath(entry.modelData);
+                    }
                 }
-            }
 
-            function showMenu(): void {
-                repositoryMenu.folder = modelData;
-                repositoryMenu.popup();
-            }
-            TapHandler {
-                acceptedButtons: Qt.RightButton
-                onTapped: row.showMenu()
-            }
-            Keys.onMenuPressed: showMenu()
+                function showMenu(): void {
+                    repositoryMenu.folder = entry.modelData;
+                    repositoryMenu.popup();
+                }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: row.showMenu()
+                }
+                Keys.onMenuPressed: showMenu()
 
-            contentItem: Delegates.SubtitleContentItem {
-                itemDelegate: row
-                subtitle: shownPath(row.modelData)
+                contentItem: Delegates.SubtitleContentItem {
+                    itemDelegate: row
+                    subtitle: shownPath(entry.modelData)
 
-                Repeater {
-                    model: repositoryLanguages[row.modelData] ?? []
+                    Repeater {
+                        model: repositoryLanguages[entry.modelData] ?? []
 
-                    QQC2.Label {
-                        required property string modelData
+                        QQC2.Label {
+                            required property string modelData
 
-                        objectName: "repositoryLanguage"
-                        text: modelData
-                        textFormat: Text.PlainText
-                        font: Kirigami.Theme.smallFont
-                        leftPadding: Kirigami.Units.largeSpacing
-                        rightPadding: Kirigami.Units.largeSpacing
-                        topPadding: Kirigami.Units.smallSpacing
-                        bottomPadding: Kirigami.Units.smallSpacing
-                        Accessible.description: i18n("Programming language")
+                            objectName: "repositoryLanguage"
+                            text: modelData
+                            textFormat: Text.PlainText
+                            font: Kirigami.Theme.smallFont
+                            leftPadding: Kirigami.Units.largeSpacing
+                            rightPadding: Kirigami.Units.largeSpacing
+                            topPadding: Kirigami.Units.smallSpacing
+                            bottomPadding: Kirigami.Units.smallSpacing
+                            Accessible.description: i18n("Programming language")
 
-                        background: Rectangle {
-                            radius: Kirigami.Units.cornerRadius
-                            color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
-                            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+                            background: Rectangle {
+                                radius: Kirigami.Units.cornerRadius
+                                color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+                                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+                            }
                         }
                     }
                 }
