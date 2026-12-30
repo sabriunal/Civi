@@ -67,7 +67,7 @@ class HistoryController : public QObject
 public:
     enum class Period { Any, Week, Month, Year, Days };
 
-    enum class Selection { CurrentBranch, AllBranches, AllCommits };
+    enum class Selection { CurrentBranch, AllCommits };
 
     HistoryController();
     ~HistoryController() override;

@@ -444,7 +444,7 @@ FormCard.FormCardPage {
                         description: i18n("Which commits are shown when a repository is opened")
                         displayMode: FormCard.FormComboBoxDelegate.ComboBox
                         // In the order of HistoryController::Selection
-                        model: [i18n("Current Branch"), i18n("All Branches"), i18n("All Commits")]
+                        model: [i18n("Current Branch"), i18n("All Commits")]
                         Component.onCompleted: currentIndex = history.defaultSelection
                         onActivated: index => history.defaultSelection = index
                     }

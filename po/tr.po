@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:18+0300\n"
+"POT-Creation-Date: 2026-12-30 23:01+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -283,27 +283,23 @@ msgstr "Değiştirildi"
 msgid "Submodule"
 msgstr "Alt modül"
 
-#: src/ui/historycontroller.cpp:301 src/ui/qml/SettingsPage.qml:447
+#: src/ui/historycontroller.cpp:297 src/ui/qml/SettingsPage.qml:447
 msgid "All Commits"
 msgstr "Tüm İşlemeler"
 
-#: src/ui/historycontroller.cpp:302 src/ui/qml/SettingsPage.qml:447
-msgid "All Branches"
-msgstr "Tüm Dallar"
-
-#: src/ui/historycontroller.cpp:304 src/ui/qml/SettingsPage.qml:549
+#: src/ui/historycontroller.cpp:299 src/ui/qml/SettingsPage.qml:549
 msgid "Branches"
 msgstr "Dallar"
 
-#: src/ui/historycontroller.cpp:305
+#: src/ui/historycontroller.cpp:300
 msgid "Remote Branches"
 msgstr "Uzak Dallar"
 
-#: src/ui/historycontroller.cpp:306
+#: src/ui/historycontroller.cpp:301
 msgid "Tags"
 msgstr "Etiketler"
 
-#: src/ui/historycontroller.cpp:307
+#: src/ui/historycontroller.cpp:302
 msgid "Stash"
 msgstr "Zula"
 
@@ -1206,21 +1202,21 @@ msgstr "Gönder ({count})…"
 msgid "Push…"
 msgstr "Gönder…"
 
-#: src/ui/qml/RefList.qml:226
+#: src/ui/qml/RefList.qml:183
+msgid "Current branch: {branch}"
+msgstr "Geçerli dal: {branch}"
+
+#: src/ui/qml/RefList.qml:238
 msgid "{count} ahead"
 msgstr "{count} önde"
 
-#: src/ui/qml/RefList.qml:226
+#: src/ui/qml/RefList.qml:238
 msgid "{count} behind"
 msgstr "{count} geride"
 
-#: src/ui/qml/RefList.qml:236
+#: src/ui/qml/RefList.qml:248
 msgid "New Branch…"
 msgstr "Yeni Dal…"
-
-#: src/ui/qml/RefList.qml:246
-msgid "Current branch: {branch}"
-msgstr "Geçerli dal: {branch}"
 
 #: src/ui/qml/RemoteMessage.qml:35
 msgid "Cancel"
@@ -1597,13 +1593,17 @@ msgstr "Depo bulunamadı"
 msgid ""
 "The SSH agent has no key, and Civi cannot read the files of your keys. Run "
 "“ssh-add” in a terminal, and try again."
-msgstr "SSH aracında anahtar yok ve Çivi anahtar dosyalarınızı okuyamaz. Uçbirimde “ssh-add” komutunu çalıştırıp yeniden deneyin."
+msgstr ""
+"SSH aracında anahtar yok ve Çivi anahtar dosyalarınızı okuyamaz. Uçbirimde "
+"“ssh-add” komutunu çalıştırıp yeniden deneyin."
 
 #: src/ui/remotecontroller.cpp:46
 msgid ""
 "No SSH agent is running, and Civi cannot read the files of your keys. Start "
 "an agent, add your key with “ssh-add”, and restart Civi."
-msgstr "Çalışan bir SSH aracı yok ve Çivi anahtar dosyalarınızı okuyamaz. Bir araç başlatın, “ssh-add” ile anahtarınızı ekleyin ve Çivi'yi yeniden başlatın."
+msgstr ""
+"Çalışan bir SSH aracı yok ve Çivi anahtar dosyalarınızı okuyamaz. Bir araç "
+"başlatın, “ssh-add” ile anahtarınızı ekleyin ve Çivi'yi yeniden başlatın."
 
 #: src/ui/remotecontroller.cpp:116
 msgid "Fetching from all remotes…"
@@ -1906,6 +1906,9 @@ msgstr "Dalı Sil"
 #: src/ui/spelling.cpp:17
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid "All Branches"
+#~ msgstr "Tüm Dallar"
 
 #~ msgid "A merge. The changes are those compared with its first parent."
 #~ msgstr "Bir birleştirme. Değişiklikler ilk üst işlemesine göredir."

@@ -14,8 +14,6 @@ namespace civi {
 namespace {
 
 constexpr int PageSize = 1000;
-// The id of the entry for all branches. Those of git start with "refs/".
-constexpr QLatin1StringView AllBranches("branches");
 // So that going through the commits does not stop at a very large one
 constexpr int MaxExpandedLines = 3000;
 
@@ -43,7 +41,7 @@ QStringList validColumns(const QStringList &wanted)
 } // namespace
 
 HistoryController::HistoryController()
-    : m_defaultSelection(std::clamp(m_settings.value("historySelection"_L1, 0).toInt(), 0, 2))
+    : m_defaultSelection(std::clamp(m_settings.value("historySelection"_L1, 0).toInt(), 0, 1))
     , m_sortsByActivity(m_settings.value("sortByActivity"_L1, true).toBool())
     , m_showsUpstream(m_settings.value("showUpstream"_L1, true).toBool())
     , m_isTopological(m_settings.value("topologicalOrder"_L1, false).toBool())
@@ -142,7 +140,7 @@ void HistoryController::refresh()
                 m_refs = *result;
                 m_commits.setRefs(m_refs);
                 Q_EMIT refsChanged();
-                if (!std::ranges::contains(m_refs.list, m_ref, &Ref::id) && !m_ref.isEmpty() && m_ref != AllBranches) {
+                if (!std::ranges::contains(m_refs.list, m_ref, &Ref::id) && !m_ref.isEmpty()) {
                     m_ref.clear();
                     Q_EMIT refChanged();
                 }
@@ -160,9 +158,7 @@ void HistoryController::selectDefault()
         return;
     }
     QString wanted = m_ref;
-    if (Selection(m_defaultSelection) == Selection::AllBranches) {
-        wanted = AllBranches;
-    } else if (Selection(m_defaultSelection) == Selection::CurrentBranch) {
+    if (Selection(m_defaultSelection) == Selection::CurrentBranch) {
         // Without one, such as during a rebase, there is no better choice than what is shown.
         const auto current = std::ranges::find(m_refs.list, true, &Ref::isCurrent);
         wanted = current == m_refs.list.end() ? m_ref : current->id;
@@ -187,7 +183,7 @@ bool HistoryController::set(T &member, T value, QLatin1StringView key)
 
 void HistoryController::setDefaultSelection(int selection)
 {
-    set(m_defaultSelection, std::clamp(selection, 0, 2), "historySelection"_L1);
+    set(m_defaultSelection, std::clamp(selection, 0, 1), "historySelection"_L1);
 }
 
 void HistoryController::setSortsByActivity(bool sorts)
@@ -298,8 +294,7 @@ QVariantList HistoryController::refs() const
             return a.kind == b.kind && isBranch(a) ? a.time > b.time : a.kind < b.kind;
         });
     }
-    QVariantList list{QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("All Commits")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}},
-                      QVariantMap{{u"id"_s, QString(AllBranches)}, {u"name"_s, _("All Branches")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}}};
+    QVariantList list{QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("All Commits")}, {u"kind"_s, QString()}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}}};
     const std::tuple<Ref::Kind, QString, QString> kinds[] = {
         {Ref::Kind::Branch, u"branch"_s, _("Branches")},
         {Ref::Kind::RemoteBranch, u"remote"_s, _("Remote Branches")},
@@ -398,9 +393,7 @@ HistoryQuery HistoryController::query() const
     HistoryQuery query;
     // Hashes instead of names, so that all pages belong together
     const auto isWanted = [this](const Ref &ref) {
-        return m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash
-            : m_ref == AllBranches ? ref.kind == Ref::Kind::Branch || ref.kind == Ref::Kind::RemoteBranch
-                                   : ref.id == m_ref;
+        return m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref;
     };
     for (const Ref &ref : m_refs.list) {
         if (isWanted(ref)) {

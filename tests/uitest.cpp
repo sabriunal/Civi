@@ -410,8 +410,6 @@ private Q_SLOTS:
         QTest::qWait(300);
         QCOMPARE(history->ref(), QString());
 
-        open(HistoryController::Selection::AllBranches);
-        QTRY_COMPARE(subjects(), QStringList({u"There"_s, u"Here"_s, u"Old"_s, u"First"_s}));
         open(HistoryController::Selection::AllCommits);
         QTRY_COMPARE(subjects(), QStringList({u"There"_s, u"Here"_s, u"Only a tag"_s, u"Old"_s, u"First"_s}));
 
@@ -1210,13 +1208,13 @@ private Q_SLOTS:
         };
         QTRY_COMPARE(subject(), u"Second"_s);
         QCOMPARE(history->files()->rowCount(), 2);
-        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 5); // all commits, all branches, two headers and main
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 4); // all commits, two headers and main
         QTRY_VERIFY(item(u"refs-tag"_s)); // Tags are folded at first.
         QMetaObject::invokeMethod(item(u"refs-tag"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
         QTRY_VERIFY(item(u"refs-branch"_s));
         QMetaObject::invokeMethod(item(u"refs-branch"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
         QVERIFY(!item(u"diff"_s)); // All files are folded.
 
         // The body can be folded, too.
@@ -1775,7 +1773,7 @@ private Q_SLOTS:
         QCOMPARE(repository->stagedCount(), 2); // Changes come along.
 
         // The menu of a branch
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
         // Only the kinds have an icon, and the branches are indented below theirs.
         qreal kindStart = 0;
         qreal branchStart = 0;
@@ -1796,6 +1794,7 @@ private Q_SLOTS:
             }
         }
         QVERIFY(kindStart > 0 && branchStart > kindStart);
+        QVERIFY(item(u"currentMark"_s)); // of the branch that is checked out
         choose(u"branch"_s, main, u"switchToRef"_s);
         QTRY_COMPARE(repository->branch(), main);
 
@@ -1822,7 +1821,7 @@ private Q_SLOTS:
         choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         repository->confirmDiscard();
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 3);
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
     }
 
@@ -1840,7 +1839,7 @@ private Q_SLOTS:
         repository->refresh();
         repository->setMessage(u"My draft"_s);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 5);
+        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 4);
         auto *question = root->findChild<QObject *>(u"discardDialog"_s);
         choose(u"branch"_s, u"other"_s, u"mergeRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());

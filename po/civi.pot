@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:18+0300\n"
+"POT-Creation-Date: 2026-12-30 23:01+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -271,27 +271,23 @@ msgstr ""
 msgid "Submodule"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:301 src/ui/qml/SettingsPage.qml:447
+#: src/ui/historycontroller.cpp:297 src/ui/qml/SettingsPage.qml:447
 msgid "All Commits"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:302 src/ui/qml/SettingsPage.qml:447
-msgid "All Branches"
-msgstr ""
-
-#: src/ui/historycontroller.cpp:304 src/ui/qml/SettingsPage.qml:549
+#: src/ui/historycontroller.cpp:299 src/ui/qml/SettingsPage.qml:549
 msgid "Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:305
+#: src/ui/historycontroller.cpp:300
 msgid "Remote Branches"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:306
+#: src/ui/historycontroller.cpp:301
 msgid "Tags"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:307
+#: src/ui/historycontroller.cpp:302
 msgid "Stash"
 msgstr ""
 
@@ -1183,20 +1179,20 @@ msgstr ""
 msgid "Push…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:226
+#: src/ui/qml/RefList.qml:183
+msgid "Current branch: {branch}"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:238
 msgid "{count} ahead"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:226
+#: src/ui/qml/RefList.qml:238
 msgid "{count} behind"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:236
+#: src/ui/qml/RefList.qml:248
 msgid "New Branch…"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:246
-msgid "Current branch: {branch}"
 msgstr ""
 
 #: src/ui/qml/RemoteMessage.qml:35

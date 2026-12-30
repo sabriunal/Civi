@@ -177,7 +177,10 @@ QQC2.ScrollView {
             text: modelData.name
             // Only the kinds have one; the others are indented below them instead.
             icon.name: !modelData.isHeader ? "" : modelData.expanded ? "arrow-down" : "arrow-right"
-            font.bold: modelData.isHeader || modelData.isCurrent
+            font.bold: modelData.isHeader
+            Accessible.description: modelData.isCurrent ? currentText : ""
+
+            readonly property string currentText: i18n("Current branch: {branch}").replace("{branch}", () => modelData.name)
             highlighted: ListView.isCurrentItem
             onClicked: {
                 if (modelData.isHeader) {
@@ -202,11 +205,25 @@ QQC2.ScrollView {
             contentItem: RowLayout {
                 spacing: Kirigami.Units.smallSpacing
 
+                Item {
+                    // Where the name of a kind starts, and further for what is in it, with a place for the mark
+                    Layout.preferredWidth: entry.icon.width + entry.spacing - parent.spacing + (entry.modelData.kind !== "" ? Kirigami.Units.iconSizes.small : 0)
+                    Layout.fillHeight: true
+                    visible: !entry.modelData.isHeader
+
+                    Kirigami.Icon {
+                        objectName: "currentMark"
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Kirigami.Units.iconSizes.small
+                        height: width
+                        visible: entry.modelData.isCurrent
+                        source: "checkmark"
+                    }
+                }
                 Delegates.DefaultContentItem {
                     objectName: "refContent"
                     Layout.fillWidth: true
-                    // Where the name of a kind starts, and a bit further for what is in it
-                    Layout.leftMargin: entry.modelData.isHeader ? 0 : entry.icon.width + entry.spacing + (entry.modelData.kind !== "" ? Kirigami.Units.largeSpacing : 0)
                     itemDelegate: entry
                 }
                 QQC2.Label {
@@ -238,7 +255,7 @@ QQC2.ScrollView {
                 }
             }
 
-            QQC2.ToolTip.text: modelData.isCurrent ? i18n("Current branch: {branch}").replace("{branch}", () => modelData.name) : modelData.name
+            QQC2.ToolTip.text: modelData.isCurrent ? currentText : modelData.name
             QQC2.ToolTip.visible: hovered && !modelData.isHeader
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
