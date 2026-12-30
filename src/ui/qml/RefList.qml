@@ -168,6 +168,48 @@ QQC2.ScrollView {
             }
         }
 
+        QQC2.Menu {
+            id: branchesMenu
+
+            objectName: "branchesMenu"
+            QQC2.MenuItem {
+                objectName: "newBranch"
+                text: i18n("New Branch…")
+                icon.name: "vcs-branch"
+                onTriggered: dialog.ask("branch", "HEAD")
+            }
+        }
+        QQC2.Menu {
+            id: remotesMenu
+
+            objectName: "remotesMenu"
+            QQC2.MenuItem {
+                objectName: "addRemote"
+                text: i18n("Add New Remote…")
+                icon.name: "list-add"
+                onTriggered: dialog.ask("remote", "")
+            }
+            QQC2.MenuItem {
+                objectName: "fetchAll"
+                text: i18n("Fetch All Remotes")
+                icon.name: "download"
+                enabled: repository.remotes.length > 0 && !remote.busy
+                onTriggered: remote.fetch()
+            }
+        }
+        QQC2.Menu {
+            id: stashMenu
+
+            objectName: "stashMenu"
+            QQC2.MenuItem {
+                objectName: "stashHere"
+                text: i18n("Stash Changes…")
+                icon.name: "vcs-stash"
+                enabled: repository.fileCount > 0 && repository.hasCommits && repository.conflictCount === 0 && !repository.isMerging
+                onTriggered: dialog.ask("stash", "")
+            }
+        }
+
         delegate: Delegates.RoundedItemDelegate {
             id: entry
 
@@ -180,9 +222,17 @@ QQC2.ScrollView {
             font.bold: modelData.isHeader
             Accessible.description: modelData.isCurrent ? currentText : ""
 
+            readonly property var headerMenu: ({
+                    branch: branchesMenu,
+                    remote: remotesMenu,
+                    stash: stashMenu
+                })[modelData.kind]
             readonly property string currentText: i18n("Current branch: {branch}").replace("{branch}", () => modelData.name)
             highlighted: ListView.isCurrentItem
             onClicked: {
+                if (modelData.isEmpty) {
+                    return; // It has nothing to show.
+                }
                 if (modelData.isHeader) {
                     // Later, because this item goes away with the old list.
                     const kind = modelData.kind;
@@ -195,8 +245,12 @@ QQC2.ScrollView {
 
             TapHandler {
                 acceptedButtons: Qt.RightButton
-                enabled: entry.modelData.kind !== "" && !entry.modelData.isHeader
+                enabled: entry.modelData.isHeader ? entry.headerMenu !== undefined : entry.modelData.kind !== ""
                 onTapped: {
+                    if (entry.modelData.isHeader) {
+                        entry.headerMenu.popup();
+                        return;
+                    }
                     menu.ref = entry.modelData;
                     menu.popup();
                 }
@@ -227,31 +281,11 @@ QQC2.ScrollView {
                     itemDelegate: entry
                 }
                 QQC2.Label {
-                    // How many there are can be seen if they are shown.
-                    visible: entry.modelData.isHeader && !entry.modelData.expanded
-                    text: entry.modelData.count ?? ""
-                    color: Kirigami.Theme.disabledTextColor
-                }
-                QQC2.Label {
                     objectName: "aheadBehind"
                     visible: entry.modelData.isCurrent === true && text !== ""
                     text: [repository.ahead > 0 ? i18n("{count} ahead").replace("{count}", repository.ahead) : "", repository.behind > 0 ? i18n("{count} behind").replace("{count}", repository.behind) : ""].filter(part => part !== "").join(", ")
                     font: Kirigami.Theme.smallFont
                     color: Kirigami.Theme.disabledTextColor
-                }
-                QQC2.ToolButton {
-                    objectName: "newBranch"
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-                    visible: entry.modelData.isHeader && entry.modelData.kind === "branch"
-                    display: QQC2.AbstractButton.IconOnly
-                    text: i18n("New Branch…")
-                    icon.name: "list-add"
-                    onClicked: dialog.ask("branch", "HEAD")
-
-                    QQC2.ToolTip.text: text
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
             }
 

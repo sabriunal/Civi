@@ -77,6 +77,9 @@ Kirigami.Dialog {
         onTriggered: dialog.submit()
     }
 
+    // A menu that opened this and goes away meanwhile would take the focus.
+    onOpened: (task === "address" ? address : nameField).forceActiveFocus()
+
     Connections {
         target: repository
         enabled: dialog.busy

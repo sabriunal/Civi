@@ -1208,13 +1208,13 @@ private Q_SLOTS:
         };
         QTRY_COMPARE(subject(), u"Second"_s);
         QCOMPARE(history->files()->rowCount(), 2);
-        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 4); // all commits, two headers and main
+        QCOMPARE(item(u"refs"_s)->property("count").toInt(), 6); // all commits, four headers and main
         QTRY_VERIFY(item(u"refs-tag"_s)); // Tags are folded at first.
         QMetaObject::invokeMethod(item(u"refs-tag"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 5);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 7);
         QTRY_VERIFY(item(u"refs-branch"_s));
         QMetaObject::invokeMethod(item(u"refs-branch"_s), "clicked");
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
         QVERIFY(!item(u"diff"_s)); // All files are folded.
 
         // The body can be folded, too.
@@ -1749,8 +1749,32 @@ private Q_SLOTS:
         const QString main = repository->branch();
         QCOMPARE(root->title(), repository->name() + " on "_L1 + main);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_VERIFY(item(u"newBranch"_s));
-        QMetaObject::invokeMethod(item(u"newBranch"_s), "clicked");
+        const auto openMenu = [this](const QString &kind, const QString &menu) {
+            QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 6);
+            QTRY_VERIFY(item("refs-"_L1 + kind));
+            QTest::qWait(300); // until the list has its place
+            const QQuickItem *header = item("refs-"_L1 + kind);
+            QTest::mouseClick(root, Qt::RightButton, {}, header->mapToScene(QPointF(header->width() / 2, header->height() / 2)).toPoint());
+            QTRY_VERIFY(root->findChild<QObject *>(menu)->property("opened").toBool());
+        };
+        // The stash has its place also while it is empty.
+        openMenu(u"stash"_s, u"stashMenu"_s);
+        QVERIFY(root->findChild<QObject *>(u"stashHere"_s)->property("enabled").toBool());
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"stashMenu"_s), "close");
+        QTRY_VERIFY(!root->findChild<QObject *>(u"stashMenu"_s)->property("visible").toBool());
+        openMenu(u"remote"_s, u"remotesMenu"_s);
+        QVERIFY(!root->findChild<QObject *>(u"fetchAll"_s)->property("enabled").toBool()); // There is none.
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-remotes.png"_L1)));
+        }
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"remotesMenu"_s), "close");
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"addRemote"_s), "triggered");
+        QTRY_VERIFY(item(u"remoteAddress"_s));
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!item(u"remoteAddress"_s));
+        openMenu(u"branch"_s, u"branchesMenu"_s);
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"branchesMenu"_s), "close");
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"newBranch"_s), "triggered");
         QTRY_VERIFY(item(u"refName"_s) && item(u"refName"_s)->hasActiveFocus());
         for (const char letter : "my new"_ba) {
             QTest::keyClick(root, letter);
@@ -1759,6 +1783,8 @@ private Q_SLOTS:
         QTest::keyClick(root, Qt::Key_Return);
         // The dialog waits for a better name.
         QTRY_COMPARE(named.count(), 1);
+        QTest::qWait(500); // until the menu is gone
+        QVERIFY(item(u"refName"_s)->hasActiveFocus());
         QVERIFY(!named.first().first().toString().isEmpty());
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
@@ -1773,7 +1799,7 @@ private Q_SLOTS:
         QCOMPARE(repository->stagedCount(), 2); // Changes come along.
 
         // The menu of a branch
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 4);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 7);
         // Only the kinds have an icon, and the branches are indented below theirs.
         qreal kindStart = 0;
         qreal branchStart = 0;
@@ -1821,7 +1847,7 @@ private Q_SLOTS:
         choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         repository->confirmDiscard();
-        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 3);
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
     }
 
@@ -1839,7 +1865,7 @@ private Q_SLOTS:
         repository->refresh();
         repository->setMessage(u"My draft"_s);
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 4);
+        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 7);
         auto *question = root->findChild<QObject *>(u"discardDialog"_s);
         choose(u"branch"_s, u"other"_s, u"mergeRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
@@ -2059,11 +2085,11 @@ private Q_SLOTS:
         QTRY_COMPARE(repository->fileCount(), 0);
         QTRY_VERIFY(!item(u"refName"_s));
         QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
-        QTRY_VERIFY(item(u"refs-stash"_s));
+        QTRY_COMPARE(item(u"refs"_s) ? item(u"refs"_s)->property("count").toInt() : 0, 7);
         choose(u"stash"_s, {}, u"popStash"_s);
         QTRY_COMPARE(repository->fileCount(), files);
         QCOMPARE(repository->stagedCount(), 2);
-        QTRY_VERIFY(!item(u"refs-stash"_s));
+        QTRY_COMPARE(item(u"refs"_s)->property("count").toInt(), 6);
     }
 
     void missingSshKeys()

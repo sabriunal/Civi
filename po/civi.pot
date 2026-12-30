@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:01+0300\n"
+"POT-Creation-Date: 2026-12-30 23:06+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -280,7 +280,7 @@ msgid "Branches"
 msgstr ""
 
 #: src/ui/historycontroller.cpp:300
-msgid "Remote Branches"
+msgid "Remotes"
 msgstr ""
 
 #: src/ui/historycontroller.cpp:301
@@ -308,7 +308,7 @@ msgid "Use other details in “{name}”"
 msgstr ""
 
 #: src/ui/qml/AuthorDialog.qml:63 src/ui/qml/AuthorDialog.qml:70
-#: src/ui/qml/RefDialog.qml:112
+#: src/ui/qml/RefDialog.qml:115
 msgid "Name:"
 msgstr ""
 
@@ -394,7 +394,7 @@ msgid "Folder for the new repository"
 msgstr ""
 
 #: src/ui/qml/CloneDialog.qml:47 src/ui/qml/CloneDialog.qml:55
-#: src/ui/qml/RefDialog.qml:125 src/ui/qml/RefDialog.qml:134
+#: src/ui/qml/RefDialog.qml:128 src/ui/qml/RefDialog.qml:137
 msgid "Address:"
 msgstr ""
 
@@ -505,7 +505,7 @@ msgstr ""
 msgid "Open in File Manager"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:234
+#: src/ui/qml/CommitPage.qml:234 src/ui/qml/RefList.qml:206
 msgid "Stash Changes…"
 msgstr ""
 
@@ -1122,16 +1122,16 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:112 src/ui/qml/RefDialog.qml:139
-#: src/ui/qml/RefDialog.qml:150
+#: src/ui/qml/RefDialog.qml:115 src/ui/qml/RefDialog.qml:142
+#: src/ui/qml/RefDialog.qml:153
 msgid "Message (optional):"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:157
+#: src/ui/qml/RefDialog.qml:160
 msgid "Switch to the new branch"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:165
+#: src/ui/qml/RefDialog.qml:168
 msgid "New files, too"
 msgstr ""
 
@@ -1179,20 +1179,28 @@ msgstr ""
 msgid "Push…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:183
+#: src/ui/qml/RefList.qml:177
+msgid "New Branch…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:188
+msgid "Add New Remote…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:194
+msgid "Fetch All Remotes"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:230
 msgid "Current branch: {branch}"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:238
+#: src/ui/qml/RefList.qml:286
 msgid "{count} ahead"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:238
+#: src/ui/qml/RefList.qml:286
 msgid "{count} behind"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:248
-msgid "New Branch…"
 msgstr ""
 
 #: src/ui/qml/RemoteMessage.qml:35

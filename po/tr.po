@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:01+0300\n"
+"POT-Creation-Date: 2026-12-30 23:06+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -292,8 +292,8 @@ msgid "Branches"
 msgstr "Dallar"
 
 #: src/ui/historycontroller.cpp:300
-msgid "Remote Branches"
-msgstr "Uzak Dallar"
+msgid "Remotes"
+msgstr "Uzaklar"
 
 #: src/ui/historycontroller.cpp:301
 msgid "Tags"
@@ -320,7 +320,7 @@ msgid "Use other details in “{name}”"
 msgstr "“{name}” deposunda başka ayrıntılar kullan"
 
 #: src/ui/qml/AuthorDialog.qml:63 src/ui/qml/AuthorDialog.qml:70
-#: src/ui/qml/RefDialog.qml:112
+#: src/ui/qml/RefDialog.qml:115
 msgid "Name:"
 msgstr "Ad:"
 
@@ -411,7 +411,7 @@ msgid "Folder for the new repository"
 msgstr "Yeni deponun klasörü"
 
 #: src/ui/qml/CloneDialog.qml:47 src/ui/qml/CloneDialog.qml:55
-#: src/ui/qml/RefDialog.qml:125 src/ui/qml/RefDialog.qml:134
+#: src/ui/qml/RefDialog.qml:128 src/ui/qml/RefDialog.qml:137
 msgid "Address:"
 msgstr "Adres:"
 
@@ -522,7 +522,7 @@ msgstr "Yenile"
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:234
+#: src/ui/qml/CommitPage.qml:234 src/ui/qml/RefList.qml:206
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
@@ -1145,16 +1145,16 @@ msgstr "Ekle"
 msgid "Create"
 msgstr "Oluştur"
 
-#: src/ui/qml/RefDialog.qml:112 src/ui/qml/RefDialog.qml:139
-#: src/ui/qml/RefDialog.qml:150
+#: src/ui/qml/RefDialog.qml:115 src/ui/qml/RefDialog.qml:142
+#: src/ui/qml/RefDialog.qml:153
 msgid "Message (optional):"
 msgstr "İleti (isteğe bağlı):"
 
-#: src/ui/qml/RefDialog.qml:157
+#: src/ui/qml/RefDialog.qml:160
 msgid "Switch to the new branch"
 msgstr "Yeni dala geç"
 
-#: src/ui/qml/RefDialog.qml:165
+#: src/ui/qml/RefDialog.qml:168
 msgid "New files, too"
 msgstr "Yeni dosyaları da"
 
@@ -1202,21 +1202,29 @@ msgstr "Gönder ({count})…"
 msgid "Push…"
 msgstr "Gönder…"
 
-#: src/ui/qml/RefList.qml:183
+#: src/ui/qml/RefList.qml:177
+msgid "New Branch…"
+msgstr "Yeni Dal…"
+
+#: src/ui/qml/RefList.qml:188
+msgid "Add New Remote…"
+msgstr "Yeni Uzak Ekle…"
+
+#: src/ui/qml/RefList.qml:194
+msgid "Fetch All Remotes"
+msgstr "Tüm Uzaklardan Getir"
+
+#: src/ui/qml/RefList.qml:230
 msgid "Current branch: {branch}"
 msgstr "Geçerli dal: {branch}"
 
-#: src/ui/qml/RefList.qml:238
+#: src/ui/qml/RefList.qml:286
 msgid "{count} ahead"
 msgstr "{count} önde"
 
-#: src/ui/qml/RefList.qml:238
+#: src/ui/qml/RefList.qml:286
 msgid "{count} behind"
 msgstr "{count} geride"
-
-#: src/ui/qml/RefList.qml:248
-msgid "New Branch…"
-msgstr "Yeni Dal…"
 
 #: src/ui/qml/RemoteMessage.qml:35
 msgid "Cancel"
@@ -1906,6 +1914,9 @@ msgstr "Dalı Sil"
 #: src/ui/spelling.cpp:17
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid "Remote Branches"
+#~ msgstr "Uzak Dallar"
 
 #~ msgid "All Branches"
 #~ msgstr "Tüm Dallar"

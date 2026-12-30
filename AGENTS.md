@@ -43,7 +43,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
   there may be hundreds. Only the kinds have an icon, the arrow; what is in them is indented, as in gitg,
   and the current branch has a check mark. There is no "All Branches", because it showed nearly the same as "All Commits".
-  Their number is only shown while they are folded.
+  All kinds are always there, also if they are empty, but without numbers and buttons: a new branch,
+  adding or fetching remotes, and stashing are in the menus of their headings, as in gitg.
 - The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), so the toolbar has no
   search for this view, and "Staged", "Unstaged" and
   "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.
