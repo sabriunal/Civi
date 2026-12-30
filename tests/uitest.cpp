@@ -2637,9 +2637,9 @@ eval "$last"
                     }
                 }
                 QVERIFY(!button(u"searchButton"_s)); // The changes have their own field.
-                QVERIFY(rightEnd(button(u"showFiles"_s)) < rightEnd(button(u"showHistory"_s)));
                 QVERIFY(rightEnd(button(u"showHistory"_s)) < rightEnd(button(u"showChanges"_s)));
-                QVERIFY(rightEnd(button(u"showChanges"_s)) < rightEnd(button(u"menuButton"_s)));
+                QVERIFY(rightEnd(button(u"showChanges"_s)) < rightEnd(button(u"showFiles"_s)));
+                QVERIFY(rightEnd(button(u"showFiles"_s)) < rightEnd(button(u"menuButton"_s)));
                 QVERIFY(rightEnd(button(u"menuButton"_s)) > width - 20); // Nothing comes after it.
                 QTest::mouseClick(root, Qt::LeftButton, {}, button(u"menuButton"_s)->mapToScene(QPointF(10, 10)).toPoint());
                 QTest::qWait(400);

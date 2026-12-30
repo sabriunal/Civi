@@ -117,7 +117,7 @@ Kirigami.Page {
             Layout.minimumWidth: page.showsText ? 0 : maximumContentWidth
             alignment: Qt.AlignRight
             // The menu is the last one, at the right end.
-            actions: [searchAction, filesAction, historyAction, changesAction, menuAction]
+            actions: [searchAction, historyAction, changesAction, filesAction, menuAction]
         }
     }
 

@@ -59,7 +59,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   most files (`core/languages.cpp`), because few repositories have such a file.
   Its menu removes a repository from the list, or moves its folder to the trash after a question. Never delete one
   for good, and the portal for the trash refuses folders (`sandbox::trashFolder()`).
-- Search and the views (files, history, changes, as in gitg) are buttons at the right end of the toolbar; only
+- Search and the views (history, changes, files; the order that the user chose) are buttons at the right end of the toolbar; only
   **the menu is to the right of them**. The toolbar is the
   `titleDelegate` of `CommitPage`, with the way back to the repositories. Any other search field takes no
   place until it is wanted, and closing it ends the search, so that nothing is hidden unnoticed.
