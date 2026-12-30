@@ -231,18 +231,6 @@ Rectangle {
                     contentItem: RowLayout {
                         spacing: Kirigami.Units.smallSpacing
 
-                        QQC2.CheckBox {
-                            visible: !view.stagedOnly
-                            checked: item.staged
-                            // The row moves to the other section once git is done.
-                            nextCheckState: () => checkState
-                            onClicked: repository.toggle(item.row)
-                            focusPolicy: Qt.NoFocus
-                            Accessible.name: item.staged ? i18n("Unstage") : i18n("Stage")
-                            QQC2.ToolTip.text: Accessible.name
-                            QQC2.ToolTip.visible: hovered
-                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        }
                         Kirigami.Icon {
                             source: item.iconName
                             isMask: true

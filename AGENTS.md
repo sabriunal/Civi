@@ -45,7 +45,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), so the toolbar has no
   search for this view, and "Staged" and "Unstaged" are always there, with a note if they have no files. A click
   on one shows the changes of all its files (`ChangesOverview`, `overview` of the controller) until a file is
-  selected. Parts can only be staged in `DiffView`. The boxes stay: they stage a file with one click.
+  selected. Parts can only be staged in `DiffView`. The files have no boxes to
+  check, also as in gitg: a double click, Space or the menu stages one. (There were boxes; do not go back.)
 - The first page has "Clone…" and "Add…" on the left and search and the menu on the right, as in gitg.
 - Search and the views are buttons at the right end of the toolbar; only
   **the menu is to the right of them**. The toolbar is the

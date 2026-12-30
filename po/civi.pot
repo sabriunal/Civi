@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:01+0300\n"
+"POT-Creation-Date: 2026-12-30 21:12+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -460,7 +460,7 @@ msgid "Back to History"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
-#: src/ui/qml/WelcomePage.qml:77
+#: src/ui/qml/WelcomePage.qml:79
 msgid "Search"
 msgstr ""
 
@@ -489,35 +489,35 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:106
+#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:103
 msgid "Menu"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:224 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:219 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:232
+#: src/ui/qml/CommitPage.qml:227
 msgid "Open in File Manager"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:239
+#: src/ui/qml/CommitPage.qml:234
 msgid "Stash Changes…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:247 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:242 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:248
+#: src/ui/qml/CommitPage.qml:243
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:257
+#: src/ui/qml/CommitPage.qml:252
 msgid "Remote Repositories…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:264
+#: src/ui/qml/CommitPage.qml:259
 msgid "Submodules…"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr ""
 msgid "No files found"
 msgstr ""
 
-#: src/ui/qml/EmptyGroup.qml:24 src/ui/qml/FileList.qml:273
+#: src/ui/qml/EmptyGroup.qml:24 src/ui/qml/FileList.qml:261
 msgid "No staged files"
 msgstr ""
 
@@ -763,11 +763,11 @@ msgstr ""
 msgid "Unstaged"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:23
+#: src/ui/qml/FileGroup.qml:22
 msgid "Show all staged changes"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:23
+#: src/ui/qml/FileGroup.qml:22
 msgid "Show all unstaged changes"
 msgstr ""
 
@@ -795,7 +795,7 @@ msgstr ""
 msgid "Changed files"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:127 src/ui/qml/FileList.qml:241
+#: src/ui/qml/FileList.qml:127
 msgid "Unstage"
 msgstr ""
 
@@ -803,8 +803,7 @@ msgstr ""
 msgid "Mark as Resolved"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:127 src/ui/qml/FileList.qml:241
-#: src/ui/repositorycontroller.cpp:481
+#: src/ui/qml/FileList.qml:127 src/ui/repositorycontroller.cpp:481
 msgid "Stage"
 msgstr ""
 
@@ -954,29 +953,29 @@ msgstr ""
 msgid "Open Repository"
 msgstr ""
 
-#: src/ui/qml/Main.qml:81 src/ui/qml/ShortcutsPage.qml:35
+#: src/ui/qml/Main.qml:88 src/ui/qml/ShortcutsPage.qml:35
 msgid "New Window"
 msgstr ""
 
-#: src/ui/qml/Main.qml:89
+#: src/ui/qml/Main.qml:96
 msgid "Author Details…"
 msgstr ""
 
-#: src/ui/qml/Main.qml:95 src/ui/qml/ShortcutsPage.qml:13
+#: src/ui/qml/Main.qml:102 src/ui/qml/ShortcutsPage.qml:13
 #: src/ui/qml/ShortcutsPage.qml:47
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/ui/qml/Main.qml:101 src/ui/qml/SettingsPage.qml:13
+#: src/ui/qml/Main.qml:108 src/ui/qml/SettingsPage.qml:13
 #: src/ui/qml/ShortcutsPage.qml:43
 msgid "Settings"
 msgstr ""
 
-#: src/ui/qml/Main.qml:107
+#: src/ui/qml/Main.qml:114
 msgid "About Civi"
 msgstr ""
 
-#: src/ui/qml/Main.qml:215
+#: src/ui/qml/Main.qml:222
 msgid "Clone Repository…"
 msgstr ""
 
@@ -1177,7 +1176,7 @@ msgstr ""
 msgid "Remote Repositories"
 msgstr ""
 
-#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:67
+#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:69
 msgid "Add…"
 msgstr ""
 
@@ -1509,35 +1508,35 @@ msgid ""
 "Updating brings all of them to the commits that belong to this repository."
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:24
+#: src/ui/qml/WelcomePage.qml:26
 msgid "Repositories"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:56
+#: src/ui/qml/WelcomePage.qml:58
 msgid "Clone…"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:78
+#: src/ui/qml/WelcomePage.qml:80
 msgid "Find a repository"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:98
+#: src/ui/qml/WelcomePage.qml:95
 msgid "Find a repository…"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:156
+#: src/ui/qml/WelcomePage.qml:153
 msgid "Remove from List"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:173
+#: src/ui/qml/WelcomePage.qml:170
 msgid "No repositories yet"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:174
+#: src/ui/qml/WelcomePage.qml:171
 msgid "Open a folder with a Git repository to begin."
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:182
+#: src/ui/qml/WelcomePage.qml:179
 msgid "No repositories found"
 msgstr ""
 
