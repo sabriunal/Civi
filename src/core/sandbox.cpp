@@ -118,6 +118,11 @@ bool civi::sandbox::keep(const QString &file, const QString &folder)
 std::optional<QString> civi::sandbox::discard(const QString &file)
 {
     if (portalPath(QFileInfo(file).path()).isEmpty()) {
+        // In a folder that the user has given to the sandbox, Qt would make a trash of its own at
+        // the top of it, which the desktop does not show.
+        if (isActive() && trashWithPortal(file)) {
+            return QString();
+        }
         return QFile::moveToTrash(file) ? std::optional(QString()) : std::nullopt;
     }
     // The trash portal refuses files in folders of the document portal at the time of writing.

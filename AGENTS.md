@@ -226,6 +226,11 @@ flatpak run io.github.sabriunal.civi
   because the trash portal (1.22) refuses all files in chosen folders. It is tried first.
 - The portal gives files other inode numbers, hence `core.checkStat=minimal`: without it, git reads
   all files again for each status.
+- Without an argument, `main.cpp` opens the repository of the current folder. Flatpak only keeps that
+  folder if the sandbox can see it, and starts in the home folder otherwise, with no sign of the real one. So
+  this needs `flatpak override --user --filesystem=FOLDER`, which is up to the user and not in the manifest.
+  In such a folder `QFile::moveToTrash()` makes a `.Trash-UID` that the desktop does not show, so
+  `sandbox::discard()` asks the trash portal first.
 - The home folder in the sandbox is empty and lost at the end. Never offer it to save something.
 - An `actions` list in QML either defines all its actions or names them all.
 

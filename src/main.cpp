@@ -1,3 +1,4 @@
+#include "core/repository.h"
 #include "ui/application.h"
 #include "ui/askpass.h"
 #include "ui/language.h"
@@ -7,6 +8,15 @@
 #include <QDir>
 #include <QLibraryInfo>
 #include <QTranslator>
+
+/// The folder that Civi was started in, if it belongs to a repository; otherwise empty.
+/// The home folder does not count: application menus start there, and so does a sandbox that
+/// cannot see the folder.
+static QString startFolder()
+{
+    const QString folder = QDir::currentPath();
+    return folder != QDir::homePath() && civi::Repository::open(folder) ? folder : QString();
+}
 
 static int run(int argc, char **argv)
 {
@@ -38,6 +48,8 @@ static int run(int argc, char **argv)
     const QStringList folders = parser.positionalArguments();
     if (!folders.isEmpty()) {
         backend->repository()->open(QUrl::fromUserInput(folders.first(), QDir::currentPath(), QUrl::AssumeLocalFile));
+    } else if (const QString folder = startFolder(); !folder.isEmpty()) {
+        backend->repository()->openPath(folder);
     }
     return QCoreApplication::exec();
 }
