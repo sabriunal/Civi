@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:22+0300\n"
+"POT-Creation-Date: 2026-12-31 00:37+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -198,31 +198,39 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:216 src/ui/language.cpp:44
+#: src/ui/backend.cpp:113
+msgid "“{folder}” is in the trash now"
+msgstr "“{folder}” çöp kutusuna taşındı"
+
+#: src/ui/backend.cpp:113
+msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
+msgstr "“{folder}” çöp kutusuna taşınamadı. Hiçbir şey silinmedi."
+
+#: src/ui/backend.cpp:252 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:217
+#: src/ui/backend.cpp:253
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:218
+#: src/ui/backend.cpp:254
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:220
+#: src/ui/backend.cpp:256
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:221
+#: src/ui/backend.cpp:257
 msgid "Light Themes"
 msgstr "Açık Temalar"
 
-#: src/ui/backend.cpp:412
+#: src/ui/backend.cpp:448
 msgid "Choose a Font"
 msgstr "Yazı Tipi Seç"
 
-#: src/ui/backend.cpp:432
+#: src/ui/backend.cpp:468
 msgid "As the color theme"
 msgstr "Renk temasıyla aynı"
 
@@ -485,7 +493,7 @@ msgid "Back to History"
 msgstr "Geçmişe Dön"
 
 #: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
-#: src/ui/qml/WelcomePage.qml:79
+#: src/ui/qml/WelcomePage.qml:89
 msgid "Search"
 msgstr "Ara"
 
@@ -510,7 +518,7 @@ msgstr "Geçmiş"
 msgid "Files"
 msgstr "Dosyalar"
 
-#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:103
+#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:115
 msgid "Menu"
 msgstr "Menü"
 
@@ -1276,7 +1284,7 @@ msgstr "İptal"
 msgid "Remote Repositories"
 msgstr "Uzak Depolar"
 
-#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:69
+#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:79
 msgid "Add…"
 msgstr "Ekle…"
 
@@ -1603,35 +1611,64 @@ msgid ""
 "Updating brings all of them to the commits that belong to this repository."
 msgstr "Güncelleme, hepsini bu depoda kayıtlı olan işlemelere getirir."
 
-#: src/ui/qml/WelcomePage.qml:26
+#: src/ui/qml/WelcomePage.qml:36
 msgid "Repositories"
 msgstr "Depolar"
 
-#: src/ui/qml/WelcomePage.qml:58
+#: src/ui/qml/WelcomePage.qml:68
 msgid "Clone…"
 msgstr "Klonla…"
 
-#: src/ui/qml/WelcomePage.qml:80
+#: src/ui/qml/WelcomePage.qml:90
 msgid "Find a repository"
 msgstr "Depo bul"
 
-#: src/ui/qml/WelcomePage.qml:95
+#: src/ui/qml/WelcomePage.qml:107
 msgid "Find a repository…"
 msgstr "Depo bul…"
 
-#: src/ui/qml/WelcomePage.qml:153
+#: src/ui/qml/WelcomePage.qml:143
 msgid "Remove from List"
-msgstr "Listeden Çıkar"
+msgstr "Listeden Kaldır"
 
-#: src/ui/qml/WelcomePage.qml:170
+#: src/ui/qml/WelcomePage.qml:149
+msgid "Delete Sources…"
+msgstr "Kaynakları Sil…"
+
+#: src/ui/qml/WelcomePage.qml:164
+msgid "Delete Sources"
+msgstr "Kaynakları Sil"
+
+#: src/ui/qml/WelcomePage.qml:165
+msgid ""
+"Do you want to move this folder with all its files to the trash? That "
+"includes the history, and commits and changes that are nowhere else.\n"
+"\n"
+"{folder}"
+msgstr ""
+"Bu klasörü tüm dosyalarıyla birlikte çöp kutusuna taşımak istiyor musunuz? "
+"Geçmiş ile başka yerde bulunmayan işlemeler ve değişiklikler de buna "
+"dâhildir.\n"
+"\n"
+"{folder}"
+
+#: src/ui/qml/WelcomePage.qml:168
+msgid "Move to Trash"
+msgstr "Çöp Kutusuna Taşı"
+
+#: src/ui/qml/WelcomePage.qml:233
+msgid "Programming language"
+msgstr "Programlama dili"
+
+#: src/ui/qml/WelcomePage.qml:250
 msgid "No repositories yet"
 msgstr "Henüz depo yok"
 
-#: src/ui/qml/WelcomePage.qml:171
+#: src/ui/qml/WelcomePage.qml:251
 msgid "Open a folder with a Git repository to begin."
 msgstr "Başlamak için Git deposu olan bir klasör açın."
 
-#: src/ui/qml/WelcomePage.qml:179
+#: src/ui/qml/WelcomePage.qml:259
 msgid "No repositories found"
 msgstr "Depo bulunamadı"
 

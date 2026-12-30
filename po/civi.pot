@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:22+0300\n"
+"POT-Creation-Date: 2026-12-31 00:37+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -186,31 +186,39 @@ msgid ""
 "owner has published."
 msgstr ""
 
-#: src/ui/backend.cpp:216 src/ui/language.cpp:44
+#: src/ui/backend.cpp:113
+msgid "“{folder}” is in the trash now"
+msgstr ""
+
+#: src/ui/backend.cpp:113
+msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
+msgstr ""
+
+#: src/ui/backend.cpp:252 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr ""
 
-#: src/ui/backend.cpp:217
+#: src/ui/backend.cpp:253
 msgid "Light"
 msgstr ""
 
-#: src/ui/backend.cpp:218
+#: src/ui/backend.cpp:254
 msgid "Dark"
 msgstr ""
 
-#: src/ui/backend.cpp:220
+#: src/ui/backend.cpp:256
 msgid "Dark Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:221
+#: src/ui/backend.cpp:257
 msgid "Light Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:412
+#: src/ui/backend.cpp:448
 msgid "Choose a Font"
 msgstr ""
 
-#: src/ui/backend.cpp:432
+#: src/ui/backend.cpp:468
 msgid "As the color theme"
 msgstr ""
 
@@ -468,7 +476,7 @@ msgid "Back to History"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
-#: src/ui/qml/WelcomePage.qml:79
+#: src/ui/qml/WelcomePage.qml:89
 msgid "Search"
 msgstr ""
 
@@ -493,7 +501,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:103
+#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:115
 msgid "Menu"
 msgstr ""
 
@@ -1253,7 +1261,7 @@ msgstr ""
 msgid "Remote Repositories"
 msgstr ""
 
-#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:69
+#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:79
 msgid "Add…"
 msgstr ""
 
@@ -1577,35 +1585,59 @@ msgid ""
 "Updating brings all of them to the commits that belong to this repository."
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:26
+#: src/ui/qml/WelcomePage.qml:36
 msgid "Repositories"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:58
+#: src/ui/qml/WelcomePage.qml:68
 msgid "Clone…"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:80
+#: src/ui/qml/WelcomePage.qml:90
 msgid "Find a repository"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:95
+#: src/ui/qml/WelcomePage.qml:107
 msgid "Find a repository…"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:153
+#: src/ui/qml/WelcomePage.qml:143
 msgid "Remove from List"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:170
+#: src/ui/qml/WelcomePage.qml:149
+msgid "Delete Sources…"
+msgstr ""
+
+#: src/ui/qml/WelcomePage.qml:164
+msgid "Delete Sources"
+msgstr ""
+
+#: src/ui/qml/WelcomePage.qml:165
+msgid ""
+"Do you want to move this folder with all its files to the trash? That "
+"includes the history, and commits and changes that are nowhere else.\n"
+"\n"
+"{folder}"
+msgstr ""
+
+#: src/ui/qml/WelcomePage.qml:168
+msgid "Move to Trash"
+msgstr ""
+
+#: src/ui/qml/WelcomePage.qml:233
+msgid "Programming language"
+msgstr ""
+
+#: src/ui/qml/WelcomePage.qml:250
 msgid "No repositories yet"
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:171
+#: src/ui/qml/WelcomePage.qml:251
 msgid "Open a folder with a Git repository to begin."
 msgstr ""
 
-#: src/ui/qml/WelcomePage.qml:179
+#: src/ui/qml/WelcomePage.qml:259
 msgid "No repositories found"
 msgstr ""
 

@@ -36,7 +36,9 @@ QString portalPath(const QString &path)
 
 bool trashWithPortal(const QString &file)
 {
-    const int descriptor = open(QFile::encodeName(file).constData(), O_RDWR | O_CLOEXEC | O_NOFOLLOW);
+    // Folders cannot be opened for writing.
+    const int access = QFileInfo(file).isDir() ? O_PATH | O_DIRECTORY : O_RDWR;
+    const int descriptor = open(QFile::encodeName(file).constData(), access | O_CLOEXEC | O_NOFOLLOW);
     if (descriptor < 0) {
         return false;
     }
@@ -113,6 +115,20 @@ bool civi::sandbox::keep(const QString &file, const QString &folder)
         return QFile::link(info.readSymLink(), target) && QFile::remove(file);
     }
     return QFile::copy(file, target) && QFile::remove(file);
+}
+
+bool civi::sandbox::trashFolder(const QString &folder)
+{
+    const QFileInfo info(folder);
+    const QString path = info.canonicalFilePath();
+    if (!info.isDir() || info.isSymLink() || path.isEmpty() || path == "/"_L1) {
+        return false;
+    }
+    if (const QString home = QDir(QDir::homePath()).canonicalPath(); home == path || home.startsWith(path + u'/')) {
+        return false;
+    }
+    // Not with Qt in the sandbox: its trash would be one that the desktop does not show.
+    return isActive() || !portalPath(path).isEmpty() ? trashWithPortal(path) : QFile::moveToTrash(path);
 }
 
 std::optional<QString> civi::sandbox::discard(const QString &file)

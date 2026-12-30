@@ -21,6 +21,9 @@ QString gitConfig(const QString &folder, const QString &home, const QString &con
 /// Moves a file to the trash. If that is not possible, it is moved to a folder of Civi, which is
 /// returned then. Returns nothing if the file is still there.
 std::optional<QString> discard(const QString &file);
+/// Moves a folder with all that is in it to the trash of the desktop. Never deletes anything, and
+/// refuses the home folder and those above it. Returns whether it was moved.
+bool trashFolder(const QString &folder);
 /// The second way of discard(); `folder` is made if needed.
 bool keep(const QString &file, const QString &folder);
 

@@ -3207,8 +3207,25 @@ eval "$last"
     void recentRepositories()
     {
         QCOMPARE(backend->recentRepositories(), QStringList{test->path()});
+        test->write(u"tool.py"_s, "");
+        test->git({u"add"_s, u"tool.py"_s});
         backend->repository()->close();
         QTRY_VERIFY(item(u"welcomePage"_s));
+        QTRY_VERIFY(item(u"repositoryLanguage"_s));
+        QCOMPARE(item(u"repositoryLanguage"_s)->property("text").toString(), u"Python"_s);
+        // The list stays in the middle of a wide window.
+        const int width = root->width();
+        root->setWidth(1900);
+        const auto entry = [this] {
+            return item(u"repositoryEntry"_s);
+        };
+        QTRY_VERIFY(entry() && entry()->width() > 300 && entry()->width() < 1000);
+        QTRY_VERIFY(std::abs(entry()->mapToScene({entry()->width() / 2, 0}).x() - root->width() / 2.0) < 20);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-wide.png"_L1)));
+        }
+        root->setWidth(width);
         QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 1);
         backend->repository()->openPath(settings->path());
         QTRY_VERIFY(!backend->repository()->error().isEmpty());
@@ -3241,6 +3258,25 @@ eval "$last"
             QTest::qWait(400);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-repositories.png"_L1)));
         }
+        // What the button did before is in the menu, and deleting asks first.
+        auto *menu = root->findChild<QObject *>(u"repositoryMenu"_s);
+        QTest::mouseClick(root, Qt::RightButton, {}, item(u"repositoryEntry"_s)->mapToScene({200, 20}).toPoint());
+        QTRY_VERIFY(menu->property("opened").toBool());
+        QCOMPARE(menu->property("folder").toString(), test->path());
+        QVERIFY(menu->findChild<QObject *>(u"deleteSources"_s)->property("enabled").toBool());
+        QMetaObject::invokeMethod(menu->findChild<QObject *>(u"deleteSources"_s), "triggered");
+        QMetaObject::invokeMethod(menu, "close");
+        auto *question = root->findChild<QObject *>(u"deleteSourcesDialog"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        QVERIFY(question->property("subtitle").toString().contains(test->path()));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-sources.png"_L1)));
+        }
+        QMetaObject::invokeMethod(question, "reject");
+        QTRY_VERIFY(!question->property("visible").toBool());
+        QVERIFY(QDir(test->path()).exists());
+        QCOMPARE(backend->recentRepositories().size(), 1);
         backend->forgetRepository(test->path());
         QCOMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 0);
     }

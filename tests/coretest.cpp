@@ -3,6 +3,7 @@
 #include "testrepository.h"
 
 #include "core/diff.h"
+#include "core/languages.h"
 #include "core/repository.h"
 #include "core/sandbox.h"
 
@@ -1185,6 +1186,37 @@ private Q_SLOTS:
         QCOMPARE(diff::codeIn(text, old, old + 1), QString());
         QCOMPARE(diff::toDisplay(text).size(), text.size());
         QVERIFY(!diff::toDisplay(text).contains(u'\r'));
+    }
+
+    void trashingFolders()
+    {
+        // Only what must never go; the rest would end in the trash of the user.
+        QVERIFY(!sandbox::trashFolder(QDir::homePath()));
+        QVERIFY(!sandbox::trashFolder(QDir::homePath() + "/.."_L1));
+        QVERIFY(!sandbox::trashFolder(u"/"_s));
+        QVERIFY(!sandbox::trashFolder(QString()));
+        const TestRepository repository;
+        QVERIFY(!sandbox::trashFolder(repository.path() + "/missing"_L1));
+        QVERIFY(QFile::link(repository.path(), repository.path() + "/link"_L1));
+        QVERIFY(!sandbox::trashFolder(repository.path() + "/link"_L1));
+    }
+
+    void languages()
+    {
+        const TestRepository repository;
+        QVERIFY(languagesOf(repository.path()).isEmpty());
+        repository.write(u"data.yml"_s, "a: 1\n");
+        repository.write(u"src/a.cpp"_s, "");
+        repository.write(u"src/a.h"_s, "");
+        repository.write(u"src/a.qml"_s, "");
+        repository.write(u".vala"_s, "");
+        QVERIFY(languagesOf(repository.path()).isEmpty()); // Files that are not in git do not count.
+        repository.commitAll(u"Files"_s);
+        QCOMPARE(languagesOf(repository.path()), QStringList{u"C++"_s});
+        repository.write(u"a.doap"_s, "<Project><programming-language>Vala</programming-language><programming-language> C </programming-language></Project>");
+        QCOMPARE(languagesOf(repository.path()), (QStringList{u"Vala"_s, u"C"_s}));
+        QCOMPARE(mostUsedLanguage({u"a.h"_s, u"b.H"_s, u"c.py"_s}), u"C"_s);
+        QCOMPARE(mostUsedLanguage({u"README.md"_s, u"d.d/file"_s}), QString());
     }
 
     void header()

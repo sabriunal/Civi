@@ -38,6 +38,8 @@ What changed for the people who use Civi, newest version first.
   the menu to follow the system or to be light or dark, with the theme of this kind chosen last
 - Commit, amend the previous commit, sign off, sign, and skip the hooks once
 - An unfinished message is kept for each repository
+- Remove a repository from the list, or move its folder to the trash, from its menu
+- The list of repositories shows the programming language of each, and stays in the middle of a wide window
 - A list of the repositories opened last, with a search, and a button to go back to it. After "Show History of
   File" and the like, it goes back to where you were first
 - A repository opens with the view that was used last, or always with its changes, its

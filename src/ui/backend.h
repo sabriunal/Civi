@@ -27,6 +27,8 @@ class Backend : public QObject
     Q_PROPERTY(civi::FileBrowser *browser READ browser CONSTANT)
     /// Folders, the one opened last first
     Q_PROPERTY(QStringList recentRepositories READ recentRepositories NOTIFY recentRepositoriesChanged)
+    /// The programming languages of these, as lists by folder, once loadLanguages() has found them
+    Q_PROPERTY(QVariantMap repositoryLanguages READ repositoryLanguages NOTIFY repositoryLanguagesChanged)
     /// Choices with `value` and `text`; an empty value is the language of the system
     Q_PROPERTY(QVariantList languages READ languages CONSTANT)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
@@ -93,6 +95,8 @@ public:
     HistoryController *history() { return &m_history; }
     FileBrowser *browser() { return &m_browser; }
     QStringList recentRepositories() const { return m_recentRepositories; }
+    QVariantMap repositoryLanguages() const { return m_languages; }
+    Q_INVOKABLE void loadLanguages();
     QVariantList languages() const;
     QString language() const { return m_language; }
     void setLanguage(const QString &code);
@@ -169,6 +173,8 @@ public:
     /// Only the day, where there is no room for more
     Q_INVOKABLE QString formatDay(const QDateTime &time, const QString &format) const;
     Q_INVOKABLE void forgetRepository(const QString &folder);
+    /// Moves a repository of the list to the trash, with all its files. Ask before.
+    Q_INVOKABLE void trashRepository(const QString &folder);
     /// The keys as the user reads them; takes a text or a StandardKey.
     Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
     /// The path as the user knows it
@@ -183,6 +189,7 @@ public:
 Q_SIGNALS:
     void windowRequested();
     void recentRepositoriesChanged();
+    void repositoryLanguagesChanged();
     void languageChanged();
     void colorThemeChanged();
     void splitDiffChanged();
@@ -212,6 +219,7 @@ private:
 
     QSettings m_settings;
     QStringList m_recentRepositories;
+    QVariantMap m_languages;
     QString m_language = m_settings.value("language").toString();
     QString m_theme;
     // Chosen last, for colorMode

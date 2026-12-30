@@ -17,6 +17,7 @@ core = static_library(
   'core/git.cpp',
   'core/history.cpp',
   'core/i18n.cpp',
+  'core/languages.cpp',
   'core/repository.cpp',
   'core/sandbox.cpp',
   'core/status.cpp',

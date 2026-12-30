@@ -22,6 +22,16 @@ Kirigami.ScrollablePage {
 
     readonly property SearchBar search: searchBar
 
+    // Without this, the buttons would be far away from the names in a wide window.
+    readonly property real sideSpace: Math.max(0, (width - Kirigami.Units.gridUnit * 44) / 2)
+
+    onVisibleChanged: {
+        if (visible) {
+            loadLanguages();
+        }
+    }
+    Component.onCompleted: loadLanguages()
+
     objectName: "welcomePage"
     title: i18n("Repositories")
 
@@ -91,6 +101,8 @@ Kirigami.ScrollablePage {
             id: searchBar
 
             fieldName: "repositorySearch"
+            Layout.leftMargin: page.sideSpace + Kirigami.Units.smallSpacing
+            Layout.rightMargin: Layout.leftMargin
             list: list
             placeholderText: i18n("Find a repository…")
         }
@@ -120,6 +132,48 @@ Kirigami.ScrollablePage {
         separator: true
     }
 
+    QQC2.Menu {
+        id: repositoryMenu
+
+        property string folder
+
+        objectName: "repositoryMenu"
+        QQC2.MenuItem {
+            objectName: "forgetRepository"
+            text: i18n("Remove from List")
+            icon.name: "edit-clear-history"
+            onTriggered: forgetRepository(repositoryMenu.folder)
+        }
+        QQC2.MenuItem {
+            objectName: "deleteSources"
+            text: i18n("Delete Sources…")
+            icon.name: "edit-delete"
+            enabled: repositoryMenu.visible && canReach(repositoryMenu.folder)
+            onTriggered: {
+                deleteDialog.folder = repositoryMenu.folder;
+                deleteDialog.open();
+            }
+        }
+    }
+    Kirigami.PromptDialog {
+        id: deleteDialog
+
+        property string folder
+
+        objectName: "deleteSourcesDialog"
+        title: i18n("Delete Sources")
+        subtitle: i18n("Do you want to move this folder with all its files to the trash? That includes the history, and commits and changes that are nowhere else.\n\n{folder}").replace("{folder}", () => shownPath(folder))
+        standardButtons: Kirigami.Dialog.Cancel
+        customFooterActions: Kirigami.Action {
+            text: i18n("Move to Trash")
+            icon.name: "user-trash"
+            onTriggered: {
+                trashRepository(deleteDialog.folder);
+                deleteDialog.close();
+            }
+        }
+    }
+
     ListView {
         id: list
 
@@ -135,6 +189,9 @@ Kirigami.ScrollablePage {
 
             required property string modelData
 
+            objectName: "repositoryEntry"
+            x: page.sideSpace
+            width: ListView.view.width - 2 * x
             text: modelData.slice(modelData.lastIndexOf("/") + 1)
             icon.name: "folder-git"
             onClicked: {
@@ -145,19 +202,42 @@ Kirigami.ScrollablePage {
                 }
             }
 
+            function showMenu(): void {
+                repositoryMenu.folder = modelData;
+                repositoryMenu.popup();
+            }
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: row.showMenu()
+            }
+            Keys.onMenuPressed: showMenu()
+
             contentItem: Delegates.SubtitleContentItem {
                 itemDelegate: row
                 subtitle: shownPath(row.modelData)
 
-                QQC2.ToolButton {
-                    text: i18n("Remove from List")
-                    icon.name: "edit-clear-history"
-                    display: QQC2.AbstractButton.IconOnly
-                    onClicked: forgetRepository(row.modelData)
+                Repeater {
+                    model: repositoryLanguages[row.modelData] ?? []
 
-                    QQC2.ToolTip.text: text
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    QQC2.Label {
+                        required property string modelData
+
+                        objectName: "repositoryLanguage"
+                        text: modelData
+                        textFormat: Text.PlainText
+                        font: Kirigami.Theme.smallFont
+                        leftPadding: Kirigami.Units.largeSpacing
+                        rightPadding: Kirigami.Units.largeSpacing
+                        topPadding: Kirigami.Units.smallSpacing
+                        bottomPadding: Kirigami.Units.smallSpacing
+                        Accessible.description: i18n("Programming language")
+
+                        background: Rectangle {
+                            radius: Kirigami.Units.cornerRadius
+                            color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+                            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+                        }
+                    }
                 }
             }
         }

@@ -1,6 +1,7 @@
 #include "backend.h"
 
 #include "core/i18n.h"
+#include "core/languages.h"
 #include "core/sandbox.h"
 #include "diffhighlighter.h"
 #include "language.h"
@@ -16,6 +17,7 @@
 #include <QKeySequence>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
 
@@ -72,11 +74,45 @@ void Backend::setRecentRepositories(const QStringList &folders)
     }
 }
 
+void Backend::loadLanguages()
+{
+    QtConcurrent::run([folders = m_recentRepositories] {
+        QVariantMap languages;
+        for (const QString &folder : folders) {
+            if (QDir(folder).exists()) {
+                languages.insert(folder, languagesOf(folder));
+            }
+        }
+        return languages;
+    }).then(this, [this](const QVariantMap &languages) {
+        if (languages != m_languages) {
+            m_languages = languages;
+            Q_EMIT repositoryLanguagesChanged();
+        }
+    });
+}
+
 void Backend::forgetRepository(const QString &folder)
 {
     QStringList folders = recentRepositories();
     folders.removeAll(folder);
     setRecentRepositories(folders);
+}
+
+void Backend::trashRepository(const QString &folder)
+{
+    if (!m_recentRepositories.contains(folder)) {
+        return;
+    }
+    QtConcurrent::run([folder] {
+        return sandbox::trashFolder(folder);
+    }).then(this, [this, folder](bool isMoved) {
+        if (isMoved) {
+            forgetRepository(folder);
+        }
+        const QString text = isMoved ? _("“{folder}” is in the trash now") : _("“{folder}” could not be moved to the trash. Nothing was deleted.");
+        Q_EMIT m_repository.noticed(QString(text).replace("{folder}"_L1, QFileInfo(folder).fileName()));
+    });
 }
 
 bool Backend::isSandboxed() const
