@@ -58,7 +58,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   only so wide, in the middle. The language of a repository is that of its DOAP file, as in gitg, or else the one of
   most files (`core/languages.cpp`), because few repositories have such a file.
   Its menu removes a repository from the list, or moves its folder to the trash after a question. Never delete one
-  for good, and do not trust Qt's trash in the sandbox (`sandbox::trashFolder()`).
+  for good, and the portal for the trash refuses folders (`sandbox::trashFolder()`).
 - Search and the views (files, history, changes, as in gitg) are buttons at the right end of the toolbar; only
   **the menu is to the right of them**. The toolbar is the
   `titleDelegate` of `CommitPage`, with the way back to the repositories. Any other search field takes no

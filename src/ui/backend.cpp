@@ -106,13 +106,20 @@ void Backend::trashRepository(const QString &folder)
     }
     QtConcurrent::run([folder] {
         return sandbox::trashFolder(folder);
-    }).then(this, [this, folder](bool isMoved) {
-        if (isMoved) {
+    }).then(this, [this, folder](const std::optional<QString> &place) {
+        if (place) {
             forgetRepository(folder);
         }
-        const QString text = isMoved ? _("“{folder}” is in the trash now") : _("“{folder}” could not be moved to the trash. Nothing was deleted.");
-        Q_EMIT m_repository.noticed(QString(text).replace("{folder}"_L1, QFileInfo(folder).fileName()));
+        const QString text = !place ? _("“{folder}” could not be moved to the trash. Nothing was deleted.")
+            : place->isEmpty()      ? _("“{folder}” is in the trash now")
+                                    : _("“{folder}” is now at “{place}”");
+        Q_EMIT m_repository.noticed(QString(text).replace("{folder}"_L1, QFileInfo(folder).fileName()).replace("{place}"_L1, place.value_or(QString())));
     });
+}
+
+bool Backend::showsTrashOf(const QString &folder) const
+{
+    return sandbox::showsTrashOf(folder);
 }
 
 bool Backend::isSandboxed() const

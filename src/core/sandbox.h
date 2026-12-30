@@ -22,8 +22,12 @@ QString gitConfig(const QString &folder, const QString &home, const QString &con
 /// returned then. Returns nothing if the file is still there.
 std::optional<QString> discard(const QString &file);
 /// Moves a folder with all that is in it to the trash of the desktop. Never deletes anything, and
-/// refuses the home folder and those above it. Returns whether it was moved.
-bool trashFolder(const QString &folder);
+/// refuses the home folder and those above it. Returns nothing if the folder is still there, and
+/// where it is now if the desktop does not show that place, see showsTrashOf().
+std::optional<QString> trashFolder(const QString &folder);
+/// Whether the trash for a folder is one that the desktop shows. The portal for the trash only takes
+/// files, and in a sandbox, the real trash can be out of reach.
+bool showsTrashOf(const QString &folder);
 /// The second way of discard(); `folder` is made if needed.
 bool keep(const QString &file, const QString &folder);
 

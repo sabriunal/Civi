@@ -162,7 +162,7 @@ Kirigami.ScrollablePage {
 
         objectName: "deleteSourcesDialog"
         title: i18n("Delete Sources")
-        subtitle: i18n("Do you want to move this folder with all its files to the trash? That includes the history, and commits and changes that are nowhere else.\n\n{folder}").replace("{folder}", () => shownPath(folder))
+        subtitle: [i18n("Do you want to move this folder with all its files to the trash? That includes the history, and commits and changes that are nowhere else."), folder === "" || showsTrashOf(folder) ? "" : i18n("Civi cannot reach the trash of the desktop here. The folder goes to a hidden one, “.Trash-…”, on the same disk, and takes up room until you delete it there."), shownPath(folder)].filter(part => part !== "").join("\n\n")
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: Kirigami.Action {
             text: i18n("Move to Trash")

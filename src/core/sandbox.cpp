@@ -10,10 +10,13 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStorageInfo>
 
 #include <fcntl.h>
 #include <sys/xattr.h>
 #include <unistd.h>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -36,9 +39,7 @@ QString portalPath(const QString &path)
 
 bool trashWithPortal(const QString &file)
 {
-    // Folders cannot be opened for writing.
-    const int access = QFileInfo(file).isDir() ? O_PATH | O_DIRECTORY : O_RDWR;
-    const int descriptor = open(QFile::encodeName(file).constData(), access | O_CLOEXEC | O_NOFOLLOW);
+    const int descriptor = open(QFile::encodeName(file).constData(), O_RDWR | O_CLOEXEC | O_NOFOLLOW);
     if (descriptor < 0) {
         return false;
     }
@@ -117,18 +118,41 @@ bool civi::sandbox::keep(const QString &file, const QString &folder)
     return QFile::copy(file, target) && QFile::remove(file);
 }
 
-bool civi::sandbox::trashFolder(const QString &folder)
+std::optional<QString> civi::sandbox::trashFolder(const QString &folder)
 {
     const QFileInfo info(folder);
     const QString path = info.canonicalFilePath();
     if (!info.isDir() || info.isSymLink() || path.isEmpty() || path == "/"_L1) {
-        return false;
+        return std::nullopt;
     }
     if (const QString home = QDir(QDir::homePath()).canonicalPath(); home == path || home.startsWith(path + u'/')) {
+        return std::nullopt;
+    }
+    const bool isShown = showsTrashOf(path);
+    QString place;
+    if (!QFile::moveToTrash(path, &place)) {
+        return std::nullopt;
+    }
+    return isShown ? QString() : place;
+}
+
+bool civi::sandbox::showsTrashOf(const QString &folder)
+{
+    if (!isActive()) {
+        return true;
+    }
+    // Only if the whole file system is here, and not just a folder of it. The trash of the home folder
+    // is never here.
+    QFile mounts(u"/proc/self/mountinfo"_s);
+    if (!mounts.open(QIODevice::ReadOnly)) {
         return false;
     }
-    // Not with Qt in the sandbox: its trash would be one that the desktop does not show.
-    return isActive() || !portalPath(path).isEmpty() ? trashWithPortal(path) : QFile::moveToTrash(path);
+    const QString top = QStorageInfo(folder).rootPath();
+    const QStringList lines = QString::fromUtf8(mounts.readAll()).split(u'\n');
+    return std::ranges::any_of(lines, [&top](const QString &line) {
+        const QStringList fields = line.split(u' ');
+        return fields.value(3) == "/"_L1 && QString(fields.value(4)).replace("\\040"_L1, " "_L1) == top;
+    });
 }
 
 std::optional<QString> civi::sandbox::discard(const QString &file)

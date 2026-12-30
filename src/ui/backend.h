@@ -175,6 +175,7 @@ public:
     Q_INVOKABLE void forgetRepository(const QString &folder);
     /// Moves a repository of the list to the trash, with all its files. Ask before.
     Q_INVOKABLE void trashRepository(const QString &folder);
+    Q_INVOKABLE bool showsTrashOf(const QString &folder) const;
     /// The keys as the user reads them; takes a text or a StandardKey.
     Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
     /// The path as the user knows it

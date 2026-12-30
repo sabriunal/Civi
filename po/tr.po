@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:37+0300\n"
+"POT-Creation-Date: 2026-12-31 00:44+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -199,38 +199,42 @@ msgstr ""
 "karşılaştırın."
 
 #: src/ui/backend.cpp:113
-msgid "“{folder}” is in the trash now"
-msgstr "“{folder}” çöp kutusuna taşındı"
-
-#: src/ui/backend.cpp:113
 msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
 msgstr "“{folder}” çöp kutusuna taşınamadı. Hiçbir şey silinmedi."
 
-#: src/ui/backend.cpp:252 src/ui/language.cpp:44
+#: src/ui/backend.cpp:114
+msgid "“{folder}” is in the trash now"
+msgstr "“{folder}” çöp kutusuna taşındı"
+
+#: src/ui/backend.cpp:115
+msgid "“{folder}” is now at “{place}”"
+msgstr "“{folder}” artık şurada: “{place}”"
+
+#: src/ui/backend.cpp:259 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: src/ui/backend.cpp:253
+#: src/ui/backend.cpp:260
 msgid "Light"
 msgstr "Açık"
 
-#: src/ui/backend.cpp:254
+#: src/ui/backend.cpp:261
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/ui/backend.cpp:256
+#: src/ui/backend.cpp:263
 msgid "Dark Themes"
 msgstr "Koyu Temalar"
 
-#: src/ui/backend.cpp:257
+#: src/ui/backend.cpp:264
 msgid "Light Themes"
 msgstr "Açık Temalar"
 
-#: src/ui/backend.cpp:448
+#: src/ui/backend.cpp:455
 msgid "Choose a Font"
 msgstr "Yazı Tipi Seç"
 
-#: src/ui/backend.cpp:468
+#: src/ui/backend.cpp:475
 msgid "As the color theme"
 msgstr "Renk temasıyla aynı"
 
@@ -1642,15 +1646,20 @@ msgstr "Kaynakları Sil"
 #: src/ui/qml/WelcomePage.qml:165
 msgid ""
 "Do you want to move this folder with all its files to the trash? That "
-"includes the history, and commits and changes that are nowhere else.\n"
-"\n"
-"{folder}"
+"includes the history, and commits and changes that are nowhere else."
 msgstr ""
 "Bu klasörü tüm dosyalarıyla birlikte çöp kutusuna taşımak istiyor musunuz? "
 "Geçmiş ile başka yerde bulunmayan işlemeler ve değişiklikler de buna "
-"dâhildir.\n"
-"\n"
-"{folder}"
+"dâhildir."
+
+#: src/ui/qml/WelcomePage.qml:165
+msgid ""
+"Civi cannot reach the trash of the desktop here. The folder goes to a hidden "
+"one, “.Trash-…”, on the same disk, and takes up room until you delete it "
+"there."
+msgstr ""
+"Çivi burada masaüstünün çöp kutusuna erişemiyor. Klasör aynı diskteki gizli "
+"bir klasöre, “.Trash-…” içine gider ve siz oradan silene kadar yer kaplar."
 
 #: src/ui/qml/WelcomePage.qml:168
 msgid "Move to Trash"
@@ -1989,6 +1998,18 @@ msgstr "Dalı Sil"
 #: src/ui/spelling.cpp:16
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid ""
+#~ "Do you want to move this folder with all its files to the trash? That "
+#~ "includes the history, and commits and changes that are nowhere else.\n"
+#~ "\n"
+#~ "{folder}"
+#~ msgstr ""
+#~ "Bu klasörü tüm dosyalarıyla birlikte çöp kutusuna taşımak istiyor "
+#~ "musunuz? Geçmiş ile başka yerde bulunmayan işlemeler ve değişiklikler de "
+#~ "buna dâhildir.\n"
+#~ "\n"
+#~ "{folder}"
 
 #~ msgid "Find a file"
 #~ msgstr "Dosya bul"

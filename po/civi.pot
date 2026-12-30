@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:37+0300\n"
+"POT-Creation-Date: 2026-12-31 00:44+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -187,38 +187,42 @@ msgid ""
 msgstr ""
 
 #: src/ui/backend.cpp:113
-msgid "“{folder}” is in the trash now"
-msgstr ""
-
-#: src/ui/backend.cpp:113
 msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
 msgstr ""
 
-#: src/ui/backend.cpp:252 src/ui/language.cpp:44
+#: src/ui/backend.cpp:114
+msgid "“{folder}” is in the trash now"
+msgstr ""
+
+#: src/ui/backend.cpp:115
+msgid "“{folder}” is now at “{place}”"
+msgstr ""
+
+#: src/ui/backend.cpp:259 src/ui/language.cpp:44
 msgid "Follow System"
 msgstr ""
 
-#: src/ui/backend.cpp:253
+#: src/ui/backend.cpp:260
 msgid "Light"
 msgstr ""
 
-#: src/ui/backend.cpp:254
+#: src/ui/backend.cpp:261
 msgid "Dark"
 msgstr ""
 
-#: src/ui/backend.cpp:256
+#: src/ui/backend.cpp:263
 msgid "Dark Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:257
+#: src/ui/backend.cpp:264
 msgid "Light Themes"
 msgstr ""
 
-#: src/ui/backend.cpp:448
+#: src/ui/backend.cpp:455
 msgid "Choose a Font"
 msgstr ""
 
-#: src/ui/backend.cpp:468
+#: src/ui/backend.cpp:475
 msgid "As the color theme"
 msgstr ""
 
@@ -1616,9 +1620,14 @@ msgstr ""
 #: src/ui/qml/WelcomePage.qml:165
 msgid ""
 "Do you want to move this folder with all its files to the trash? That "
-"includes the history, and commits and changes that are nowhere else.\n"
-"\n"
-"{folder}"
+"includes the history, and commits and changes that are nowhere else."
+msgstr ""
+
+#: src/ui/qml/WelcomePage.qml:165
+msgid ""
+"Civi cannot reach the trash of the desktop here. The folder goes to a hidden "
+"one, “.Trash-…”, on the same disk, and takes up room until you delete it "
+"there."
 msgstr ""
 
 #: src/ui/qml/WelcomePage.qml:168
