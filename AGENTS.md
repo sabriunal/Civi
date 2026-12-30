@@ -231,6 +231,8 @@ flatpak run io.github.sabriunal.civi
   this needs `flatpak override --user --filesystem=FOLDER`, which is up to the user and not in the manifest.
   In such a folder `QFile::moveToTrash()` makes a `.Trash-UID` that the desktop does not show, so
   `sandbox::discard()` asks the trash portal first.
+- The repository to start with is opened before the window is made (`Windows::open()`), or the list of
+  repositories would be seen for a moment.
 - The home folder in the sandbox is empty and lost at the end. Never offer it to save something.
 - An `actions` list in QML either defines all its actions or names them all.
 

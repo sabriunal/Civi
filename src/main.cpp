@@ -39,17 +39,12 @@ static int run(int argc, char **argv)
     parser.process(app);
     about.processCommandLine(&parser);
 
+    const QStringList folders = parser.positionalArguments();
+    const QString folder = folders.isEmpty() ? startFolder() : QUrl::fromUserInput(folders.first(), QDir::currentPath(), QUrl::AssumeLocalFile).toLocalFile();
     civi::Windows windows;
-    civi::Backend *backend = windows.open();
-    if (!backend) {
+    if (!windows.open(folder)) {
         qCritical("The interface could not be loaded. Is Kirigami installed?");
         return 1;
-    }
-    const QStringList folders = parser.positionalArguments();
-    if (!folders.isEmpty()) {
-        backend->repository()->open(QUrl::fromUserInput(folders.first(), QDir::currentPath(), QUrl::AssumeLocalFile));
-    } else if (const QString folder = startFolder(); !folder.isEmpty()) {
-        backend->repository()->openPath(folder);
     }
     return QCoreApplication::exec();
 }

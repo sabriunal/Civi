@@ -2802,6 +2802,27 @@ eval "$last"
         QVERIFY(root->isVisible() && backend->repository()->isOpen());
     }
 
+    void startingWithARepository()
+    {
+        QSettings().setValue("startView"_L1, int(Backend::StartView::History));
+        Windows windows;
+        const QWindowList others = QGuiApplication::topLevelWindows();
+        Backend *first = windows.open(test->path());
+        // At once, without waiting: the list of repositories must not be seen before.
+        QVERIFY(first && first->repository()->isOpen());
+        QQuickWindow *window = nullptr;
+        for (QWindow *candidate : QGuiApplication::topLevelWindows()) {
+            if (candidate->inherits("QQuickApplicationWindow") && !candidate->transientParent() && candidate->isVisible() && !others.contains(candidate)) {
+                window = qobject_cast<QQuickWindow *>(candidate);
+            }
+        }
+        QVERIFY(window);
+        QCOMPARE(window->property("view").toInt(), 2);
+        QVERIFY(!itemOf(window, u"welcomePage"_s));
+        QTRY_VERIFY(itemOf(window, u"commits"_s));
+        QCOMPARE(first->recentRepositories().first(), test->path());
+    }
+
     void openingTheFolder()
     {
         FolderHandler handler;

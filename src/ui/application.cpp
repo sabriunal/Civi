@@ -95,9 +95,12 @@ std::unique_ptr<QQmlApplicationEngine> civi::createEngine(Backend &backend)
     return engine;
 }
 
-civi::Backend *civi::Windows::open()
+civi::Backend *civi::Windows::open(const QString &folder)
 {
     auto backend = std::make_unique<Backend>();
+    if (!folder.isEmpty()) {
+        backend->repository()->openNow(folder);
+    }
     auto engine = createEngine(*backend);
     if (engine->rootObjects().isEmpty()) {
         return nullptr;

@@ -84,6 +84,7 @@ if get_option('ui_tests')
     'dialogs',
     'authorDetails',
     'severalWindows',
+    'startingWithARepository',
     'openingTheFolder',
     'recentRepositories',
     'screenshot',

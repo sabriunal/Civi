@@ -103,25 +103,35 @@ void RepositoryController::openPath(const QString &folder)
             return Repository::open(folder);
         },
         [this](const git::Expected<Repository> &result) {
-            if (!result) {
-                setError(result.error());
-                return;
-            }
-            setRepository(*result);
-            Q_EMIT opened(this->folder());
-            refresh();
-            if (sandbox::isActive()) {
-                run(
-                    [](const Repository &repository) {
-                        return repository.missingIgnoreFile();
-                    },
-                    [this](const QString &file) {
-                        if (!file.isEmpty()) {
-                            Q_EMIT noticed(QString(_("Civi may not read “{file}”, so files that it ignores are shown as new.")).replace("{file}"_L1, file));
-                        }
-                    });
-            }
+            use(result);
         });
+}
+
+void RepositoryController::openNow(const QString &folder)
+{
+    use(Repository::open(folder));
+}
+
+void RepositoryController::use(const git::Expected<Repository> &result)
+{
+    if (!result) {
+        setError(result.error());
+        return;
+    }
+    setRepository(*result);
+    Q_EMIT opened(folder());
+    refresh();
+    if (sandbox::isActive()) {
+        run(
+            [](const Repository &repository) {
+                return repository.missingIgnoreFile();
+            },
+            [this](const QString &file) {
+                if (!file.isEmpty()) {
+                    Q_EMIT noticed(QString(_("Civi may not read “{file}”, so files that it ignores are shown as new.")).replace("{file}"_L1, file));
+                }
+            });
+    }
 }
 
 void RepositoryController::close()

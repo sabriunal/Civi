@@ -107,6 +107,8 @@ public:
 
     Q_INVOKABLE void open(const QUrl &folder) { openPath(folder.toLocalFile()); }
     Q_INVOKABLE void openPath(const QString &folder);
+    /// Waits for git, for a window that is not there yet.
+    void openNow(const QString &folder);
     Q_INVOKABLE void close();
     Q_INVOKABLE void refresh();
     /// Stages an unstaged file, or the other way around. Asks if it still has the marks of a
@@ -230,6 +232,8 @@ private:
     void remember(const QString &message);
     /// A name in the settings that belongs to this repository
     QString settingsKey(QLatin1StringView group) const;
+    /// Shows a repository that was opened, or why it was not.
+    void use(const git::Expected<Repository> &result);
     void setRepository(const Repository &repository);
     void setStatus(const Status &status);
     void loadDiff();

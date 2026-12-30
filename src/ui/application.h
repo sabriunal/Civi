@@ -23,8 +23,9 @@ std::unique_ptr<QQmlApplicationEngine> createEngine(Backend &backend);
 class Windows
 {
 public:
-    /// Returns null if the interface could not be loaded.
-    Backend *open();
+    /// Opens the repository in `folder` before the window is there, so that the list of
+    /// repositories does not appear first. Returns null if the interface could not be loaded.
+    Backend *open(const QString &folder = {});
     size_t count() const { return m_windows.size(); }
 
 private:

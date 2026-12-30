@@ -220,7 +220,13 @@ Kirigami.ApplicationWindow {
 
     readonly property bool showsRepository: repository.isOpen
     onShowsRepositoryChanged: showPage()
-    Component.onCompleted: showPage()
+    Component.onCompleted: {
+        // It may have been opened before the window.
+        if (showsRepository) {
+            view = startView || lastView;
+        }
+        showPage();
+    }
 
     function showPage(): void {
         // A finished page, for the same reason as in openDialog()
