@@ -27,7 +27,7 @@ What changed for the people who use Civi, newest version first.
 - Merge branches and resolve conflicts, and stash changes
 - Fetch, pull, push and clone, and add, change and remove remote repositories
 - Cherry-pick commits, and save them as patches
-- Pictures are compared side by side or on top of each other
+- Pictures are compared side by side, on top of each other, or by showing only where they differ
 - Ignore whitespace, show more lines around changes, and choose the width of tabs
 - Submodules: see which commits are new in them, open and update them
 - Settings with the color themes of Caki, which also color the code, and buttons at the top of

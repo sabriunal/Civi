@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:34+0300\n"
+"POT-Creation-Date: 2026-12-30 22:06+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -940,16 +940,28 @@ msgstr ""
 msgid "No commits found"
 msgstr ""
 
-#: src/ui/qml/ImageDiff.qml:76
+#: src/ui/qml/ImageDiff.qml:90
 msgid "Side by Side"
 msgstr ""
 
-#: src/ui/qml/ImageDiff.qml:87
+#: src/ui/qml/ImageDiff.qml:95
 msgid "Overlaid"
 msgstr ""
 
-#: src/ui/qml/ImageDiff.qml:163
+#: src/ui/qml/ImageDiff.qml:100 src/ui/qml/ImageDiff.qml:194
+msgid "Difference"
+msgstr ""
+
+#: src/ui/qml/ImageDiff.qml:170
 msgid "How much is seen of the old picture"
+msgstr ""
+
+#: src/ui/qml/ImageDiff.qml:201
+msgid "Both pictures look the same"
+msgstr ""
+
+#: src/ui/qml/ImageDiff.qml:201
+msgid "Black is what is the same in both pictures"
 msgstr ""
 
 #: src/ui/qml/Main.qml:17

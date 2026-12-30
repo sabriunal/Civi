@@ -4,9 +4,12 @@ import QtQuick.Layouts
 import io.github.sabriunal.civi
 import org.kde.kirigami as Kirigami
 
-// The old and the new picture: beside each other, or on top of each other with a slider
+// The old and the new picture: beside each other, on top of each other with a slider, or only
+// where they differ
 ColumnLayout {
     id: images
+
+    enum Mode { Beside, Overlaid, Difference }
 
     /// A DiffSource
     required property var source
@@ -20,7 +23,7 @@ ColumnLayout {
         const before = contentOnly ? Qt.size(0, 0) : source.oldImageSize;
         return Qt.size(Math.max(before.width, source.newImageSize.width), Math.max(before.height, source.newImageSize.height));
     }
-    property bool overlaid: false
+    property int mode: ImageDiff.Beside
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -39,6 +42,17 @@ ColumnLayout {
         Layout.minimumWidth: 0
         Layout.minimumHeight: 0
         Layout.preferredWidth: 1 // the same for both
+    }
+    component ModeButton: QQC2.Button {
+        required property int mode
+
+        checkable: true
+        checked: images.mode === mode
+        focusPolicy: Qt.TabFocus
+        onClicked: {
+            images.mode = mode;
+            checked = Qt.binding(() => images.mode === mode);
+        }
     }
     component Side: ColumnLayout {
         id: side
@@ -71,32 +85,25 @@ ColumnLayout {
         visible: images.hasBoth && !images.contentOnly
         spacing: 0
 
-        QQC2.Button {
+        ModeButton {
             objectName: "imagesBeside"
             text: i18n("Side by Side")
-            checkable: true
-            checked: !images.overlaid
-            focusPolicy: Qt.TabFocus
-            onClicked: {
-                images.overlaid = false;
-                checked = Qt.binding(() => !images.overlaid);
-            }
+            mode: ImageDiff.Beside
         }
-        QQC2.Button {
+        ModeButton {
             objectName: "imagesOverlaid"
             text: i18n("Overlaid")
-            checkable: true
-            checked: images.overlaid
-            focusPolicy: Qt.TabFocus
-            onClicked: {
-                images.overlaid = true;
-                checked = Qt.binding(() => images.overlaid);
-            }
+            mode: ImageDiff.Overlaid
+        }
+        ModeButton {
+            objectName: "imagesDifference"
+            text: i18n("Difference")
+            mode: ImageDiff.Difference
         }
     }
 
     RowLayout {
-        visible: !images.overlaid || !images.hasBoth
+        visible: images.mode === ImageDiff.Beside || !images.hasBoth
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: Kirigami.Units.largeSpacing
@@ -118,7 +125,7 @@ ColumnLayout {
     }
 
     Item {
-        visible: images.overlaid && images.hasBoth
+        visible: images.mode === ImageDiff.Overlaid && images.hasBoth
         implicitHeight: Math.min(images.frame.height, images.maximumHeight)
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -147,7 +154,7 @@ ColumnLayout {
         }
     }
     RowLayout {
-        visible: images.overlaid && images.hasBoth
+        visible: images.mode === ImageDiff.Overlaid && images.hasBoth
         Layout.fillWidth: true
         spacing: Kirigami.Units.largeSpacing
 
@@ -164,6 +171,36 @@ ColumnLayout {
         }
         QQC2.Label {
             text: images.source.newImageTitle
+        }
+    }
+
+    // Not made before it is wanted, because that takes a while for large pictures
+    Loader {
+        active: images.mode === ImageDiff.Difference && images.hasBoth
+        visible: active
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+
+        sourceComponent: ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+
+            Picture {
+                id: difference
+
+                objectName: "imageDifference"
+                image: images.source.oldImage
+                other: images.source.newImage
+                Accessible.role: Accessible.Graphic
+                Accessible.name: i18n("Difference")
+                Accessible.description: hint.text
+            }
+            Title {
+                id: hint
+
+                objectName: "differenceHint"
+                text: difference.isSame ? i18n("Both pictures look the same") : i18n("Black is what is the same in both pictures")
+                color: Kirigami.Theme.disabledTextColor
+            }
         }
     }
 }

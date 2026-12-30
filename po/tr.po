@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:34+0300\n"
+"POT-Creation-Date: 2026-12-30 22:06+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -963,17 +963,29 @@ msgstr "Burada Yeni Etiket…"
 msgid "No commits found"
 msgstr "İşleme bulunamadı"
 
-#: src/ui/qml/ImageDiff.qml:76
+#: src/ui/qml/ImageDiff.qml:90
 msgid "Side by Side"
 msgstr "Yan Yana"
 
-#: src/ui/qml/ImageDiff.qml:87
+#: src/ui/qml/ImageDiff.qml:95
 msgid "Overlaid"
 msgstr "Üst Üste"
 
-#: src/ui/qml/ImageDiff.qml:163
+#: src/ui/qml/ImageDiff.qml:100 src/ui/qml/ImageDiff.qml:194
+msgid "Difference"
+msgstr "Fark"
+
+#: src/ui/qml/ImageDiff.qml:170
 msgid "How much is seen of the old picture"
 msgstr "Eski resmin ne kadarının görüneceği"
+
+#: src/ui/qml/ImageDiff.qml:201
+msgid "Both pictures look the same"
+msgstr "İki resim aynı görünüyor"
+
+#: src/ui/qml/ImageDiff.qml:201
+msgid "Black is what is the same in both pictures"
+msgstr "Siyah yerler iki resimde de aynı"
 
 #: src/ui/qml/Main.qml:17
 msgid "{repository} on {branch}"

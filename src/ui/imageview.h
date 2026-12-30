@@ -5,11 +5,16 @@
 
 namespace civi {
 
-/// A picture in the middle of the item. It is made smaller to fit, but never larger.
+/// A picture in the middle of the item, or how it differs from another one. It is made smaller
+/// to fit, but never larger.
 class ImageView : public QQuickPaintedItem
 {
     Q_OBJECT
     Q_PROPERTY(QImage image MEMBER m_image NOTIFY changed)
+    /// If there is one, only the difference is painted: black where both are the same.
+    Q_PROPERTY(QImage other MEMBER m_other NOTIFY changed)
+    /// Whether `image` and `other` look the same. This is only found out when it is asked for.
+    Q_PROPERTY(bool isSame READ isSame NOTIFY changed)
     /// The size that has to fit, so that two pictures have the same scale
     Q_PROPERTY(QSize frame MEMBER m_frame NOTIFY changed)
     /// Only the part between these is painted; 0 is the left and 1 the right side of the frame.
@@ -22,6 +27,7 @@ public:
     explicit ImageView(QQuickItem *parent = nullptr);
 
     QRectF place() const;
+    bool isSame() const;
     void paint(QPainter *painter) override;
 
 Q_SIGNALS:
@@ -29,7 +35,11 @@ Q_SIGNALS:
     void placeChanged();
 
 private:
+    const QImage &difference() const;
+
     QImage m_image;
+    QImage m_other;
+    mutable QImage m_difference; // made when it is wanted
     QSize m_frame;
     qreal m_from = 0;
     qreal m_to = 1;

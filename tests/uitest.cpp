@@ -4,6 +4,7 @@
 
 #include "ui/application.h"
 #include "ui/authorpicture.h"
+#include "ui/imageview.h"
 #include "ui/language.h"
 #include "ui/askpass.h"
 
@@ -2317,6 +2318,31 @@ eval "$last"
         }
         item(u"imageSlider"_s)->setProperty("value", 1.0);
         QTRY_COMPARE(colorAt(0.6), QColor(Qt::red));
+
+        QMetaObject::invokeMethod(item(u"imagesDifference"_s), "clicked");
+        QTRY_VERIFY(item(u"imageDifference"_s) && !item(u"overlay"_s));
+        const QQuickItem *difference = item(u"imageDifference"_s);
+        QVERIFY(!difference->property("isSame").toBool());
+        const auto colorInTheMiddle = [&] {
+            const QPointF middle = difference->mapToScene(difference->property("place").toRectF().center());
+            const QImage picture = root->grabWindow();
+            return picture.pixelColor((middle * picture.devicePixelRatio()).toPoint());
+        };
+        QTRY_COMPARE(colorInTheMiddle(), QColor(Qt::magenta)); // red and blue
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-difference.png"_L1)));
+        }
+        ImageView same;
+        QImage clear(4, 4, QImage::Format_ARGB32);
+        clear.fill(Qt::transparent);
+        QImage black(4, 4, QImage::Format_ARGB32);
+        black.fill(Qt::black);
+        same.setProperty("frame", QSize(4, 4));
+        same.setProperty("image", clear);
+        same.setProperty("other", clear);
+        QVERIFY(same.property("isSame").toBool());
+        same.setProperty("other", black);
+        QVERIFY(!same.property("isSame").toBool());
 
         // A drawing is text at first.
         repository->setCurrentIndex(1);
