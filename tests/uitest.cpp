@@ -2043,6 +2043,17 @@ private Q_SLOTS:
         QTRY_VERIFY(!item(u"refs-stash"_s));
     }
 
+    void missingSshKeys()
+    {
+        using Keys = RemoteController::SshKeys;
+        const QString error = u"git@example.org: Permission denied (publickey).\nfatal: Could not read from remote repository."_s;
+        QVERIFY(RemoteController::explained(error, Keys::None).startsWith("The SSH agent has no key"_L1));
+        QVERIFY(RemoteController::explained(error, Keys::None).endsWith(error));
+        QVERIFY(RemoteController::explained(error, Keys::NoAgent).startsWith("No SSH agent"_L1));
+        QCOMPARE(RemoteController::explained(error, Keys::Unknown), error);
+        QCOMPARE(RemoteController::explained(u"Permission denied"_s, Keys::None), u"Permission denied"_s);
+    }
+
     void remoteWithPassword()
     {
         // Instead of ssh: asks as ssh does, and then runs the command here.

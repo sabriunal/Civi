@@ -3,11 +3,49 @@
 #include "core/i18n.h"
 #include "repositorycontroller.h"
 
+#include <QFile>
+#include <QProcess>
 #include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
 
 namespace civi {
+
+namespace {
+
+bool isAboutKeys(const QString &error)
+{
+    return error.contains("Permission denied (publickey"_L1);
+}
+
+/// In the Flatpak, ssh gets the keys only from the agent. Elsewhere it also reads their files.
+RemoteController::SshKeys sshKeys()
+{
+    using enum RemoteController::SshKeys;
+    if (!QFile::exists(u"/.flatpak-info"_s)) {
+        return Unknown;
+    }
+    QProcess process;
+    process.setStandardOutputFile(QProcess::nullDevice());
+    process.setStandardErrorFile(QProcess::nullDevice());
+    process.start(u"ssh-add"_s, {u"-l"_s});
+    if (!process.waitForFinished(5000) || process.exitStatus() != QProcess::NormalExit) {
+        return Unknown;
+    }
+    return process.exitCode() == 1 ? None : process.exitCode() == 2 ? NoAgent : Unknown;
+}
+
+} // namespace
+
+QString RemoteController::explained(const QString &error, SshKeys keys)
+{
+    if (!isAboutKeys(error) || keys == SshKeys::Unknown) {
+        return error;
+    }
+    return (keys == SshKeys::None ? _("The SSH agent has no key, and Civi cannot read the files of your keys. Run “ssh-add” in a terminal, and try again.")
+                                  : _("No SSH agent is running, and Civi cannot read the files of your keys. Start an agent, add your key with “ssh-add”, and restart Civi."))
+        + "\n\n"_L1 + error;
+}
 
 RemoteController::RemoteController(RepositoryController &repository)
     : m_repository(repository)
@@ -51,7 +89,11 @@ void RemoteController::run(const QString &text, Work work, Done done)
     Q_EMIT busyChanged();
     Q_EMIT percentChanged();
     QtConcurrent::run(&m_pool, [work, task, repository = m_repository.repository()] {
-        return work(repository, *task);
+        auto result = work(repository, *task);
+        if (!result && isAboutKeys(result.error())) {
+            result = std::unexpected(explained(result.error(), sshKeys()));
+        }
+        return result;
     }).then(this, [this, done, task, folder = m_repository.folder()](const std::invoke_result_t<Work, const Repository &, git::Task &> &result) {
         m_askpass.stop();
         m_task = nullptr;

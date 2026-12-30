@@ -61,6 +61,7 @@ if get_option('ui_tests')
     'parentsOfAMerge',
     'remotes',
     'stash',
+    'missingSshKeys',
     'remoteWithPassword',
     'pullAndClone',
     'optionsForChanges',

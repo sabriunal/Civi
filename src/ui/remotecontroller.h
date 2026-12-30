@@ -28,6 +28,11 @@ class RemoteController : public QObject
     Q_PROPERTY(int questionKind READ questionKind NOTIFY questionChanged)
 
 public:
+    /// Whether ssh can use keys here
+    enum class SshKeys { Unknown, NoAgent, None };
+    /// Adds what to do to an error of ssh, if it is about missing keys.
+    static QString explained(const QString &error, SshKeys keys);
+
     explicit RemoteController(RepositoryController &repository);
     ~RemoteController() override;
 

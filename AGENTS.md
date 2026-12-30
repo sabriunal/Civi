@@ -108,6 +108,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - What needs the network runs in a thread of `RemoteController`, can be cancelled, and stops when
   the repository is closed. Tests must not use the network: a folder can be a remote, and
   `core.sshCommand` a script that asks for a password.
+- The Flatpak does not see the files of SSH keys, only the agent. If that is empty, `RemoteController::explained()`
+  says so. Do not give the Flatpak the keys instead.
 - git and ssh ask for passwords by starting Civi again, see `askpass.h`. Answers are never kept,
   logged or put into an error. Someone who wants them kept can set `credential.helper`.
 - Copying from a change gives the code alone, without signs and headers; the menu also offers

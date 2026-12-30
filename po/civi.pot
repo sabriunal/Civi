@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:06+0300\n"
+"POT-Creation-Date: 2026-12-30 22:18+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1567,74 +1567,86 @@ msgstr ""
 msgid "No repositories found"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:74
+#: src/ui/remotecontroller.cpp:45
+msgid ""
+"The SSH agent has no key, and Civi cannot read the files of your keys. Run "
+"“ssh-add” in a terminal, and try again."
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:46
+msgid ""
+"No SSH agent is running, and Civi cannot read the files of your keys. Start "
+"an agent, add your key with “ssh-add”, and restart Civi."
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:116
 msgid "Fetching from all remotes…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:81
+#: src/ui/remotecontroller.cpp:123
 msgid "Everything new was fetched"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:88
+#: src/ui/remotecontroller.cpp:130
 msgid "Pulling from “{name}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:128
+#: src/ui/remotecontroller.cpp:170
 msgid "“{place}” already has everything of “{name}”"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:131
+#: src/ui/remotecontroller.cpp:173
 msgid "Do you want to push the tag “{name}” to “{place}”?"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:131
+#: src/ui/remotecontroller.cpp:173
 msgid "Do you want to push “{name}” to “{place}”?"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:133
+#: src/ui/remotecontroller.cpp:175
 msgid "Commits to push: {count}"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:135
+#: src/ui/remotecontroller.cpp:177
 msgid "The branch does not exist there yet."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:138
+#: src/ui/remotecontroller.cpp:180
 msgid "Push"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:140
+#: src/ui/remotecontroller.cpp:182
 msgid "Pushing “{name}” to “{place}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:147
+#: src/ui/remotecontroller.cpp:189
 msgid "“{name}” was pushed to “{place}”"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:155
+#: src/ui/remotecontroller.cpp:197
 msgid "Cloning “{url}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:166
+#: src/ui/remotecontroller.cpp:208
 msgid "Update Submodules"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:167
+#: src/ui/remotecontroller.cpp:209
 msgid ""
 "Do you want to bring all submodules to the commits that belong to this "
 "repository? Changes in their files are kept, but commits in them that are on "
 "no branch are hard to find afterwards."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:168
+#: src/ui/remotecontroller.cpp:210
 msgid "Update"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:170
+#: src/ui/remotecontroller.cpp:212
 msgid "Updating submodules…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:177
+#: src/ui/remotecontroller.cpp:219
 msgid "The submodules are up to date"
 msgstr ""
 

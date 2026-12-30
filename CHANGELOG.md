@@ -25,6 +25,7 @@ What changed for the people who use Civi, newest version first.
 - See how many commits the current branch is ahead of or behind the one it follows, and compare a merge with
   any of its parents
 - Merge branches and resolve conflicts, and stash changes
+- Civi says what to do if the SSH agent has no key
 - Fetch, pull, push and clone, and add, change and remove remote repositories
 - Cherry-pick commits, and save them as patches
 - Pictures are compared side by side, on top of each other, or by showing only where they differ
