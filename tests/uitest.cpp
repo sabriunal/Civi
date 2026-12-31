@@ -2477,6 +2477,10 @@ eval "$last"
         QTRY_COMPARE(repository->diff(), QString());
         QVERIFY(!repository->canChangeLines());
         QVERIFY(item(u"openDiffOptions"_s) && !item(u"split"_s)); // It can be turned off again.
+        // What is not seen is not staged either.
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTest::qWait(200);
+        QCOMPARE(test->git({u"diff"_s, u"--cached"_s, u"--name-only"_s}), u"a.txt\nb.txt\n"_s);
         // Nothing is staged with a text that is no patch.
         test->write(u"c.txt"_s, "  one\ntwo\n");
         repository->refresh();
@@ -2602,6 +2606,27 @@ eval "$last"
         QTRY_COMPARE(repository->diffPath(), u"1.png"_s);
         QVERIFY(!repository->hasImages());
         QTRY_VERIFY(item(u"diff"_s) && diffText().contains("Binary"_L1));
+
+        // Neither has lines, so the button is about the whole file.
+        const auto staged = [&] {
+            return test->git({u"diff"_s, u"--cached"_s, u"--name-only"_s}).trimmed();
+        };
+        for (const QString &name : {u"1.png"_s, u"0.png"_s}) {
+            repository->setCurrentIndex(name == "1.png"_L1 ? 2 : 0);
+            QTRY_COMPARE(repository->diffPath(), name);
+            QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+            QTRY_COMPARE(repository->stagedCount(), 1);
+            QCOMPARE(staged(), name);
+            repository->setCurrentIndex(0);
+            QTRY_VERIFY(repository->diffPath() == name && repository->diffIsStaged());
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QTest::qWait(300);
+                QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-staged-"_L1 + name)));
+            }
+            QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+            QTRY_COMPARE(repository->stagedCount(), 0);
+            QCOMPARE(staged(), QString());
+        }
 
         test->remove(u"1.png"_s);
         test->git({u"checkout"_s, u"--quiet"_s, u"0.svg"_s});

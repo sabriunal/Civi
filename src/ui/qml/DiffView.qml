@@ -73,6 +73,10 @@ ColumnLayout {
 
     readonly property string selectionHint: hasSelection ? i18n("The selected lines") : i18n("The marked hunk, or the lines that you select")
 
+    // A picture or another binary file has no lines. Without lines because whitespace is ignored, there
+    // are changes that are not seen.
+    readonly property bool isWhole: repository.diffPath !== "" && (showsImages || (!repository.hasHunks && !ignoreWhitespace))
+
     Component.onCompleted: show()
     Connections {
         target: repository
@@ -90,9 +94,15 @@ ColumnLayout {
         displayHint: view.actionHint
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
-        enabled: view.visible && visible && repository.canChangeLines && !view.showsImages
-        tooltip: repository.hasHunks && !repository.canChangeLines ? i18n("Not possible while whitespace is ignored") : view.selectionHint
-        onTriggered: repository.toggleLines(view.area.selectionStart, view.area.selectionEnd, view.side)
+        enabled: view.visible && visible && (view.isWhole || repository.canChangeLines)
+        tooltip: view.isWhole ? i18n("The whole file") : repository.diffPath !== "" && !repository.canChangeLines ? i18n("Not possible while whitespace is ignored") : view.selectionHint
+        onTriggered: {
+            if (view.isWhole) {
+                repository.toggleShown();
+            } else {
+                repository.toggleLines(view.area.selectionStart, view.area.selectionEnd, view.side);
+            }
+        }
     }
     Kirigami.Action {
         id: discardAction

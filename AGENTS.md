@@ -83,7 +83,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - What has happened to a file is shown with symbolic icons in the color of the text, as in gitg: a pencil, a bin,
   + for a new file, and that of a merge for a conflict. The colored ones of Breeze (`vcs-added` and the like) were too loud; do not go back.
 - "Stage Selection" and "Discard Selection…" have the words of gitg, also when nothing is selected and they are about
-  the marked hunk; their tooltip says so. Names of files are not added to the message; they can be copied.
+  the marked hunk; their tooltip says so. For a picture or another file without lines, staging is about the whole file.
+  Names of files are not added to the message; they can be copied.
 - In the changes, whole lines are selected (`DiffArea.wholeLines`), as in gitg, because only these can be staged. In the
   window for the message and in the history a part of a line can be selected, to copy it. (There was a button to add
   the selection to the message; it took room, and copying does the same. Do not go back.)

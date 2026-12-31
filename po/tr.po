@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 18:03+0300\n"
+"POT-Creation-Date: 2026-12-31 18:19+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -279,8 +279,8 @@ msgstr "Türü değişti"
 msgid "New file"
 msgstr "Yeni dosya"
 
-#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:456
-#: src/ui/repositorycontroller.cpp:501 src/ui/repositorycontroller.cpp:803
+#: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:487
+#: src/ui/repositorycontroller.cpp:532 src/ui/repositorycontroller.cpp:842
 msgid "Conflict"
 msgstr "Çakışma"
 
@@ -333,7 +333,7 @@ msgid "Add"
 msgstr "Ekle"
 
 #: src/ui/qml/AddDialog.qml:46 src/ui/qml/DiffMenu.qml:26
-#: src/ui/qml/DiffView.qml:390 src/ui/qml/MessageEditor.qml:246
+#: src/ui/qml/DiffView.qml:400 src/ui/qml/MessageEditor.qml:246
 msgid "Select All"
 msgstr "Tümünü Seç"
 
@@ -428,7 +428,7 @@ msgid "Show more files ({count})"
 msgstr "Daha fazla dosya göster ({count})"
 
 #: src/ui/qml/ChangesOverview.qml:109 src/ui/qml/ConflictMessage.qml:27
-#: src/ui/qml/DiffView.qml:360 src/ui/qml/ShortcutsPage.qml:81
+#: src/ui/qml/DiffView.qml:370 src/ui/qml/ShortcutsPage.qml:81
 msgid "Commit…"
 msgstr "İşle…"
 
@@ -486,15 +486,15 @@ msgstr "SHA Değeri"
 msgid "{added} lines added, {removed} removed"
 msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 
-#: src/ui/qml/CommitFile.qml:104 src/ui/qml/DiffView.qml:127
+#: src/ui/qml/CommitFile.qml:104 src/ui/qml/DiffView.qml:137
 msgid "Picture"
 msgstr "Resim"
 
-#: src/ui/qml/CommitFile.qml:154 src/ui/qml/DiffView.qml:302
+#: src/ui/qml/CommitFile.qml:154 src/ui/qml/DiffView.qml:312
 msgid "Nothing but whitespace has changed"
 msgstr "Yalnızca boşluklar değişmiş"
 
-#: src/ui/qml/CommitFile.qml:154 src/ui/qml/DiffView.qml:304
+#: src/ui/qml/CommitFile.qml:154 src/ui/qml/DiffView.qml:314
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -718,12 +718,12 @@ msgstr "Birleştirmeden Vazgeç…"
 msgid "Change"
 msgstr "Değişiklik"
 
-#: src/ui/qml/DiffMenu.qml:12 src/ui/qml/DiffView.qml:378
+#: src/ui/qml/DiffMenu.qml:12 src/ui/qml/DiffView.qml:388
 #: src/ui/qml/MessageEditor.qml:234
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:18 src/ui/qml/DiffView.qml:384
+#: src/ui/qml/DiffMenu.qml:18 src/ui/qml/DiffView.qml:394
 msgid "Copy with + and − Signs"
 msgstr "+ ve − İmleriyle Kopyala"
 
@@ -771,23 +771,27 @@ msgstr "Seçili satırlar"
 msgid "The marked hunk, or the lines that you select"
 msgstr "İşaretli parça ya da seçtiğiniz satırlar"
 
-#: src/ui/qml/DiffView.qml:88
+#: src/ui/qml/DiffView.qml:92
 msgid "Unstage Selection"
 msgstr "Seçimi Hazırlık Dışı Tut"
 
-#: src/ui/qml/DiffView.qml:88
+#: src/ui/qml/DiffView.qml:92
 msgid "Stage Selection"
 msgstr "Seçimi Hazırla"
 
-#: src/ui/qml/DiffView.qml:94
+#: src/ui/qml/DiffView.qml:98
+msgid "The whole file"
+msgstr "Dosyanın tamamı"
+
+#: src/ui/qml/DiffView.qml:98
 msgid "Not possible while whitespace is ignored"
 msgstr "Boşluklar yok sayılırken yapılamaz"
 
-#: src/ui/qml/DiffView.qml:100
+#: src/ui/qml/DiffView.qml:110
 msgid "Discard Selection…"
 msgstr "Seçimi Gözden Çıkar…"
 
-#: src/ui/qml/DiffView.qml:304
+#: src/ui/qml/DiffView.qml:314
 msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 
@@ -868,7 +872,7 @@ msgstr "Hazırlık Dışı Tut"
 msgid "Mark as Resolved"
 msgstr "Çözüldü Olarak İşaretle"
 
-#: src/ui/qml/FileList.qml:117 src/ui/repositorycontroller.cpp:502
+#: src/ui/qml/FileList.qml:117 src/ui/repositorycontroller.cpp:533
 msgid "Stage"
 msgstr "Hazırla"
 
@@ -1801,19 +1805,19 @@ msgstr ""
 "Çivi'nin “{file}” dosyasını okuma izni yok, bu yüzden orada yok sayılan "
 "dosyalar yeni olarak görünür."
 
-#: src/ui/repositorycontroller.cpp:454
+#: src/ui/repositorycontroller.cpp:485
 msgid "Not fetched yet"
 msgstr "Henüz getirilmedi"
 
-#: src/ui/repositorycontroller.cpp:455
+#: src/ui/repositorycontroller.cpp:486
 msgid "At another commit than the one that belongs to this repository"
 msgstr "Bu depoda kayıtlı olandan başka bir işlemede"
 
-#: src/ui/repositorycontroller.cpp:457
+#: src/ui/repositorycontroller.cpp:488
 msgid "Up to date"
 msgstr "Güncel"
 
-#: src/ui/repositorycontroller.cpp:501
+#: src/ui/repositorycontroller.cpp:532
 msgid ""
 "The file “{file}” still has lines that mark a conflict. Do you want to stage "
 "it with them?"
@@ -1821,7 +1825,7 @@ msgstr ""
 "“{file}” dosyasında hâlâ çakışmayı belirten satırlar var. Dosyayı bunlarla "
 "birlikte hazırlamak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:509
+#: src/ui/repositorycontroller.cpp:540
 msgid ""
 "Only files in this submodule have changed. Open it and commit them there "
 "first."
@@ -1829,18 +1833,18 @@ msgstr ""
 "Bu alt modülde yalnızca dosyalar değişmiş. Önce alt modülü açıp "
 "değişiklikleri orada işleyin."
 
-#: src/ui/repositorycontroller.cpp:523
+#: src/ui/repositorycontroller.cpp:554
 msgid ""
 "Only files in these submodules have changed. Open them and commit there "
 "first."
 msgstr ""
 "Bu alt modüllerde yalnızca dosyalar değişmiş. Önce onları açıp orada işleyin."
 
-#: src/ui/repositorycontroller.cpp:621
+#: src/ui/repositorycontroller.cpp:652
 msgid "This submodule is not fetched yet"
 msgstr "Bu alt modül henüz getirilmedi"
 
-#: src/ui/repositorycontroller.cpp:674
+#: src/ui/repositorycontroller.cpp:705
 msgid ""
 "These lines cannot be taken alone. Select changed lines, and all of them if "
 "the end of the file has no line break."
@@ -1848,34 +1852,34 @@ msgstr ""
 "Bu satırlar tek başına alınamaz. Değişen satırları seçin; dosyanın sonunda "
 "satır sonu yoksa tümünü seçin."
 
-#: src/ui/repositorycontroller.cpp:724 src/ui/repositorycontroller.cpp:737
+#: src/ui/repositorycontroller.cpp:763 src/ui/repositorycontroller.cpp:776
 msgid "Discard changes"
 msgstr "Değişiklikleri gözden çıkar"
 
-#: src/ui/repositorycontroller.cpp:724
+#: src/ui/repositorycontroller.cpp:763
 msgid "Do you want to permanently discard the selected changes?"
 msgstr "Seçili değişiklikleri kalıcı olarak gözden çıkarmak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:724 src/ui/repositorycontroller.cpp:737
+#: src/ui/repositorycontroller.cpp:763 src/ui/repositorycontroller.cpp:776
 msgid "Discard"
 msgstr "Gözden Çıkar"
 
-#: src/ui/repositorycontroller.cpp:735
+#: src/ui/repositorycontroller.cpp:774
 msgid "Do you want to move the new file “{file}” to the trash?"
 msgstr "Yeni “{file}” dosyasını çöpe taşımak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:736
+#: src/ui/repositorycontroller.cpp:775
 msgid ""
 "Do you want to permanently discard all unstaged changes of the file “{file}”?"
 msgstr ""
 "“{file}” dosyasının hazırlık dışı tüm değişikliklerini kalıcı olarak gözden "
 "çıkarmak istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:745
+#: src/ui/repositorycontroller.cpp:784
 msgid "The trash cannot be used here. The file is now in “{folder}”."
 msgstr "Çöp burada kullanılamıyor. Dosya artık “{folder}” klasöründe."
 
-#: src/ui/repositorycontroller.cpp:801
+#: src/ui/repositorycontroller.cpp:840
 msgid ""
 "Do you want to use the version of this branch for the file “{file}”? "
 "Everything else in it is lost."
@@ -1883,7 +1887,7 @@ msgstr ""
 "“{file}” dosyası için bu dalın sürümünü kullanmak istiyor musunuz? Dosyadaki "
 "diğer her şey kaybolur."
 
-#: src/ui/repositorycontroller.cpp:802
+#: src/ui/repositorycontroller.cpp:841
 msgid ""
 "Do you want to use the incoming version of the file “{file}”? Everything "
 "else in it is lost."
@@ -1891,39 +1895,39 @@ msgstr ""
 "“{file}” dosyasının gelen sürümünü kullanmak istiyor musunuz? Dosyadaki "
 "diğer her şey kaybolur."
 
-#: src/ui/repositorycontroller.cpp:803
+#: src/ui/repositorycontroller.cpp:842
 msgid "Use"
 msgstr "Kullan"
 
-#: src/ui/repositorycontroller.cpp:867
+#: src/ui/repositorycontroller.cpp:906
 msgid "“{branch}” already has everything of “{name}”"
 msgstr "“{name}” içindeki her şey zaten “{branch}” dalında var"
 
-#: src/ui/repositorycontroller.cpp:876
+#: src/ui/repositorycontroller.cpp:915
 msgid "The merge has conflicts"
 msgstr "Birleştirmede çakışmalar var"
 
-#: src/ui/repositorycontroller.cpp:880
+#: src/ui/repositorycontroller.cpp:919
 msgid "“{name}” was merged into “{branch}”"
 msgstr "“{name}”, “{branch}” dalı içine birleştirildi"
 
-#: src/ui/repositorycontroller.cpp:888
+#: src/ui/repositorycontroller.cpp:927
 msgid "Do you want to merge “{name}” into “{branch}”?"
 msgstr "“{name}”, “{branch}” dalı içine birleştirilsin mi?"
 
-#: src/ui/repositorycontroller.cpp:889
+#: src/ui/repositorycontroller.cpp:928
 msgid "Commits that come with it: {count}"
 msgstr "Birlikte gelecek işleme sayısı: {count}"
 
-#: src/ui/repositorycontroller.cpp:890
+#: src/ui/repositorycontroller.cpp:929
 msgid "Merge"
 msgstr "Birleştir"
 
-#: src/ui/repositorycontroller.cpp:899
+#: src/ui/repositorycontroller.cpp:938
 msgid "Cherry-Pick"
 msgstr "Seçerek Al"
 
-#: src/ui/repositorycontroller.cpp:899
+#: src/ui/repositorycontroller.cpp:938
 msgid ""
 "Do you want to cherry-pick “{subject}” onto “{branch}”? Its changes become a "
 "new commit there."
@@ -1931,27 +1935,27 @@ msgstr ""
 "“{subject}” işlemesi “{branch}” üstüne seçerek alınsın mı? Değişiklikleri "
 "orada yeni bir işleme olur."
 
-#: src/ui/repositorycontroller.cpp:905
+#: src/ui/repositorycontroller.cpp:944
 msgid "The cherry-pick has conflicts"
 msgstr "Seçerek almada çakışmalar var"
 
-#: src/ui/repositorycontroller.cpp:909
+#: src/ui/repositorycontroller.cpp:948
 msgid "“{branch}” already has the changes of “{subject}”"
 msgstr "“{subject}” işlemesinin değişiklikleri zaten “{branch}” içinde var"
 
-#: src/ui/repositorycontroller.cpp:911
+#: src/ui/repositorycontroller.cpp:950
 msgid "“{subject}” was cherry-picked onto “{branch}”"
 msgstr "“{subject}”, “{branch}” üstüne seçerek alındı"
 
-#: src/ui/repositorycontroller.cpp:935
+#: src/ui/repositorycontroller.cpp:974
 msgid "Saved as “{file}”"
 msgstr "“{file}” olarak kaydedildi"
 
-#: src/ui/repositorycontroller.cpp:958
+#: src/ui/repositorycontroller.cpp:997
 msgid "Remove Remote Repository"
 msgstr "Uzak Depoyu Kaldır"
 
-#: src/ui/repositorycontroller.cpp:959
+#: src/ui/repositorycontroller.cpp:998
 msgid ""
 "Do you want to remove “{name}” from this repository? Its branches are no "
 "longer listed here, but nothing is deleted there."
@@ -1959,63 +1963,63 @@ msgstr ""
 "“{name}” bu depodan kaldırılsın mı? Dalları artık burada listelenmez, ama "
 "uzak depoda hiçbir şey silinmez."
 
-#: src/ui/repositorycontroller.cpp:960
+#: src/ui/repositorycontroller.cpp:999
 msgid "Remove"
 msgstr "Kaldır"
 
-#: src/ui/repositorycontroller.cpp:968
+#: src/ui/repositorycontroller.cpp:1007
 msgid "Abort Cherry-Pick"
 msgstr "Seçerek Almayı İptal Et"
 
-#: src/ui/repositorycontroller.cpp:968
+#: src/ui/repositorycontroller.cpp:1007
 msgid ""
 "Do you want to abort the cherry-pick? What you have resolved so far is lost."
 msgstr "Seçerek alma iptal edilsin mi? Şimdiye kadar çözdükleriniz kaybolur."
 
-#: src/ui/repositorycontroller.cpp:973
+#: src/ui/repositorycontroller.cpp:1012
 msgid "Abort Merge"
 msgstr "Birleştirmeden Vazgeç"
 
-#: src/ui/repositorycontroller.cpp:973
+#: src/ui/repositorycontroller.cpp:1012
 msgid "Do you want to abort the merge? What you have resolved so far is lost."
 msgstr ""
 "Birleştirmeden vazgeçmek istiyor musunuz? Şimdiye kadar çözdükleriniz "
 "kaybolur."
 
-#: src/ui/repositorycontroller.cpp:999
+#: src/ui/repositorycontroller.cpp:1038
 msgid "The changes have conflicts. The stash was kept."
 msgstr "Değişikliklerde çakışmalar var. Zula silinmedi."
 
-#: src/ui/repositorycontroller.cpp:1005
+#: src/ui/repositorycontroller.cpp:1044
 msgid "Delete Stash"
 msgstr "Zulayı Sil"
 
-#: src/ui/repositorycontroller.cpp:1005
+#: src/ui/repositorycontroller.cpp:1044
 msgid "Do you want to permanently delete the stashed changes “{name}”?"
 msgstr ""
 "“{name}” zulasındaki değişiklikleri kalıcı olarak silmek istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:1005 src/ui/repositorycontroller.cpp:1028
+#: src/ui/repositorycontroller.cpp:1044 src/ui/repositorycontroller.cpp:1067
 msgid "Delete"
 msgstr "Sil"
 
-#: src/ui/repositorycontroller.cpp:1023
+#: src/ui/repositorycontroller.cpp:1062
 msgid "Do you want to delete the tag “{name}”?"
 msgstr "“{name}” etiketini silmek istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:1023
+#: src/ui/repositorycontroller.cpp:1062
 msgid "Do you want to delete the branch “{name}”?"
 msgstr "“{name}” dalını silmek istiyor musunuz?"
 
-#: src/ui/repositorycontroller.cpp:1026
+#: src/ui/repositorycontroller.cpp:1065
 msgid "Commits that are nowhere else and would be lost: {count}"
 msgstr "Başka hiçbir yerde olmayan ve kaybolacak işleme sayısı: {count}"
 
-#: src/ui/repositorycontroller.cpp:1028
+#: src/ui/repositorycontroller.cpp:1067
 msgid "Delete Tag"
 msgstr "Etiketi Sil"
 
-#: src/ui/repositorycontroller.cpp:1028
+#: src/ui/repositorycontroller.cpp:1067
 msgid "Delete Branch"
 msgstr "Dalı Sil"
 

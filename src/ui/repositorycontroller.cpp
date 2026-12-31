@@ -707,6 +707,14 @@ std::optional<diff::Patch> RepositoryController::patch(int start, int end, int s
     return result;
 }
 
+void RepositoryController::toggleShown()
+{
+    // While the change of another file is read, the one selected is not the one that is seen.
+    if (m_index >= 0 && m_status.files[m_index] == m_diffFile) {
+        toggle(m_index);
+    }
+}
+
 void RepositoryController::toggleLines(int start, int end, int side)
 {
     if (!canChangeLines()) {

@@ -135,6 +135,8 @@ public:
     /// Stages an unstaged file, or the other way around. Asks if it still has the marks of a
     /// conflict.
     Q_INVOKABLE void toggle(int index);
+    /// The same for the file whose change is shown, such as a picture, which has no lines to stage
+    Q_INVOKABLE void toggleShown();
     /// Stages the files in these rows, but not those with conflicts, or unstages them.
     Q_INVOKABLE void changeAll(const QList<int> &rows, bool stage);
     // Positions in the text of the diff. If nothing is selected, `start` is the same as
