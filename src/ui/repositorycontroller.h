@@ -50,6 +50,8 @@ class RepositoryController : public DiffSource
     /// The group whose files are all shown instead, a FileChange::Group; or -1
     /// Ends when a file is selected.
     Q_PROPERTY(int overview READ overview NOTIFY overviewChanged)
+    /// The rows of all files that are selected: the current one, several, or those of a group
+    Q_PROPERTY(QList<int> chosen READ chosen NOTIFY chosenChanged)
     Q_PROPERTY(QAbstractItemModel *overviewFiles READ overviewFiles CONSTANT)
     /// How many files are left out, because there are very many
     Q_PROPERTY(int overviewHidden READ overviewHidden NOTIFY overviewChanged)
@@ -77,6 +79,10 @@ public:
     bool isOpen() const { return !m_repository.isNull(); }
     bool isRead() const { return m_isRead; }
     int overview() const { return m_overview; }
+    QList<int> chosen() const;
+    /// Selects several files, whose changes are then shown together. They are all staged or all unstaged, as
+    /// the current one is; others are left out.
+    Q_INVOKABLE void choose(const QList<int> &rows, int current);
     QAbstractItemModel *overviewFiles() { return &m_overviewFiles; }
     int overviewHidden() const { return int(m_overviewFiles.files().size()) - m_overviewFiles.rowCount(); }
     /// Does nothing if there are no such files.
@@ -137,6 +143,9 @@ public:
     Q_INVOKABLE void toggle(int index);
     /// The same for the file whose change is shown, such as a picture, which has no lines to stage
     Q_INVOKABLE void toggleShown();
+    /// Whether changeAll() or discardFiles() has something to do for any of these rows
+    Q_INVOKABLE bool canChangeAny(const QList<int> &rows) const;
+    Q_INVOKABLE bool canDiscardAny(const QList<int> &rows) const;
     /// Stages the files in these rows, but not those with conflicts, or unstages them.
     Q_INVOKABLE void changeAll(const QList<int> &rows, bool stage);
     // Positions in the text of the diff. If nothing is selected, `start` is the same as
@@ -148,10 +157,12 @@ public:
     /// These ask with discardRequested(); confirmDiscard() then does it.
     Q_INVOKABLE void discardLines(int start, int end, int side = -1);
     Q_INVOKABLE void discardFile(int index);
+    Q_INVOKABLE void discardFiles(const QList<int> &rows);
     Q_INVOKABLE void confirmDiscard();
     Q_INVOKABLE void cancelDiscard() { m_discard = nullptr; }
     Q_INVOKABLE bool canDiscard(int index) const;
     Q_INVOKABLE bool isConflicted(int index) const;
+    Q_INVOKABLE bool isStaged(int index) const { return index >= 0 && index < m_status.files.size() && m_status.files[index].staged; }
     /// Takes the file of the current branch, or that of the other one. Asks first.
     Q_INVOKABLE void resolve(int index, bool withOurs);
     Q_INVOKABLE QString path(int index) const;
@@ -221,6 +232,7 @@ Q_SIGNALS:
     void statusChanged();
     void currentIndexChanged();
     void overviewChanged();
+    void chosenChanged();
     /// The state was read again, whether it is another one or not.
     void refreshed();
     void messageChanged();
@@ -271,6 +283,7 @@ private:
     void setStatus(const Status &status);
     void loadDiff();
     void setOverview(int overview);
+    void discard(const QList<FileChange> &files, const QString &question);
     /// Reads the files of the overview again.
     void updateOverview();
     void loadOverviewDiff(const std::shared_ptr<FileDiff> &diff, const FileChange &file);
@@ -283,7 +296,10 @@ private:
     Status m_status;
     FileModel m_files;
     int m_index = -1;
+    /// A group, or ChosenFiles; -1 while a single file is shown
+    static constexpr int ChosenFiles = 4;
     int m_overview = -1;
+    QList<FileChange> m_chosen; // while m_overview is ChosenFiles
     CommitFileModel m_overviewFiles;
     std::atomic_int m_overviewRound = 0; // What was asked for in an earlier one is not read any more.
     QString m_message;

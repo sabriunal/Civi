@@ -63,6 +63,9 @@ RepositoryController::RepositoryController()
     }
     connect(&m_overviewFiles, &CommitFileModel::diffWanted, this, &RepositoryController::loadOverviewDiff);
     connect(this, &RepositoryController::statusChanged, this, &RepositoryController::canCommitChanged);
+    for (const auto signal : {&RepositoryController::statusChanged, &RepositoryController::currentIndexChanged, &RepositoryController::overviewChanged}) {
+        connect(this, signal, this, &RepositoryController::chosenChanged);
+    }
     connect(this, &RepositoryController::messageChanged, this, &RepositoryController::canCommitChanged);
     connect(this, &RepositoryController::amendChanged, this, &RepositoryController::canCommitChanged);
 }
@@ -392,6 +395,49 @@ void RepositoryController::showOverview(int group)
     }
 }
 
+QList<int> RepositoryController::chosen() const
+{
+    if (m_overview < 0) {
+        return m_index < 0 ? QList<int>() : QList{m_index};
+    }
+    QList<int> rows;
+    for (int row = 0; row < m_status.files.size(); ++row) {
+        const FileChange &file = m_status.files[row];
+        if (m_overview == ChosenFiles ? m_chosen.contains(file) : int(file.group()) == m_overview) {
+            rows.append(row);
+        }
+    }
+    return rows;
+}
+
+void RepositoryController::choose(const QList<int> &rows, int current)
+{
+    if (current < 0 || current >= m_status.files.size()) {
+        return;
+    }
+    QList<FileChange> files;
+    for (int row = 0; row < m_status.files.size(); ++row) {
+        if (rows.contains(row) && m_status.files[row].staged == m_status.files[current].staged) {
+            files.append(m_status.files[row]);
+        }
+    }
+    if (files.size() < 2) {
+        setCurrentIndex(current);
+        return;
+    }
+    if (current != m_index) {
+        m_index = current;
+        Q_EMIT currentIndexChanged();
+        loadDiff();
+    }
+    m_chosen = files;
+    if (m_overview == ChosenFiles) {
+        updateOverview();
+    } else {
+        setOverview(ChosenFiles);
+    }
+}
+
 void RepositoryController::setOverview(int overview)
 {
     if (overview != m_overview) {
@@ -408,11 +454,28 @@ void RepositoryController::updateOverview()
     if (m_overview < 0) {
         return;
     }
-    QList<CommitFile> files;
-    for (const FileChange &file : m_status.files) {
-        if (int(file.group()) == m_overview) {
-            files.append({.change = file});
+    if (m_overview == ChosenFiles) {
+        // Those that are still there, although something else may have happened to them
+        QList<FileChange> left;
+        for (const FileChange &file : m_status.files) {
+            const bool wasChosen = std::ranges::any_of(m_chosen, [&](const FileChange &other) {
+                return other.path == file.path && other.staged == file.staged;
+            });
+            if (wasChosen) {
+                left.append(file);
+            }
         }
+        m_chosen = left;
+        if (left.size() < 2) {
+            const int last = left.isEmpty() ? m_index : int(m_status.files.indexOf(left.first()));
+            setOverview(-1);
+            setCurrentIndex(last);
+            return;
+        }
+    }
+    QList<CommitFile> files;
+    for (const int row : chosen()) {
+        files.append({.change = m_status.files[row]});
     }
     if (files.isEmpty()) {
         setOverview(-1); // such as after "Stage All"
@@ -542,6 +605,20 @@ void RepositoryController::toggle(int index)
     }
     change([file = m_status.files[index]](const Repository &repository) {
         return file.staged ? repository.unstage({file}) : repository.stage({file});
+    });
+}
+
+bool RepositoryController::canChangeAny(const QList<int> &rows) const
+{
+    return std::ranges::any_of(rows, [this](int row) {
+        return row >= 0 && row < m_status.files.size() && !isConflicted(row);
+    });
+}
+
+bool RepositoryController::canDiscardAny(const QList<int> &rows) const
+{
+    return std::ranges::any_of(rows, [this](int row) {
+        return canDiscard(row);
     });
 }
 
@@ -773,15 +850,41 @@ void RepositoryController::discardFile(int index)
     const FileChange file = m_status.files[index];
     const QString question = file.kind == FileChange::Kind::Untracked ? _("Do you want to move the new file “{file}” to the trash?")
                                                                       : _("Do you want to permanently discard all unstaged changes of the file “{file}”?");
-    ask(_("Discard changes"), QString(question).replace("{file}"_L1, file.path), _("Discard"), u"edit-delete"_s, [this, file] {
+    discard({file}, QString(question).replace("{file}"_L1, file.path));
+}
+
+void RepositoryController::discardFiles(const QList<int> &rows)
+{
+    QList<FileChange> files;
+    bool areNew = true;
+    for (const int row : rows) {
+        if (canDiscard(row)) {
+            files.append(m_status.files[row]);
+            areNew = areNew && files.last().kind == FileChange::Kind::Untracked;
+        }
+    }
+    if (files.size() == 1) {
+        discardFile(int(m_status.files.indexOf(files.first())));
+    } else if (!files.isEmpty()) {
+        const QString question = areNew ? _("Do you want to move {count} new files to the trash?")
+                                        : _("Do you want to permanently discard all unstaged changes of {count} files? New files among them go to the trash.");
+        discard(files, QString(question).replace("{count}"_L1, QString::number(files.size())));
+    }
+}
+
+void RepositoryController::discard(const QList<FileChange> &files, const QString &question)
+{
+    ask(_("Discard changes"), question, _("Discard"), u"edit-delete"_s, [this, files] {
         run(
-            [file](const Repository &repository) {
-                return repository.discard(file);
+            [files](const Repository &repository) {
+                return repository.discardAll(files);
             },
-            [this](const git::Expected<QString> &result) {
+            [this, several = files.size() > 1](const git::Expected<QString> &result) {
                 setError(result ? QString() : result.error());
                 if (result && !result->isEmpty()) {
-                    Q_EMIT noticed(QString(_("The trash cannot be used here. The file is now in “{folder}”.")).replace("{folder}"_L1, *result));
+                    Q_EMIT noticed(QString(several ? _("The trash cannot be used here. The new files are now in “{folder}”.")
+                                                   : _("The trash cannot be used here. The file is now in “{folder}”."))
+                                       .replace("{folder}"_L1, *result));
                 }
                 refresh();
             });

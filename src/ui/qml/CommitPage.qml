@@ -356,6 +356,7 @@ Kirigami.Page {
                         Layout.minimumWidth: 0
                         canCommit: page.canCommit
                         filter: files.search.text
+                        fileList: files
                         onCommitRequested: commitWindow.open()
                         onHistoryRequested: path => page.searchHistory("", 2, path)
                     }

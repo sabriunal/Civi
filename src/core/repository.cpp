@@ -298,6 +298,30 @@ git::Expected<QString> Repository::discard(const FileChange &file) const
     });
 }
 
+git::Expected<QString> Repository::discardAll(const QList<FileChange> &files) const
+{
+    QString folder;
+    QList<FileChange> changed;
+    for (const FileChange &file : files) {
+        if (!canDiscard(file)) {
+            continue;
+        }
+        if (file.kind != FileChange::Kind::Untracked) {
+            changed.append(file);
+        } else if (const auto kept = discard(file); !kept) {
+            return kept;
+        } else if (!kept->isEmpty()) {
+            folder = *kept;
+        }
+    }
+    if (changed.isEmpty()) {
+        return folder;
+    }
+    return changeIndex({u"restore"_s, u"--worktree"_s}, changed).transform([&] {
+        return folder;
+    });
+}
+
 QString Repository::missingIgnoreFile() const
 {
     const auto file = git::run(m_root, {u"config"_s, u"--type=path"_s, u"--get"_s, u"core.excludesFile"_s}, {}, 1);

@@ -12,6 +12,7 @@
 #include <QDateTime>
 #include <QFont>
 #include <QWindow>
+#include <QGuiApplication>
 #include <QSettings>
 #include <QVariantList>
 
@@ -171,6 +172,8 @@ public:
     Q_INVOKABLE bool showsTrashOf(const QString &folder) const;
     /// The keys as the user reads them; takes a text or a StandardKey.
     Q_INVOKABLE QString shortcutText(const QVariant &keys) const;
+    /// Those that are held now, which the signal "clicked" of a button does not tell
+    Q_INVOKABLE static int keyboardModifiers() { return QGuiApplication::keyboardModifiers().toInt(); }
     /// The path as the user knows it
     Q_INVOKABLE QString shownPath(const QString &path) const;
     /// Whether the folder is there, and may be used

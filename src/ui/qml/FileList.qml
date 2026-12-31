@@ -15,6 +15,23 @@ Rectangle {
     /// Whether the changes of all files of a group are shown
     readonly property bool showsAll: !stagedOnly && repository.overview >= 0
 
+    /// The rows of the selected files, but only those that are shown, never one that the filter hides
+    property list<int> chosen: []
+    readonly property bool several: !stagedOnly && chosen.length > 1
+
+    function updateChosen(): void {
+        chosen = Array.from(repository.chosen).filter(row => filter.placeOf(row) >= 0);
+    }
+
+    /// Stages or unstages the selected files
+    function changeChosen(): void {
+        if (chosen.length > 1 || (showsAll && chosen.length > 0)) {
+            repository.changeAll(chosen, !repository.isStaged(chosen[0]));
+        } else if (chosen.length > 0) {
+            repository.toggle(chosen[0]);
+        }
+    }
+
     function changeAll(group: int): void {
         // Only what is shown, never a file that the filter hides
         repository.changeAll(filter.rows(group), group !== 0);
@@ -28,6 +45,9 @@ Rectangle {
         target: repository
         function onRepositoryChanged(): void {
             search.close();
+        }
+        function onChosenChanged(): void {
+            view.updateChosen();
         }
     }
 
@@ -58,7 +78,11 @@ Rectangle {
                     stagedOnly: view.stagedOnly
                     hasSubmodules: repository.hasSubmodules
                     text: search.text
-                    onChanged: list.follow()
+                    onChanged: {
+                        list.anchor = -1;
+                        list.follow();
+                        view.updateChosen();
+                    }
                 }
                 clip: true
                 activeFocusOnTab: true
@@ -69,7 +93,10 @@ Rectangle {
                 function follow(): void {
                     currentIndex = filter.placeOf(repository.currentIndex);
                 }
-                Component.onCompleted: follow()
+                Component.onCompleted: {
+                    follow();
+                    view.updateChosen();
+                }
                 Connections {
                     target: repository
                     function onCurrentIndexChanged(): void {
@@ -77,18 +104,58 @@ Rectangle {
                     }
                 }
 
+                /// Where a selection of several files began; -1 if it is the current one
+                property int anchor: -1
+
+                /// Selects all files from the first one to this place, as far as they are all staged, or none is
+                function extend(place: int): void {
+                    if (count === 0) {
+                        return;
+                    }
+                    if (view.stagedOnly || currentIndex < 0) {
+                        select(place);
+                        return;
+                    }
+                    const from = anchor < 0 ? currentIndex : anchor;
+                    const to = Math.max(0, Math.min(count - 1, place));
+                    const step = to < from ? -1 : 1;
+                    const staged = filter.groupAt(from) === 0;
+                    const rows = [];
+                    let last = from;
+                    for (let i = from; i !== to + step && (filter.groupAt(i) === 0) === staged; i += step) {
+                        rows.push(filter.rowAt(i));
+                        last = i;
+                    }
+                    repository.choose(rows, filter.rowAt(last));
+                    anchor = from;
+                }
+                /// Adds a file to those selected, or takes it out
+                function toggleChosen(row: int): void {
+                    if (view.stagedOnly) {
+                        repository.currentIndex = row;
+                        return;
+                    }
+                    const rows = view.chosen.filter(other => other !== row);
+                    if (rows.length === view.chosen.length) {
+                        const fits = rows.length > 0 && repository.isStaged(rows[0]) === repository.isStaged(row);
+                        repository.choose(fits ? rows.concat(row) : [row], row);
+                    } else if (rows.length > 0) {
+                        repository.choose(rows, rows[rows.length - 1]);
+                    }
+                    anchor = filter.placeOf(row);
+                }
+
                 function select(place: int): void {
+                    anchor = -1;
                     if (count > 0) {
                         repository.currentIndex = filter.rowAt(Math.max(0, Math.min(count - 1, place)));
                     }
                 }
-                Keys.onUpPressed: select(currentIndex - 1)
-                Keys.onDownPressed: select(currentIndex + 1)
+                Keys.onUpPressed: event => event.modifiers & Qt.ShiftModifier ? extend(currentIndex - 1) : select(currentIndex - 1)
+                Keys.onDownPressed: event => event.modifiers & Qt.ShiftModifier ? extend(currentIndex + 1) : select(currentIndex + 1)
                 Keys.onSpacePressed: {
-                    if (view.showsAll) {
-                        view.changeAll(repository.overview);
-                    } else if (!view.stagedOnly && currentIndex >= 0) {
-                        repository.toggle(repository.currentIndex);
+                    if (!view.stagedOnly) {
+                        view.changeChosen();
                     }
                 }
 
@@ -107,24 +174,30 @@ Rectangle {
                     property bool staged
                     property bool conflicted: false
                     property bool isSubmodule: false
+                    // It is about all selected files then.
+                    readonly property bool several: view.several
 
+                    objectName: view.stagedOnly ? "stagedFileMenu" : "changedFileMenu"
                     onAboutToShow: {
                         conflicted = repository.isConflicted(index);
                         isSubmodule = repository.isSubmodule(index);
                     }
 
                     QQC2.MenuItem {
-                        text: menu.staged ? i18n("Unstage") : menu.conflicted ? i18n("Mark as Resolved") : i18n("Stage")
-                        icon.name: menu.staged ? "value-decrease" : menu.conflicted ? "checkmark" : "value-increase"
+                        readonly property bool resolves: menu.conflicted && !menu.several
+
+                        text: menu.staged ? i18n("Unstage") : resolves ? i18n("Mark as Resolved") : i18n("Stage")
+                        icon.name: menu.staged ? "value-decrease" : resolves ? "checkmark" : "value-increase"
                         visible: !view.stagedOnly
-                        onTriggered: repository.toggle(menu.index)
+                        enabled: !menu.several || repository.canChangeAny(view.chosen)
+                        onTriggered: menu.several ? view.changeChosen() : repository.toggle(menu.index)
                     }
                     QQC2.MenuItem {
                         text: i18n("Discard Changes…")
                         icon.name: "edit-undo"
                         visible: !view.stagedOnly
-                        enabled: !menu.staged && repository.canDiscard(menu.index)
-                        onTriggered: repository.discardFile(menu.index)
+                        enabled: !menu.staged && (menu.several ? repository.canDiscardAny(view.chosen) : repository.canDiscard(menu.index))
+                        onTriggered: menu.several ? repository.discardFiles(view.chosen) : repository.discardFile(menu.index)
                     }
                     QQC2.MenuItem {
                         text: i18n("Use Version of This Branch…")
@@ -144,13 +217,15 @@ Rectangle {
                         visible: !view.stagedOnly
                     }
                     QQC2.MenuItem {
-                        text: i18n("Copy Name")
+                        text: menu.several ? i18n("Copy Names") : i18n("Copy Name")
                         icon.name: "edit-copy"
-                        onTriggered: repository.copyText(repository.path(menu.index))
+                        onTriggered: repository.copyText(menu.several ? view.chosen.map(row => repository.path(row)).join("\n") : repository.path(menu.index))
                     }
                     QQC2.MenuItem {
                         text: menu.isSubmodule ? i18n("Open Submodule") : i18n("Open File")
                         icon.name: menu.isSubmodule ? "folder-git" : "document-open"
+                        visible: !menu.several
+                        height: visible ? implicitHeight : 0
                         onTriggered: repository.openFile(menu.index)
                     }
                 }
@@ -193,14 +268,22 @@ Rectangle {
 
                         width: parent.width
                         text: entry.path
-                        highlighted: view.showsAll ? entry.group === repository.overview : entry.ListView.isCurrentItem
+                        highlighted: view.stagedOnly ? entry.ListView.isCurrentItem : view.chosen.includes(entry.row)
                         Accessible.name: entry.kind + " " + entry.path
                         onClicked: {
                             list.forceActiveFocus();
-                            repository.currentIndex = entry.row;
+                            const modifiers = keyboardModifiers();
+                            if (modifiers & Qt.ControlModifier) {
+                                list.toggleChosen(entry.row);
+                            } else if (modifiers & Qt.ShiftModifier) {
+                                list.extend(filter.placeOf(entry.row));
+                            } else {
+                                list.anchor = -1;
+                                repository.currentIndex = entry.row;
+                            }
                         }
                         onDoubleClicked: {
-                            if (!view.stagedOnly) {
+                            if (!view.stagedOnly && !(keyboardModifiers() & (Qt.ControlModifier | Qt.ShiftModifier))) {
                                 repository.toggle(entry.row);
                             }
                         }
@@ -208,7 +291,10 @@ Rectangle {
                         TapHandler {
                             acceptedButtons: Qt.RightButton
                             onTapped: {
-                                repository.currentIndex = entry.row;
+                                if (!view.several || !view.chosen.includes(entry.row)) {
+                                    list.anchor = -1;
+                                    repository.currentIndex = entry.row;
+                                }
                                 menu.index = entry.row;
                                 menu.staged = entry.staged;
                                 menu.popup();

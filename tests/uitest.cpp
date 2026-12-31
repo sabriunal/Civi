@@ -1059,6 +1059,108 @@ private Q_SLOTS:
         QCOMPARE(backend->repository()->code(0, 5), u"@@ -1"_s);
     }
 
+    void selectingSeveralFiles()
+    {
+        RepositoryController *repository = backend->repository();
+        for (const QString &name : {u"new1"_s, u"new2"_s, u"new3"_s, u"new4"_s}) {
+            test->write(name, "new\n");
+        }
+        test->write(u"c.txt"_s, "changed\n");
+        repository->refresh();
+        QQuickItem *files = item(u"files"_s);
+        QTRY_COMPARE(files->property("count").toInt(), 7);
+        // Staged: a.txt, b.txt (0, 1); unstaged: c.txt (2); then the new files (3 to 6)
+        const auto place = [&](int row) {
+            QQuickItem *entry = nullptr;
+            QMetaObject::invokeMethod(files, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, entry), Q_ARG(int, row));
+            // The headings are above the file.
+            return entry->mapToScene({100, entry->height() - 10}).toPoint();
+        };
+        const auto click = [&](int row, Qt::KeyboardModifiers modifiers = {}) {
+            QTest::mouseClick(root, Qt::LeftButton, modifiers, place(row));
+        };
+        using Rows = QList<int>;
+        click(3);
+        QCOMPARE(repository->chosen(), Rows({3}));
+        click(5, Qt::ControlModifier);
+        QCOMPARE(repository->chosen(), Rows({3, 5}));
+        QTRY_VERIFY(item(u"changesOverview"_s) && item(u"overviewButtons"_s));
+        QCOMPARE(repository->overviewFiles()->rowCount(), 2);
+        click(5, Qt::ControlModifier); // takes it out
+        QCOMPARE(repository->chosen(), Rows({3}));
+        QTRY_VERIFY(!item(u"changesOverview"_s));
+        // From the unstaged file to a new one, and back over the first; never to a staged one
+        click(4);
+        click(6, Qt::ShiftModifier);
+        QCOMPARE(repository->chosen(), Rows({4, 5, 6}));
+        click(0, Qt::ShiftModifier);
+        QCOMPARE(repository->chosen(), Rows({2, 3, 4}));
+        click(0, Qt::ControlModifier);
+        QCOMPARE(repository->chosen(), Rows({0}));
+        // With the keys
+        click(4);
+        QTest::keyClick(root, Qt::Key_Down, Qt::ShiftModifier);
+        QCOMPARE(repository->chosen(), Rows({4, 5}));
+        QTest::keyClick(root, Qt::Key_Up, Qt::ShiftModifier);
+        QTest::keyClick(root, Qt::Key_Up, Qt::ShiftModifier);
+        QCOMPARE(repository->chosen(), Rows({3, 4}));
+        QTest::keyClick(root, Qt::Key_Down);
+        QCOMPARE(repository->chosen(), Rows({4}));
+
+        // The menu keeps the selection, and is about all of it.
+        click(6, Qt::ControlModifier);
+        QTest::mouseClick(root, Qt::RightButton, {}, place(4));
+        QCOMPARE(repository->chosen(), Rows({4, 6}));
+        auto *menu = root->findChild<QObject *>(u"changedFileMenu"_s);
+        QTRY_VERIFY(menu && menu->property("opened").toBool());
+        QVERIFY(menu->property("several").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-several.png"_L1)));
+        }
+        QMetaObject::invokeMethod(menu, "close");
+        QTRY_VERIFY(!menu->property("visible").toBool());
+
+        const auto staged = [&] {
+            return test->git({u"diff"_s, u"--cached"_s, u"--name-only"_s}).simplified();
+        };
+        // What the filter hides is not touched.
+        item(u"fileSearch"_s)->setProperty("text", u"new4"_s);
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_COMPARE(staged(), u"a.txt b.txt new4"_s);
+        item(u"fileSearch"_s)->setProperty("text", QString());
+        QTRY_COMPARE(repository->stagedCount(), 3);
+        QTRY_COMPARE(repository->chosen(), Rows({5})); // new2 is left
+
+        // Stage and unstage: c.txt and new1
+        click(3);
+        click(4, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"changesOverview"_s));
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_COMPARE(staged(), u"a.txt b.txt c.txt new1 new4"_s);
+        QTRY_COMPARE(repository->stagedCount(), 5);
+        QTRY_COMPARE(repository->diffPath(), u"new2"_s);
+        click(2);
+        click(3, Qt::ShiftModifier);
+        QTest::keyClick(root, Qt::Key_Space);
+        QTRY_COMPARE(staged(), u"a.txt b.txt new4"_s);
+        QTRY_COMPARE(repository->stagedCount(), 3);
+
+        // Discarding asks once, and then does it for all of them.
+        click(3);
+        click(4, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"changesOverview"_s));
+        QSignalSpy asked(repository, &RepositoryController::discardRequested);
+        repository->discardFiles(repository->chosen());
+        QCOMPARE(asked.count(), 1);
+        QCOMPARE(repository->fileCount(), 7);
+        repository->confirmDiscard();
+        QTRY_COMPARE(repository->fileCount(), 5);
+        QCOMPARE(repository->error(), QString());
+        QVERIFY(!QFile::exists(test->path() + "/new1"_L1));
+        QVERIFY(test->git({u"diff"_s, u"--name-only"_s}).isEmpty());
+    }
+
     void selectingLines()
     {
         RepositoryController *repository = backend->repository();

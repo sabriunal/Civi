@@ -122,6 +122,8 @@ public:
     /// Brings a file back to what is in the index. New files go to the trash.
     /// Returns the folder where a new file is kept if it could not go to the trash.
     git::Expected<QString> discard(const FileChange &file) const;
+    /// The same for several; those that cannot be discarded are left alone.
+    git::Expected<QString> discardAll(const QList<FileChange> &files) const;
     /// A file with patterns of ignored files that is set, but cannot be read here; or empty
     QString missingIgnoreFile() const;
     git::Expected<void> discardPatch(const QByteArray &patch) const;

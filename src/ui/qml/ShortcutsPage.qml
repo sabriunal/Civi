@@ -96,15 +96,19 @@ FormCard.FormCardPage {
     }
     FormCard.FormCard {
         Keys {
-            text: i18n("Stage or unstage the file")
+            text: i18n("Stage or unstage the selected files")
             keys: "Space"
+        }
+        Keys {
+            text: i18n("Select several files")
+            keys: "Shift+Down"
         }
         Keys {
             text: i18n("Show the changes of all files in the group")
             keys: StandardKey.SelectAll
         }
         Keys {
-            text: i18n("Stage or unstage the hunk or the selected lines")
+            text: i18n("Stage or unstage the hunk, or the selected lines or files")
             keys: "Ctrl+Shift+S"
         }
     }

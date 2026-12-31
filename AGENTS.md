@@ -52,7 +52,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All".
   The folder stands before the name in one line; below the name it took too much room and was overlooked. A click
   on one shows the changes of all its files (`ChangesOverview`, `overview` of the controller) until a file is
-  selected. Parts can only be staged in `DiffView`. The files have no boxes to
+  selected. Parts can only be staged in `DiffView`. Several files can be selected (`choose()`), but never staged and
+  unstaged ones together; the overview then shows these, and its buttons are about all that are selected and shown. The files have no boxes to
   check, also as in gitg: a double click, Space or the menu stages one. (There were boxes; do not go back.)
 - The first page has "Clone…" and "Add…" on the left and search and the menu on the right, as in gitg. Its list is
   only so wide, in the middle. What is added or cloned there is only put into the list, and not opened; "Open Repository…"

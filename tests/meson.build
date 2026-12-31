@@ -40,6 +40,7 @@ if get_option('ui_tests')
     'stagingLines',
     'copyingToTheMessage',
     'selectingLines',
+    'selectingSeveralFiles',
     'selectingWithTheMouse',
     'shortcutsOfTheMenu',
     'shortcutsAfterTheMenu',
