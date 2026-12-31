@@ -51,6 +51,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.
   A submodule at another commit can be staged, so it is with the unstaged files; "Submodules" only has those in which
   files have changed, which are committed there first.
+  As in gitg, the first shows the history of the submodule (`HistoryView`, with the `HistoryController` of `SubmoduleController`)
+  and the second its changed files. `HistoryView` and what is in it use their own property `history`, not that of the context.
   A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All".
   The folder stands before the name in one line; below the name it took too much room and was overlooked. A click
   on one shows the changes of all its files (`ChangesOverview`, `overview` of the controller) until a file is
@@ -165,6 +167,7 @@ Add every change that users notice to `CHANGELOG.md`, under a heading `## Unrele
 | `src/core/history.cpp` | Commits, branches and tags, and the lanes of the lines between commits |
 | `src/ui/repositorycontroller.cpp` | `RepositoryController`, `repository` in QML: state, background work |
 | `src/ui/historycontroller.cpp` | `HistoryController`, `history` in QML; `commitmodel.cpp` is its list |
+| `src/ui/submodulecontroller.cpp` | `SubmoduleController`, `submodule` in QML: what is in the submodule that is selected |
 | `src/ui/commitgraph.cpp` | Paints the lines and the dot of one commit |
 | `src/ui/diffsource.cpp` | `DiffSource`: what `DiffView` shows and copies, the base of `RepositoryController` and `FileDiff` |
 | `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |

@@ -7,11 +7,14 @@ QQC2.Menu {
 
     objectName: "fileMenu"
     required property string path
+    /// Where the path is in the folder of the open repository, with a slash at the end; for that of a submodule
+    property string folder: ""
+    property bool hasHistory: true
 
     signal historyRequested(path: string)
 
     property bool isThere: false
-    onAboutToShow: isThere = repository.hasFile(path)
+    onAboutToShow: isThere = repository.hasFile(folder + path)
 
     QQC2.MenuItem {
         objectName: "openFile"
@@ -19,13 +22,13 @@ QQC2.Menu {
         icon.name: "document-open"
         // As it is now, which may be after it was deleted or renamed
         enabled: menu.isThere
-        onTriggered: repository.openFileAt(menu.path)
+        onTriggered: repository.openFileAt(menu.folder + menu.path)
     }
     QQC2.MenuItem {
         objectName: "openFolderOf"
         text: i18n("Open Containing Folder")
         icon.name: "folder-open"
-        onTriggered: repository.openFolderOf(menu.path)
+        onTriggered: repository.openFolderOf(menu.folder + menu.path)
     }
     QQC2.MenuSeparator {}
     QQC2.MenuItem {
@@ -36,6 +39,8 @@ QQC2.Menu {
     }
     QQC2.MenuItem {
         text: i18n("Show History of File")
+        visible: menu.hasHistory
+        height: visible ? implicitHeight : 0
         icon.name: "view-history"
         onTriggered: menu.historyRequested(menu.path)
     }

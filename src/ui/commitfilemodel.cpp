@@ -8,12 +8,26 @@
 
 #include <algorithm>
 
+using namespace Qt::StringLiterals;
+
 namespace civi {
 namespace {
 
 constexpr qsizetype FilesAtOnce = 200;
+// Of all files together, so that the window does not stop; as in the history
+constexpr int MaxOverviewLines = 3000;
 
 } // namespace
+
+FileContent readChange(const Repository &repository, const FileChange &file, const DiffOptions &options)
+{
+    Images images;
+    if (isImage(file.path)) {
+        images = readImages(repository.versions(file));
+        images.isConflict = file.kind == FileChange::Kind::Conflicted;
+    }
+    return {repository.diff(file, options), images};
+}
 
 void FileDiff::set(const FileChange &file, const git::Expected<QByteArray> &diff, const QString &hash, const Images &images)
 {
@@ -118,6 +132,23 @@ void CommitFileModel::loadAll()
             Q_EMIT dataChanged(index(row), index(row), {DiffRole});
         }
         Q_EMIT diffWanted(m_diffs[row], m_files[row].change);
+    }
+}
+
+void CommitFileModel::show(FileDiff *diff, const FileChange &file, const FileContent &content)
+{
+    const bool isFirst = !diff->isLoaded();
+    diff->set(file, content.first, file.staged ? u"staged"_s : u"unstaged"_s, content.second);
+    int added = 0;
+    int removed = 0;
+    const QStringList lines = diff->hasHunks() ? diff->diff().split(u'\n') : QStringList();
+    for (const QString &line : lines) {
+        added += line.startsWith(u'+');
+        removed += line.startsWith(u'-');
+    }
+    setCounts(diff, added, removed, !diff->hasHunks());
+    if (isFirst) {
+        expandWithin(diff, MaxOverviewLines);
     }
 }
 

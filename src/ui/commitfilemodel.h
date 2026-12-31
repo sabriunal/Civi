@@ -28,6 +28,10 @@ private:
     bool m_isLoaded = false;
 };
 
+using FileContent = std::pair<git::Expected<QByteArray>, Images>;
+/// What has changed in a file that is not committed yet
+FileContent readChange(const Repository &repository, const FileChange &file, const DiffOptions &options);
+
 /// The files of a commit, which can be unfolded. Of very many, only the first are shown
 /// until showMore().
 class CommitFileModel : public QAbstractListModel
@@ -45,9 +49,8 @@ public:
     void updateFiles(const QList<CommitFile> &files);
     /// Asks for the changes of all files, also those that are folded.
     void loadAll();
-    void setCounts(const FileDiff *diff, int added, int removed, bool isBinary);
-    /// Unfolds a file, unless more than `maxLines` lines would be unfolded then.
-    void expandWithin(const FileDiff *diff, int maxLines);
+    /// Sets what readChange() has found. The first time, the file is unfolded if there are not too many lines then.
+    void show(FileDiff *diff, const FileChange &file, const FileContent &content);
     void showMore();
     /// Asks again for all changes that are there.
     void reload();
@@ -64,6 +67,9 @@ Q_SIGNALS:
 
 private:
     void makeDiff(int row);
+    void setCounts(const FileDiff *diff, int added, int removed, bool isBinary);
+    /// Unfolds a file, unless more than `maxLines` lines would be unfolded then.
+    void expandWithin(const FileDiff *diff, int maxLines);
     int rowOf(const FileDiff *diff) const;
 
     QList<CommitFile> m_files;

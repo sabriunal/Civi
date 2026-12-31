@@ -8,6 +8,8 @@ import org.kde.kirigamiaddons.dateandtime as DateAndTime
 RowLayout {
     id: filter
 
+    required property var history
+
     spacing: Kirigami.Units.smallSpacing
 
     QQC2.ComboBox {

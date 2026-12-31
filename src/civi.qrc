@@ -9,6 +9,7 @@
     <file alias="BlameColumn.qml">ui/qml/BlameColumn.qml</file>
     <file alias="CloneDialog.qml">ui/qml/CloneDialog.qml</file>
     <file alias="ChangesOverview.qml">ui/qml/ChangesOverview.qml</file>
+    <file alias="FileChanges.qml">ui/qml/FileChanges.qml</file>
     <file alias="FileGroup.qml">ui/qml/FileGroup.qml</file>
     <file alias="CommitFile.qml">ui/qml/CommitFile.qml</file>
     <file alias="CommitView.qml">ui/qml/CommitView.qml</file>

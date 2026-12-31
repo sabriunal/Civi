@@ -2768,6 +2768,18 @@ eval "$last"
         QCOMPARE(notices.size(), 1);
         QTRY_VERIFY(!item(u"noSubmodules"_s) && !item(u"stageSubmodules"_s) && item(u"noStagedFiles"_s) && item(u"noUnstagedFiles"_s) && item(u"noUntrackedFiles"_s));
         QVERIFY(!repository->canChangeAny({0}));
+        // The files that have changed in it are shown.
+        const auto changes = [this] {
+            return item(u"submoduleView"_s) && item(u"diff"_s) ? diffText() : QString();
+        };
+        QTRY_VERIFY(changes().contains("+two"_L1));
+        test->write(u"lib/lib.txt"_s, "three\n");
+        repository->refresh();
+        QTRY_VERIFY(changes().contains("+three"_L1));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-changedmodule.png"_L1)));
+        }
         // The groups are in the same order, whatever is in them.
         test->write(u"0.txt"_s, "new\n");
         test->write(u"patches/surf.patch"_s, "new\n");
@@ -2801,7 +2813,23 @@ eval "$last"
         QFile::remove(test->path() + "/patches/surf.patch"_L1);
         QVERIFY(git::run(test->path() + "/lib"_L1, {u"commit"_s, u"--quiet"_s, u"--all"_s, u"-m"_s, u"Better library"_s}));
         repository->refresh();
-        QTRY_VERIFY(item(u"diff"_s) && diffText().contains("Better library"_L1));
+        // Its history, as far as the commit that is checked out
+        HistoryController *history = backend->submodule()->history();
+        QTRY_VERIFY(item(u"commits"_s) && item(u"commits"_s)->property("count").toInt() == 2);
+        QTRY_COMPARE(history->commit()[u"subject"_s].toString(), u"Better library"_s);
+        QCOMPARE(history->files()->rowCount(), 1);
+        QVERIFY(item(u"submoduleCommits"_s)->property("text").toString().contains(history->hash(0).left(7)));
+        // A newer commit is seen, and one on another branch is not.
+        const auto inLibrary = [&](const QStringList &command) {
+            return git::run(test->path() + "/lib"_L1, command).has_value();
+        };
+        QVERIFY(inLibrary({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"Even better"_s}));
+        repository->refresh();
+        QTRY_COMPARE(history->commit()[u"subject"_s].toString(), u"Even better"_s);
+        QVERIFY(inLibrary({u"branch"_s, u"later"_s}) && inLibrary({u"reset"_s, u"--quiet"_s, u"--hard"_s, u"HEAD^"_s}));
+        repository->refresh();
+        QTRY_COMPARE(history->commit()[u"subject"_s].toString(), u"Better library"_s);
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
         // Another commit can be staged, so it is with the unstaged files, as in gitg.
         QTRY_VERIFY(item(u"stageAll"_s) && item(u"noSubmodules"_s) && !item(u"noUnstagedFiles"_s));
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
@@ -2810,6 +2838,11 @@ eval "$last"
         }
         QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
         QTRY_COMPARE(repository->stagedCount(), 1);
+        // The window for the message has the subjects, to copy from.
+        openCommitWindow();
+        QVERIFY(!QTest::currentTestFailed());
+        QTRY_VERIFY(itemOf(commitWindow(), u"diff"_s) && itemOf(commitWindow(), u"diff"_s)->property("text").toString().contains("Better library"_L1));
+        commitWindow()->close();
         QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
         QTRY_COMPARE(repository->stagedCount(), 0);
 

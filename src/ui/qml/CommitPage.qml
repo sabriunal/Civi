@@ -16,6 +16,8 @@ Kirigami.Page {
     required property Kirigami.Action aboutAction
 
     objectName: "commitPage"
+    // In HistoryView, "history" is the property of its own.
+    readonly property var ownHistory: history
     padding: 0
 
     /// 1: the changes, 2: the history, 3: the files, as in Backend::StartView
@@ -351,6 +353,7 @@ Kirigami.Page {
                         Layout.minimumWidth: 0
                         canCommit: page.canCommit
                         onCommitRequested: commitWindow.open()
+                        onInsertRequested: text => page.addToMessage(text)
                     }
                     ChangesOverview {
                         Layout.minimumWidth: 0
@@ -372,6 +375,7 @@ Kirigami.Page {
                 HistoryView {
                     id: historyView
 
+                    history: page.ownHistory
                     QQC2.SplitView.fillWidth: true
                     QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 18
 

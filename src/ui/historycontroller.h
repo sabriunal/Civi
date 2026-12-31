@@ -77,6 +77,8 @@ public:
     void refresh();
 
     void setDiffOptions(const DiffOptions &options);
+    /// Always shows the commit that is checked out and those before it, whatever the branches are
+    void setFollowsHead(bool follows) { m_followsHead = follows; }
 
     bool active() const { return m_active; }
     void setActive(bool active);
@@ -174,6 +176,7 @@ private:
     Repository m_repository;
     int m_generation = 0; // counts the repositories
     bool m_active = false;
+    bool m_followsHead = false;
     bool m_loading = false;
     QString m_error;
     Refs m_refs;

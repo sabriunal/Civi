@@ -9,6 +9,9 @@ import org.kde.kirigami as Kirigami
 Rectangle {
     id: view
 
+    required property var history
+    // As in FileMenu
+    property string folder: ""
 
     readonly property var commit: history.commit
     readonly property int fileCount: files.count
@@ -259,6 +262,7 @@ Rectangle {
                             width: list.width
                             viewTop: flickable.contentY - column.y - list.y - y
                             viewHeight: flickable.height
+                            folder: view.folder
                             onExpandRequested: expand => history.setFileExpanded(index, expand)
                             onHistoryRequested: path => {
                                 history.searchField = 2;

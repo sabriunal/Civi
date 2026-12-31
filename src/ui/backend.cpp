@@ -44,6 +44,14 @@ Backend::Backend()
     });
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::refreshed, &m_browser, &FileBrowser::refresh);
+    connect(&m_repository, &RepositoryController::diffChanged, this, [this] {
+        const FileChange file = m_repository.shownSubmodule();
+        m_submodule.show(m_repository.folder(), file.path, file.isStale);
+    });
+    connect(&m_repository, &RepositoryController::refreshed, &m_submodule, &SubmoduleController::refresh);
+    connect(&m_history, &HistoryController::optionsChanged, this, [this] {
+        m_submodule.history()->useOptionsOf(m_history);
+    });
     const auto remember = [this](const QString &folder) {
         addRepositories({folder});
     };
@@ -261,6 +269,7 @@ void Backend::setDiffOptions(const DiffOptions &options)
         m_diffOptions = options;
         m_repository.setDiffOptions(options);
         m_history.setDiffOptions(options);
+        m_submodule.setDiffOptions(options);
         Q_EMIT diffOptionsChanged();
     }
 }

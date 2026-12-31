@@ -16,6 +16,16 @@ ColumnLayout {
     property bool canCommit: false
 
     /// Whether a picture is shown. A drawing can be shown as text, too.
+    /// What is in a submodule is shown instead of the text that git has for it. The window for the message keeps
+    /// the text: the subjects of the new commits, to copy from.
+    readonly property bool showsSubmodule: !readOnly && submodule.path !== "" && submodule.path === repository.diffPath
+    /// The commits before and after, as git names them
+    readonly property string submoduleCommits: {
+        const found = showsSubmodule ? repository.diff.match(/^Submodule .* ([0-9a-f]+)\.{2,3}([0-9a-f]+)/) : null;
+        return found ? found[1] + " → " + found[2] : "";
+    }
+    signal insertRequested(text: string)
+
     readonly property bool showsImages: repository.hasImages && (!repository.hasHunks || imageButton.checked)
     readonly property bool split: splitDiff && repository.hasHunks
     /// The text that is used, and its side; see DiffArea
@@ -75,7 +85,7 @@ ColumnLayout {
 
     // A picture or another binary file has no lines. Without lines because whitespace is ignored, there
     // are changes that are not seen.
-    readonly property bool isWhole: repository.diffPath !== "" && (showsImages || (!repository.hasHunks && !ignoreWhitespace))
+    readonly property bool isWhole: repository.diffPath !== "" && (showsImages || showsSubmodule || (!repository.hasHunks && !ignoreWhitespace))
 
     Component.onCompleted: show()
     Connections {
@@ -129,6 +139,12 @@ ColumnLayout {
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
         }
+        QQC2.Label {
+            objectName: "submoduleCommits"
+            visible: text !== ""
+            text: view.submoduleCommits
+            font: Kirigami.Theme.fixedWidthFont
+        }
         QQC2.ToolButton {
             id: imageButton
 
@@ -140,7 +156,7 @@ ColumnLayout {
         }
         DiffModeSwitch {
             // Without it, one could not turn off what hides all lines.
-            visible: !view.showsImages && (repository.hasHunks || ignoreWhitespace)
+            visible: !view.showsImages && !view.showsSubmodule && (repository.hasHunks || ignoreWhitespace)
             hasLines: repository.hasHunks
             showsText: view.showsText
             onChosen: split => splitDiff = split
@@ -154,7 +170,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        visible: !view.showsImages
+        visible: !view.showsImages && !view.showsSubmodule
         color: Kirigami.Theme.backgroundColor
 
         Kirigami.Theme.colorSet: Kirigami.Theme.View
@@ -330,6 +346,43 @@ ColumnLayout {
             anchors.fill: parent
             anchors.margins: Kirigami.Units.largeSpacing
             source: repository
+        }
+    }
+
+    Loader {
+        objectName: "submoduleView"
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        active: view.showsSubmodule
+        visible: active
+        sourceComponent: submodule.showsFiles ? submoduleFiles : submoduleHistory
+    }
+    Component {
+        id: submoduleHistory
+
+        HistoryView {
+            history: submodule.history
+            folder: submodule.path + "/"
+            onInsertRequested: text => view.insertRequested(text)
+        }
+    }
+    Component {
+        id: submoduleFiles
+
+        FileChanges {
+            model: submodule.files
+            hiddenFiles: submodule.hiddenFiles
+            folder: submodule.path + "/"
+            hasHistory: false
+            onExpandRequested: (index, expand) => submodule.setFileExpanded(index, expand)
+            onMoreRequested: submodule.showMoreFiles()
+
+            Kirigami.PlaceholderMessage {
+                anchors.centerIn: parent
+                width: parent.width - Kirigami.Units.gridUnit * 4
+                visible: submodule.error !== ""
+                text: submodule.error
+            }
         }
     }
 

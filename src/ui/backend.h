@@ -2,6 +2,7 @@
 
 #include "filebrowser.h"
 #include "historycontroller.h"
+#include "submodulecontroller.h"
 #include "remotecontroller.h"
 #include "repositorycontroller.h"
 
@@ -27,6 +28,8 @@ class Backend : public QObject
     Q_PROPERTY(civi::RepositoryController *repository READ repository CONSTANT)
     Q_PROPERTY(civi::RemoteController *remote READ remote CONSTANT)
     Q_PROPERTY(civi::HistoryController *history READ history CONSTANT)
+    /// That of the selected file, if it is one
+    Q_PROPERTY(civi::SubmoduleController *submodule READ submodule CONSTANT)
     Q_PROPERTY(civi::FileBrowser *browser READ browser CONSTANT)
     /// Folders, the one opened last first
     Q_PROPERTY(QStringList recentRepositories READ recentRepositories NOTIFY recentRepositoriesChanged)
@@ -88,6 +91,7 @@ public:
     RepositoryController *repository() { return &m_repository; }
     RemoteController *remote() { return &m_remote; }
     HistoryController *history() { return &m_history; }
+    SubmoduleController *submodule() { return &m_submodule; }
     FileBrowser *browser() { return &m_browser; }
     QStringList recentRepositories() const { return m_recentRepositories; }
     QVariantMap repositoryLanguages() const { return m_languages; }
@@ -241,6 +245,7 @@ private:
     RepositoryController m_repository;
     RemoteController m_remote{m_repository};
     HistoryController m_history;
+    SubmoduleController m_submodule;
     FileBrowser m_browser;
 };
 

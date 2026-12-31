@@ -169,6 +169,8 @@ public:
     /// Opens a submodule in Civi, and other files with their program.
     Q_INVOKABLE void openFile(int index);
     Q_INVOKABLE bool isSubmodule(int index) const;
+    /// The submodule whose change is shown, if it is there; otherwise without a path
+    FileChange shownSubmodule() const;
     /// The same for a file by its path, as it is in the folder now
     Q_INVOKABLE void openFileAt(const QString &path);
     Q_INVOKABLE bool hasFile(const QString &path) const;

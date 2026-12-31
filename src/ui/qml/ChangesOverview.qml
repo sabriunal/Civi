@@ -23,7 +23,7 @@ ColumnLayout {
 
     objectName: "changesOverview"
     spacing: 0
-    onShownChanged: flickable.contentY = 0
+    onShownChanged: changes.goToTop()
 
     QQC2.Label {
         Layout.fillWidth: true
@@ -35,74 +35,17 @@ ColumnLayout {
     Kirigami.Separator {
         Layout.fillWidth: true
     }
-    Rectangle {
+    FileChanges {
+        id: changes
+
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: Kirigami.Theme.backgroundColor
-
-        Kirigami.Theme.colorSet: Kirigami.Theme.View
-        Kirigami.Theme.inherit: false
-
-        QQC2.ScrollView {
-            anchors.fill: parent
-            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
-
-            Flickable {
-                id: flickable
-
-                contentWidth: width
-                contentHeight: column.height
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-
-                function scrollTo(y: real): void {
-                    contentY = Math.max(0, Math.min(y, contentHeight - height));
-                }
-                function reveal(item: Item, place: rect): void {
-                    const y = item.mapToItem(contentItem, 0, place.y).y;
-                    if (y < contentY) {
-                        contentY = y;
-                    } else if (y + place.height > contentY + height) {
-                        contentY = y + place.height - height;
-                    }
-                }
-
-                Column {
-                    id: column
-
-                    width: flickable.width
-
-                    Repeater {
-                        model: repository.overviewFiles
-
-                        delegate: CommitFile {
-                            id: file
-
-                            readonly property string wanted: view.filter.toLowerCase()
-
-                            width: column.width
-                            visible: path.toLowerCase().includes(wanted) || oldPath.toLowerCase().includes(wanted)
-                            viewTop: flickable.contentY - y
-                            viewHeight: flickable.height
-                            onExpandRequested: expand => repository.setOverviewExpanded(index, expand)
-                            onHistoryRequested: path => view.historyRequested(path)
-                            onModeRequested: split => {
-                                // All changes get another height, but this one stays where it is.
-                                const before = file.mapToItem(flickable, 0, 0).y;
-                                splitDiff = split;
-                                Qt.callLater(() => flickable.scrollTo(flickable.contentY + file.mapToItem(flickable, 0, 0).y - before));
-                            }
-                            onRevealRequested: (item, place) => flickable.reveal(item, place)
-                        }
-                    }
-                    QQC2.Button {
-                        visible: repository.overviewHidden > 0
-                        text: i18n("Show more files ({count})").replace("{count}", repository.overviewHidden)
-                        onClicked: repository.showMoreOverview()
-                    }
-                }
-            }
-        }
+        model: repository.overviewFiles
+        filter: view.filter
+        hiddenFiles: repository.overviewHidden
+        onExpandRequested: (index, expand) => repository.setOverviewExpanded(index, expand)
+        onHistoryRequested: path => view.historyRequested(path)
+        onMoreRequested: repository.showMoreOverview()
     }
     Kirigami.Separator {
         Layout.fillWidth: true

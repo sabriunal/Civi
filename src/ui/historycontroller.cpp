@@ -394,7 +394,7 @@ HistoryQuery HistoryController::query() const
     HistoryQuery query;
     // Hashes instead of names, so that all pages belong together
     const auto isWanted = [this](const Ref &ref) {
-        return m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref;
+        return m_followsHead ? false : m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref;
     };
     for (const Ref &ref : m_refs.list) {
         if (isWanted(ref)) {
@@ -407,7 +407,7 @@ HistoryQuery HistoryController::query() const
         }
     }
     query.topological = m_isTopological;
-    if (m_ref.isEmpty() && !m_refs.head.isEmpty()) {
+    if ((m_followsHead || m_ref.isEmpty()) && !m_refs.head.isEmpty()) {
         query.tips.append(m_refs.head); // which may have no name
     }
     query.tips.sort();

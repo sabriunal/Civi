@@ -10,6 +10,12 @@ import org.kde.kirigami as Kirigami
 QQC2.SplitView {
     id: view
 
+    // Not the property of the context, because a submodule has another history
+    required property var history
+    /// Where the submodule is, with a slash at the end; empty for the open repository, for which there is more to do
+    property string folder: ""
+    readonly property bool isSubmodule: folder !== ""
+
     // The same width in each line, with room for a long day and month
     TextMetrics {
         id: timeSize
@@ -26,12 +32,12 @@ QQC2.SplitView {
 
     Shortcut {
         sequence: "Ctrl+PgUp"
-        enabled: view.visible && commitView.currentFile > 0
+        enabled: view.visible && !view.isSubmodule && commitView.currentFile > 0
         onActivated: commitView.goToFile(commitView.currentFile - 1)
     }
     Shortcut {
         sequence: "Ctrl+PgDown"
-        enabled: view.visible && commitView.currentFile + 1 < commitView.fileCount
+        enabled: view.visible && !view.isSubmodule && commitView.currentFile + 1 < commitView.fileCount
         onActivated: commitView.goToFile(commitView.currentFile + 1)
     }
 
@@ -94,7 +100,9 @@ QQC2.SplitView {
                     onActivated: index => history.searchField = index
                     Accessible.name: i18n("Search in")
                 }
-                PeriodFilter {}
+                PeriodFilter {
+                    history: view.history
+                }
             }
 
             RowLayout {
@@ -251,19 +259,28 @@ QQC2.SplitView {
                             objectName: "browseFiles"
                             text: i18n("Browse Files")
                             icon.name: "folder-symbolic"
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
                             onTriggered: view.filesRequested(history.hash(commitMenu.index))
                         }
-                        QQC2.MenuSeparator {}
+                        QQC2.MenuSeparator {
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
+                        }
                         QQC2.MenuItem {
                             objectName: "pickCommit"
                             text: i18n("Cherry-Pick onto “{branch}”…").replace("{branch}", () => repository.branch)
                             icon.name: "vcs-commit"
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
                             enabled: commitMenu.isShown && !history.commit.isMerge && repository.branch !== "" && !repository.isMerging && repository.conflictCount === 0
                             onTriggered: repository.pick(history.commit.hash, history.commit.subject)
                         }
                         QQC2.MenuItem {
                             text: i18n("Create Patch…")
                             icon.name: "document-save"
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
                             enabled: commitMenu.isShown && !history.commit.isMerge
                             onTriggered: {
                                 patchDialog.hash = history.commit.hash;
@@ -271,15 +288,22 @@ QQC2.SplitView {
                                 patchDialog.open();
                             }
                         }
-                        QQC2.MenuSeparator {}
+                        QQC2.MenuSeparator {
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
+                        }
                         QQC2.MenuItem {
                             text: i18n("New Branch Here…")
                             icon.name: "vcs-branch"
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
                             onTriggered: refDialog.ask("branch", history.hash(commitMenu.index))
                         }
                         QQC2.MenuItem {
                             text: i18n("New Tag Here…")
                             icon.name: "tag-symbolic"
+                            visible: !view.isSubmodule
+                            height: visible ? implicitHeight : 0
                             onTriggered: refDialog.ask("tag", history.hash(commitMenu.index))
                         }
                     }
@@ -429,6 +453,9 @@ QQC2.SplitView {
 
     CommitView {
         id: commitView
+
+        history: view.history
+        folder: view.folder
 
         QQC2.SplitView.fillHeight: true
         QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8

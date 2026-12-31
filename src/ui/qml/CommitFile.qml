@@ -21,6 +21,9 @@ Column {
     /// The part of this item that can be seen. The lines are only painted there, because a
     /// picture of a long change would be too large.
     property real viewTop: 0
+    // As in FileMenu
+    property string folder: ""
+    property bool hasHistory: true
     property real viewHeight: 0
 
     signal expandRequested(expand: bool)
@@ -119,6 +122,8 @@ Column {
         id: fileMenu
 
         path: file.path
+        folder: file.folder
+        hasHistory: file.hasHistory
         onHistoryRequested: path => file.historyRequested(path)
     }
 

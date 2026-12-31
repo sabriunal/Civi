@@ -16,20 +16,6 @@ namespace {
 // As in gitg; the user can set less or more.
 constexpr int MaxPastMessages = 100;
 constexpr int MaxPastDays = 365;
-// Of all files together, so that the window does not stop; as in the history
-constexpr int MaxOverviewLines = 3000;
-
-using FileContent = std::pair<git::Expected<QByteArray>, Images>;
-
-FileContent readChange(const Repository &repository, const FileChange &file, const DiffOptions &options)
-{
-    Images images;
-    if (isImage(file.path)) {
-        images = readImages(repository.versions(file));
-        images.isConflict = file.kind == FileChange::Kind::Conflicted;
-    }
-    return {repository.diff(file, options), images};
-}
 
 /// Git adds this line when signing off, so it does not make another message.
 QString withoutSignOff(const QString &message)
@@ -510,20 +496,15 @@ void RepositoryController::loadOverviewDiff(const std::shared_ptr<FileDiff> &dif
             if (!diff || !result) {
                 return;
             }
-            const bool isFirst = !diff->isLoaded();
-            diff->set(file, result->first, file.staged ? u"staged"_s : u"unstaged"_s, result->second);
-            int added = 0;
-            int removed = 0;
-            const QStringList lines = diff->hasHunks() ? diff->diff().split(u'\n') : QStringList();
-            for (const QString &line : lines) {
-                added += line.startsWith(u'+');
-                removed += line.startsWith(u'-');
-            }
-            m_overviewFiles.setCounts(diff.get(), added, removed, !diff->hasHunks());
-            if (isFirst) {
-                m_overviewFiles.expandWithin(diff.get(), MaxOverviewLines);
-            }
+            m_overviewFiles.show(diff.get(), file, *result);
         });
+}
+
+FileChange RepositoryController::shownSubmodule() const
+{
+    // Without a repository of its own there, git would find this one.
+    const bool isThere = isOpen() && m_diffFile.isSubmodule && QFile::exists(QDir(folder()).filePath(m_diffFile.path) + "/.git"_L1);
+    return isThere ? m_diffFile : FileChange();
 }
 
 bool RepositoryController::isSubmodule(int index) const
