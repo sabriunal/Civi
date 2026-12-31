@@ -9,10 +9,10 @@
 <meta name="description" content="Civi is a small Git client for the Linux desktop. You write the commit message beside the changes it is about.">
 <meta property="og:title" content="Civi">
 <meta property="og:description" content="A small client for Git">
-<meta property="og:image" content="https://sabriunal.github.io/Civi/images/commit-light.png">
+<meta property="og:image" content="@URL@/images/commit-light.png">
 <title>Civi</title>
-<link rel="canonical" href="https://sabriunal.github.io/Civi/">
-<link rel="icon" href="icon.svg">
+<link rel="canonical" href="@URL@/">
+<link rel="icon" href="images/icon.svg">
 <script>
   // ?lang=tr in the address, the language chosen here before, or that of the browser.
   // Without scripts the page is in English.
@@ -97,20 +97,20 @@
   <nav class="wrap">
     <a href="#history"><span lang="en">History</span><span lang="tr">Geçmiş</span></a>
     <a href="#themes"><span lang="en">Themes</span><span lang="tr">Temalar</span></a>
-    <a href="#build"><span lang="en">Build it</span><span lang="tr">Derleme</span></a>
+    <a href="#install"><span lang="en">Install</span><span lang="tr">Kurulum</span></a>
     <a href="https://github.com/sabriunal/Civi">GitHub</a>
     <button id="language" type="button" hidden></button>
   </nav>
   <div class="intro wrap">
-    <img src="icon.svg" width="152" height="152" alt="">
+    <img src="images/icon.svg" width="152" height="152" alt="">
     <h1><span lang="en">Civi</span><span lang="tr">Çivi</span></h1>
     <p class="lead" lang="en"><strong>Write commits with the changes in view</strong> A small Git client that puts the message and the staged changes in one window, to look at and to copy from while you write.</p>
     <p class="lead" lang="tr"><strong>Değişiklikleri görerek işleme yaz</strong> İletiyi ve hazırlanan değişiklikleri tek pencerede buluşturan küçük bir Git istemcisi. Yazarken değişikliklere bakabilir, onlardan kopyalayabilirsin.</p>
     <div class="actions">
-      <a class="button" href="#build"><span lang="en">Build it</span><span lang="tr">Derle</span></a>
+      <a class="button" href="io.github.sabriunal.Civi.flatpakref"><span lang="en">Install</span><span lang="tr">Kur</span></a>
       <a class="button second" href="https://github.com/sabriunal/Civi"><span lang="en">Source code</span><span lang="tr">Kaynak kod</span></a>
     </div>
-    <p class="facts"><span lang="en">No release yet</span><span lang="tr">Henüz sürümü çıkmadı</span> · <span lang="en">Linux, as a Flatpak</span><span lang="tr">Linux için, Flatpak olarak</span> · <span lang="en">Free software</span><span lang="tr">Özgür yazılım</span></p>
+    <p class="facts"><span lang="en">Version</span><span lang="tr">Sürüm</span> <a href="https://github.com/sabriunal/Civi/releases/tag/@VERSION@">@VERSION@</a> · <span lang="en">Linux, as a Flatpak</span><span lang="tr">Linux için, Flatpak olarak</span> · <span lang="en">Free software</span><span lang="tr">Özgür yazılım</span></p>
   </div>
 </header>
 
@@ -185,23 +185,24 @@
     </picture>
   </section>
 
-  <section id="build">
-    <h2 lang="en">Build it</h2>
-    <h2 lang="tr">Kendin derle</h2>
+  <section id="install">
+    <h2 lang="en">Install</h2>
+    <h2 lang="tr">Kurulum</h2>
     <div class="install">
       <div>
-        <p lang="en">Civi has no release yet, so there is nothing to download. Two steps build and install it for your user. They need Git and <a href="https://flatpak.org/setup/">Flatpak</a> with Flathub.</p>
-    <p lang="tr">Çivi’nin henüz bir sürümü yok, bu yüzden indirilecek bir paketi de yok. İki adımda derleyip kendi kullanıcına kurabilirsin. Git ve Flathub eklenmiş <a href="https://flatpak.org/setup/">Flatpak</a> gerekir.</p>
+        <p lang="en">The Install button opens Civi in your software center. If that does not work, use the command. Your system needs <a href="https://flatpak.org/setup/">Flatpak</a>.</p>
+        <p lang="tr">Kur düğmesi Çivi’yi yazılım merkezinde açar. Açılmazsa komutu kullan. Sisteminde <a href="https://flatpak.org/setup/">Flatpak</a> kurulu olmalı.</p>
+        <p><a class="button" href="io.github.sabriunal.Civi.flatpakref"><span lang="en">Install</span><span lang="tr">Kur</span></a></p>
         <p lang="en">Something missing or broken? Write to the <a href="https://github.com/sabriunal/Civi/issues">issue tracker</a>.</p>
-    <p lang="tr">Eksik ya da bozuk bir şey mi var? <a href="https://github.com/sabriunal/Civi/issues">Hata takip listesine</a> yazabilirsin.</p>
+        <p lang="tr">Eksik ya da bozuk bir şey mi var? <a href="https://github.com/sabriunal/Civi/issues">Hata takip listesine</a> yazabilirsin.</p>
       </div>
       <div>
-        <span lang="en">Get the source code</span><span lang="tr">Kaynak kodu al</span>
-        <div class="command"><code>git clone --recurse-submodules https://github.com/sabriunal/Civi.git
-cd Civi
-flatpak install --user flathub org.flatpak.Builder</code><button type="button" hidden></button></div>
-        <span lang="en">Build and install</span><span lang="tr">Derle ve kur</span>
-        <div class="command"><code>flatpak run org.flatpak.Builder --user --install --force-clean --install-deps-from=flathub build-dir io.github.sabriunal.Civi.yml</code><button type="button" hidden></button></div>
+        <span lang="en">Install with a command</span><span lang="tr">Komutla kur</span>
+        <div class="command"><code>flatpak install --user @URL@/io.github.sabriunal.Civi.flatpakref</code><button type="button" hidden></button></div>
+        <span lang="en">Get new versions</span><span lang="tr">Yeni sürümleri al</span>
+        <div class="command"><code>flatpak update</code><button type="button" hidden></button></div>
+        <p lang="en">Civi comes from a signed repository, and the KDE runtime it needs from Flathub. A <a href="https://github.com/sabriunal/Civi/releases">single file</a> for offline installation is there too.</p>
+        <p lang="tr">Çivi imzalı bir depodan, gereken KDE çalışma ortamı Flathub’dan gelir. Elden kurulum için <a href="https://github.com/sabriunal/Civi/releases">tek dosyalık</a> sürümü de var.</p>
       </div>
     </div>
   </section>

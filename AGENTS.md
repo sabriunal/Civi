@@ -136,7 +136,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 
 ## Changelog
 
-Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
+Add every change that users notice to `CHANGELOG.md`, under a heading `## Unreleased` at the top.
 
 ## Layout
 
@@ -165,7 +165,9 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, `HistoryView`, or `FilesView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
 | `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
-| `site/` | The web page and its pictures |
+| `data/flatpak/` | Templates of the web page, `.flatpakref` and `.flatpakrepo` |
+| `data/screenshots/` | The pictures of the README, the metainfo and the web page |
+| `tools/` | Scripts for a release, its Flatpak repository and the screenshots |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core and Qt DBus. The version is only in `meson.build`.
@@ -269,17 +271,41 @@ flatpak run io.github.sabriunal.Civi
 - The home folder in the sandbox is empty and lost at the end. Never offer it to save something.
 - An `actions` list in QML either defines all its actions or names them all.
 
-## The web page
+## Releases
 
-`site/index.html` is the whole page of <https://sabriunal.github.io/Civi/>, without anything from other servers. The
-path is case-sensitive. Every text is there twice, in elements with `lang="en"` and `lang="tr"`; `?lang=tr` in the
-address picks a language. `.github/workflows/pages.yml` publishes it after a push to `master` and adds the icon. It says
-that there is no release yet: change that with the first one.
+The source is at <https://github.com/sabriunal/Civi>, the Flatpak repository and its page at
+<https://sabriunal.github.io/Civi/>. The path is case-sensitive. Users install Civi from there, and get
+updates with `flatpak update`:
 
-`tools/screenshots.sh BUILD` takes its pictures again, in a hidden KWin and in both languages, from the example
-repository in `tests/screenshots.cpp`. BUILD is made with `--prefix=/app -Dui_tests=true` in the SDK, and the Flatpak
-has to be installed. The README shows one of them. `tools/screenshots.sh BUILD FOLDER cards` takes those of the
-README of Civit.
+```sh
+flatpak install --user https://sabriunal.github.io/Civi/io.github.sabriunal.Civi.flatpakref
+```
+
+The tags up to `0.4.0` were never released; the first release is `0.5.0`.
+
+1. Add a `<release>` of today with the main points to the metainfo, run `po/update.sh` and translate it.
+2. Run `tools/release.sh prepare VERSION`. It sets the version in `meson.build` and `CHANGELOG.md`, builds, runs
+   all tests, and takes the screenshots if the version ends with `.0`. `--screenshots` and
+   `--no-screenshots` decide otherwise.
+3. Look at the changes and pictures, then run `tools/release.sh publish VERSION`. It commits, signs the tag with
+   the GPG key of the maintainer, pushes, and publishes the release with the text from `CHANGELOG.md`.
+   The tag is the version alone.
+
+`.github/workflows/release.yml` then runs `tools/flatpak-release.sh`, which builds and signs the repository and
+makes the page. It needs GitHub Pages set to "GitHub Actions", the armoured private key in the secret
+`FLATPAK_GPG_PRIVATE_KEY`, and an environment `github-pages` that allows tags, because a release runs on its tag.
+Never commit the key. The script works in `_release/`, and can be tried with a `file://` URL and a temporary key.
+
+`tools/screenshots.sh BUILD` takes the pictures in `data/screenshots/` in a hidden KWin and in both languages, from
+the example repository in `tests/screenshots.cpp`. BUILD is made with `--prefix=/app -Dui_tests=true` in the SDK.
+`tools/screenshots.sh BUILD FOLDER cards` takes those of the README of Civit.
+
+### The web page
+
+`data/flatpak/index.html.in` is the whole page, without anything from other servers. Every text is there twice, in
+elements with `lang="en"` and `lang="tr"`; `?lang=tr` in the address picks a language. It is only published with a
+release, because a site of GitHub Pages is replaced as a whole: a workflow for the page alone would delete the
+Flatpak repository.
 
 ## Translating
 

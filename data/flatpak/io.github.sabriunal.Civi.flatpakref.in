@@ -1,0 +1,12 @@
+[Flatpak Ref]
+Name=io.github.sabriunal.Civi
+Branch=@BRANCH@
+Title=Civi
+Comment=Write commits with the changes in view
+Url=@URL@/repo/
+SuggestRemoteName=civi
+Homepage=@URL@/
+Icon=@URL@/images/icon.svg
+IsRuntime=false
+RuntimeRepo=@FLATHUB@
+GPGKey=@GPGKEY@

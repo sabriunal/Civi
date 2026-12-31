@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 01:21+0300\n"
+"POT-Creation-Date: 2026-12-31 14:07+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -77,6 +77,26 @@ msgstr "Geçmişe dal çizgileriyle göz atın, geçmişte arama yapın"
 #: data/io.github.sabriunal.Civi.metainfo.xml.in:48
 msgid "Commit, or amend the previous commit"
 msgstr "Değişiklikleri işleyin ya da önceki işlemeyi düzeltin"
+
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:55
+msgid "The message beside the staged changes"
+msgstr "Hazırlanan değişikliklerin yanında ileti"
+
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:59
+msgid "The same in the dark theme"
+msgstr "Aynı pencere koyu temada"
+
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:63
+msgid "The history with the lines of its branches"
+msgstr "Dallarının çizgileriyle geçmiş"
+
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:67
+msgid "Some of the color themes"
+msgstr "Renk temalarından bazıları"
+
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:75
+msgid "The first release of Civi."
+msgstr "Çivi’nin ilk sürümü."
 
 #: src/core/git.cpp:49 src/core/repository.cpp:764
 msgid "Git failed without a message"
@@ -566,7 +586,7 @@ msgstr "İşleme seçilmedi"
 msgid "Commit to {branch}"
 msgstr "{branch} dalına işle"
 
-#: src/ui/qml/CommitWindow.qml:16 src/ui/qml/MessageEditor.qml:322
+#: src/ui/qml/CommitWindow.qml:16 src/ui/qml/MessageEditor.qml:340
 #: src/ui/qml/ShortcutsPage.qml:129
 msgid "Commit"
 msgstr "İşle"
@@ -592,7 +612,7 @@ msgstr "Sonraki İleti"
 msgid "Next commit message"
 msgstr "Sonraki işleme iletisi"
 
-#: src/ui/qml/CommitWindow.qml:109 src/ui/qml/MessageEditor.qml:203
+#: src/ui/qml/CommitWindow.qml:109 src/ui/qml/MessageEditor.qml:206
 #: src/ui/qml/SettingsPage.qml:388
 msgid "Check spelling"
 msgstr "Yazım denetimi"
@@ -674,7 +694,7 @@ msgid "Add Selection to Message"
 msgstr "Seçimi İletiye Ekle"
 
 #: src/ui/qml/DiffMenu.qml:24 src/ui/qml/DiffView.qml:426
-#: src/ui/qml/MessageEditor.qml:229
+#: src/ui/qml/MessageEditor.qml:232
 msgid "Copy"
 msgstr "Kopyala"
 
@@ -683,11 +703,11 @@ msgid "Copy with + and − Signs"
 msgstr "+ ve − İmleriyle Kopyala"
 
 #: src/ui/qml/DiffMenu.qml:38 src/ui/qml/DiffView.qml:438
-#: src/ui/qml/MessageEditor.qml:241
+#: src/ui/qml/MessageEditor.qml:244
 msgid "Select All"
 msgstr "Tümünü Seç"
 
-#: src/ui/qml/DiffModeSwitch.qml:24 src/ui/qml/MessageEditor.qml:267
+#: src/ui/qml/DiffModeSwitch.qml:24 src/ui/qml/MessageEditor.qml:278
 msgid "Options"
 msgstr "Seçenekler"
 
@@ -759,7 +779,7 @@ msgstr "Seçimi Gözden Çıkar…"
 msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 
-#: src/ui/qml/ErrorMessage.qml:12 src/ui/qml/MessageEditor.qml:312
+#: src/ui/qml/ErrorMessage.qml:12 src/ui/qml/MessageEditor.qml:330
 #: src/ui/qml/ShortcutsPage.qml:145
 msgid "Close"
 msgstr "Kapat"
@@ -1031,63 +1051,63 @@ msgstr "Çivi Hakkında"
 msgid "Clone Repository…"
 msgstr "Depo Klonla…"
 
-#: src/ui/qml/MessageEditor.qml:105 src/ui/qml/MessageEditor.qml:106
+#: src/ui/qml/MessageEditor.qml:108 src/ui/qml/MessageEditor.qml:109
 msgid "Commit message"
 msgstr "İşleme iletisi"
 
-#: src/ui/qml/MessageEditor.qml:179
+#: src/ui/qml/MessageEditor.qml:182
 msgid "No suggestions"
 msgstr "Öneri yok"
 
-#: src/ui/qml/MessageEditor.qml:190
+#: src/ui/qml/MessageEditor.qml:193
 msgid "Add to Dictionary"
 msgstr "Sözlüğe Ekle"
 
-#: src/ui/qml/MessageEditor.qml:197
+#: src/ui/qml/MessageEditor.qml:200
 msgid "Ignore Word"
 msgstr "Sözcüğü Yok Say"
 
-#: src/ui/qml/MessageEditor.qml:210
+#: src/ui/qml/MessageEditor.qml:213
 msgid "Undo"
 msgstr "Geri Al"
 
-#: src/ui/qml/MessageEditor.qml:216
+#: src/ui/qml/MessageEditor.qml:219
 msgid "Redo"
 msgstr "Yinele"
 
-#: src/ui/qml/MessageEditor.qml:223
+#: src/ui/qml/MessageEditor.qml:226
 msgid "Cut"
 msgstr "Kes"
 
-#: src/ui/qml/MessageEditor.qml:235
+#: src/ui/qml/MessageEditor.qml:238
 msgid "Paste"
 msgstr "Yapıştır"
 
-#: src/ui/qml/MessageEditor.qml:260
+#: src/ui/qml/MessageEditor.qml:271
 msgid "Amend previous commit"
 msgstr "Önceki işlemeyi düzelt"
 
-#: src/ui/qml/MessageEditor.qml:276 src/ui/qml/SettingsPage.qml:332
+#: src/ui/qml/MessageEditor.qml:287 src/ui/qml/SettingsPage.qml:332
 msgid "Add Signed-off-by signature"
 msgstr "Signed-off-by imzası ekle"
 
-#: src/ui/qml/MessageEditor.qml:282 src/ui/qml/SettingsPage.qml:339
+#: src/ui/qml/MessageEditor.qml:293 src/ui/qml/SettingsPage.qml:339
 msgid "Add signature"
 msgstr "İmza ekle"
 
-#: src/ui/qml/MessageEditor.qml:288
+#: src/ui/qml/MessageEditor.qml:299
 msgid "Skip commit hooks once"
 msgstr "İşleme kancalarını bir kez atla"
 
-#: src/ui/qml/MessageEditor.qml:303
+#: src/ui/qml/MessageEditor.qml:321
 msgid "Length of the first line"
 msgstr "İlk satırın uzunluğu"
 
-#: src/ui/qml/MessageEditor.qml:308
+#: src/ui/qml/MessageEditor.qml:326
 msgid "Length of the first line; up to 72 is common"
 msgstr "İlk satırın uzunluğu; en çok 72 yaygındır"
 
-#: src/ui/qml/MessageEditor.qml:316
+#: src/ui/qml/MessageEditor.qml:334
 msgid "The message is kept"
 msgstr "İleti saklanır"
 

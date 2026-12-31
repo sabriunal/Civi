@@ -4,6 +4,8 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+The first release of Civi.
+
 - Stage, unstage and discard files, hunks and selected lines; new files go to the trash
 - Write the commit message in a window of its own, with the staged changes beside it to
   browse and to copy from
@@ -21,10 +23,8 @@ What changed for the people who use Civi, newest version first.
   changed it last
 - Blame: see beside each line of a file who changed it last, when and with which commit, show
   that commit, and go back to the file as it was before
-- The field to find a file is always above the files, and the views are in the order history, changes, files
 - Create, rename and delete branches, create and delete tags, and switch to a branch
 - Open a file of a commit, or the folder it is in, and copy its path, from its menu in the history
-- Remotes, tags and the stash unfold also when they are empty, and say so
 - See how many commits the current branch is ahead of or behind the one it follows, and compare a merge with
   any of its parents
 - Merge branches and resolve conflicts, and stash changes
@@ -47,7 +47,7 @@ What changed for the people who use Civi, newest version first.
 - Started in the folder of a repository, Civi opens it at once. The Flatpak needs access to the folder for that
 - Several windows, the name and e-mail address for commits, a list of the keyboard shortcuts,
   and the folder of a repository in the file manager
-- The Flatpak only sees the repositories that you open, and no longer all of your files
+- The Flatpak only sees the repositories that you open, not all of your files
 - Changes that other programs make with Git appear by themselves
 - Reset the settings
 - Choose the font of the code in the dialog of KDE, and its colors, or no colors
@@ -61,4 +61,3 @@ What changed for the people who use Civi, newest version first.
 - Check the spelling of the message, and mark the columns where its lines should end
 - Choose how many messages of earlier commits are kept, and how dates are written
 - Choose the language, and whether the buttons have text beside their icons
-- The buttons below the message go to a second line in a narrow window, and no longer lie over the changes

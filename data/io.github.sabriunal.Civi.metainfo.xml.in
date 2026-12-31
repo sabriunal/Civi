@@ -12,7 +12,7 @@
         <name translate="no">Sabri Ünal</name>
     </developer>
 
-    <url type="homepage">https://github.com/sabriunal/Civi</url>
+    <url type="homepage">https://sabriunal.github.io/Civi/</url>
     <url type="bugtracker">https://github.com/sabriunal/Civi/issues</url>
     <url type="vcs-browser">https://github.com/sabriunal/Civi</url>
     <launchable type="desktop-id">io.github.sabriunal.Civi.desktop</launchable>
@@ -48,4 +48,32 @@
             <li>Commit, or amend the previous commit</li>
         </ul>
     </description>
+
+    <screenshots>
+        <screenshot type="default">
+            <image>https://sabriunal.github.io/Civi/images/commit-light.png</image>
+            <caption>The message beside the staged changes</caption>
+        </screenshot>
+        <screenshot>
+            <image>https://sabriunal.github.io/Civi/images/commit-dark.png</image>
+            <caption>The same in the dark theme</caption>
+        </screenshot>
+        <screenshot>
+            <image>https://sabriunal.github.io/Civi/images/history-light.png</image>
+            <caption>The history with the lines of its branches</caption>
+        </screenshot>
+        <screenshot>
+            <image>https://sabriunal.github.io/Civi/images/themes.png</image>
+            <caption>Some of the color themes</caption>
+        </screenshot>
+    </screenshots>
+
+    <releases>
+        <release version="0.5.0" date="2026-12-31">
+            <url type="details">https://github.com/sabriunal/Civi/releases/tag/0.5.0</url>
+            <description>
+                <p>The first release of Civi.</p>
+            </description>
+        </release>
+    </releases>
 </component>

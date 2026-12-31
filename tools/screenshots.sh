@@ -1,6 +1,8 @@
 #!/bin/sh
-# Takes the pictures of the web page in site/images/ in a hidden KWin, which draws the
-# window frames. Needs KWin on the computer and the installed Flatpak.
+# Takes the screenshots in data/screenshots/ in a hidden KWin, which draws the
+# window frames. Needs KWin on the computer and the installed Flatpak. With a
+# Flatpak repository in APP_REPO it uses the application from there, without changing
+# the installed one. tools/release.sh runs this.
 #
 # Usage: tools/screenshots.sh BUILD [FOLDER [cards]]
 #   BUILD   a build directory made with --prefix=/app -Dui_tests=true
@@ -9,12 +11,18 @@ set -e
 
 [ -x "$1/tests/screenshots" ] || { sed -n '/^# Usage/,/^set/s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 program=$(realpath "$1/tests/screenshots")
-folder=$(realpath "${2:-$(dirname "$0")/../site/images}")
+folder=$(realpath "${2:-$(dirname "$0")/../data/screenshots}")
 
 settings=$(mktemp -d)
 trap 'rm -rf "$settings"' EXIT
 export XDG_CONFIG_HOME="$settings" XDG_CURRENT_DESKTOP=KDE KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
 unset DISPLAY WAYLAND_DISPLAY
+if [ -n "$APP_REPO" ]; then
+    # An installation of its own; the runtime comes from that of the system.
+    export FLATPAK_USER_DIR="$settings/flatpak"
+    flatpak remote-add --user --no-gpg-verify release "$(realpath "$APP_REPO")"
+    flatpak install --user --noninteractive --no-deps release io.github.sabriunal.Civi
+fi
 # A bus that starts no services; portals would only crash here.
 cat > "$settings/bus.conf" <<EOF
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"

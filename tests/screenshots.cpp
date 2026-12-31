@@ -1,4 +1,4 @@
-// Takes the pictures of the web page: screenshots FOLDER
+// Takes the pictures of the web page and the metainfo: screenshots FOLDER
 // or those of the themes in the settings, for the README of Civit: screenshots FOLDER cards
 // tools/screenshots.sh runs it in a hidden KWin, which draws the window frames.
 
