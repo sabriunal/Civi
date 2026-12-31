@@ -500,6 +500,15 @@ void RepositoryController::loadOverviewDiff(const std::shared_ptr<FileDiff> &dif
         });
 }
 
+void RepositoryController::stageCommit(const QString &path, const QString &hash)
+{
+    if (!path.isEmpty() && !hash.isEmpty()) {
+        change([path, hash](const Repository &repository) {
+            return repository.stageCommit(path, hash);
+        });
+    }
+}
+
 FileChange RepositoryController::shownSubmodule() const
 {
     // Without a repository of its own there, git would find this one.

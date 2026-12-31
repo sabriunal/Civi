@@ -24,6 +24,11 @@ QQC2.SplitView {
         text: formatTime(new Date(2022, 8, 28, 20, 58), dateFormat)
     }
 
+    /// For a submodule: whether its commits can be staged, or unstaged if they are
+    property bool canStage: false
+    property bool staged: false
+
+    signal stageRequested(index: int)
     signal insertRequested(text: string)
     /// All files as they were after a commit
     signal filesRequested(hash: string)
@@ -47,6 +52,8 @@ QQC2.SplitView {
         target: history
         property: "active"
         value: view.visible
+        // That of a submodule is shown in two windows.
+        when: !view.isSubmodule
     }
 
     component Pane: Rectangle {
@@ -238,6 +245,18 @@ QQC2.SplitView {
                         // The message is only known of the commit that is shown.
                         readonly property bool isShown: history.commit.hash === history.hash(index)
 
+                        QQC2.MenuItem {
+                            objectName: "stageCommit"
+                            text: view.staged ? i18n("Unstage from This Commit On") : i18n("Stage up to This Commit")
+                            icon.name: view.staged ? "value-decrease" : "value-increase"
+                            visible: view.canStage
+                            height: visible ? implicitHeight : 0
+                            onTriggered: view.stageRequested(commitMenu.index)
+                        }
+                        QQC2.MenuSeparator {
+                            visible: view.canStage
+                            height: visible ? implicitHeight : 0
+                        }
                         QQC2.MenuItem {
                             text: i18n("Copy Hash")
                             icon.name: "edit-copy"

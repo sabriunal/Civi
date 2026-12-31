@@ -45,8 +45,7 @@ Backend::Backend()
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::refreshed, &m_browser, &FileBrowser::refresh);
     connect(&m_repository, &RepositoryController::diffChanged, this, [this] {
-        const FileChange file = m_repository.shownSubmodule();
-        m_submodule.show(m_repository.folder(), file.path, file.isStale);
+        m_submodule.show(m_repository.folder(), m_repository.shownSubmodule());
     });
     connect(&m_repository, &RepositoryController::refreshed, &m_submodule, &SubmoduleController::refresh);
     connect(&m_history, &HistoryController::optionsChanged, this, [this] {

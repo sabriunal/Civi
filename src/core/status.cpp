@@ -89,7 +89,18 @@ civi::Status civi::parseStatus(const QByteArray &output)
                 const bool moved = letter == 'R' || letter == 'C';
                 // "S", and "C" if it has another commit; otherwise "N..."
                 const bool isSubmodule = record[5] == 'S';
-                return FileChange{path, moved ? oldPath : QString(), kindOf(letter), staged, isSubmodule, isSubmodule && !staged && letter == 'M' && record[6] != 'C'};
+                FileChange file{path, moved ? oldPath : QString(), kindOf(letter), staged, isSubmodule, isSubmodule && !staged && letter == 'M' && record[6] != 'C'};
+                if (isSubmodule) {
+                    // Those of HEAD and of the index; only zeros if there is none
+                    const QList<QByteArray> fields = record.split(' ');
+                    const auto commit = [&](int field) {
+                        const QByteArray hash = fields.value(field);
+                        return hash.count('0') == hash.size() ? QString() : QString::fromLatin1(hash);
+                    };
+                    file.oldCommit = commit(staged ? 6 : 7);
+                    file.newCommit = staged ? commit(7) : QString();
+                }
+                return file;
             };
             if (record[2] != '.') {
                 status.files.append(change(record[2], true));

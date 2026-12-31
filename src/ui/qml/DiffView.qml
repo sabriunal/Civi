@@ -16,9 +16,8 @@ ColumnLayout {
     property bool canCommit: false
 
     /// Whether a picture is shown. A drawing can be shown as text, too.
-    /// What is in a submodule is shown instead of the text that git has for it. The window for the message keeps
-    /// the text: the subjects of the new commits, to copy from.
-    readonly property bool showsSubmodule: !readOnly && submodule.path !== "" && submodule.path === repository.diffPath
+    /// What is in a submodule is shown instead of the text that git has for it.
+    readonly property bool showsSubmodule: (!readOnly || visible) && submodule.path !== "" && submodule.path === repository.diffPath
     /// The commits before and after, as git names them
     readonly property string submoduleCommits: {
         const found = showsSubmodule ? repository.diff.match(/^Submodule .* ([0-9a-f]+)\.{2,3}([0-9a-f]+)/) : null;
@@ -360,10 +359,29 @@ ColumnLayout {
     Component {
         id: submoduleHistory
 
-        HistoryView {
-            history: submodule.history
-            folder: submodule.path + "/"
-            onInsertRequested: text => view.insertRequested(text)
+        Item {
+            HistoryView {
+                anchors.fill: parent
+                history: submodule.history
+                folder: submodule.path + "/"
+                canStage: !view.readOnly
+                staged: repository.diffIsStaged
+                onInsertRequested: text => view.insertRequested(text)
+                onStageRequested: index => {
+                    const hash = staged ? submodule.commitBefore(index) : history.hash(index);
+                    if (hash !== "") {
+                        repository.stageCommit(submodule.path, hash);
+                    } else {
+                        repository.toggleShown();
+                    }
+                }
+            }
+            Kirigami.PlaceholderMessage {
+                anchors.centerIn: parent
+                width: parent.width - Kirigami.Units.gridUnit * 4
+                visible: submodule.error !== ""
+                text: submodule.error
+            }
         }
     }
     Component {

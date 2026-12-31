@@ -21,6 +21,10 @@ struct FileChange {
     bool staged = false;
     bool isSubmodule = false; // another repository in a folder of this one
     bool isStale = false; // a submodule whose files have changed, but not its commit
+    // Of a submodule: the commit before the change, or empty if it is new, and the one after it. For an unstaged change
+    // that is the one checked out there, which git status does not tell, so it is empty.
+    QString oldCommit;
+    QString newCommit;
 
     /// Submodule is only for those of which nothing can be staged here (isStale). One at another commit is
     /// unstaged like any file, and so is every conflict.

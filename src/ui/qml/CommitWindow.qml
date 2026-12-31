@@ -237,6 +237,7 @@ QQC2.ApplicationWindow {
             }
             DiffView {
                 readOnly: true
+                onInsertRequested: text => window.insert(text)
                 QQC2.SplitView.fillHeight: true
                 QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 6
             }

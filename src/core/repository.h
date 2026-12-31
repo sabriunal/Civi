@@ -212,6 +212,11 @@ public:
     std::optional<QByteArray> blob(const QString &name) const;
 
     git::Expected<QList<Submodule>> submodules() const;
+    /// Stages a submodule at one of its commits, whatever is checked out there.
+    git::Expected<void> stageCommit(const QString &path, const QString &hash) const;
+    /// For a submodule, whose commit was `from` and is now `to`, or the one checked out if that is empty: a query for
+    /// what is new. If it went back to an older commit, nothing is, so that finds the older one and all before it.
+    git::Expected<HistoryQuery> newCommits(const QString &from, const QString &to) const;
     /// Gets all submodules, and brings them to the commits that belong to this repository.
     /// Needs the network. Git refuses if changes in them would be lost.
     git::Expected<void> updateSubmodules(git::Task &task) const;

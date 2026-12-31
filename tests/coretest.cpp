@@ -783,6 +783,21 @@ private Q_SLOTS:
         QCOMPARE(files[0].group(), FileChange::Group::Unstaged);
         QVERIFY(repository.diff(files[0]).value().contains("Better library"));
         QCOMPARE(stateOf(repository), State::OtherCommit);
+        // What is new in it, or all if it went back
+        const Repository inside = Repository::open(folder).value();
+        const QString before = files[0].oldCommit;
+        const auto fresh = inside.newCommits(before, {}).value();
+        QCOMPARE(fresh.excluded, QStringList{before});
+        const auto commits = inside.log(fresh, 0, 9).value();
+        QCOMPARE(commits.size(), 1);
+        QCOMPARE(commits[0].subject, u"Better library"_s);
+        const auto back = inside.newCommits(commits[0].hash, before).value();
+        QVERIFY(back.excluded.isEmpty());
+        QCOMPARE(inside.log(back, 0, 9).value().size(), 1);
+        QVERIFY(inside.newCommits(QString(40, u'1'), {}).value().excluded.isEmpty()); // not there
+        QVERIFY(repository.stageCommit(files[0].path, commits[0].hash));
+        QCOMPARE(repository.status()->files.value(0).newCommit, commits[0].hash);
+        QVERIFY(repository.unstage(files));
         QVERIFY(repository.stage(files));
         QVERIFY(repository.status()->files.value(0).staged);
         QVERIFY(repository.unstage(files));

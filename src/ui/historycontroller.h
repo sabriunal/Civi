@@ -77,8 +77,10 @@ public:
     void refresh();
 
     void setDiffOptions(const DiffOptions &options);
-    /// Always shows the commit that is checked out and those before it, whatever the branches are
-    void setFollowsHead(bool follows) { m_followsHead = follows; }
+    /// Shows what the tips of this query find, whatever the branches are. Its other parts are not used.
+    void setRange(const HistoryQuery &range) { m_range = range; }
+    /// The first parent of a commit in the list, if that is in the list, too
+    QString parentInList(int index) const;
 
     bool active() const { return m_active; }
     void setActive(bool active);
@@ -176,7 +178,7 @@ private:
     Repository m_repository;
     int m_generation = 0; // counts the repositories
     bool m_active = false;
-    bool m_followsHead = false;
+    HistoryQuery m_range; // without tips if the branches decide
     bool m_loading = false;
     QString m_error;
     Refs m_refs;

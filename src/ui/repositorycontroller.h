@@ -169,6 +169,8 @@ public:
     /// Opens a submodule in Civi, and other files with their program.
     Q_INVOKABLE void openFile(int index);
     Q_INVOKABLE bool isSubmodule(int index) const;
+    /// Stages a submodule at one of its commits.
+    Q_INVOKABLE void stageCommit(const QString &path, const QString &hash);
     /// The submodule whose change is shown, if it is there; otherwise without a path
     FileChange shownSubmodule() const;
     /// The same for a file by its path, as it is in the folder now

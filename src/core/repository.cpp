@@ -929,7 +929,11 @@ git::Expected<QList<Commit>> Repository::log(const HistoryQuery &query, int skip
             break;
         }
     }
-    const auto found = git::run(m_root, command, query.tips.join(u'\n').toLatin1() + '\n');
+    QStringList places = query.tips;
+    for (const QString &hash : query.excluded) {
+        places.append(u'^' + hash);
+    }
+    const auto found = git::run(m_root, command, places.join(u'\n').toLatin1() + '\n');
     if (!hasDates || !found) {
         return found.transform(parseLog);
     }
@@ -1069,6 +1073,32 @@ git::Expected<QList<Submodule>> Repository::submodules() const
         }
     }
     return list;
+}
+
+git::Expected<void> Repository::stageCommit(const QString &path, const QString &hash) const
+{
+    return withoutOutput(git::run(m_root, {u"update-index"_s, u"--add"_s, u"--cacheinfo"_s, "160000,"_L1 + hash + u',' + path}));
+}
+
+git::Expected<HistoryQuery> Repository::newCommits(const QString &from, const QString &to) const
+{
+    HistoryQuery query;
+    query.tips.append(to);
+    if (to.isEmpty()) {
+        const auto head = git::run(m_root, {u"rev-parse"_s, u"--verify"_s, u"HEAD^{commit}"_s});
+        if (!head) {
+            return std::unexpected(head.error());
+        }
+        query.tips = {QString::fromLatin1(head->trimmed())};
+    }
+    if (!from.isEmpty()) {
+        // An error means that the old commit is not there, because it was never fetched.
+        const auto found = git::run(m_root, {u"rev-list"_s, u"--max-count=1"_s, from + ".."_L1 + query.tips.first()});
+        if (found && !found->trimmed().isEmpty()) {
+            query.excluded = {from};
+        }
+    }
+    return query;
 }
 
 git::Expected<void> Repository::updateSubmodules(git::Task &task) const

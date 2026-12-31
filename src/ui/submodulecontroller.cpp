@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -13,7 +14,7 @@ namespace civi {
 SubmoduleController::SubmoduleController()
 {
     m_pool.setMaxThreadCount(1);
-    m_history.setFollowsHead(true);
+    m_history.setActive(true); // It has no repository while nothing is shown.
     connect(&m_files, &CommitFileModel::diffWanted, this, &SubmoduleController::loadDiff);
 }
 
@@ -38,39 +39,39 @@ void SubmoduleController::run(Work work, Done done)
     });
 }
 
-void SubmoduleController::show(const QString &folder, const QString &path, bool showsFiles)
+void SubmoduleController::show(const QString &folder, const FileChange &file)
 {
-    if (folder == m_folder && path == m_path && showsFiles == m_showsFiles) {
+    const FileChange before = std::exchange(m_file, file);
+    if (folder == m_folder && file.path == before.path && file.isStale == before.isStale) {
+        if (file != before) {
+            refresh(); // It is at another commit, or the staged change of the same one is shown.
+        }
         return;
     }
     ++m_round;
     m_folder = folder;
-    m_path = path;
-    m_showsFiles = showsFiles;
     m_repository = {};
     m_error.clear();
+    m_hasHistory = false;
     m_history.setRepository({});
     m_files.setFiles({});
     Q_EMIT changed();
     Q_EMIT filesChanged();
-    if (path.isEmpty()) {
+    if (file.path.isEmpty()) {
         return;
     }
     run(
-        [submodule = QDir(folder).filePath(path)] {
+        [submodule = QDir(folder).filePath(file.path)] {
             return Repository::open(submodule);
         },
         [this](const git::Expected<Repository> &result) {
-            if (!result) {
+            if (result) {
+                m_repository = *result;
+                refresh();
+            } else {
                 m_error = result.error();
                 Q_EMIT filesChanged();
-                return;
             }
-            m_repository = *result;
-            if (!m_showsFiles) {
-                m_history.setRepository(m_repository);
-            }
-            refresh();
         });
 }
 
@@ -79,8 +80,25 @@ void SubmoduleController::refresh()
     if (m_repository.isNull()) {
         return;
     }
-    if (!m_showsFiles) {
-        m_history.refresh();
+    if (!m_file.isStale) {
+        ++m_round;
+        run(
+            [repository = m_repository, file = m_file] {
+                return repository.newCommits(file.oldCommit, file.newCommit);
+            },
+            [this](const git::Expected<HistoryQuery> &range) {
+                m_error = range ? QString() : range.error();
+                Q_EMIT filesChanged();
+                if (!range) {
+                    return;
+                }
+                m_history.setRange(*range);
+                if (std::exchange(m_hasHistory, true)) {
+                    m_history.refresh();
+                } else {
+                    m_history.setRepository(m_repository);
+                }
+            });
         return;
     }
     ++m_round;

@@ -10,8 +10,8 @@
 
 namespace civi {
 
-/// What is in the submodule that is selected among the changed files, for QML: its history up to the
-/// commit that is checked out, or the files that have changed in it. The second is for one that has no other commit.
+/// What is in the submodule that is selected among the changed files, for QML: the commits
+/// that are new, or the files that have changed in it. The second is for one that has no other commit.
 class SubmoduleController : public QObject
 {
     Q_OBJECT
@@ -29,20 +29,22 @@ public:
     SubmoduleController();
     ~SubmoduleController() override;
 
-    /// `path` is in the folder of the other repository. Shows nothing if it is empty.
-    void show(const QString &folder, const QString &path, bool showsFiles);
+    /// `file` is in the folder of the other repository. Shows nothing if its path is empty.
+    void show(const QString &folder, const FileChange &file);
     /// Looks for what is new.
     void refresh();
     void setDiffOptions(const DiffOptions &options);
 
-    QString path() const { return m_path; }
-    bool showsFiles() const { return m_showsFiles; }
+    QString path() const { return m_file.path; }
+    bool showsFiles() const { return m_file.isStale; }
     HistoryController *history() { return &m_history; }
     QAbstractItemModel *files() { return &m_files; }
     int hiddenFiles() const { return int(m_files.files().size()) - m_files.rowCount(); }
     QString error() const { return m_error; }
     Q_INVOKABLE void setFileExpanded(int row, bool expanded) { m_files.setExpanded(row, expanded); }
     Q_INVOKABLE void showMoreFiles();
+    /// The commit to stage instead, so that one of the history and all after it are not staged; empty if nothing is left
+    Q_INVOKABLE QString commitBefore(int index) const { return m_history.parentInList(index); }
 
 Q_SIGNALS:
     void changed();
@@ -55,8 +57,8 @@ private:
 
     QThreadPool m_pool;
     QString m_folder;
-    QString m_path;
-    bool m_showsFiles = false;
+    FileChange m_file;
+    bool m_hasHistory = false; // whether m_history has the repository
     std::atomic_int m_round = 0; // counts what was asked for; nothing older is read or shown any more
     Repository m_repository;
     HistoryController m_history;

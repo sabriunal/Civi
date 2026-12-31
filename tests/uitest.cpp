@@ -2815,7 +2815,7 @@ eval "$last"
         repository->refresh();
         // Its history, as far as the commit that is checked out
         HistoryController *history = backend->submodule()->history();
-        QTRY_VERIFY(item(u"commits"_s) && item(u"commits"_s)->property("count").toInt() == 2);
+        QTRY_VERIFY(item(u"commits"_s) && item(u"commits"_s)->property("count").toInt() == 1);
         QTRY_COMPARE(history->commit()[u"subject"_s].toString(), u"Better library"_s);
         QCOMPARE(history->files()->rowCount(), 1);
         QVERIFY(item(u"submoduleCommits"_s)->property("text").toString().contains(history->hash(0).left(7)));
@@ -2829,6 +2829,49 @@ eval "$last"
         QVERIFY(inLibrary({u"branch"_s, u"later"_s}) && inLibrary({u"reset"_s, u"--quiet"_s, u"--hard"_s, u"HEAD^"_s}));
         repository->refresh();
         QTRY_COMPARE(history->commit()[u"subject"_s].toString(), u"Better library"_s);
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1);
+        // Any of the new commits can be staged, and the last ones of them unstaged again.
+        QVERIFY(inLibrary({u"reset"_s, u"--quiet"_s, u"--hard"_s, u"later"_s}));
+        repository->refresh();
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
+        const QString newest = history->hash(0);
+        const QString better = history->hash(1);
+        const auto stagedCommit = [&] {
+            return test->git({u"rev-parse"_s, u":lib"_s}).trimmed();
+        };
+        const auto useMenu = [&](int row) {
+            QObject *menu = item(u"submoduleView"_s)->findChild<QObject *>(u"commitMenu"_s);
+            QVERIFY(menu);
+            menu->setProperty("index", row);
+            QMetaObject::invokeMethod(menu, "open");
+            QTRY_VERIFY(menu->property("opened").toBool());
+            QObject *entry = menu->findChild<QObject *>(u"stageCommit"_s);
+            QVERIFY(entry && entry->property("visible").toBool());
+            QMetaObject::invokeMethod(menu, "close");
+            QTRY_VERIFY(!menu->property("visible").toBool());
+            QMetaObject::invokeMethod(entry, "triggered");
+        };
+        useMenu(1);
+        QTRY_COMPARE(repository->fileCount(), 2);
+        QCOMPARE(stagedCommit(), better);
+        repository->setCurrentIndex(1);
+        QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 1); // The rest is not staged.
+        QTRY_COMPARE(history->hash(0), newest);
+        useMenu(0);
+        QTRY_COMPARE(repository->fileCount(), 1);
+        QCOMPARE(stagedCommit(), newest);
+        repository->setCurrentIndex(0);
+        QTRY_VERIFY(repository->diffIsStaged() && item(u"commits"_s) && item(u"commits"_s)->property("count").toInt() == 2);
+        useMenu(0);
+        QTRY_COMPARE(repository->fileCount(), 2);
+        QCOMPARE(stagedCommit(), better);
+        repository->setCurrentIndex(0);
+        QTRY_VERIFY(repository->diffIsStaged());
+        QTRY_VERIFY(history->hash(0) == better && item(u"commits"_s)->property("count").toInt() == 1);
+        useMenu(0); // the only one, so nothing is staged then
+        QTRY_COMPARE(repository->stagedCount(), 0);
+        QTRY_COMPARE(repository->fileCount(), 1);
+        QCOMPARE(repository->error(), QString());
         QTRY_COMPARE(item(u"commits"_s)->property("count").toInt(), 2);
         // Another commit can be staged, so it is with the unstaged files, as in gitg.
         QTRY_VERIFY(item(u"stageAll"_s) && item(u"noSubmodules"_s) && !item(u"noUnstagedFiles"_s));
@@ -2838,11 +2881,22 @@ eval "$last"
         }
         QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
         QTRY_COMPARE(repository->stagedCount(), 1);
-        // The window for the message has the subjects, to copy from.
+        // The window for the message shows the same, but changes nothing.
         openCommitWindow();
         QVERIFY(!QTest::currentTestFailed());
-        QTRY_VERIFY(itemOf(commitWindow(), u"diff"_s) && itemOf(commitWindow(), u"diff"_s)->property("text").toString().contains("Better library"_L1));
+        QTRY_VERIFY(itemOf(commitWindow(), u"commits"_s) && itemOf(commitWindow(), u"commits"_s)->property("count").toInt() == 2);
+        QObject *menu = itemOf(commitWindow(), u"submoduleView"_s)->findChild<QObject *>(u"commitMenu"_s);
+        QMetaObject::invokeMethod(menu, "open");
+        QTRY_VERIFY(menu->property("opened").toBool());
+        QVERIFY(!menu->findChild<QObject *>(u"stageCommit"_s)->property("visible").toBool());
+        QMetaObject::invokeMethod(menu, "close");
+        QTRY_VERIFY(!menu->property("visible").toBool());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-modulecommit.png"_L1)));
+        }
         commitWindow()->close();
+        QTRY_VERIFY(!commitWindow()->isVisible());
         QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
         QTRY_COMPARE(repository->stagedCount(), 0);
 

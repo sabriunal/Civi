@@ -51,7 +51,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.
   A submodule at another commit can be staged, so it is with the unstaged files; "Submodules" only has those in which
   files have changed, which are committed there first.
-  As in gitg, the first shows the history of the submodule (`HistoryView`, with the `HistoryController` of `SubmoduleController`)
+  As in gitg, the first shows the new commits of the submodule (`HistoryView`, with the `HistoryController` of `SubmoduleController`)
   and the second its changed files. `HistoryView` and what is in it use their own property `history`, not that of the context.
   A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All".
   The folder stands before the name in one line; below the name it took too much room and was overlooked. A click

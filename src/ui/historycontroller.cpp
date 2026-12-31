@@ -319,6 +319,12 @@ QVariantList HistoryController::refs() const
     return list;
 }
 
+QString HistoryController::parentInList(int index) const
+{
+    const QString parent = m_commits.commits().value(index).parents.value(0);
+    return std::ranges::contains(m_commits.commits(), parent, &Commit::hash) ? parent : QString();
+}
+
 QString HistoryController::patchName(int index) const
 {
     static const QRegularExpression others(u"[^\\w.]+|\\.{2,}"_s, QRegularExpression::UseUnicodePropertiesOption);
@@ -394,7 +400,7 @@ HistoryQuery HistoryController::query() const
     HistoryQuery query;
     // Hashes instead of names, so that all pages belong together
     const auto isWanted = [this](const Ref &ref) {
-        return m_followsHead ? false : m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref;
+        return !m_range.tips.isEmpty() ? false : m_ref.isEmpty() ? ref.kind != Ref::Kind::Stash : ref.id == m_ref;
     };
     for (const Ref &ref : m_refs.list) {
         if (isWanted(ref)) {
@@ -407,7 +413,10 @@ HistoryQuery HistoryController::query() const
         }
     }
     query.topological = m_isTopological;
-    if ((m_followsHead || m_ref.isEmpty()) && !m_refs.head.isEmpty()) {
+    if (!m_range.tips.isEmpty()) {
+        query.tips = m_range.tips;
+        query.excluded = m_range.excluded;
+    } else if (m_ref.isEmpty() && !m_refs.head.isEmpty()) {
         query.tips.append(m_refs.head); // which may have no name
     }
     query.tips.sort();

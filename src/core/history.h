@@ -46,6 +46,7 @@ struct HistoryQuery {
     enum class Field { Message, Author, Path };
 
     QStringList tips; // hashes; what can be reached from them is found
+    QStringList excluded; // but not what can be reached from these
     bool firstParentOnly = false;
     bool topological = false; // the commits of a branch together, instead of by time
     Field field = Field::Message;
