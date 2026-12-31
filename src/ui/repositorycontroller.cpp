@@ -611,7 +611,7 @@ void RepositoryController::toggle(int index)
 bool RepositoryController::canChangeAny(const QList<int> &rows) const
 {
     return std::ranges::any_of(rows, [this](int row) {
-        return row >= 0 && row < m_status.files.size() && !isConflicted(row);
+        return row >= 0 && row < m_status.files.size() && !isConflicted(row) && !m_status.files[row].isStale;
     });
 }
 

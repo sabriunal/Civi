@@ -22,7 +22,8 @@ struct FileChange {
     bool isSubmodule = false; // another repository in a folder of this one
     bool isStale = false; // a submodule whose files have changed, but not its commit
 
-    /// A conflict is unstaged, also that of a submodule.
+    /// Submodule is only for those of which nothing can be staged here (isStale). One at another commit is
+    /// unstaged like any file, and so is every conflict.
     Group group() const;
 
     bool operator==(const FileChange &) const = default;

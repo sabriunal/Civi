@@ -774,11 +774,13 @@ private Q_SLOTS:
         auto files = repository.status()->files;
         QCOMPARE(files.size(), 1);
         QVERIFY(files[0].isSubmodule && files[0].isStale && !Repository::canDiscard(files[0]));
+        QCOMPARE(files[0].group(), FileChange::Group::Submodule);
         // Another commit can be, and its subject is shown.
         QVERIFY(git::run(folder, {u"commit"_s, u"--quiet"_s, u"--all"_s, u"-m"_s, u"Better library"_s}));
         files = repository.status()->files;
         QCOMPARE(files.size(), 1);
         QVERIFY(files[0].isSubmodule && !files[0].isStale);
+        QCOMPARE(files[0].group(), FileChange::Group::Unstaged);
         QVERIFY(repository.diff(files[0]).value().contains("Better library"));
         QCOMPARE(stateOf(repository), State::OtherCommit);
         QVERIFY(repository.stage(files));

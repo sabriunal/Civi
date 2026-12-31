@@ -28,7 +28,7 @@ ColumnLayout {
     QQC2.Label {
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.largeSpacing
-        text: [i18n("All staged changes"), i18n("All unstaged changes"), i18n("All untracked files"), i18n("All changed submodules"),
+        text: [i18n("All staged changes"), i18n("All unstaged changes"), i18n("All untracked files"), i18n("All submodules with changed files"),
             i18n("{count} selected files").replace("{count}", view.fileList.chosen.length)][view.shown] ?? ""
         elide: Text.ElideRight
     }

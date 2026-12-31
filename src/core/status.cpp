@@ -55,7 +55,7 @@ civi::FileChange::Group civi::FileChange::group() const
     if (kind == Kind::Conflicted) {
         return Group::Unstaged;
     }
-    return isSubmodule ? Group::Submodule : kind == Kind::Untracked ? Group::Untracked : Group::Unstaged;
+    return isStale ? Group::Submodule : kind == Kind::Untracked ? Group::Untracked : Group::Unstaged;
 }
 
 civi::Status civi::parseStatus(const QByteArray &output)

@@ -2766,9 +2766,8 @@ eval "$last"
         QSignalSpy notices(repository, &RepositoryController::noticed);
         repository->toggle(0);
         QCOMPARE(notices.size(), 1);
-        QTRY_VERIFY(item(u"stageSubmodules"_s) && item(u"noStagedFiles"_s) && item(u"noUnstagedFiles"_s) && item(u"noUntrackedFiles"_s));
-        QMetaObject::invokeMethod(item(u"stageSubmodules"_s), "clicked");
-        QCOMPARE(notices.size(), 2);
+        QTRY_VERIFY(!item(u"noSubmodules"_s) && !item(u"stageSubmodules"_s) && item(u"noStagedFiles"_s) && item(u"noUnstagedFiles"_s) && item(u"noUntrackedFiles"_s));
+        QVERIFY(!repository->canChangeAny({0}));
         // The groups are in the same order, whatever is in them.
         test->write(u"0.txt"_s, "new\n");
         test->write(u"patches/surf.patch"_s, "new\n");
@@ -2803,6 +2802,16 @@ eval "$last"
         QVERIFY(git::run(test->path() + "/lib"_L1, {u"commit"_s, u"--quiet"_s, u"--all"_s, u"-m"_s, u"Better library"_s}));
         repository->refresh();
         QTRY_VERIFY(item(u"diff"_s) && diffText().contains("Better library"_L1));
+        // Another commit can be staged, so it is with the unstaged files, as in gitg.
+        QTRY_VERIFY(item(u"stageAll"_s) && item(u"noSubmodules"_s) && !item(u"noUnstagedFiles"_s));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-othercommit.png"_L1)));
+        }
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_COMPARE(repository->stagedCount(), 1);
+        QMetaObject::invokeMethod(item(u"unstageAll"_s), "clicked");
+        QTRY_COMPARE(repository->stagedCount(), 0);
 
         auto *dialog = root->findChild<QObject *>(u"submodulesDialog"_s);
         QMetaObject::invokeMethod(dialog, "open");

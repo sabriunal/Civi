@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:33+0300\n"
+"POT-Creation-Date: 2026-12-31 19:38+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -419,8 +419,8 @@ msgid "All untracked files"
 msgstr "İzlenmeyen tüm dosyalar"
 
 #: src/ui/qml/ChangesOverview.qml:31
-msgid "All changed submodules"
-msgstr "Değişen tüm alt modüller"
+msgid "All submodules with changed files"
+msgstr "Dosyaları değişen tüm alt modüller"
 
 #: src/ui/qml/ChangesOverview.qml:32
 msgid "{count} selected files"
@@ -828,41 +828,41 @@ msgstr "Alt Modüller"
 msgid "Show all changes of this group"
 msgstr "Bu bölümün tüm değişikliklerini göster"
 
-#: src/ui/qml/FileGroup.qml:49
+#: src/ui/qml/FileGroup.qml:50
 msgid "Unstage Matching"
 msgstr "Eşleşenleri Çıkar"
 
-#: src/ui/qml/FileGroup.qml:49
+#: src/ui/qml/FileGroup.qml:50
 msgid "Stage Matching"
 msgstr "Eşleşenleri Hazırla"
 
-#: src/ui/qml/FileGroup.qml:51
+#: src/ui/qml/FileGroup.qml:52
 msgid "Unstage All"
 msgstr "Tümünü Çıkar"
 
-#: src/ui/qml/FileGroup.qml:51
+#: src/ui/qml/FileGroup.qml:52
 msgid "Stage All"
 msgstr "Tümünü Hazırla"
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FilesView.qml:284
 msgid "No files found"
 msgstr "Dosya bulunamadı"
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FileList.qml:359
+#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FileList.qml:359
 msgid "No staged files"
 msgstr "Hazır dosya yok"
 
-#: src/ui/qml/FileGroup.qml:64
+#: src/ui/qml/FileGroup.qml:65
 msgid "No unstaged files"
 msgstr "Hazırlık dışı dosya yok"
 
-#: src/ui/qml/FileGroup.qml:64
+#: src/ui/qml/FileGroup.qml:65
 msgid "No untracked files"
 msgstr "İzlenmeyen dosya yok"
 
-#: src/ui/qml/FileGroup.qml:64
-msgid "No changed submodules"
-msgstr "Değişen alt modül yok"
+#: src/ui/qml/FileGroup.qml:65
+msgid "No submodules with changed files"
+msgstr "Dosyaları değişen alt modül yok"
 
 #: src/ui/qml/FileList.qml:64
 msgid "Filter files…"

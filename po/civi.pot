@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:33+0300\n"
+"POT-Creation-Date: 2026-12-31 19:38+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -401,7 +401,7 @@ msgid "All untracked files"
 msgstr ""
 
 #: src/ui/qml/ChangesOverview.qml:31
-msgid "All changed submodules"
+msgid "All submodules with changed files"
 msgstr ""
 
 #: src/ui/qml/ChangesOverview.qml:32
@@ -802,40 +802,40 @@ msgstr ""
 msgid "Show all changes of this group"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:49
+#: src/ui/qml/FileGroup.qml:50
 msgid "Unstage Matching"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:49
+#: src/ui/qml/FileGroup.qml:50
 msgid "Stage Matching"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:51
+#: src/ui/qml/FileGroup.qml:52
 msgid "Unstage All"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:51
+#: src/ui/qml/FileGroup.qml:52
 msgid "Stage All"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FilesView.qml:284
 msgid "No files found"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64 src/ui/qml/FileList.qml:359
+#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FileList.qml:359
 msgid "No staged files"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64
+#: src/ui/qml/FileGroup.qml:65
 msgid "No unstaged files"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64
+#: src/ui/qml/FileGroup.qml:65
 msgid "No untracked files"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:64
-msgid "No changed submodules"
+#: src/ui/qml/FileGroup.qml:65
+msgid "No submodules with changed files"
 msgstr ""
 
 #: src/ui/qml/FileList.qml:64
