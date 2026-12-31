@@ -2153,6 +2153,35 @@ private Q_SLOTS:
         QTRY_VERIFY(item(u"diff"_s) && !item(u"diffOld"_s));
     }
 
+    void splitInTheWindowOfTheMessage()
+    {
+        QTRY_VERIFY(diffText().contains("two a.txt"_L1));
+        openCommitWindow();
+        QTRY_VERIFY(item(u"split"_s));
+        QSignalSpy redrawn(itemOf(root, u"diff"_s), SIGNAL(textChanged()));
+        QMetaObject::invokeMethod(item(u"split"_s), "click");
+        QTRY_VERIFY(item(u"diffNew"_s) && !item(u"diff"_s));
+        QTRY_VERIFY(item(u"split"_s)->property("checked").toBool() && !item(u"unified"_s)->property("checked").toBool());
+        QTest::qWait(200);
+        // The main window stays as it is.
+        QVERIFY(itemOf(root, u"diff"_s) && !itemOf(root, u"diffNew"_s));
+        QCOMPARE(redrawn.count(), 0);
+        QVERIFY(!backend->splitDiff() && backend->splitStagedDiff());
+        QVERIFY(Backend().splitStagedDiff()); // It is kept.
+        QMetaObject::invokeMethod(item(u"unified"_s), "click");
+        QTRY_VERIFY(item(u"diff"_s) && !item(u"diffNew"_s));
+        // And the other way round
+        backend->setSplitDiff(true);
+        QTRY_VERIFY(itemOf(root, u"diffNew"_s));
+        QVERIFY(item(u"diff"_s) && !item(u"diffNew"_s));
+        // Until something is chosen, both are the same.
+        backend->resetSettings();
+        QVERIFY(!backend->splitStagedDiff());
+        backend->setSplitDiff(true);
+        QVERIFY(backend->splitStagedDiff());
+        backend->setSplitDiff(false);
+    }
+
     void branches()
     {
         RepositoryController *repository = backend->repository();

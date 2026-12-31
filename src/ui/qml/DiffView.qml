@@ -26,7 +26,9 @@ ColumnLayout {
     signal insertRequested(text: string)
 
     readonly property bool showsImages: repository.hasImages && (!repository.hasHunks || imageButton.checked)
-    readonly property bool split: splitDiff && repository.hasHunks
+    // Each window has its own choice, so that the other one is not drawn again.
+    readonly property bool wantsSplit: readOnly ? splitStagedDiff : splitDiff
+    readonly property bool split: wantsSplit && repository.hasHunks
     /// The text that is used, and its side; see DiffArea
     readonly property DiffArea area: split ? sides.area : unified
     readonly property int side: split ? sides.side : -1
@@ -154,7 +156,14 @@ ColumnLayout {
             visible: !view.showsImages && !view.showsSubmodule && (repository.hasHunks || ignoreWhitespace)
             hasLines: repository.hasHunks
             showsText: view.showsText
-            onChosen: split => splitDiff = split
+            showsSplit: view.wantsSplit
+            onChosen: split => {
+                if (view.readOnly) {
+                    splitStagedDiff = split;
+                } else {
+                    splitDiff = split;
+                }
+            }
         }
     }
     Kirigami.Separator {

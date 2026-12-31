@@ -11,6 +11,8 @@ RowLayout {
     /// The mode is only changed by who uses this, who may want to keep the place.
     signal chosen(split: bool)
 
+    /// The mode that is chosen now
+    property bool showsSplit: splitDiff
     /// Whether there are lines to show
     property bool hasLines: true
     property bool showsText: showActionText
@@ -50,11 +52,11 @@ RowLayout {
         visible: modes.hasLines
         display: modes.showsText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
         checkable: true
-        checked: splitDiff === split
+        checked: modes.showsSplit === split
         focusPolicy: Qt.TabFocus
         onClicked: {
             modes.chosen(split);
-            checked = Qt.binding(() => splitDiff === mode.split);
+            checked = Qt.binding(() => modes.showsSplit === mode.split);
         }
 
         QQC2.ToolTip.text: text

@@ -104,7 +104,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The bars of the window for the message take another line if something does not fit (`GridLayout`), so that
   all buttons keep their text and never lie over the changes beside them.
 - If nothing is staged, the window for the message says so above it (`nothingToCommit`).
-- Changes can be seen unified or split everywhere. In the split view, a line that only one side
+- Changes can be seen unified or split everywhere. The window for the message has a choice of its own (`splitStagedDiff`), so
+  that the main window is not drawn again behind it. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
 - `FileDiff::setContent()` shows a file as one hunk without changes, so that colors, numbers and

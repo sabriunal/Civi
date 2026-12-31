@@ -4,6 +4,7 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+- “Unified” and “Split” in the window with the message only change that window, and are remembered for it
 - “Commit…”, “Stage Selection” and “Discard Selection…” below a change always have text, and no icons
 - The headings of the staged, unstaged and untracked files have no lines beside them
 - The buttons for the history and the changes have the icons of gitg: a list and a floppy disk

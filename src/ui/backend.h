@@ -10,6 +10,8 @@
 
 #include <KAboutData>
 
+#include <optional>
+
 #include <QDateTime>
 #include <QFont>
 #include <QWindow>
@@ -44,6 +46,8 @@ class Backend : public QObject
     Q_PROPERTY(civit::Themes *colorThemes READ colorThemes CONSTANT)
     /// Whether changes are shown with the old text beside the new one
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
+    /// The same for the window with the message, which is as the others until something is chosen there
+    Q_PROPERTY(bool splitStagedDiff READ splitStagedDiff WRITE setSplitStagedDiff NOTIFY splitDiffChanged)
     // The window for the commit message: lines at certain columns, for the end of the first
     // line and for the breaks of the others, and the spelling
     Q_PROPERTY(bool showSubjectGuide READ showSubjectGuide WRITE setShowSubjectGuide NOTIFY messageOptionsChanged)
@@ -105,6 +109,8 @@ public:
     bool showStagedChanges() const { return m_showStagedChanges; }
     void setShowStagedChanges(bool show);
     void setSplitDiff(bool split);
+    bool splitStagedDiff() const { return m_splitStagedDiff.value_or(m_splitDiff); }
+    void setSplitStagedDiff(std::optional<bool> split);
     int startView() const { return int(m_startView); }
     void setStartView(int view);
     int lastView() const { return int(m_lastView); }
@@ -222,6 +228,7 @@ private:
     QString m_language = m_settings.value("language").toString();
     civit::Themes m_colorThemes;
     bool m_splitDiff;
+    std::optional<bool> m_splitStagedDiff;
     bool m_showStagedChanges;
     bool m_showSubjectGuide = m_settings.value("showSubjectGuide", false).toBool();
     int m_subjectColumn = std::clamp(m_settings.value("subjectColumn", 50).toInt(), 1, 999);

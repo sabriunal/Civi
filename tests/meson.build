@@ -86,6 +86,7 @@ if get_option('ui_tests')
     'manyBranchesOfACommit',
     'hidingTheCommit',
     'mainlineAndHead',
+    'splitInTheWindowOfTheMessage',
     'commitBesideTheList',
     'settingsAreReset',
     'languageFromTheSettings',

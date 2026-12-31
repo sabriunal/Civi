@@ -25,6 +25,7 @@ namespace civi {
 Backend::Backend()
     : m_recentRepositories(m_settings.value("recentRepositories"_L1).toStringList())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
+    , m_splitStagedDiff(m_settings.contains("splitStagedDiff"_L1) ? std::optional(m_settings.value("splitStagedDiff"_L1).toBool()) : std::nullopt)
     , m_showStagedChanges(m_settings.value("showStagedChanges"_L1, true).toBool())
     , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
     , m_startView(StartView(std::clamp(m_settings.value("startView"_L1, 0).toInt(), 0, 3)))
@@ -199,6 +200,7 @@ void Backend::shareSettings(Backend &other)
     });
     connect(this, &Backend::splitDiffChanged, &other, [this, &other] {
         other.setSplitDiff(m_splitDiff);
+        other.setSplitStagedDiff(m_splitStagedDiff);
     });
     connect(&m_repository, &RepositoryController::watchedChanged, &other, [this, &other] {
         other.m_repository.setWatched(m_repository.isWatched());
@@ -251,6 +253,19 @@ void Backend::restart()
 {
     m_settings.sync();
     language::restart(m_repository.folder());
+}
+
+void Backend::setSplitStagedDiff(std::optional<bool> split)
+{
+    if (split != m_splitStagedDiff) {
+        m_splitStagedDiff = split;
+        if (split) {
+            m_settings.setValue("splitStagedDiff"_L1, *split);
+        } else {
+            m_settings.remove("splitStagedDiff"_L1);
+        }
+        Q_EMIT splitDiffChanged();
+    }
 }
 
 void Backend::setSplitDiff(bool split)
@@ -342,7 +357,7 @@ void Backend::setCodeFont(const QFont &font)
 void Backend::resetSettings()
 {
     const auto forget = [this] {
-        for (const char *key : {"language", "splitDiff", "tabWidth", "contextLines", "startView", "showActionText",
+        for (const char *key : {"language", "splitDiff", "splitStagedDiff", "tabWidth", "contextLines", "startView", "showActionText",
                                 "showSubjectGuide", "subjectColumn", "showBodyGuide", "bodyColumn", "checkSpelling", "spellingLanguage",
                                 "historySideBySide", "showAvatars", "useSystemFont", "codeFont", "highlightCode", "lightCodeScheme", "darkCodeScheme", "dateFormat",
                                 "signOff", "sign", "maxPastMessages", "maxPastDays", "watchRepository",
@@ -360,6 +375,7 @@ void Backend::resetSettings()
     setLanguage(first.m_language);
     m_colorThemes.setChoice({});
     setSplitDiff(first.m_splitDiff);
+    setSplitStagedDiff({});
     setTabWidth(first.m_tabWidth);
     if (contextLines() != first.contextLines()) {
         setContextLines(first.contextLines());
