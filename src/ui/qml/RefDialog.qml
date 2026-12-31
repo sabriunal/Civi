@@ -3,12 +3,12 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-// Asks for the name of a new branch, tag, stash or remote, for another name of a branch, or for
-// another address of a remote. It stays open until git has accepted it.
+// Asks for the name of a new branch, tag, stash or remote, for another name of a branch,
+// for another address of a remote, or which remote branch a branch follows. It stays open until git has accepted it.
 Kirigami.Dialog {
     id: dialog
 
-    /// "branch", "tag", "stash", "remote", "address" or "rename"
+    /// "branch", "tag", "stash", "remote", "address", "upstream" or "rename"
     property string task
     /// Where the new one starts, or the branch or remote that is changed
     property string subject
@@ -21,7 +21,7 @@ Kirigami.Dialog {
         problem.text = "";
         message.clear();
         address.clear();
-        nameField.text = task === "rename" || task === "address" ? subject : task === "remote" && repository.remotes.length === 0 ? "origin" : "";
+        nameField.text = task === "rename" || task === "address" || task === "upstream" ? subject : task === "remote" && repository.remotes.length === 0 ? "origin" : "";
         open();
         nameField.forceActiveFocus();
         nameField.selectAll();
@@ -31,6 +31,19 @@ Kirigami.Dialog {
         address.text = url;
         address.forceActiveFocus();
         address.selectAll();
+    }
+
+    function chooseUpstream(branch: string, current: string): void {
+        ask("upstream", branch);
+        const branches = history.remoteBranches;
+        upstreams.model = [{
+                id: "",
+                name: i18n("None")
+            }, ...branches];
+        // At first the one that it follows, or else one with the same name
+        const place = branches.findIndex(ref => current !== "" ? ref.id === current : ref.name.endsWith("/" + branch));
+        upstreams.currentIndex = place + 1;
+        upstreams.forceActiveFocus();
     }
 
     function submit(): void {
@@ -47,6 +60,8 @@ Kirigami.Dialog {
             repository.addRemote(name, address.text);
         } else if (task === "address") {
             repository.setRemoteUrl(subject, address.text);
+        } else if (task === "upstream") {
+            repository.setUpstream(subject, upstreams.currentValue);
         } else if (task === "stash") {
             repository.stash(name, untrackedBox.checked);
         } else {
@@ -56,11 +71,12 @@ Kirigami.Dialog {
 
     objectName: "refDialog"
     title: ({
-            branch: i18n("New Branch"),
-            tag: i18n("New Tag"),
+            branch: i18n("Create Branch"),
+            tag: i18n("Create Tag"),
             stash: i18n("Stash Changes"),
             remote: i18n("Add Remote Repository"),
-            address: i18n("Change Address")
+            address: i18n("Change Address"),
+            upstream: i18n("Set Upstream Branch")
         })[task] ?? i18n("Rename Branch")
     preferredWidth: Kirigami.Units.gridUnit * 22
     padding: Kirigami.Units.largeSpacing
@@ -70,7 +86,8 @@ Kirigami.Dialog {
                 rename: i18n("Rename"),
                 stash: i18n("Stash Away"),
                 remote: i18n("Add"),
-                address: i18n("Change Address")
+                address: i18n("Change Address"),
+                upstream: i18n("Set Upstream")
             })[dialog.task] ?? i18n("Create")
         icon.name: "dialog-ok-apply"
         enabled: !dialog.busy && (nameField.text.trim() !== "" || dialog.task === "stash")
@@ -78,7 +95,7 @@ Kirigami.Dialog {
     }
 
     // A menu that opened this and goes away meanwhile would take the focus.
-    onOpened: (task === "address" ? address : nameField).forceActiveFocus()
+    onOpened: (task === "address" ? address : task === "upstream" ? upstreams : nameField).forceActiveFocus()
 
     Connections {
         target: repository
@@ -112,16 +129,30 @@ Kirigami.Dialog {
         QQC2.Label {
             id: nameLabel
 
-            text: dialog.task === "stash" ? i18n("Message (optional):") : i18n("Name:")
+            text: dialog.task === "stash" ? i18n("Message (optional):") : dialog.task === "upstream" ? i18n("Local branch name:") : i18n("Name:")
         }
         QQC2.TextField {
             id: nameField
 
             objectName: "refName"
             Layout.fillWidth: true
-            enabled: dialog.task !== "address"
+            enabled: dialog.task !== "address" && dialog.task !== "upstream"
             Accessible.name: nameLabel.text
             onAccepted: dialog.submit()
+        }
+        QQC2.Label {
+            visible: upstreams.visible
+            text: i18n("Remote branch:")
+        }
+        QQC2.ComboBox {
+            id: upstreams
+
+            objectName: "upstreamBranch"
+            Layout.fillWidth: true
+            visible: dialog.task === "upstream"
+            textRole: "name"
+            valueRole: "id"
+            Accessible.name: i18n("Remote branch:")
         }
         QQC2.Label {
             visible: address.visible
@@ -157,7 +188,7 @@ Kirigami.Dialog {
 
             objectName: "switchToBranch"
             visible: dialog.task === "branch"
-            text: i18n("Switch to the new branch")
+            text: i18n("Checkout the created branch")
             checked: true
         }
         QQC2.CheckBox {

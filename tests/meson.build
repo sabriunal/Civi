@@ -59,6 +59,7 @@ if get_option('ui_tests')
     'splitView',
     'aheadAndBehind',
     'branchesOfRemotes',
+    'upstreamAndRemoteDeletion',
     'branches',
     'mergeWithConflicts',
     'cherryPick',

@@ -23,6 +23,8 @@ class HistoryController : public QObject
     /// all branches and tags, and the second one for all branches. Each kind starts with a header, with `isHeader`, `count` and
     /// `expanded`; the others of a kind that is folded are left out.
     Q_PROPERTY(QVariantList refs READ refs NOTIFY refsChanged)
+    /// The `id` and `name` of all remote branches, also while they are folded
+    Q_PROPERTY(QVariantList remoteBranches READ remoteBranches NOTIFY refsChanged)
     /// The one whose history is shown
     Q_PROPERTY(QString ref READ ref WRITE setRef NOTIFY refChanged)
     // Settings
@@ -87,6 +89,7 @@ public:
     bool loading() const { return m_loading; }
     QString error() const { return m_error; }
     QVariantList refs() const;
+    QVariantList remoteBranches() const;
     QString ref() const { return m_ref; }
     void setRef(const QString &ref);
     int defaultSelection() const { return m_defaultSelection; }

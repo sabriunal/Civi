@@ -127,6 +127,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - `git stash` needs `--no-literal-pathspecs`; otherwise new files are stashed and stay, too.
 - Pushing asks first and never forces. If the remote branch has more commits, it says to pull.
   Pulling is fetching and then the same merge as from the menu; `pull.rebase` is not followed.
+- Deleting a remote branch deletes it on the server, so `deleteBranch()` says that others are affected. It uses
+  `--force-with-lease` with the commit that the user knows, which here only makes git refuse more.
 - After pushing, `requestLinkIn()` looks for the page for a pull request in what the server wrote. Never make up such an
   address: each server has its own. `RequestMessage` shows it, and only the user opens it.
 - Cherry-picking ends like a merge if there are conflicts: `isMerging` of the controller is true for
@@ -151,7 +153,12 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   bundles it.
 - The Turkish translation uses the terms of gitg's: *işle/işleme* (commit), *hazırlama alanı*
   (staging area), *Hazır* / *Hazırlık Dışı* (staged/unstaged), *hazırlık dışı tut* (unstage),
-  *gözden çıkar* (discard), *düzelt* (amend), *kanca* (hook). A hunk is a *parça*.
+  *gözden çıkar* (discard), *düzelt* (amend), *kanca* (hook), *teslim al* (checkout), *ana kaynak* (upstream),
+  *anahat* (mainline), *atıf* (reference). A hunk is a *parça*.
+- Civi is for people who used gitg. The English and Turkish strings are therefore as near to those of gitg as
+  possible; only the capital letters of menus and titles are those of KDE. If a word of gitg needs an explanation, put
+  it into the description or the tooltip. Look at the `po/tr.po` of gitg before you choose a word.
+- The branch menu has no "Create Patch…", unlike that of gitg: it is in the menu of a commit.
 - Nothing is discarded without asking, and new files go to the trash, because git has no copy.
 - gitg is an inspiration for features only. Do not copy its code: it accepts no code written
   with AI, and Civi is to stay independent of it.

@@ -221,7 +221,7 @@ Kirigami.Page {
         id: refreshAction
 
         objectName: "refreshAction"
-        text: i18n("Refresh")
+        text: i18n("Reload")
         icon.name: "view-refresh"
         onTriggered: repository.refresh()
     }

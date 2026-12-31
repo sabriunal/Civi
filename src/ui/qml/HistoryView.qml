@@ -249,7 +249,7 @@ QQC2.SplitView {
 
                         property string hash
 
-                        title: i18n("Save Patch")
+                        title: i18n("Save Patch File")
                         fileMode: FileDialog.SaveFile
                         defaultSuffix: "patch"
                         nameFilters: [i18n("Patches") + " (*.patch)"]
@@ -331,14 +331,14 @@ QQC2.SplitView {
                             height: visible ? implicitHeight : 0
                         }
                         QQC2.MenuItem {
-                            text: i18n("New Branch Here…")
+                            text: i18n("Create Branch…")
                             icon.name: "vcs-branch"
                             visible: !view.isSubmodule
                             height: visible ? implicitHeight : 0
                             onTriggered: refDialog.ask("branch", history.hash(commitMenu.index))
                         }
                         QQC2.MenuItem {
-                            text: i18n("New Tag Here…")
+                            text: i18n("Create Tag…")
                             icon.name: "tag-symbolic"
                             visible: !view.isSubmodule
                             height: visible ? implicitHeight : 0

@@ -62,7 +62,7 @@ Column {
         leftPadding: Kirigami.Units.gridUnit
         rightPadding: Kirigami.Units.smallSpacing
         bottomPadding: Kirigami.Units.smallSpacing
-        text: view.hasFiles ? i18n("No files found") : [i18n("No staged files"), i18n("No unstaged files"), i18n("No untracked files"), i18n("No submodules with changed files")][view.group]
+        text: view.hasFiles ? i18n("No files found") : [i18n("No staged files"), i18n("No unstaged files"), i18n("No untracked files"), i18n("No dirty submodules")][view.group]
         color: Kirigami.Theme.disabledTextColor
         elide: Text.ElideRight
     }

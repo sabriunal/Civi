@@ -307,12 +307,18 @@ QVariantList HistoryController::refs() const
                                 {u"expanded"_s, expanded}, {u"fold"_s, fold}, {u"remote"_s, remote}});
         return expanded;
     };
+    // A branch is fetched from where the one is that it follows.
+    const auto remoteOf = [&](const Ref &ref) {
+        const auto upstream = std::ranges::find(m_refs.list, ref.upstream, &Ref::id);
+        return ref.kind != Ref::Kind::Branch || ref.upstream.isEmpty() || upstream == m_refs.list.end() ? ref.remote : upstream->remote;
+    };
     const auto addBranches = [&](Ref::Kind kind, const QString &name, const QString &remote = {}) {
         const qsizetype before = list.size();
         for (const Ref &ref : std::as_const(sorted)) {
             if (ref.kind == kind && ref.remote == remote) {
                 list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"label"_s, remote.isEmpty() ? ref.name : ref.name.sliced(remote.size() + 1)},
-                                        {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}, {u"remote"_s, remote}});
+                                        {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}, {u"remote"_s, remote},
+                                        {u"upstream"_s, ref.upstream}, {u"fetchedFrom"_s, remoteOf(ref)}});
             }
         }
         return list.size() > before;
@@ -344,6 +350,17 @@ QVariantList HistoryController::refs() const
         }
         if (!addBranches(kind, name) && !hasAny) {
             addPlaceholder(name);
+        }
+    }
+    return list;
+}
+
+QVariantList HistoryController::remoteBranches() const
+{
+    QVariantList list;
+    for (const Ref &ref : m_refs.list) {
+        if (ref.kind == Ref::Kind::RemoteBranch) {
+            list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}});
         }
     }
     return list;

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:49+0300\n"
+"POT-Creation-Date: 2026-12-31 20:57+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,7 +89,7 @@ msgstr ""
 msgid "The first release of Civi."
 msgstr ""
 
-#: src/core/git.cpp:49 src/core/repository.cpp:851
+#: src/core/git.cpp:49 src/core/repository.cpp:857
 msgid "Git failed without a message"
 msgstr ""
 
@@ -137,46 +137,52 @@ msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 
-#: src/core/repository.cpp:568 src/core/repository.cpp:613
-#: src/core/repository.cpp:683
+#: src/core/repository.cpp:581 src/core/repository.cpp:626
+#: src/core/repository.cpp:696
 msgid "Finish the merge and resolve all conflicts first"
 msgstr ""
 
-#: src/core/repository.cpp:573
+#: src/core/repository.cpp:586
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:605
+#: src/core/repository.cpp:618
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:671
+#: src/core/repository.cpp:684
 msgid "This stash does not exist any more"
 msgstr ""
 
-#: src/core/repository.cpp:744 src/core/repository.cpp:776
+#: src/core/repository.cpp:757 src/core/repository.cpp:789
 msgid "The address is missing"
 msgstr ""
 
-#: src/core/repository.cpp:767
+#: src/core/repository.cpp:780
 msgid "This branch does not follow a remote branch"
 msgstr ""
 
-#: src/core/repository.cpp:802
+#: src/core/repository.cpp:815
 msgid "There is no remote repository yet. Add one first."
 msgstr ""
 
-#: src/core/repository.cpp:844
+#: src/core/repository.cpp:850
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 
-#: src/core/repository.cpp:905
+#: src/core/repository.cpp:876
+msgid ""
+"The remote branch has commits that you do not have. Fetch first, then look "
+"at them."
+msgstr ""
+
+#: src/core/repository.cpp:946
 msgid "The address has no name of a repository at its end"
 msgstr ""
 
-#: src/core/repository.cpp:1233
+#: src/core/repository.cpp:1274
 msgid "This file is too large to show"
 msgstr ""
 
@@ -267,7 +273,7 @@ msgid "New file"
 msgstr ""
 
 #: src/ui/filemodel.cpp:46 src/ui/repositorycontroller.cpp:540
-#: src/ui/repositorycontroller.cpp:585 src/ui/repositorycontroller.cpp:935
+#: src/ui/repositorycontroller.cpp:585 src/ui/repositorycontroller.cpp:942
 msgid "Conflict"
 msgstr ""
 
@@ -299,7 +305,7 @@ msgstr ""
 msgid "Stash"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:322
+#: src/ui/historycontroller.cpp:328
 msgid "Empty"
 msgstr ""
 
@@ -315,7 +321,7 @@ msgstr ""
 msgid "Add Repositories"
 msgstr ""
 
-#: src/ui/qml/AddDialog.qml:30 src/ui/qml/RefDialog.qml:72
+#: src/ui/qml/AddDialog.qml:30 src/ui/qml/RefDialog.qml:88
 msgid "Add"
 msgstr ""
 
@@ -341,7 +347,7 @@ msgid "Use other details in “{name}”"
 msgstr ""
 
 #: src/ui/qml/AuthorDialog.qml:63 src/ui/qml/AuthorDialog.qml:70
-#: src/ui/qml/RefDialog.qml:115
+#: src/ui/qml/RefDialog.qml:132
 msgid "Name:"
 msgstr ""
 
@@ -442,7 +448,7 @@ msgid "Folder for the new repository"
 msgstr ""
 
 #: src/ui/qml/CloneDialog.qml:47 src/ui/qml/CloneDialog.qml:55
-#: src/ui/qml/RefDialog.qml:128 src/ui/qml/RefDialog.qml:137
+#: src/ui/qml/RefDialog.qml:159 src/ui/qml/RefDialog.qml:168
 msgid "Address:"
 msgstr ""
 
@@ -542,19 +548,18 @@ msgid "Menu"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:224 src/ui/qml/ShortcutsPage.qml:77
-msgid "Refresh"
+msgid "Reload"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:232
 msgid "Open in File Manager"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:239 src/ui/qml/RefList.qml:236
+#: src/ui/qml/CommitPage.qml:239 src/ui/qml/RefList.qml:254
 msgid "Stash Changes…"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:247 src/ui/qml/RefList.qml:147
-#: src/ui/qml/RefList.qml:210
+#: src/ui/qml/CommitPage.qml:247
 msgid "Fetch"
 msgstr ""
 
@@ -836,7 +841,7 @@ msgid "No untracked files"
 msgstr ""
 
 #: src/ui/qml/FileGroup.qml:65
-msgid "No submodules with changed files"
+msgid "No dirty submodules"
 msgstr ""
 
 #: src/ui/qml/FileList.qml:64
@@ -875,7 +880,7 @@ msgstr ""
 msgid "Copy Names"
 msgstr ""
 
-#: src/ui/qml/FileList.qml:220 src/ui/qml/RefList.qml:122
+#: src/ui/qml/FileList.qml:220 src/ui/qml/RefList.qml:130
 msgid "Copy Name"
 msgstr ""
 
@@ -953,7 +958,7 @@ msgid "Commits"
 msgstr ""
 
 #: src/ui/qml/HistoryView.qml:252
-msgid "Save Patch"
+msgid "Save Patch File"
 msgstr ""
 
 #: src/ui/qml/HistoryView.qml:255
@@ -989,11 +994,12 @@ msgid "Create Patch…"
 msgstr ""
 
 #: src/ui/qml/HistoryView.qml:334 src/ui/qml/RefList.qml:111
-msgid "New Branch Here…"
+#: src/ui/qml/RefList.qml:195
+msgid "Create Branch…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:341 src/ui/qml/RefList.qml:117
-msgid "New Tag Here…"
+#: src/ui/qml/HistoryView.qml:341 src/ui/qml/RefList.qml:125
+msgid "Create Tag…"
 msgstr ""
 
 #: src/ui/qml/HistoryView.qml:528
@@ -1119,7 +1125,7 @@ msgid "Add signature"
 msgstr ""
 
 #: src/ui/qml/MessageEditor.qml:308
-msgid "Skip commit hooks once"
+msgid "Skip commit hooks"
 msgstr ""
 
 #: src/ui/qml/MessageEditor.qml:328
@@ -1186,52 +1192,72 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:59
-msgid "New Branch"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:60
-msgid "New Tag"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:61
-msgid "Stash Changes"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:62
-msgid "Add Remote Repository"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:63 src/ui/qml/RefDialog.qml:73
-msgid "Change Address"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:64
-msgid "Rename Branch"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:70
-msgid "Rename"
-msgstr ""
-
-#: src/ui/qml/RefDialog.qml:71
-msgid "Stash Away"
+#: src/ui/qml/RefDialog.qml:41
+msgid "None"
 msgstr ""
 
 #: src/ui/qml/RefDialog.qml:74
+msgid "Create Branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:75
+msgid "Create Tag"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:76
+msgid "Stash Changes"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:77
+msgid "Add Remote Repository"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:78 src/ui/qml/RefDialog.qml:89
+msgid "Change Address"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:79
+msgid "Set Upstream Branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:80
+msgid "Rename Branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:86
+msgid "Rename"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:87
+msgid "Stash Away"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:90
+msgid "Set Upstream"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:91
 msgid "Create"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:115 src/ui/qml/RefDialog.qml:142
-#: src/ui/qml/RefDialog.qml:153
+#: src/ui/qml/RefDialog.qml:132 src/ui/qml/RefDialog.qml:173
+#: src/ui/qml/RefDialog.qml:184
 msgid "Message (optional):"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:160
-msgid "Switch to the new branch"
+#: src/ui/qml/RefDialog.qml:132
+msgid "Local branch name:"
 msgstr ""
 
-#: src/ui/qml/RefDialog.qml:168
+#: src/ui/qml/RefDialog.qml:145 src/ui/qml/RefDialog.qml:155
+msgid "Remote branch:"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:191
+msgid "Checkout the created branch"
+msgstr ""
+
+#: src/ui/qml/RefDialog.qml:199
 msgid "New files, too"
 msgstr ""
 
@@ -1240,7 +1266,7 @@ msgid "Branches and tags"
 msgstr ""
 
 #: src/ui/qml/RefList.qml:78
-msgid "Switch to Branch"
+msgid "Checkout"
 msgstr ""
 
 #: src/ui/qml/RefList.qml:85
@@ -1255,63 +1281,68 @@ msgstr ""
 msgid "Bring Back and Keep in Stash"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:106 src/ui/qml/RefList.qml:135
+#: src/ui/qml/RefList.qml:106 src/ui/qml/RefList.qml:143
+#: src/ui/qml/RefList.qml:151
 msgid "Delete…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:128
+#: src/ui/qml/RefList.qml:118
+msgid "Set Upstream Branch…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:136
 msgid "Rename…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:156
-msgid "Pull ({count})"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:156
-msgid "Pull"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:164
-msgid "Push ({count})…"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:164
-msgid "Push…"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:177
-msgid "New Branch…"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:188 src/ui/qml/RefList.qml:350
-msgid "Add New Remote…"
-msgstr ""
-
-#: src/ui/qml/RefList.qml:194
+#: src/ui/qml/RefList.qml:165 src/ui/qml/RefList.qml:212
 msgid "Fetch All Remotes"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:217 src/ui/qml/RemotesDialog.qml:74
+#: src/ui/qml/RefList.qml:165 src/ui/qml/RefList.qml:228
+msgid "Fetch from {remote}"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:174
+msgid "Pull ({count})"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:174
+msgid "Pull"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:182
+msgid "Push ({count})…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:182
+msgid "Push…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:206 src/ui/qml/RefList.qml:368
+msgid "Add a New Remote…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:235 src/ui/qml/RemotesDialog.qml:74
 msgid "Change Address…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:224 src/ui/qml/RemotesDialog.qml:80
-msgid "Remove…"
+#: src/ui/qml/RefList.qml:242 src/ui/qml/RemotesDialog.qml:80
+msgid "Remove Remote…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:267
+#: src/ui/qml/RefList.qml:285
 msgid "Current branch: {branch}"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:268
-msgid "Default remote repository"
+#: src/ui/qml/RefList.qml:286
+msgid "Main remote"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:365
+#: src/ui/qml/RefList.qml:383
 msgid "{count} ahead"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:365
+#: src/ui/qml/RefList.qml:383
 msgid "{count} behind"
 msgstr ""
 
@@ -1450,7 +1481,7 @@ msgid "Font"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:268
-msgid "Use the monospace font of the system"
+msgid "Use the system fixed width font"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:276
@@ -1458,11 +1489,11 @@ msgid "Font for code and commit messages"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:284
-msgid "Colors of the Code"
+msgid "Syntax Highlighting"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:290
-msgid "Color the code after its language"
+msgid "Enable syntax highlighting of source code"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:300
@@ -1486,11 +1517,11 @@ msgid "Commit Message"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:354
-msgid "Mark where the first line should end"
+msgid "Display subject margin"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:355
-msgid "A short vertical line in the first line"
+msgid "A short vertical line where the first line should end"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:362 src/ui/qml/SettingsPage.qml:379
@@ -1498,11 +1529,11 @@ msgid "Column"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:371
-msgid "Mark where the other lines should end"
+msgid "Display right margin"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:372
-msgid "A vertical line from top to bottom"
+msgid "A vertical line where the other lines should end"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:395
@@ -1510,11 +1541,11 @@ msgid "Language of the messages"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:413
-msgid "Messages to keep at most"
+msgid "Maximum number of messages"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:423
-msgid "Days to keep them at most"
+msgid "Maximum number of days"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:444
@@ -1538,7 +1569,7 @@ msgid "In a wide window; otherwise it is below the list"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:463
-msgid "Show pictures of the authors"
+msgid "Use gravatar service to provide user avatars"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:464
@@ -1562,7 +1593,7 @@ msgid "Move “{name}” to the right"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:556
-msgid "Sort by last activity"
+msgid "Sort references by latest activity"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:557
@@ -1570,7 +1601,7 @@ msgid "Otherwise by name"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:564
-msgid "Show the remote branch with the local one"
+msgid "Show upstream (remote) branch when selecting a local branch"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:565
@@ -1578,7 +1609,7 @@ msgid "Also shows commits that have not been pulled yet"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:579
-msgid "Collapse inactive lines"
+msgid "Collapse inactive lanes"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:580
@@ -1595,19 +1626,19 @@ msgid "After {count} commits"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:598
-msgid "Keep the current branch at the left"
+msgid "Preserve mainline for currently checked out branch"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:599
-msgid "Its line goes straight down"
+msgid "Its line stays at the left and goes straight down"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:606
-msgid "Keep the commits of a branch together"
+msgid "Show history in topological order"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:607
-msgid "Topological order, otherwise by time"
+msgid "Keeps the commits of a branch together; otherwise by time"
 msgstr ""
 
 #: src/ui/qml/ShortcutsPage.qml:51
@@ -1740,62 +1771,92 @@ msgstr ""
 msgid "Pulling from “{name}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:173
+#: src/ui/remotecontroller.cpp:174
+msgid ""
+"Are you sure that you want to permanently delete the remote branch “{name}”?"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:175
+msgid "It is deleted in the repository “{remote}”, for everyone who uses it."
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:177 src/ui/repositorycontroller.cpp:1165
+msgid "Commits that are nowhere else and would be lost: {count}"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:179
+msgid "Confirm Remote Branch Deletion"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:179 src/ui/repositorycontroller.cpp:1144
+#: src/ui/repositorycontroller.cpp:1167
+msgid "Delete"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:181
+msgid "Deleting branch “{name}” from “{remote}”…"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:188
+msgid "Branch “{name}” was deleted from “{remote}”"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:210
 msgid "“{place}” already has everything of “{name}”"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:176
+#: src/ui/remotecontroller.cpp:213
 msgid "Do you want to push the tag “{name}” to “{place}”?"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:176
+#: src/ui/remotecontroller.cpp:213
 msgid "Do you want to push “{name}” to “{place}”?"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:178
+#: src/ui/remotecontroller.cpp:215
 msgid "Commits to push: {count}"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:180
+#: src/ui/remotecontroller.cpp:217
 msgid "The branch does not exist there yet."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:183
+#: src/ui/remotecontroller.cpp:220
 msgid "Push"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:185
+#: src/ui/remotecontroller.cpp:222
 msgid "Pushing “{name}” to “{place}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:192
+#: src/ui/remotecontroller.cpp:229
 msgid "“{name}” was pushed to “{place}”"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:218
+#: src/ui/remotecontroller.cpp:255
 msgid "Cloning “{url}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:229
+#: src/ui/remotecontroller.cpp:266
 msgid "Update Submodules"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:230
+#: src/ui/remotecontroller.cpp:267
 msgid ""
 "Do you want to bring all submodules to the commits that belong to this "
 "repository? Changes in their files are kept, but commits in them that are on "
 "no branch are hard to find afterwards."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:231
+#: src/ui/remotecontroller.cpp:268
 msgid "Update"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:233
+#: src/ui/remotecontroller.cpp:270
 msgid "Updating submodules…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:240
+#: src/ui/remotecontroller.cpp:277
 msgid "The submodules are up to date"
 msgstr ""
 
@@ -1848,7 +1909,7 @@ msgid "Discard changes"
 msgstr ""
 
 #: src/ui/repositorycontroller.cpp:830
-msgid "Do you want to permanently discard the selected changes?"
+msgid "Are you sure you want to permanently discard the selected changes?"
 msgstr ""
 
 #: src/ui/repositorycontroller.cpp:830 src/ui/repositorycontroller.cpp:867
@@ -1861,7 +1922,8 @@ msgstr ""
 
 #: src/ui/repositorycontroller.cpp:842
 msgid ""
-"Do you want to permanently discard all unstaged changes of the file “{file}”?"
+"Are you sure you want to permanently discard all unstaged changes of the "
+"file “{file}”?"
 msgstr ""
 
 #: src/ui/repositorycontroller.cpp:859
@@ -1870,8 +1932,8 @@ msgstr ""
 
 #: src/ui/repositorycontroller.cpp:860
 msgid ""
-"Do you want to permanently discard all unstaged changes of {count} files? "
-"New files among them go to the trash."
+"Are you sure you want to permanently discard all unstaged changes of {count} "
+"files? New files among them go to the trash."
 msgstr ""
 
 #: src/ui/repositorycontroller.cpp:875
@@ -1882,137 +1944,129 @@ msgstr ""
 msgid "The trash cannot be used here. The file is now in “{folder}”."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:933
+#: src/ui/repositorycontroller.cpp:940
 msgid ""
 "Do you want to use the version of this branch for the file “{file}”? "
 "Everything else in it is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:934
+#: src/ui/repositorycontroller.cpp:941
 msgid ""
 "Do you want to use the incoming version of the file “{file}”? Everything "
 "else in it is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:935
+#: src/ui/repositorycontroller.cpp:942
 msgid "Use"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:999
+#: src/ui/repositorycontroller.cpp:1006
 msgid "“{branch}” already has everything of “{name}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1008
+#: src/ui/repositorycontroller.cpp:1015
 msgid "The merge has conflicts"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1012
+#: src/ui/repositorycontroller.cpp:1019
 msgid "“{name}” was merged into “{branch}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1020
+#: src/ui/repositorycontroller.cpp:1027
 msgid "Do you want to merge “{name}” into “{branch}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1021
+#: src/ui/repositorycontroller.cpp:1028
 msgid "Commits that come with it: {count}"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1022
+#: src/ui/repositorycontroller.cpp:1029
 msgid "Merge"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1031
+#: src/ui/repositorycontroller.cpp:1038
 msgid "Cherry-Pick"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1031
+#: src/ui/repositorycontroller.cpp:1038
 msgid ""
 "Do you want to cherry-pick “{subject}” onto “{branch}”? Its changes become a "
 "new commit there."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1037
+#: src/ui/repositorycontroller.cpp:1044
 msgid "The cherry-pick has conflicts"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1041
+#: src/ui/repositorycontroller.cpp:1048
 msgid "“{branch}” already has the changes of “{subject}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1043
+#: src/ui/repositorycontroller.cpp:1050
 msgid "“{subject}” was cherry-picked onto “{branch}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1067
+#: src/ui/repositorycontroller.cpp:1074
 msgid "Saved as “{file}”"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1090
-msgid "Remove Remote Repository"
+#: src/ui/repositorycontroller.cpp:1097
+msgid "Confirm Remote Deletion"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1091
+#: src/ui/repositorycontroller.cpp:1098
 msgid ""
-"Do you want to remove “{name}” from this repository? Its branches are no "
-"longer listed here, but nothing is deleted there."
+"Are you sure that you want to remove the remote “{name}”? Its branches are "
+"no longer listed here, but nothing is deleted there."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1092
+#: src/ui/repositorycontroller.cpp:1099
 msgid "Remove"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1100
+#: src/ui/repositorycontroller.cpp:1107
 msgid "Abort Cherry-Pick"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1100
+#: src/ui/repositorycontroller.cpp:1107
 msgid ""
 "Do you want to abort the cherry-pick? What you have resolved so far is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1105
+#: src/ui/repositorycontroller.cpp:1112
 msgid "Abort Merge"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1105
+#: src/ui/repositorycontroller.cpp:1112
 msgid "Do you want to abort the merge? What you have resolved so far is lost."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1131
+#: src/ui/repositorycontroller.cpp:1138
 msgid "The changes have conflicts. The stash was kept."
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1137
+#: src/ui/repositorycontroller.cpp:1144
 msgid "Delete Stash"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1137
+#: src/ui/repositorycontroller.cpp:1144
 msgid "Do you want to permanently delete the stashed changes “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1137 src/ui/repositorycontroller.cpp:1160
-msgid "Delete"
+#: src/ui/repositorycontroller.cpp:1162
+msgid "Are you sure that you want to permanently delete the tag “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1155
-msgid "Do you want to delete the tag “{name}”?"
+#: src/ui/repositorycontroller.cpp:1162
+msgid "Are you sure that you want to permanently delete the branch “{name}”?"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1155
-msgid "Do you want to delete the branch “{name}”?"
+#: src/ui/repositorycontroller.cpp:1167
+msgid "Confirm Tag Deletion"
 msgstr ""
 
-#: src/ui/repositorycontroller.cpp:1158
-msgid "Commits that are nowhere else and would be lost: {count}"
-msgstr ""
-
-#: src/ui/repositorycontroller.cpp:1160
-msgid "Delete Tag"
-msgstr ""
-
-#: src/ui/repositorycontroller.cpp:1160
-msgid "Delete Branch"
+#: src/ui/repositorycontroller.cpp:1167
+msgid "Confirm Branch Deletion"
 msgstr ""
 
 #: src/ui/spelling.cpp:16

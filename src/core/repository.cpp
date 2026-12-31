@@ -512,6 +512,19 @@ git::Expected<void> Repository::renameBranch(const QString &name, const QString 
     return withoutOutput(git::run(m_root, {u"branch"_s, u"--move"_s, name, newName}));
 }
 
+git::Expected<void> Repository::setUpstream(const QString &branch, const QString &upstream) const
+{
+    if (!upstream.isEmpty()) {
+        return withoutOutput(git::run(m_root, {u"branch"_s, u"--quiet"_s, "--set-upstream-to="_L1 + upstream, branch}));
+    }
+    // Git takes it for an error if there is none.
+    const auto known = git::run(m_root, {u"config"_s, u"--get-all"_s, "branch."_L1 + branch + ".merge"_L1}, {}, 1);
+    if (!known || known->isEmpty()) {
+        return withoutOutput(known);
+    }
+    return withoutOutput(git::run(m_root, {u"branch"_s, u"--unset-upstream"_s, branch}));
+}
+
 git::Expected<void> Repository::switchTo(const QString &id) const
 {
     const QString name = id.section(u'/', 2);
@@ -827,6 +840,47 @@ git::Expected<void> Repository::fetch(const QString &remote, git::Task &task) co
     return withoutOutput(git::run(m_root, {u"fetch"_s, u"--progress"_s, remote.isEmpty() ? u"--all"_s : remote}, task));
 }
 
+/// What `git push --porcelain` says about the one branch or tag
+static git::Expected<void> pushed(const QByteArray &output, const git::Task &task)
+{
+    // "!\tfrom:to\t[rejected] (fetch first)"
+    for (const QByteArray &line : output.split('\n')) {
+        if (line.startsWith("!\t")) {
+            if (line.endsWith("(fetch first)") || line.endsWith("(non-fast-forward)")) {
+                return std::unexpected(_("The remote branch has commits that you do not have. Pull first, then push again."));
+            }
+            return std::unexpected(task.messages.isEmpty() ? QString::fromUtf8(line.sliced(2)) : task.messages);
+        }
+    }
+    // Without a line for the branch, it did not come that far.
+    if (!output.contains("\nDone") && !output.startsWith("Done")) {
+        return std::unexpected(task.messages.isEmpty() ? _("Git failed without a message") : task.messages);
+    }
+    return {};
+}
+
+git::Expected<void> Repository::deleteRemoteBranch(const Ref &ref, git::Task &task) const
+{
+    const QString id = "refs/heads/"_L1 + ref.name.sliced(ref.remote.size() + 1);
+    // Only if it is still at the commit that the user knows
+    const auto output = git::run(m_root, {u"push"_s, u"--progress"_s, u"--porcelain"_s, "--force-with-lease="_L1 + id + u':' + ref.hash, ref.remote, u':' + id}, task, 1);
+    if (!output) {
+        return std::unexpected(output.error());
+    }
+    if (output->contains("(stale info)")) {
+        const auto there = git::run(m_root, {u"ls-remote"_s, u"--heads"_s, ref.remote, id}, task);
+        if (!there) {
+            return std::unexpected(there.error());
+        }
+        if (!there->isEmpty()) {
+            return std::unexpected(_("The remote branch has commits that you do not have. Fetch first, then look at them."));
+        }
+        // Somebody else has deleted it already, so only what is known of it here is left.
+        return withoutOutput(git::run(m_root, {u"branch"_s, u"--quiet"_s, u"--delete"_s, u"--remotes"_s, ref.name}));
+    }
+    return pushed(*output, task);
+}
+
 git::Expected<void> Repository::push(const QString &id, const PushTarget &target, git::Task &task) const
 {
     QStringList command{u"push"_s, u"--progress"_s, u"--porcelain"_s};
@@ -837,20 +891,7 @@ git::Expected<void> Repository::push(const QString &id, const PushTarget &target
     if (!output) {
         return std::unexpected(output.error());
     }
-    // "!\tfrom:to\t[rejected] (fetch first)"
-    for (const QByteArray &line : output->split('\n')) {
-        if (line.startsWith("!\t")) {
-            if (line.endsWith("(fetch first)") || line.endsWith("(non-fast-forward)")) {
-                return std::unexpected(_("The remote branch has commits that you do not have. Pull first, then push again."));
-            }
-            return std::unexpected(task.messages.isEmpty() ? QString::fromUtf8(line.sliced(2)) : task.messages);
-        }
-    }
-    // Without a line for the branch, it did not come that far.
-    if (!output->contains("\nDone") && !output->startsWith("Done")) {
-        return std::unexpected(task.messages.isEmpty() ? _("Git failed without a message") : task.messages);
-    }
-    return {};
+    return pushed(*output, task);
 }
 
 git::Expected<Author> Repository::author(const QString &folder, bool onlyThere)

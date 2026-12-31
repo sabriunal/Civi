@@ -153,6 +153,43 @@ void RemoteController::pushCurrent()
     }
 }
 
+void RemoteController::deleteBranch(const QString &id)
+{
+    if (busy()) {
+        return;
+    }
+    const auto refs = m_repository.repository().refs(); // only reads, and at once
+    const auto lost = m_repository.repository().commitsOnlyIn(id);
+    if (!refs || !lost) {
+        m_repository.setError(refs ? lost.error() : refs.error());
+        return;
+    }
+    const auto ref = std::ranges::find(refs->list, id, &Ref::id);
+    if (ref == refs->list.end() || !refs->remotes.contains(ref->remote)) {
+        return;
+    }
+    const auto text = [ref = *ref](const QString &text) {
+        return QString(text).replace("{name}"_L1, ref.name.sliced(ref.remote.size() + 1)).replace("{remote}"_L1, ref.remote);
+    };
+    QString question = QString(_("Are you sure that you want to permanently delete the remote branch “{name}”?")).replace("{name}"_L1, ref->name);
+    question += "\n\n"_L1 + text(_("It is deleted in the repository “{remote}”, for everyone who uses it."));
+    if (*lost > 0) {
+        question += "\n\n"_L1 + QString(_("Commits that are nowhere else and would be lost: {count}")).replace("{count}"_L1, QString::number(*lost));
+    }
+    m_repository.ask(_("Confirm Remote Branch Deletion"), question, _("Delete"), u"edit-delete"_s, [this, ref = *ref, text] {
+        run(
+            text(_("Deleting branch “{name}” from “{remote}”…")),
+            [ref](const Repository &repository, git::Task &task) {
+                return repository.deleteRemoteBranch(ref, task).transform([] {
+                    return true;
+                });
+            },
+            [this, text](bool) {
+                Q_EMIT m_repository.noticed(text(_("Branch “{name}” was deleted from “{remote}”")));
+            });
+    });
+}
+
 void RemoteController::push(const QString &id)
 {
     if (busy()) {

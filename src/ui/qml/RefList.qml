@@ -75,7 +75,7 @@ QQC2.ScrollView {
             RefItem {
                 objectName: "switchToRef"
                 kinds: ["branch", "remote"]
-                text: i18n("Switch to Branch")
+                text: i18n("Checkout")
                 icon.name: "go-jump"
                 enabled: !menu.ref.isCurrent
                 onTriggered: repository.switchTo(menu.ref.id)
@@ -108,13 +108,21 @@ QQC2.ScrollView {
                 onTriggered: repository.dropStash(menu.ref.hash, menu.ref.name)
             }
             RefItem {
-                text: i18n("New Branch Here…")
+                text: i18n("Create Branch…")
                 icon.name: "vcs-branch"
                 onTriggered: dialog.ask("branch", menu.ref.hash)
             }
             RefItem {
+                objectName: "setUpstream"
+                kinds: ["branch"]
+                text: i18n("Set Upstream Branch…")
+                icon.name: "vcs-branch"
+                enabled: (menu.ref.upstream ?? "") !== "" || history.remoteBranches.length > 0
+                onTriggered: dialog.chooseUpstream(menu.ref.name, menu.ref.upstream)
+            }
+            RefItem {
                 kinds: ["branch", "remote"]
-                text: i18n("New Tag Here…")
+                text: i18n("Create Tag…")
                 icon.name: "tag-symbolic"
                 onTriggered: dialog.ask("tag", menu.ref.hash)
             }
@@ -137,6 +145,15 @@ QQC2.ScrollView {
                 enabled: !menu.ref.isCurrent
                 onTriggered: repository.deleteRef(menu.ref.id)
             }
+            RefItem {
+                objectName: "deleteRemoteBranch"
+                kinds: ["remote"]
+                text: i18n("Delete…")
+                icon.name: "edit-delete"
+                // Nothing can be deleted there if only branches are left of the remote.
+                enabled: !remote.busy && repository.remotes.some(remote => remote.name === menu.ref.remote)
+                onTriggered: remote.deleteBranch(menu.ref.id)
+            }
             QQC2.MenuSeparator {
                 visible: menu.ref.kind !== "stash"
                 height: menu.ref.kind !== "stash" ? implicitHeight : 0
@@ -144,10 +161,11 @@ QQC2.ScrollView {
             RefItem {
                 objectName: "fetchRefs"
                 kinds: ["branch", "remote"]
-                text: i18n("Fetch")
+                readonly property string from: menu.ref.fetchedFrom ?? ""
+                text: from === "" ? i18n("Fetch All Remotes") : i18n("Fetch from {remote}").replace("{remote}", () => from)
                 icon.name: "download"
                 enabled: repository.remotes.length > 0 && !remote.busy
-                onTriggered: remote.fetch(menu.ref.remote)
+                onTriggered: remote.fetch(from)
             }
             RefItem {
                 objectName: "pullRef"
@@ -174,7 +192,7 @@ QQC2.ScrollView {
             objectName: "branchesMenu"
             QQC2.MenuItem {
                 objectName: "newBranch"
-                text: i18n("New Branch…")
+                text: i18n("Create Branch…")
                 icon.name: "vcs-branch"
                 onTriggered: dialog.ask("branch", "HEAD")
             }
@@ -185,7 +203,7 @@ QQC2.ScrollView {
             objectName: "remotesMenu"
             QQC2.MenuItem {
                 objectName: "addRemote"
-                text: i18n("Add New Remote…")
+                text: i18n("Add a New Remote…")
                 icon.name: "list-add"
                 onTriggered: dialog.ask("remote", "")
             }
@@ -207,7 +225,7 @@ QQC2.ScrollView {
             objectName: "remoteMenu"
             QQC2.MenuItem {
                 objectName: "fetchRemote"
-                text: i18n("Fetch")
+                text: i18n("Fetch from {remote}").replace("{remote}", () => remoteMenu.name)
                 icon.name: "download"
                 enabled: remoteMenu.known !== undefined && !remote.busy
                 onTriggered: remote.fetch(remoteMenu.name)
@@ -221,7 +239,7 @@ QQC2.ScrollView {
             }
             QQC2.MenuItem {
                 objectName: "removeThisRemote"
-                text: i18n("Remove…")
+                text: i18n("Remove Remote…")
                 icon.name: "edit-delete"
                 enabled: remoteMenu.known !== undefined && !remote.busy
                 onTriggered: repository.removeRemote(remoteMenu.name)
@@ -265,7 +283,7 @@ QQC2.ScrollView {
                     stash: stashMenu
                 })[modelData.kind]
             readonly property string currentText: i18n("Current branch: {branch}").replace("{branch}", () => modelData.name)
-            readonly property string defaultText: i18n("Default remote repository")
+            readonly property string defaultText: i18n("Main remote")
             highlighted: ListView.isCurrentItem
             onClicked: {
                 if (modelData.isHeader) {
@@ -347,7 +365,7 @@ QQC2.ScrollView {
                     Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
                     visible: entry.modelData.isHeader && entry.modelData.fold === "remote"
                     display: QQC2.AbstractButton.IconOnly
-                    text: i18n("Add New Remote…")
+                    text: i18n("Add a New Remote…")
                     icon.name: "list-add"
                     onClicked: dialog.ask("remote", "")
 

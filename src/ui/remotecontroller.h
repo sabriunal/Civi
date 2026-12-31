@@ -58,6 +58,8 @@ public:
     /// Takes the id of a branch or tag. Asks first, because it cannot be taken back.
     Q_INVOKABLE void push(const QString &id);
     Q_INVOKABLE void pushCurrent();
+    /// Takes the id of a remote branch, and deletes it there. Asks first, because others use it, too.
+    Q_INVOKABLE void deleteBranch(const QString &id);
     /// Clones into a new folder in `parent`, and adds it to the list.
     Q_INVOKABLE void clone(const QString &url, const QUrl &parent);
     /// Asks first, because the submodules may be at other commits that nothing else points to.

@@ -305,7 +305,7 @@ ColumnLayout {
                 id: hooksBox
 
                 objectName: "skipHooks"
-                text: i18n("Skip commit hooks once")
+                text: i18n("Skip commit hooks")
                 checked: repository.skipHooks
                 onToggled: repository.skipHooks = checked
             }

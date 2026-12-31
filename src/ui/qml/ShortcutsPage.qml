@@ -74,7 +74,7 @@ FormCard.FormCardPage {
             keys: StandardKey.Find
         }
         Keys {
-            text: i18n("Refresh")
+            text: i18n("Reload")
             keys: StandardKey.Refresh
         }
         Keys {

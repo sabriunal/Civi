@@ -827,7 +827,7 @@ void RepositoryController::discardLines(int start, int end, int side)
         discardFile(m_index); // to the trash, instead of deleting it
         return;
     }
-    requestDiscard(_("Discard changes"), _("Do you want to permanently discard the selected changes?"), _("Discard"), [data = part->data](const Repository &repository) {
+    requestDiscard(_("Discard changes"), _("Are you sure you want to permanently discard the selected changes?"), _("Discard"), [data = part->data](const Repository &repository) {
         return repository.discardPatch(data);
     });
 }
@@ -839,7 +839,7 @@ void RepositoryController::discardFile(int index)
     }
     const FileChange file = m_status.files[index];
     const QString question = file.kind == FileChange::Kind::Untracked ? _("Do you want to move the new file “{file}” to the trash?")
-                                                                      : _("Do you want to permanently discard all unstaged changes of the file “{file}”?");
+                                                                      : _("Are you sure you want to permanently discard all unstaged changes of the file “{file}”?");
     discard({file}, QString(question).replace("{file}"_L1, file.path));
 }
 
@@ -857,7 +857,7 @@ void RepositoryController::discardFiles(const QList<int> &rows)
         discardFile(int(m_status.files.indexOf(files.first())));
     } else if (!files.isEmpty()) {
         const QString question = areNew ? _("Do you want to move {count} new files to the trash?")
-                                        : _("Do you want to permanently discard all unstaged changes of {count} files? New files among them go to the trash.");
+                                        : _("Are you sure you want to permanently discard all unstaged changes of {count} files? New files among them go to the trash.");
         discard(files, QString(question).replace("{count}"_L1, QString::number(files.size())));
     }
 }
@@ -907,6 +907,13 @@ void RepositoryController::createTag(const QString &name, const QString &start, 
 {
     this->name([=](const Repository &repository) {
         return repository.createTag(name, start, message);
+    });
+}
+
+void RepositoryController::setUpstream(const QString &branch, const QString &upstream)
+{
+    this->name([=](const Repository &repository) {
+        return repository.setUpstream(branch, upstream);
     });
 }
 
@@ -1087,8 +1094,8 @@ void RepositoryController::setRemoteUrl(const QString &name, const QString &url)
 
 void RepositoryController::removeRemote(const QString &name)
 {
-    requestDiscard(_("Remove Remote Repository"),
-                   QString(_("Do you want to remove “{name}” from this repository? Its branches are no longer listed here, but nothing is deleted there.")).replace("{name}"_L1, name),
+    requestDiscard(_("Confirm Remote Deletion"),
+                   QString(_("Are you sure that you want to remove the remote “{name}”? Its branches are no longer listed here, but nothing is deleted there.")).replace("{name}"_L1, name),
                    _("Remove"), [name](const Repository &repository) {
                        return repository.removeRemote(name);
                    });
@@ -1152,12 +1159,12 @@ void RepositoryController::deleteRef(const QString &id)
                 return;
             }
             const bool isTag = id.startsWith("refs/tags/"_L1);
-            QString question = isTag ? _("Do you want to delete the tag “{name}”?") : _("Do you want to delete the branch “{name}”?");
+            QString question = isTag ? _("Are you sure that you want to permanently delete the tag “{name}”?") : _("Are you sure that you want to permanently delete the branch “{name}”?");
             question.replace("{name}"_L1, id.section(u'/', 2));
             if (*lost > 0) {
                 question += "\n\n"_L1 + QString(_("Commits that are nowhere else and would be lost: {count}")).replace("{count}"_L1, QString::number(*lost));
             }
-            requestDiscard(isTag ? _("Delete Tag") : _("Delete Branch"), question, _("Delete"), [id](const Repository &repository) {
+            requestDiscard(isTag ? _("Confirm Tag Deletion") : _("Confirm Branch Deletion"), question, _("Delete"), [id](const Repository &repository) {
                 return repository.deleteRef(id);
             });
         });

@@ -2146,7 +2146,7 @@ private Q_SLOTS:
         choose(u"branch"_s, u"new"_s, u"deleteRef"_s);
         QTRY_VERIFY(question->property("opened").toBool());
         QVERIFY(question->property("subtitle").toString().contains("lost: 1"_L1));
-        QCOMPARE(question->property("title").toString(), u"Delete Branch"_s);
+        QCOMPARE(question->property("title").toString(), u"Confirm Branch Deletion"_s);
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(300);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-delete.png"_L1)));
@@ -2342,8 +2342,72 @@ private Q_SLOTS:
         QTest::mouseClick(root, Qt::LeftButton, {}, add->mapToScene(QPointF(add->width() / 2, add->height() / 2)).toPoint());
         QTRY_VERIFY(item(u"remoteAddress"_s));
         QVERIFY(item(u"refs-remote/origin"_s)); // The button did not fold them.
+        QTRY_VERIFY(item(u"refName"_s) && item(u"refName"_s)->hasActiveFocus());
         QTest::keyClick(root, Qt::Key_Escape);
         QTRY_VERIFY(!item(u"remoteAddress"_s));
+    }
+
+    void upstreamAndRemoteDeletion()
+    {
+        const QString shared = settings->filePath(u"hub.git"_s);
+        test->git({u"clone"_s, u"--quiet"_s, u"--bare"_s, u"."_s, shared});
+        test->git({u"push"_s, u"--quiet"_s, shared, u"HEAD:refs/heads/topic"_s});
+        test->git({u"remote"_s, u"add"_s, u"origin"_s, shared});
+        test->git({u"fetch"_s, u"--quiet"_s, u"origin"_s});
+        RepositoryController *repository = backend->repository();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        repository->refresh();
+        QTRY_COMPARE(backend->history()->remoteBranches().size(), 2);
+        QTRY_COMPARE(repository->remotes().size(), 1);
+        QMetaObject::invokeMethod(item(u"refs-remote"_s), "clicked");
+        const auto pictured = [this](const QString &name) {
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QTest::qWait(500);
+                QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u'-' + name + ".png"_L1)));
+            }
+        };
+
+        // The one with the same name is suggested.
+        choose(u"branch"_s, u"main"_s, u"setUpstream"_s);
+        QTRY_VERIFY(item(u"upstreamBranch"_s));
+        QCOMPARE(item(u"upstreamBranch"_s)->property("currentText").toString(), u"origin/main"_s);
+        pictured(u"upstream"_s);
+        QSignalSpy named(repository, &RepositoryController::named);
+        QObject *dialog = root->findChild<QObject *>(u"refDialog"_s);
+        for (QObject *each : root->findChildren<QObject *>(u"refDialog"_s)) {
+            dialog = each->property("opened").toBool() ? each : dialog;
+        }
+        QMetaObject::invokeMethod(dialog, "submit");
+        QTRY_COMPARE(named.count(), 1);
+        QCOMPARE(named.first().first().toString(), QString());
+        QTRY_COMPARE(repository->upstream(), u"origin/main"_s);
+        QTRY_VERIFY(!item(u"upstreamBranch"_s));
+
+        // Deleting there asks first.
+        QObject *question = root->findChild<QObject *>(u"discardDialog"_s);
+        choose(u"remote"_s, u"origin/topic"_s, u"deleteRemoteBranch"_s);
+        QTRY_VERIFY(question->property("opened").toBool());
+        QVERIFY(question->property("subtitle").toString().contains("origin/topic"_L1));
+        pictured(u"deletion"_s);
+        QCOMPARE(backend->history()->remoteBranches().size(), 2);
+        repository->confirmDiscard();
+        QMetaObject::invokeMethod(question, "close");
+        QTRY_COMPARE(backend->history()->remoteBranches().size(), 1);
+        QCOMPARE(repository->error(), QString());
+
+        // The menu says from where it fetches.
+        QTRY_VERIFY(!question->property("visible").toBool());
+        QObject *menu = root->findChild<QObject *>(u"refMenu"_s);
+        for (const QVariant &ref : backend->history()->refs()) {
+            if (ref.toMap()[u"id"_s] == u"refs/heads/main"_s) {
+                menu->setProperty("ref", ref);
+            }
+        }
+        QCOMPARE(menu->findChild<QObject *>(u"fetchRefs"_s)->property("text").toString(), u"Fetch from origin"_s);
+        QMetaObject::invokeMethod(menu, "popup");
+        QTRY_VERIFY(menu->property("opened").toBool());
+        pictured(u"menu"_s);
+        QMetaObject::invokeMethod(menu, "close");
     }
 
     void aheadAndBehind()

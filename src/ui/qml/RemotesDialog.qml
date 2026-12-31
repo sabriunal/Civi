@@ -77,7 +77,7 @@ Kirigami.Dialog {
                 }
                 RowButton {
                     objectName: "removeRemote"
-                    text: i18n("Remove…")
+                    text: i18n("Remove Remote…")
                     icon.name: "edit-delete"
                     onClicked: repository.removeRemote(row.modelData.name)
                 }

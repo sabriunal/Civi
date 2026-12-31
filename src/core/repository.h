@@ -147,6 +147,8 @@ public:
     git::Expected<void> createBranch(const QString &name, const QString &start, bool switchTo) const;
     /// With a message, the tag also knows who made it and when.
     git::Expected<void> createTag(const QString &name, const QString &start, const QString &message) const;
+    /// `upstream` is the id of a remote branch, or empty if the branch is to follow none.
+    git::Expected<void> setUpstream(const QString &branch, const QString &upstream) const;
     git::Expected<void> renameBranch(const QString &name, const QString &newName) const;
     /// Takes the id of a branch. For a remote one, this is a local branch that follows it,
     /// which is made if there is none. Changes that are not committed are kept, or git refuses.
@@ -192,6 +194,8 @@ public:
     // These need the network and take long. A remote branch is never overwritten.
     /// Fetches from all remotes if none is given.
     git::Expected<void> fetch(const QString &remote, git::Task &task) const;
+    /// Deletes a remote branch there. Refuses if it has commits that were not fetched.
+    git::Expected<void> deleteRemoteBranch(const Ref &ref, git::Task &task) const;
     git::Expected<void> push(const QString &id, const PushTarget &target, git::Task &task) const;
     /// Makes a folder in `parent` with the name of the repository, and returns its path.
     static git::Expected<QString> clone(const QString &url, const QString &parent, git::Task &task);

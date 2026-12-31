@@ -265,7 +265,7 @@ FormCard.FormCardPage {
                     maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "systemFontSetting"
-                        text: i18n("Use the monospace font of the system")
+                        text: i18n("Use the system fixed width font")
                         description: fontName(Kirigami.Theme.fixedWidthFont)
                         checked: usesSystemFont
                         onToggled: usesSystemFont = checked
@@ -281,13 +281,13 @@ FormCard.FormCardPage {
 
                 FormCard.FormHeader {
                     maximumWidth: tabs.width
-                    title: i18n("Colors of the Code")
+                    title: i18n("Syntax Highlighting")
                 }
                 FormCard.FormCard {
                     maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "highlightSetting"
-                        text: i18n("Color the code after its language")
+                        text: i18n("Enable syntax highlighting of source code")
                         checked: highlightCode
                         onToggled: highlightCode = checked
                     }
@@ -351,8 +351,8 @@ FormCard.FormCardPage {
                     maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "subjectGuideSetting"
-                        text: i18n("Mark where the first line should end")
-                        description: i18n("A short vertical line in the first line")
+                        text: i18n("Display subject margin")
+                        description: i18n("A short vertical line where the first line should end")
                         checked: showSubjectGuide
                         onToggled: showSubjectGuide = checked
                     }
@@ -368,8 +368,8 @@ FormCard.FormCardPage {
                     FormCard.FormDelegateSeparator {}
                     FormCard.FormSwitchDelegate {
                         objectName: "bodyGuideSetting"
-                        text: i18n("Mark where the other lines should end")
-                        description: i18n("A vertical line from top to bottom")
+                        text: i18n("Display right margin")
+                        description: i18n("A vertical line where the other lines should end")
                         checked: showBodyGuide
                         onToggled: showBodyGuide = checked
                     }
@@ -410,7 +410,7 @@ FormCard.FormCardPage {
                     maximumWidth: tabs.width
                     FormCard.FormSpinBoxDelegate {
                         objectName: "pastMessagesSetting"
-                        label: i18n("Messages to keep at most")
+                        label: i18n("Maximum number of messages")
                         from: 1
                         to: 100000
                         stepSize: 10
@@ -420,7 +420,7 @@ FormCard.FormCardPage {
                     FormCard.FormDelegateSeparator {}
                     FormCard.FormSpinBoxDelegate {
                         objectName: "pastDaysSetting"
-                        label: i18n("Days to keep them at most")
+                        label: i18n("Maximum number of days")
                         from: 1
                         to: 36500
                         stepSize: 30
@@ -460,7 +460,7 @@ FormCard.FormCardPage {
                     FormCard.FormDelegateSeparator {}
                     FormCard.FormSwitchDelegate {
                         objectName: "avatarSetting"
-                        text: i18n("Show pictures of the authors")
+                        text: i18n("Use gravatar service to provide user avatars")
                         description: i18n("From gravatar.com, which gets a code made from each e-mail address")
                         checked: showAvatars
                         onToggled: showAvatars = checked
@@ -553,7 +553,7 @@ FormCard.FormCardPage {
                     maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "activitySetting"
-                        text: i18n("Sort by last activity")
+                        text: i18n("Sort references by latest activity")
                         description: i18n("Otherwise by name")
                         checked: history.sortsByActivity
                         onToggled: history.sortsByActivity = checked
@@ -561,7 +561,7 @@ FormCard.FormCardPage {
                     FormCard.FormDelegateSeparator {}
                     FormCard.FormSwitchDelegate {
                         objectName: "upstreamSetting"
-                        text: i18n("Show the remote branch with the local one")
+                        text: i18n("Show upstream (remote) branch when selecting a local branch")
                         description: i18n("Also shows commits that have not been pulled yet")
                         checked: history.showsUpstream
                         onToggled: history.showsUpstream = checked
@@ -576,7 +576,7 @@ FormCard.FormCardPage {
                     maximumWidth: tabs.width
                     FormCard.FormSwitchDelegate {
                         objectName: "collapseSetting"
-                        text: i18n("Collapse inactive lines")
+                        text: i18n("Collapse inactive lanes")
                         description: i18n("A line without commits ends with an arrow and comes back at its next commit")
                         checked: history.collapsesLines
                         onToggled: history.collapsesLines = checked
@@ -595,16 +595,16 @@ FormCard.FormCardPage {
                     FormCard.FormDelegateSeparator {}
                     FormCard.FormSwitchDelegate {
                         objectName: "mainlineSetting"
-                        text: i18n("Keep the current branch at the left")
-                        description: i18n("Its line goes straight down")
+                        text: i18n("Preserve mainline for currently checked out branch")
+                        description: i18n("Its line stays at the left and goes straight down")
                         checked: history.keepsMainline
                         onToggled: history.keepsMainline = checked
                     }
                     FormCard.FormDelegateSeparator {}
                     FormCard.FormSwitchDelegate {
                         objectName: "topologicalSetting"
-                        text: i18n("Keep the commits of a branch together")
-                        description: i18n("Topological order, otherwise by time")
+                        text: i18n("Show history in topological order")
+                        description: i18n("Keeps the commits of a branch together; otherwise by time")
                         checked: history.isTopological
                         onToggled: history.isTopological = checked
                     }

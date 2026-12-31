@@ -4,6 +4,10 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+- Delete a remote branch on its server from its menu, after a question. If somebody else has pushed to it meanwhile, it is kept
+- Choose the upstream branch of a local branch from its menu
+- The menus, dialogs and settings use the words of gitg, such as “Checkout”, “Create Branch…” and “Upstream”
+- “Fetch” in the menu of a branch names the remote and fetches from this one alone
 - Remote branches are grouped by their remote. Each remote can be folded and has a menu to fetch from it, change its address or remove it; a button beside “Remotes” adds one
 - The names of many branches of a commit no longer lie over the author and the date; those without room are counted
 

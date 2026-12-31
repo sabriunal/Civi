@@ -1038,6 +1038,41 @@ private Q_SLOTS:
         const QString there = QString::fromUtf8(git::run(shared, {u"for-each-ref"_s, u"--format=%(refname)"_s}).value());
         QCOMPARE(there, u"refs/heads/feature/x\nrefs/heads/main\nrefs/tags/v1\n"_s);
 
+        // A branch can follow another one, or none.
+        const auto refOf = [&repository](const QString &id) {
+            const Refs refs = repository.refs().value();
+            const auto ref = std::ranges::find(refs.list, id, &Ref::id);
+            return ref == refs.list.end() ? Ref() : *ref;
+        };
+        const QString feature = u"refs/heads/feature/x"_s;
+        const QString remoteFeature = u"refs/remotes/origin/feature/x"_s;
+        QCOMPARE(refOf(feature).upstream, remoteFeature);
+        QVERIFY(repository.setUpstream(u"feature/x"_s, u"refs/remotes/origin/main"_s));
+        QCOMPARE(refOf(feature).upstream, u"refs/remotes/origin/main"_s);
+        QVERIFY(repository.setUpstream(u"feature/x"_s, {}));
+        QCOMPARE(refOf(feature).upstream, QString());
+        QVERIFY(repository.setUpstream(u"feature/x"_s, {})); // nothing to do
+
+        // A remote branch is only deleted as the user knows it.
+        QCOMPARE(refOf(remoteFeature).remote, u"origin"_s);
+        QVERIFY(git::run(*path, {u"push"_s, u"--quiet"_s, u"origin"_s, u"HEAD^:refs/heads/spare"_s}));
+        QVERIFY(repository.fetch({}, task));
+        QVERIFY(git::run(*path, {u"push"_s, u"--quiet"_s, u"origin"_s, u"HEAD:refs/heads/spare"_s}));
+        const QString spare = u"refs/remotes/origin/spare"_s;
+        const auto kept = repository.deleteRemoteBranch(refOf(spare), task);
+        QVERIFY(!kept);
+        QVERIFY2(kept.error().contains("Fetch first"_L1), qPrintable(kept.error()));
+        QVERIFY(git::run(shared, {u"rev-parse"_s, u"--verify"_s, u"refs/heads/spare"_s}));
+        QVERIFY(repository.fetch({}, task));
+        QVERIFY(repository.deleteRemoteBranch(refOf(spare), task));
+        QVERIFY(refOf(spare).id.isEmpty());
+        QVERIFY(!git::run(shared, {u"rev-parse"_s, u"--verify"_s, u"--quiet"_s, u"refs/heads/spare"_s}));
+        // Somebody else was faster.
+        QVERIFY(git::run(shared, {u"branch"_s, u"-D"_s, u"feature/x"_s}));
+        QVERIFY(repository.deleteRemoteBranch(refOf(remoteFeature), task));
+        QVERIFY(refOf(remoteFeature).id.isEmpty());
+        QCOMPARE(refOf(feature).id, feature); // The local one stays.
+
         // An error of git is shown without the progress.
         test.git({u"remote"_s, u"set-url"_s, u"origin"_s, folder.filePath(u"gone"_s)});
         const auto failed = repository.fetch(u"origin"_s, task);
