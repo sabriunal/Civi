@@ -147,7 +147,7 @@ QQC2.ScrollView {
                 text: i18n("Fetch")
                 icon.name: "download"
                 enabled: repository.remotes.length > 0 && !remote.busy
-                onTriggered: remote.fetch()
+                onTriggered: remote.fetch(menu.ref.remote)
             }
             RefItem {
                 objectName: "pullRef"
@@ -198,6 +198,36 @@ QQC2.ScrollView {
             }
         }
         QQC2.Menu {
+            id: remoteMenu
+
+            property string name
+            /// Undefined if only branches are left of it
+            readonly property var known: repository.remotes.find(remote => remote.name === name)
+
+            objectName: "remoteMenu"
+            QQC2.MenuItem {
+                objectName: "fetchRemote"
+                text: i18n("Fetch")
+                icon.name: "download"
+                enabled: remoteMenu.known !== undefined && !remote.busy
+                onTriggered: remote.fetch(remoteMenu.name)
+            }
+            QQC2.MenuItem {
+                objectName: "changeRemoteAddress"
+                text: i18n("Change Address…")
+                icon.name: "document-edit"
+                enabled: remoteMenu.known !== undefined && !remote.busy
+                onTriggered: dialog.changeAddress(remoteMenu.name, remoteMenu.known.url)
+            }
+            QQC2.MenuItem {
+                objectName: "removeThisRemote"
+                text: i18n("Remove…")
+                icon.name: "edit-delete"
+                enabled: remoteMenu.known !== undefined && !remote.busy
+                onTriggered: repository.removeRemote(remoteMenu.name)
+            }
+        }
+        QQC2.Menu {
             id: stashMenu
 
             objectName: "stashMenu"
@@ -215,13 +245,19 @@ QQC2.ScrollView {
 
             required property var modelData
 
-            objectName: modelData.isHeader ? "refs-" + modelData.kind : modelData.isPlaceholder ? "empty-" + modelData.kind : ""
+            /// Whether this is a remote, or in one
+            readonly property bool isInRemote: (modelData.remote ?? "") !== ""
+            readonly property bool isRemote: modelData.isHeader && isInRemote
+            readonly property bool isDefaultRemote: isRemote && modelData.remote === "origin"
+            readonly property string arrow: modelData.expanded ? "arrow-down" : "arrow-right"
+
+            objectName: modelData.isHeader ? "refs-" + modelData.fold : modelData.isPlaceholder ? "empty-" + modelData.kind : ""
             enabled: !modelData.isPlaceholder
-            text: modelData.name
-            // Only the kinds have one; the others are indented below them instead.
-            icon.name: !modelData.isHeader ? "" : modelData.expanded ? "arrow-down" : "arrow-right"
+            text: modelData.label ?? modelData.name
+            // Only the kinds and remotes have one; the others are indented below them instead.
+            icon.name: modelData.isHeader && !isRemote ? arrow : ""
             font.bold: modelData.isHeader
-            Accessible.description: modelData.isCurrent ? currentText : ""
+            Accessible.description: modelData.isCurrent ? currentText : isDefaultRemote ? defaultText : ""
 
             readonly property var headerMenu: ({
                     branch: branchesMenu,
@@ -229,12 +265,13 @@ QQC2.ScrollView {
                     stash: stashMenu
                 })[modelData.kind]
             readonly property string currentText: i18n("Current branch: {branch}").replace("{branch}", () => modelData.name)
+            readonly property string defaultText: i18n("Default remote repository")
             highlighted: ListView.isCurrentItem
             onClicked: {
                 if (modelData.isHeader) {
                     // Later, because this item goes away with the old list.
-                    const kind = modelData.kind;
-                    Qt.callLater(() => history.toggleRefs(kind));
+                    const fold = modelData.fold;
+                    Qt.callLater(() => history.toggleRefs(fold));
                 } else {
                     refs.forceActiveFocus();
                     history.ref = modelData.id;
@@ -245,6 +282,11 @@ QQC2.ScrollView {
                 acceptedButtons: Qt.RightButton
                 enabled: entry.modelData.isHeader ? entry.headerMenu !== undefined : entry.modelData.kind !== ""
                 onTapped: {
+                    if (entry.isRemote) {
+                        remoteMenu.name = entry.modelData.remote;
+                        remoteMenu.popup();
+                        return;
+                    }
                     if (entry.modelData.isHeader) {
                         entry.headerMenu.popup();
                         return;
@@ -255,13 +297,18 @@ QQC2.ScrollView {
             }
 
             contentItem: RowLayout {
+                id: content
+
+                /// How far the name of a kind is from the start, because of its arrow
+                readonly property real step: entry.icon.width + entry.spacing - spacing
+
                 spacing: Kirigami.Units.smallSpacing
 
                 Item {
                     // Where the name of a kind starts, and further for what is in it, with a place for the mark
-                    Layout.preferredWidth: entry.icon.width + entry.spacing - parent.spacing + (entry.modelData.kind !== "" ? Kirigami.Units.iconSizes.small : 0)
+                    Layout.preferredWidth: content.step + (entry.isInRemote && !entry.isRemote ? content.step + content.spacing : 0) + (entry.modelData.kind !== "" && !entry.isRemote ? Kirigami.Units.iconSizes.small : 0)
                     Layout.fillHeight: true
-                    visible: !entry.modelData.isHeader
+                    visible: !entry.modelData.isHeader || entry.isRemote
 
                     Kirigami.Icon {
                         objectName: "currentMark"
@@ -273,10 +320,44 @@ QQC2.ScrollView {
                         source: "checkmark"
                     }
                 }
+                Kirigami.Icon {
+                    Layout.preferredWidth: entry.icon.width
+                    Layout.preferredHeight: entry.icon.height
+                    visible: entry.isRemote
+                    source: entry.arrow
+                }
+                Kirigami.Icon {
+                    objectName: "defaultRemote"
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                    visible: entry.isDefaultRemote
+                    source: "checkmark"
+                }
                 Delegates.DefaultContentItem {
                     objectName: "refContent"
-                    Layout.fillWidth: true
+                    Layout.fillWidth: !addButton.visible
                     itemDelegate: entry
+                }
+                QQC2.ToolButton {
+                    id: addButton
+
+                    objectName: "addRemoteButton"
+                    // The row stays as high as the others.
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                    visible: entry.modelData.isHeader && entry.modelData.fold === "remote"
+                    display: QQC2.AbstractButton.IconOnly
+                    text: i18n("Add New Remote…")
+                    icon.name: "list-add"
+                    onClicked: dialog.ask("remote", "")
+
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+                Item {
+                    Layout.fillWidth: true
+                    visible: addButton.visible
                 }
                 QQC2.Label {
                     objectName: "aheadBehind"
@@ -287,8 +368,8 @@ QQC2.ScrollView {
                 }
             }
 
-            QQC2.ToolTip.text: modelData.isCurrent ? currentText : modelData.name
-            QQC2.ToolTip.visible: hovered && !modelData.isHeader
+            QQC2.ToolTip.text: modelData.isCurrent ? currentText : isDefaultRemote ? defaultText : modelData.name
+            QQC2.ToolTip.visible: hovered && (!modelData.isHeader || isDefaultRemote)
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
     }

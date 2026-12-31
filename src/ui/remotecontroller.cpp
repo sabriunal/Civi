@@ -113,12 +113,12 @@ void RemoteController::run(const QString &text, Work work, Done done)
     });
 }
 
-void RemoteController::fetch()
+void RemoteController::fetch(const QString &name)
 {
     run(
-        _("Fetching from all remotes…"),
-        [](const Repository &repository, git::Task &task) {
-            return repository.fetch({}, task).transform([] {
+        name.isEmpty() ? _("Fetching from all remotes…") : QString(_("Fetching from “{name}”…")).replace("{name}"_L1, name),
+        [name](const Repository &repository, git::Task &task) {
+            return repository.fetch(name, task).transform([] {
                 return true;
             });
         },

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:17+0300\n"
+"POT-Creation-Date: 2026-12-31 20:49+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,7 +89,7 @@ msgstr ""
 msgid "The first release of Civi."
 msgstr ""
 
-#: src/core/git.cpp:49 src/core/repository.cpp:839
+#: src/core/git.cpp:49 src/core/repository.cpp:851
 msgid "Git failed without a message"
 msgstr ""
 
@@ -132,51 +132,51 @@ msgstr ""
 msgid "The file could not be moved to the trash"
 msgstr ""
 
-#: src/core/repository.cpp:468
+#: src/core/repository.cpp:480
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 
-#: src/core/repository.cpp:556 src/core/repository.cpp:601
-#: src/core/repository.cpp:671
+#: src/core/repository.cpp:568 src/core/repository.cpp:613
+#: src/core/repository.cpp:683
 msgid "Finish the merge and resolve all conflicts first"
 msgstr ""
 
-#: src/core/repository.cpp:561
+#: src/core/repository.cpp:573
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:593
+#: src/core/repository.cpp:605
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:659
+#: src/core/repository.cpp:671
 msgid "This stash does not exist any more"
 msgstr ""
 
-#: src/core/repository.cpp:732 src/core/repository.cpp:764
+#: src/core/repository.cpp:744 src/core/repository.cpp:776
 msgid "The address is missing"
 msgstr ""
 
-#: src/core/repository.cpp:755
+#: src/core/repository.cpp:767
 msgid "This branch does not follow a remote branch"
 msgstr ""
 
-#: src/core/repository.cpp:790
+#: src/core/repository.cpp:802
 msgid "There is no remote repository yet. Add one first."
 msgstr ""
 
-#: src/core/repository.cpp:832
+#: src/core/repository.cpp:844
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 
-#: src/core/repository.cpp:893
+#: src/core/repository.cpp:905
 msgid "The address has no name of a repository at its end"
 msgstr ""
 
-#: src/core/repository.cpp:1221
+#: src/core/repository.cpp:1233
 msgid "This file is too large to show"
 msgstr ""
 
@@ -299,7 +299,7 @@ msgstr ""
 msgid "Stash"
 msgstr ""
 
-#: src/ui/historycontroller.cpp:311
+#: src/ui/historycontroller.cpp:322
 msgid "Empty"
 msgstr ""
 
@@ -549,11 +549,12 @@ msgstr ""
 msgid "Open in File Manager"
 msgstr ""
 
-#: src/ui/qml/CommitPage.qml:239 src/ui/qml/RefList.qml:206
+#: src/ui/qml/CommitPage.qml:239 src/ui/qml/RefList.qml:236
 msgid "Stash Changes…"
 msgstr ""
 
 #: src/ui/qml/CommitPage.qml:247 src/ui/qml/RefList.qml:147
+#: src/ui/qml/RefList.qml:210
 msgid "Fetch"
 msgstr ""
 
@@ -1282,7 +1283,7 @@ msgstr ""
 msgid "New Branch…"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:188
+#: src/ui/qml/RefList.qml:188 src/ui/qml/RefList.qml:350
 msgid "Add New Remote…"
 msgstr ""
 
@@ -1290,15 +1291,27 @@ msgstr ""
 msgid "Fetch All Remotes"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:231
+#: src/ui/qml/RefList.qml:217 src/ui/qml/RemotesDialog.qml:74
+msgid "Change Address…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:224 src/ui/qml/RemotesDialog.qml:80
+msgid "Remove…"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:267
 msgid "Current branch: {branch}"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:284
+#: src/ui/qml/RefList.qml:268
+msgid "Default remote repository"
+msgstr ""
+
+#: src/ui/qml/RefList.qml:365
 msgid "{count} ahead"
 msgstr ""
 
-#: src/ui/qml/RefList.qml:284
+#: src/ui/qml/RefList.qml:365
 msgid "{count} behind"
 msgstr ""
 
@@ -1316,14 +1329,6 @@ msgstr ""
 
 #: src/ui/qml/RemotesDialog.qml:39
 msgid "There are no remote repositories yet."
-msgstr ""
-
-#: src/ui/qml/RemotesDialog.qml:74
-msgid "Change Address…"
-msgstr ""
-
-#: src/ui/qml/RemotesDialog.qml:80
-msgid "Remove…"
 msgstr ""
 
 #: src/ui/qml/RequestMessage.qml:22
@@ -1721,6 +1726,10 @@ msgstr ""
 
 #: src/ui/remotecontroller.cpp:119
 msgid "Fetching from all remotes…"
+msgstr ""
+
+#: src/ui/remotecontroller.cpp:119
+msgid "Fetching from “{name}”…"
 msgstr ""
 
 #: src/ui/remotecontroller.cpp:126

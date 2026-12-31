@@ -409,6 +409,7 @@ git::Expected<Refs> Repository::refs() const
         return std::unexpected(head.error());
     }
     refs.head = QString::fromLatin1(head->trimmed());
+    refs.remotes = remoteNames();
 
     const auto add = [&](const QStringList &options) -> git::Expected<void> {
         const auto output = git::run(m_root,
@@ -437,6 +438,17 @@ git::Expected<Refs> Repository::refs() const
             ref.upstream = QString::fromUtf8(fields[8]);
             ref.kind = ref.id.startsWith("refs/heads/"_L1) ? Ref::Kind::Branch : ref.id.startsWith("refs/tags/"_L1) ? Ref::Kind::Tag : Ref::Kind::RemoteBranch;
             ref.name = ref.id.section(u'/', 2);
+            if (ref.kind == Ref::Kind::RemoteBranch) {
+                // The name of a remote can have a slash, too. Branches stay when it is only taken out of the configuration.
+                for (const QString &remote : std::as_const(refs.remotes)) {
+                    if (remote.size() > ref.remote.size() && ref.name.startsWith(remote + u'/')) {
+                        ref.remote = remote;
+                    }
+                }
+                if (ref.remote.isEmpty() && ref.name.contains(u'/')) {
+                    ref.remote = ref.name.section(u'/', 0, 0);
+                }
+            }
             refs.list.append(ref);
         }
         return {};

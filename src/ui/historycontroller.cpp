@@ -301,19 +301,49 @@ QVariantList HistoryController::refs() const
         {Ref::Kind::Tag, u"tag"_s, _("Tags")},
         {Ref::Kind::Stash, u"stash"_s, _("Stash")},
     };
-    for (const auto &[kind, name, title] : kinds) {
-        const auto count = std::ranges::count(m_refs.list, kind, &Ref::kind);
-        const bool expanded = !m_foldedRefs.contains(name);
-        list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, title}, {u"kind"_s, name}, {u"isCurrent"_s, false},
-                                {u"isHeader"_s, true}, {u"expanded"_s, expanded}});
-        if (expanded && count == 0) {
-            // Or it would look as if unfolding did not work
-            list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("Empty")}, {u"kind"_s, name}, {u"isCurrent"_s, false}, {u"isHeader"_s, false}, {u"isPlaceholder"_s, true}});
-        }
+    const auto addHeader = [&](const QString &kind, const QString &title, const QString &fold, const QString &remote = {}) {
+        const bool expanded = !m_foldedRefs.contains(fold);
+        list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, title}, {u"kind"_s, kind}, {u"isCurrent"_s, false}, {u"isHeader"_s, true},
+                                {u"expanded"_s, expanded}, {u"fold"_s, fold}, {u"remote"_s, remote}});
+        return expanded;
+    };
+    const auto addBranches = [&](Ref::Kind kind, const QString &name, const QString &remote = {}) {
+        const qsizetype before = list.size();
         for (const Ref &ref : std::as_const(sorted)) {
-            if (expanded && ref.kind == kind) {
-                list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}});
+            if (ref.kind == kind && ref.remote == remote) {
+                list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"label"_s, remote.isEmpty() ? ref.name : ref.name.sliced(remote.size() + 1)},
+                                        {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}, {u"remote"_s, remote}});
             }
+        }
+        return list.size() > before;
+    };
+    const auto addPlaceholder = [&](const QString &kind, const QString &remote = {}) {
+        // Or it would look as if unfolding did not work
+        list.append(QVariantMap{{u"id"_s, QString()}, {u"name"_s, _("Empty")}, {u"kind"_s, kind}, {u"isCurrent"_s, false}, {u"isHeader"_s, false},
+                                {u"isPlaceholder"_s, true}, {u"remote"_s, remote}});
+    };
+    for (const auto &[kind, name, title] : kinds) {
+        if (!addHeader(name, title, name)) {
+            continue;
+        }
+        bool hasAny = false;
+        if (kind == Ref::Kind::RemoteBranch) {
+            QStringList remotes = m_refs.remotes;
+            for (const Ref &ref : m_refs.list) {
+                if (!ref.remote.isEmpty() && !remotes.contains(ref.remote)) {
+                    remotes.append(ref.remote);
+                }
+            }
+            remotes.sort(Qt::CaseInsensitive);
+            for (const QString &remote : std::as_const(remotes)) {
+                if (addHeader(name, remote, "remote/"_L1 + remote, remote) && !addBranches(kind, name, remote)) {
+                    addPlaceholder(name, remote);
+                }
+            }
+            hasAny = !remotes.isEmpty();
+        }
+        if (!addBranches(kind, name) && !hasAny) {
+            addPlaceholder(name);
         }
     }
     return list;
@@ -333,10 +363,10 @@ QString HistoryController::patchName(int index) const
     return "0001-"_L1 + QString(name).replace(others, u"-"_s).left(60).remove(ends) + ".patch"_L1;
 }
 
-void HistoryController::toggleRefs(const QString &kind)
+void HistoryController::toggleRefs(const QString &fold)
 {
-    if (!m_foldedRefs.removeOne(kind)) {
-        m_foldedRefs.append(kind);
+    if (!m_foldedRefs.removeOne(fold)) {
+        m_foldedRefs.append(fold);
     }
     m_settings.setValue("foldedRefs"_L1, m_foldedRefs);
     Q_EMIT refsChanged();

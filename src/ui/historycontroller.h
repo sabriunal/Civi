@@ -134,8 +134,8 @@ public:
     Q_INVOKABLE QString hash(int index) const { return m_commits.commits().value(index).hash; }
     /// How git would name the file of a patch, but with all letters
     Q_INVOKABLE QString patchName(int index) const;
-    /// Folds or unfolds a kind of `refs`, for all repositories.
-    Q_INVOKABLE void toggleRefs(const QString &kind);
+    /// Folds or unfolds a kind of `refs` or a remote, for all repositories: `fold` of its header.
+    Q_INVOKABLE void toggleRefs(const QString &fold);
     Q_INVOKABLE void setFileExpanded(int row, bool expanded);
     /// Also decides how the files of the commits that are selected next are shown.
     Q_INVOKABLE void setAllExpanded(bool expanded);

@@ -51,7 +51,8 @@ public:
     QString pushedText() const { return m_pushedText; }
 
     /// Gets what is new in all remotes, but changes no branch of the user.
-    Q_INVOKABLE void fetch();
+    /// From all remotes, if none is named
+    Q_INVOKABLE void fetch(const QString &name = {});
     /// Fetches, and merges the branch that the current one follows.
     Q_INVOKABLE void pull();
     /// Takes the id of a branch or tag. Asks first, because it cannot be taken back.

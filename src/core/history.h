@@ -31,6 +31,7 @@ struct Ref {
     bool isCurrent = false; // whether it is the branch that is checked out
     qint64 time = 0; // of the last commit, or when an annotated tag was made; in seconds
     QString upstream; // the id of the remote branch that this one follows
+    QString remote; // where a remote branch is, such as "origin"
 
     bool operator==(const Ref &) const = default;
 };
@@ -38,6 +39,7 @@ struct Ref {
 struct Refs {
     QString head; // the commit that is checked out; empty before the first one
     QList<Ref> list;
+    QStringList remotes; // also those without branches
 
     bool operator==(const Refs &) const = default;
 };

@@ -58,6 +58,7 @@ if get_option('ui_tests')
     'longHistory',
     'splitView',
     'aheadAndBehind',
+    'branchesOfRemotes',
     'branches',
     'mergeWithConflicts',
     'cherryPick',

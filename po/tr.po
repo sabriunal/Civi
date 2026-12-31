@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:17+0300\n"
+"POT-Creation-Date: 2026-12-31 20:49+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -94,7 +94,7 @@ msgstr "Renk temalarından bazıları"
 msgid "The first release of Civi."
 msgstr "Çivi’nin ilk sürümü."
 
-#: src/core/git.cpp:49 src/core/repository.cpp:839
+#: src/core/git.cpp:49 src/core/repository.cpp:851
 msgid "Git failed without a message"
 msgstr "Git ileti vermeden başarısız oldu"
 
@@ -140,54 +140,54 @@ msgstr "Bu değişiklik gözden çıkarılamaz"
 msgid "The file could not be moved to the trash"
 msgstr "Dosya çöpe taşınamadı"
 
-#: src/core/repository.cpp:468
+#: src/core/repository.cpp:480
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 "“{name}” ad olarak kullanılamaz. Boşluk ve bazı başka karakterlere izin "
 "verilmez."
 
-#: src/core/repository.cpp:556 src/core/repository.cpp:601
-#: src/core/repository.cpp:671
+#: src/core/repository.cpp:568 src/core/repository.cpp:613
+#: src/core/repository.cpp:683
 msgid "Finish the merge and resolve all conflicts first"
 msgstr "Önce birleştirmeyi bitirin ve tüm çakışmaları çözün"
 
-#: src/core/repository.cpp:561
+#: src/core/repository.cpp:573
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr "Birleştirmeler seçerek alınamaz. İçindeki işlemeleri tek tek alın."
 
-#: src/core/repository.cpp:593
+#: src/core/repository.cpp:605
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr "Birleştirmelerin yaması olmaz. İçindeki işlemeleri tek tek alın."
 
-#: src/core/repository.cpp:659
+#: src/core/repository.cpp:671
 msgid "This stash does not exist any more"
 msgstr "Bu zula artık yok"
 
-#: src/core/repository.cpp:732 src/core/repository.cpp:764
+#: src/core/repository.cpp:744 src/core/repository.cpp:776
 msgid "The address is missing"
 msgstr "Adres eksik"
 
-#: src/core/repository.cpp:755
+#: src/core/repository.cpp:767
 msgid "This branch does not follow a remote branch"
 msgstr "Bu dal bir uzak dalı izlemiyor"
 
-#: src/core/repository.cpp:790
+#: src/core/repository.cpp:802
 msgid "There is no remote repository yet. Add one first."
 msgstr "Henüz uzak depo yok. Önce bir tane ekleyin."
 
-#: src/core/repository.cpp:832
+#: src/core/repository.cpp:844
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 "Uzak dalda sizde olmayan işlemeler var. Önce çekin, sonra yeniden gönderin."
 
-#: src/core/repository.cpp:893
+#: src/core/repository.cpp:905
 msgid "The address has no name of a repository at its end"
 msgstr "Adresin sonunda depo adı yok"
 
-#: src/core/repository.cpp:1221
+#: src/core/repository.cpp:1233
 msgid "This file is too large to show"
 msgstr "Bu dosya gösterilemeyecek kadar büyük"
 
@@ -312,7 +312,7 @@ msgstr "Etiketler"
 msgid "Stash"
 msgstr "Zula"
 
-#: src/ui/historycontroller.cpp:311
+#: src/ui/historycontroller.cpp:322
 msgid "Empty"
 msgstr "Boş"
 
@@ -567,11 +567,12 @@ msgstr "Yenile"
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:239 src/ui/qml/RefList.qml:206
+#: src/ui/qml/CommitPage.qml:239 src/ui/qml/RefList.qml:236
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
 #: src/ui/qml/CommitPage.qml:247 src/ui/qml/RefList.qml:147
+#: src/ui/qml/RefList.qml:210
 msgid "Fetch"
 msgstr "Getir"
 
@@ -1308,7 +1309,7 @@ msgstr "Gönder…"
 msgid "New Branch…"
 msgstr "Yeni Dal…"
 
-#: src/ui/qml/RefList.qml:188
+#: src/ui/qml/RefList.qml:188 src/ui/qml/RefList.qml:350
 msgid "Add New Remote…"
 msgstr "Yeni Uzak Ekle…"
 
@@ -1316,15 +1317,27 @@ msgstr "Yeni Uzak Ekle…"
 msgid "Fetch All Remotes"
 msgstr "Tüm Uzaklardan Getir"
 
-#: src/ui/qml/RefList.qml:231
+#: src/ui/qml/RefList.qml:217 src/ui/qml/RemotesDialog.qml:74
+msgid "Change Address…"
+msgstr "Adresi Değiştir…"
+
+#: src/ui/qml/RefList.qml:224 src/ui/qml/RemotesDialog.qml:80
+msgid "Remove…"
+msgstr "Kaldır…"
+
+#: src/ui/qml/RefList.qml:267
 msgid "Current branch: {branch}"
 msgstr "Geçerli dal: {branch}"
 
-#: src/ui/qml/RefList.qml:284
+#: src/ui/qml/RefList.qml:268
+msgid "Default remote repository"
+msgstr "Varsayılan uzak depo"
+
+#: src/ui/qml/RefList.qml:365
 msgid "{count} ahead"
 msgstr "{count} önde"
 
-#: src/ui/qml/RefList.qml:284
+#: src/ui/qml/RefList.qml:365
 msgid "{count} behind"
 msgstr "{count} geride"
 
@@ -1343,14 +1356,6 @@ msgstr "Ekle…"
 #: src/ui/qml/RemotesDialog.qml:39
 msgid "There are no remote repositories yet."
 msgstr "Henüz uzak depo yok."
-
-#: src/ui/qml/RemotesDialog.qml:74
-msgid "Change Address…"
-msgstr "Adresi Değiştir…"
-
-#: src/ui/qml/RemotesDialog.qml:80
-msgid "Remove…"
-msgstr "Kaldır…"
 
 #: src/ui/qml/RequestMessage.qml:22
 msgid "Create Pull Request"
@@ -1761,6 +1766,10 @@ msgstr ""
 #: src/ui/remotecontroller.cpp:119
 msgid "Fetching from all remotes…"
 msgstr "Tüm uzak depolardan getiriliyor…"
+
+#: src/ui/remotecontroller.cpp:119
+msgid "Fetching from “{name}”…"
+msgstr "“{name}” deposundan getiriliyor…"
 
 #: src/ui/remotecontroller.cpp:126
 msgid "Everything new was fetched"

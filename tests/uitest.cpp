@@ -2290,6 +2290,62 @@ private Q_SLOTS:
         QCOMPARE(repository->error(), QString());
     }
 
+    void branchesOfRemotes()
+    {
+        QTemporaryDir shared;
+        test->git({u"clone"_s, u"--quiet"_s, u"--bare"_s, u"."_s, shared.path()});
+        for (const QString &name : {u"origin"_s, u"team"_s, u"their/fork"_s}) {
+            test->git({u"remote"_s, u"add"_s, name, shared.path()});
+            test->git({u"fetch"_s, u"--quiet"_s, name});
+        }
+        test->git({u"remote"_s, u"add"_s, u"unused"_s, shared.path()});
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        backend->repository()->refresh();
+        QTRY_VERIFY(item(u"refs-remote"_s));
+        QVERIFY(!item(u"refs-remote/origin"_s)); // folded at first
+        QMetaObject::invokeMethod(item(u"refs-remote"_s), "clicked");
+        const auto entries = [this] {
+            QStringList list;
+            for (const QVariant &ref : backend->history()->refs()) {
+                const QVariantMap map = ref.toMap();
+                if (map[u"kind"_s] == u"remote"_s) {
+                    list += map[u"isHeader"_s].toBool() ? map[u"name"_s].toString() + u':' : map.value(u"label"_s, map[u"name"_s]).toString();
+                }
+            }
+            return list;
+        };
+        QTRY_COMPARE(entries(), QStringList({u"Remotes:"_s, u"origin:"_s, u"main"_s, u"team:"_s, u"main"_s, u"their/fork:"_s, u"main"_s, u"unused:"_s, u"Empty"_s}));
+        // Each remote can be folded, and "origin" is marked.
+        QTRY_VERIFY(item(u"refs-remote/origin"_s) && item(u"defaultRemote"_s) && item(u"addRemoteButton"_s));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-of-remotes.png"_L1)));
+        }
+        QCOMPARE(item(u"refs-remote"_s)->height(), item(u"refs-tag"_s)->height());
+        QMetaObject::invokeMethod(item(u"refs-remote/team"_s), "clicked");
+        QTRY_COMPARE(entries(), QStringList({u"Remotes:"_s, u"origin:"_s, u"main"_s, u"team:"_s, u"their/fork:"_s, u"main"_s, u"unused:"_s, u"Empty"_s}));
+
+        // The menu of a remote is about this one alone.
+        test->git({u"push"_s, u"--quiet"_s, shared.path(), u"HEAD:refs/heads/new"_s});
+        QTest::qWait(300);
+        const QQuickItem *header = item(u"refs-remote/origin"_s);
+        QTest::mouseClick(root, Qt::RightButton, {}, header->mapToScene(QPointF(header->width() / 2, header->height() / 2)).toPoint());
+        QObject *menu = root->findChild<QObject *>(u"remoteMenu"_s);
+        QTRY_VERIFY(menu->property("opened").toBool());
+        QCOMPARE(menu->property("name").toString(), u"origin"_s);
+        QVERIFY(root->findChild<QObject *>(u"changeRemoteAddress"_s)->property("enabled").toBool());
+        QMetaObject::invokeMethod(menu, "close");
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"fetchRemote"_s), "triggered");
+        QTRY_COMPARE(entries().filter(u"new"_s).size(), 1);
+
+        const QQuickItem *add = item(u"addRemoteButton"_s);
+        QTest::mouseClick(root, Qt::LeftButton, {}, add->mapToScene(QPointF(add->width() / 2, add->height() / 2)).toPoint());
+        QTRY_VERIFY(item(u"remoteAddress"_s));
+        QVERIFY(item(u"refs-remote/origin"_s)); // The button did not fold them.
+        QTest::keyClick(root, Qt::Key_Escape);
+        QTRY_VERIFY(!item(u"remoteAddress"_s));
+    }
+
     void aheadAndBehind()
     {
         QTemporaryDir remote;

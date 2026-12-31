@@ -42,10 +42,11 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   what is in the folder. A commit in the history only shows its changes; "Browse Files" in its menu
   leads to all files as they were then. (Files was a way to show a commit at first; do not go back.)
 - The kinds of branches and tags fold. Remote branches and tags are folded at first, because
-  there may be hundreds. Only the kinds have an icon, the arrow; what is in them is indented, as in gitg,
+  there may be hundreds. Remote branches are below their remote, which folds too (unfolded at
+  first), and `origin` has a check mark, as in gitg. Only the kinds and remotes have an icon, the arrow; what is in them is indented, as in gitg,
   and the current branch has a check mark. There is no "All Branches", because it showed nearly the same as "All Commits".
-  All kinds are always there, also if they are empty, but without numbers and buttons: a new branch,
-  adding or fetching remotes, and stashing are in the menus of their headings, as in gitg.
+  All kinds are always there, also if they are empty, but without numbers: a new branch,
+  fetching remotes, and stashing are in the menus of their headings. Only “Remotes” has a button, to add one, as in gitg.
 - The list of changed files is as in gitg: its filter is always there (`SearchBar.pinned`), as in the files, so the
   toolbar only has a search for the history, and "Staged", "Unstaged" and
   "Untracked" are always there, with a note if they have no files, and "Submodules" if the repository has any.

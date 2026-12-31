@@ -4,6 +4,7 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+- Remote branches are grouped by their remote. Each remote can be folded and has a menu to fetch from it, change its address or remove it; a button beside “Remotes” adds one
 - The names of many branches of a commit no longer lie over the author and the date; those without room are counted
 
 ## 0.5.2 – 2026-12-31
