@@ -66,6 +66,7 @@ if get_option('ui_tests')
     'stash',
     'missingSshKeys',
     'remoteWithPassword',
+    'pullRequestAfterPushing',
     'pullAndClone',
     'optionsForChanges',
     'pictures',

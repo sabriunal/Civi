@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:02+0300\n"
+"POT-Creation-Date: 2026-12-31 20:12+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,7 +89,7 @@ msgstr ""
 msgid "The first release of Civi."
 msgstr ""
 
-#: src/core/git.cpp:49 src/core/repository.cpp:814
+#: src/core/git.cpp:49 src/core/repository.cpp:839
 msgid "Git failed without a message"
 msgstr ""
 
@@ -109,74 +109,74 @@ msgstr ""
 msgid "This change is too large to show"
 msgstr ""
 
-#: src/core/repository.cpp:92
+#: src/core/repository.cpp:117
 msgid "Civi may not use this folder yet. Choose it with “Add…”."
 msgstr ""
 
-#: src/core/repository.cpp:95
+#: src/core/repository.cpp:120
 msgid ""
 "Civi only sees the folder that you choose. Choose the top folder of a "
 "repository, the one with “.git” in it. To add several, choose the folder "
 "that they are in. A worktree or a submodule cannot be opened alone."
 msgstr ""
 
-#: src/core/repository.cpp:267
+#: src/core/repository.cpp:292
 msgid "This file has no conflict any more"
 msgstr ""
 
-#: src/core/repository.cpp:286
+#: src/core/repository.cpp:311
 msgid "This change cannot be discarded"
 msgstr ""
 
-#: src/core/repository.cpp:292
+#: src/core/repository.cpp:317
 msgid "The file could not be moved to the trash"
 msgstr ""
 
-#: src/core/repository.cpp:443
+#: src/core/repository.cpp:468
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 
-#: src/core/repository.cpp:531 src/core/repository.cpp:576
-#: src/core/repository.cpp:646
+#: src/core/repository.cpp:556 src/core/repository.cpp:601
+#: src/core/repository.cpp:671
 msgid "Finish the merge and resolve all conflicts first"
 msgstr ""
 
-#: src/core/repository.cpp:536
+#: src/core/repository.cpp:561
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:568
+#: src/core/repository.cpp:593
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr ""
 
-#: src/core/repository.cpp:634
+#: src/core/repository.cpp:659
 msgid "This stash does not exist any more"
 msgstr ""
 
-#: src/core/repository.cpp:707 src/core/repository.cpp:739
+#: src/core/repository.cpp:732 src/core/repository.cpp:764
 msgid "The address is missing"
 msgstr ""
 
-#: src/core/repository.cpp:730
+#: src/core/repository.cpp:755
 msgid "This branch does not follow a remote branch"
 msgstr ""
 
-#: src/core/repository.cpp:765
+#: src/core/repository.cpp:790
 msgid "There is no remote repository yet. Add one first."
 msgstr ""
 
-#: src/core/repository.cpp:807
+#: src/core/repository.cpp:832
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 
-#: src/core/repository.cpp:868
+#: src/core/repository.cpp:893
 msgid "The address has no name of a repository at its end"
 msgstr ""
 
-#: src/core/repository.cpp:1196
+#: src/core/repository.cpp:1221
 msgid "This file is too large to show"
 msgstr ""
 
@@ -778,7 +778,7 @@ msgid "There are no changes to be committed"
 msgstr ""
 
 #: src/ui/qml/ErrorMessage.qml:51 src/ui/qml/MessageEditor.qml:337
-#: src/ui/qml/ShortcutsPage.qml:137
+#: src/ui/qml/RequestMessage.qml:33 src/ui/qml/ShortcutsPage.qml:137
 msgid "Close"
 msgstr ""
 
@@ -1069,7 +1069,7 @@ msgstr ""
 msgid "About Civi"
 msgstr ""
 
-#: src/ui/qml/Main.qml:238
+#: src/ui/qml/Main.qml:253
 msgid "Clone Repository…"
 msgstr ""
 
@@ -1324,6 +1324,14 @@ msgstr ""
 
 #: src/ui/qml/RemotesDialog.qml:80
 msgid "Remove…"
+msgstr ""
+
+#: src/ui/qml/RequestMessage.qml:22
+msgid "Create Pull Request"
+msgstr ""
+
+#: src/ui/qml/RequestMessage.qml:22
+msgid "Show Pull Request"
 msgstr ""
 
 #: src/ui/qml/SettingsPage.qml:31 src/ui/qml/ShortcutsPage.qml:31
@@ -1699,86 +1707,86 @@ msgstr ""
 msgid "No repositories found"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:45
+#: src/ui/remotecontroller.cpp:46
 msgid ""
 "The SSH agent has no key, and Civi cannot read the files of your keys. Run "
 "“ssh-add” in a terminal, and try again."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:46
+#: src/ui/remotecontroller.cpp:47
 msgid ""
 "No SSH agent is running, and Civi cannot read the files of your keys. Start "
 "an agent, add your key with “ssh-add”, and restart Civi."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:116
+#: src/ui/remotecontroller.cpp:119
 msgid "Fetching from all remotes…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:123
+#: src/ui/remotecontroller.cpp:126
 msgid "Everything new was fetched"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:130
+#: src/ui/remotecontroller.cpp:133
 msgid "Pulling from “{name}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:170
+#: src/ui/remotecontroller.cpp:173
 msgid "“{place}” already has everything of “{name}”"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:173
+#: src/ui/remotecontroller.cpp:176
 msgid "Do you want to push the tag “{name}” to “{place}”?"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:173
+#: src/ui/remotecontroller.cpp:176
 msgid "Do you want to push “{name}” to “{place}”?"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:175
+#: src/ui/remotecontroller.cpp:178
 msgid "Commits to push: {count}"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:177
+#: src/ui/remotecontroller.cpp:180
 msgid "The branch does not exist there yet."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:180
+#: src/ui/remotecontroller.cpp:183
 msgid "Push"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:182
+#: src/ui/remotecontroller.cpp:185
 msgid "Pushing “{name}” to “{place}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:189
+#: src/ui/remotecontroller.cpp:192
 msgid "“{name}” was pushed to “{place}”"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:197
+#: src/ui/remotecontroller.cpp:218
 msgid "Cloning “{url}”…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:208
+#: src/ui/remotecontroller.cpp:229
 msgid "Update Submodules"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:209
+#: src/ui/remotecontroller.cpp:230
 msgid ""
 "Do you want to bring all submodules to the commits that belong to this "
 "repository? Changes in their files are kept, but commits in them that are on "
 "no branch are hard to find afterwards."
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:210
+#: src/ui/remotecontroller.cpp:231
 msgid "Update"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:212
+#: src/ui/remotecontroller.cpp:233
 msgid "Updating submodules…"
 msgstr ""
 
-#: src/ui/remotecontroller.cpp:219
+#: src/ui/remotecontroller.cpp:240
 msgid "The submodules are up to date"
 msgstr ""
 

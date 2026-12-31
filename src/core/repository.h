@@ -7,10 +7,19 @@
 #include "status.h"
 
 #include <QDateTime>
+#include <QUrl>
 
 #include <optional>
 
 namespace civi {
+
+/// Where the server says that a pull request, or a merge request, can be made for a branch that was pushed
+struct RequestLink {
+    QUrl url; // empty if there is none
+    bool isNew = true; // whether it is still to be made
+};
+/// Finds it in what git wrote while pushing.
+RequestLink requestLinkIn(const QString &messages);
 
 struct PastMessage {
     QDateTime time;

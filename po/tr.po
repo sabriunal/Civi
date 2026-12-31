@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:02+0300\n"
+"POT-Creation-Date: 2026-12-31 20:12+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -94,7 +94,7 @@ msgstr "Renk temalarından bazıları"
 msgid "The first release of Civi."
 msgstr "Çivi’nin ilk sürümü."
 
-#: src/core/git.cpp:49 src/core/repository.cpp:814
+#: src/core/git.cpp:49 src/core/repository.cpp:839
 msgid "Git failed without a message"
 msgstr "Git ileti vermeden başarısız oldu"
 
@@ -114,11 +114,11 @@ msgstr "İptal edildi"
 msgid "This change is too large to show"
 msgstr "Bu değişiklik gösterilemeyecek kadar büyük"
 
-#: src/core/repository.cpp:92
+#: src/core/repository.cpp:117
 msgid "Civi may not use this folder yet. Choose it with “Add…”."
 msgstr "Çivi'nin bu klasöre henüz erişim izni yok. “Ekle…” ile seçin."
 
-#: src/core/repository.cpp:95
+#: src/core/repository.cpp:120
 msgid ""
 "Civi only sees the folder that you choose. Choose the top folder of a "
 "repository, the one with “.git” in it. To add several, choose the folder "
@@ -128,66 +128,66 @@ msgstr ""
 "“.git” olanı seçin. Birden çok depo eklemek için bulundukları klasörü seçin. "
 "Bir çalışma ağacı veya alt modül tek başına açılamaz."
 
-#: src/core/repository.cpp:267
+#: src/core/repository.cpp:292
 msgid "This file has no conflict any more"
 msgstr "Bu dosyada artık çakışma yok"
 
-#: src/core/repository.cpp:286
+#: src/core/repository.cpp:311
 msgid "This change cannot be discarded"
 msgstr "Bu değişiklik gözden çıkarılamaz"
 
-#: src/core/repository.cpp:292
+#: src/core/repository.cpp:317
 msgid "The file could not be moved to the trash"
 msgstr "Dosya çöpe taşınamadı"
 
-#: src/core/repository.cpp:443
+#: src/core/repository.cpp:468
 msgid ""
 "“{name}” cannot be a name. Spaces and some other characters are not allowed."
 msgstr ""
 "“{name}” ad olarak kullanılamaz. Boşluk ve bazı başka karakterlere izin "
 "verilmez."
 
-#: src/core/repository.cpp:531 src/core/repository.cpp:576
-#: src/core/repository.cpp:646
+#: src/core/repository.cpp:556 src/core/repository.cpp:601
+#: src/core/repository.cpp:671
 msgid "Finish the merge and resolve all conflicts first"
 msgstr "Önce birleştirmeyi bitirin ve tüm çakışmaları çözün"
 
-#: src/core/repository.cpp:536
+#: src/core/repository.cpp:561
 msgid "A merge cannot be cherry-picked. Take its commits one by one."
 msgstr "Birleştirmeler seçerek alınamaz. İçindeki işlemeleri tek tek alın."
 
-#: src/core/repository.cpp:568
+#: src/core/repository.cpp:593
 msgid "There is no patch of a merge. Take its commits one by one."
 msgstr "Birleştirmelerin yaması olmaz. İçindeki işlemeleri tek tek alın."
 
-#: src/core/repository.cpp:634
+#: src/core/repository.cpp:659
 msgid "This stash does not exist any more"
 msgstr "Bu zula artık yok"
 
-#: src/core/repository.cpp:707 src/core/repository.cpp:739
+#: src/core/repository.cpp:732 src/core/repository.cpp:764
 msgid "The address is missing"
 msgstr "Adres eksik"
 
-#: src/core/repository.cpp:730
+#: src/core/repository.cpp:755
 msgid "This branch does not follow a remote branch"
 msgstr "Bu dal bir uzak dalı izlemiyor"
 
-#: src/core/repository.cpp:765
+#: src/core/repository.cpp:790
 msgid "There is no remote repository yet. Add one first."
 msgstr "Henüz uzak depo yok. Önce bir tane ekleyin."
 
-#: src/core/repository.cpp:807
+#: src/core/repository.cpp:832
 msgid ""
 "The remote branch has commits that you do not have. Pull first, then push "
 "again."
 msgstr ""
 "Uzak dalda sizde olmayan işlemeler var. Önce çekin, sonra yeniden gönderin."
 
-#: src/core/repository.cpp:868
+#: src/core/repository.cpp:893
 msgid "The address has no name of a repository at its end"
 msgstr "Adresin sonunda depo adı yok"
 
-#: src/core/repository.cpp:1196
+#: src/core/repository.cpp:1221
 msgid "This file is too large to show"
 msgstr "Bu dosya gösterilemeyecek kadar büyük"
 
@@ -804,7 +804,7 @@ msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 
 #: src/ui/qml/ErrorMessage.qml:51 src/ui/qml/MessageEditor.qml:337
-#: src/ui/qml/ShortcutsPage.qml:137
+#: src/ui/qml/RequestMessage.qml:33 src/ui/qml/ShortcutsPage.qml:137
 msgid "Close"
 msgstr "Kapat"
 
@@ -1095,7 +1095,7 @@ msgstr "Ayarlar"
 msgid "About Civi"
 msgstr "Çivi Hakkında"
 
-#: src/ui/qml/Main.qml:238
+#: src/ui/qml/Main.qml:253
 msgid "Clone Repository…"
 msgstr "Depo Klonla…"
 
@@ -1351,6 +1351,14 @@ msgstr "Adresi Değiştir…"
 #: src/ui/qml/RemotesDialog.qml:80
 msgid "Remove…"
 msgstr "Kaldır…"
+
+#: src/ui/qml/RequestMessage.qml:22
+msgid "Create Pull Request"
+msgstr "Pull Request Oluştur"
+
+#: src/ui/qml/RequestMessage.qml:22
+msgid "Show Pull Request"
+msgstr "Pull Request’i Göster"
 
 #: src/ui/qml/SettingsPage.qml:31 src/ui/qml/ShortcutsPage.qml:31
 msgid "General"
@@ -1734,7 +1742,7 @@ msgstr "Başlamak için Git deposu olan bir klasör ekleyin."
 msgid "No repositories found"
 msgstr "Depo bulunamadı"
 
-#: src/ui/remotecontroller.cpp:45
+#: src/ui/remotecontroller.cpp:46
 msgid ""
 "The SSH agent has no key, and Civi cannot read the files of your keys. Run "
 "“ssh-add” in a terminal, and try again."
@@ -1742,7 +1750,7 @@ msgstr ""
 "SSH aracında anahtar yok ve Çivi anahtar dosyalarınızı okuyamaz. Uçbirimde "
 "“ssh-add” komutunu çalıştırıp yeniden deneyin."
 
-#: src/ui/remotecontroller.cpp:46
+#: src/ui/remotecontroller.cpp:47
 msgid ""
 "No SSH agent is running, and Civi cannot read the files of your keys. Start "
 "an agent, add your key with “ssh-add”, and restart Civi."
@@ -1750,59 +1758,59 @@ msgstr ""
 "Çalışan bir SSH aracı yok ve Çivi anahtar dosyalarınızı okuyamaz. Bir araç "
 "başlatın, “ssh-add” ile anahtarınızı ekleyin ve Çivi'yi yeniden başlatın."
 
-#: src/ui/remotecontroller.cpp:116
+#: src/ui/remotecontroller.cpp:119
 msgid "Fetching from all remotes…"
 msgstr "Tüm uzak depolardan getiriliyor…"
 
-#: src/ui/remotecontroller.cpp:123
+#: src/ui/remotecontroller.cpp:126
 msgid "Everything new was fetched"
 msgstr "Tüm yenilikler getirildi"
 
-#: src/ui/remotecontroller.cpp:130
+#: src/ui/remotecontroller.cpp:133
 msgid "Pulling from “{name}”…"
 msgstr "“{name}” dalından çekiliyor…"
 
-#: src/ui/remotecontroller.cpp:170
+#: src/ui/remotecontroller.cpp:173
 msgid "“{place}” already has everything of “{name}”"
 msgstr "“{name}” içindeki her şey zaten “{place}” içinde var"
 
-#: src/ui/remotecontroller.cpp:173
+#: src/ui/remotecontroller.cpp:176
 msgid "Do you want to push the tag “{name}” to “{place}”?"
 msgstr "“{name}” etiketi “{place}” deposuna gönderilsin mi?"
 
-#: src/ui/remotecontroller.cpp:173
+#: src/ui/remotecontroller.cpp:176
 msgid "Do you want to push “{name}” to “{place}”?"
 msgstr "“{name}” dalı “{place}” dalına gönderilsin mi?"
 
-#: src/ui/remotecontroller.cpp:175
+#: src/ui/remotecontroller.cpp:178
 msgid "Commits to push: {count}"
 msgstr "Gönderilecek işleme sayısı: {count}"
 
-#: src/ui/remotecontroller.cpp:177
+#: src/ui/remotecontroller.cpp:180
 msgid "The branch does not exist there yet."
 msgstr "Dal orada henüz yok, oluşturulacak."
 
-#: src/ui/remotecontroller.cpp:180
+#: src/ui/remotecontroller.cpp:183
 msgid "Push"
 msgstr "Gönder"
 
-#: src/ui/remotecontroller.cpp:182
+#: src/ui/remotecontroller.cpp:185
 msgid "Pushing “{name}” to “{place}”…"
 msgstr "“{name}”, “{place}” konumuna gönderiliyor…"
 
-#: src/ui/remotecontroller.cpp:189
+#: src/ui/remotecontroller.cpp:192
 msgid "“{name}” was pushed to “{place}”"
 msgstr "“{name}”, “{place}” konumuna gönderildi"
 
-#: src/ui/remotecontroller.cpp:197
+#: src/ui/remotecontroller.cpp:218
 msgid "Cloning “{url}”…"
 msgstr "“{url}” klonlanıyor…"
 
-#: src/ui/remotecontroller.cpp:208
+#: src/ui/remotecontroller.cpp:229
 msgid "Update Submodules"
 msgstr "Alt Modülleri Güncelle"
 
-#: src/ui/remotecontroller.cpp:209
+#: src/ui/remotecontroller.cpp:230
 msgid ""
 "Do you want to bring all submodules to the commits that belong to this "
 "repository? Changes in their files are kept, but commits in them that are on "
@@ -1812,15 +1820,15 @@ msgstr ""
 "Dosyalarındaki değişiklikler korunur, ama içlerinde hiçbir dalda olmayan "
 "işlemeleri sonradan bulmak zordur."
 
-#: src/ui/remotecontroller.cpp:210
+#: src/ui/remotecontroller.cpp:231
 msgid "Update"
 msgstr "Güncelle"
 
-#: src/ui/remotecontroller.cpp:212
+#: src/ui/remotecontroller.cpp:233
 msgid "Updating submodules…"
 msgstr "Alt modüller güncelleniyor…"
 
-#: src/ui/remotecontroller.cpp:219
+#: src/ui/remotecontroller.cpp:240
 msgid "The submodules are up to date"
 msgstr "Alt modüller güncel"
 

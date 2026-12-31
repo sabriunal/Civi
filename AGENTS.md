@@ -124,6 +124,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - `git stash` needs `--no-literal-pathspecs`; otherwise new files are stashed and stay, too.
 - Pushing asks first and never forces. If the remote branch has more commits, it says to pull.
   Pulling is fetching and then the same merge as from the menu; `pull.rebase` is not followed.
+- After pushing, `requestLinkIn()` looks for the page for a pull request in what the server wrote. Never make up such an
+  address: each server has its own. `RequestMessage` shows it, and only the user opens it.
 - Cherry-picking ends like a merge if there are conflicts: `isMerging` of the controller is true for
   both. If the branch has the changes already, it is aborted and Civi says so.
 - While whitespace is ignored, parts cannot be staged or discarded, because the diff is no patch.

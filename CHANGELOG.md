@@ -13,6 +13,7 @@ What changed for the people who use Civi, newest version first.
 - Select several files with Ctrl or Shift, to see their changes together and to stage, unstage or discard them at once
 - A submodule at another commit is among the unstaged files; “Submodules” only has those with changed files in them
 - Selecting a changed submodule shows its new commits, of which any can be staged, or what has changed in its files
+- After pushing a branch, a button leads to the page for a pull request, if the server names one
 - “Stage Selection” also works for pictures and other files without lines, and stages the whole file
 - After a file is staged or unstaged, the next one of the same group is selected
 - The options of a commit, such as signing it, are boxes below the message and no longer in a menu

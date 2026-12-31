@@ -84,6 +84,31 @@ FileChange::Kind kindOf(char letter)
 
 } // namespace
 
+RequestLink requestLinkIn(const QString &messages)
+{
+    // "remote: Create a pull request for 'topic' on GitHub by visiting:", and the address in the next line. Other
+    // addresses, such as of a page about security, belong to other sentences.
+    static const QRegularExpression address(u"https?://\\S+"_s);
+    bool isAbout = false;
+    bool isNew = true;
+    for (const QString &line : messages.split(u'\n')) {
+        if (!line.startsWith("remote:"_L1)) {
+            continue;
+        }
+        const QString text = line.sliced(7).trimmed();
+        const auto match = address.match(text);
+        const QString words = match.hasMatch() ? text.first(match.capturedStart()) : text;
+        if (!words.trimmed().isEmpty()) {
+            isAbout = words.contains("pull request"_L1, Qt::CaseInsensitive) || words.contains("merge request"_L1, Qt::CaseInsensitive);
+            isNew = words.contains("create"_L1, Qt::CaseInsensitive);
+        }
+        if (const QUrl url(match.captured(), QUrl::StrictMode); isAbout && match.hasMatch() && url.isValid() && !url.host().isEmpty() && url.userInfo().isEmpty()) {
+            return {url, isNew};
+        }
+    }
+    return {};
+}
+
 git::Expected<Repository> Repository::open(const QString &folder)
 {
     const auto output = git::run(folder, {u"rev-parse"_s, u"--show-toplevel"_s});

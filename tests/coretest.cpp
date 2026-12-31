@@ -1017,6 +1017,16 @@ private Q_SLOTS:
         QVERIFY(repository.push(main, repository.pushTarget(main).value(), task));
         QCOMPARE(repository.status()->ahead, 0);
 
+        // Where to make a pull request, in the words of several servers
+        const auto github = requestLinkIn(u"remote: \nremote: Create a pull request for 'topic' on GitHub by visiting:        \nremote:      https://github.com/me/app/pull/new/topic        \nremote: \nTo github.com:me/app.git"_s);
+        QCOMPARE(github.url, QUrl(u"https://github.com/me/app/pull/new/topic"_s));
+        QVERIFY(github.isNew);
+        const auto gitlab = requestLinkIn(u"remote: \nremote: View merge request for topic:\nremote:   https://gitlab.com/me/app/-/merge_requests/1\nremote: "_s);
+        QCOMPARE(gitlab.url, QUrl(u"https://gitlab.com/me/app/-/merge_requests/1"_s));
+        QVERIFY(!gitlab.isNew);
+        QVERIFY(requestLinkIn(u"remote: GitHub found 3 vulnerabilities. To find out more, visit:\nremote:      https://github.com/me/app/security/dependabot"_s).url.isEmpty());
+        QVERIFY(requestLinkIn(u"remote: Create a pull request:\nremote:   file:///etc/passwd\nremote: https://me:secret@example.org/"_s).url.isEmpty());
+
         // A branch that starts at another one is pushed under its own name, and a tag too.
         QVERIFY(repository.createBranch(u"feature/x"_s, u"origin/main"_s, false));
         target = repository.pushTarget(u"refs/heads/feature/x"_s).value();

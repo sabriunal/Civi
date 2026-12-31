@@ -1,7 +1,7 @@
 #pragma once
 
 #include "askpass.h"
-#include "core/git.h"
+#include "core/repository.h"
 
 #include <QThreadPool>
 #include <QUrl>
@@ -26,6 +26,11 @@ class RemoteController : public QObject
     Q_PROPERTY(QString question READ question NOTIFY questionChanged)
     /// 0: text, 1: secret text, 2: yes or no, 3: only something to read
     Q_PROPERTY(int questionKind READ questionKind NOTIFY questionChanged)
+    /// After pushing: where the server says that a pull request can be made; empty if it does not
+    Q_PROPERTY(QString requestAddress READ requestAddress NOTIFY requestChanged)
+    /// Whether it is still to be made, and is not there already
+    Q_PROPERTY(bool requestIsNew READ requestIsNew NOTIFY requestChanged)
+    Q_PROPERTY(QString pushedText READ pushedText NOTIFY requestChanged)
 
 public:
     /// Whether ssh can use keys here
@@ -41,6 +46,9 @@ public:
     int percent() const { return m_percent; }
     QString question() const { return m_question; }
     int questionKind() const { return int(m_questionKind); }
+    QString requestAddress() const { return m_request.url.toDisplayString(); }
+    bool requestIsNew() const { return m_request.isNew; }
+    QString pushedText() const { return m_pushedText; }
 
     /// Gets what is new in all remotes, but changes no branch of the user.
     Q_INVOKABLE void fetch();
@@ -53,6 +61,8 @@ public:
     Q_INVOKABLE void clone(const QString &url, const QUrl &parent);
     /// Asks first, because the submodules may be at other commits that nothing else points to.
     Q_INVOKABLE void updateSubmodules();
+    Q_INVOKABLE void openRequest();
+    Q_INVOKABLE void dismissRequest() { setRequest({}, {}); }
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void answer(const QString &text);
     Q_INVOKABLE void refuse();
@@ -61,10 +71,12 @@ Q_SIGNALS:
     void busyChanged();
     void percentChanged();
     void questionChanged();
+    void requestChanged();
 
 private:
     template<typename Work, typename Done>
     void run(const QString &text, Work work, Done done);
+    void setRequest(const RequestLink &request, const QString &text);
     void setQuestion(const QString &question, Askpass::Kind kind);
 
     RepositoryController &m_repository;
@@ -74,6 +86,8 @@ private:
     QString m_text;
     int m_percent = -1;
     QString m_question;
+    RequestLink m_request;
+    QString m_pushedText;
     Askpass::Kind m_questionKind = Askpass::Kind::Text;
 };
 

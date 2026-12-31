@@ -2386,6 +2386,55 @@ private Q_SLOTS:
         QCOMPARE(RemoteController::explained(u"Permission denied"_s, Keys::None), u"Permission denied"_s);
     }
 
+    void pullRequestAfterPushing()
+    {
+        const QString shared = settings->filePath(u"hub.git"_s);
+        test->git({u"init"_s, u"--quiet"_s, u"--bare"_s, u"--initial-branch=main"_s, shared});
+        test->git({u"remote"_s, u"add"_s, u"origin"_s, shared});
+        QFile hook(shared + "/hooks/post-receive"_L1);
+        QVERIFY(QDir().mkpath(shared + "/hooks"_L1) && hook.open(QIODevice::WriteOnly));
+        hook.write("#!/bin/sh\necho\necho \"Create a pull request for 'main' by visiting:\"\necho '     https://example.org/pull/new/main'\necho\n");
+        hook.close();
+        hook.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        RemoteController *remote = backend->remote();
+        backend->repository()->refresh();
+        QTRY_COMPARE(backend->repository()->remotes().size(), 1);
+        const auto push = [&] {
+            auto *confirmation = root->findChild<QObject *>(u"discardDialog"_s);
+            remote->pushCurrent();
+            QTRY_VERIFY(confirmation->property("opened").toBool());
+            backend->repository()->confirmDiscard();
+            QMetaObject::invokeMethod(confirmation, "close");
+            QTRY_VERIFY(!remote->busy() && !confirmation->property("visible").toBool());
+        };
+        push();
+        QCOMPARE(backend->repository()->error(), QString());
+        QCOMPARE(remote->requestAddress(), u"https://example.org/pull/new/main"_s);
+        QTRY_VERIFY(item(u"requestMessage"_s) && item(u"openRequest"_s));
+        // It does not lie over the button to commit.
+        const QQuickItem *card = item(u"requestMessage"_s);
+        QTRY_VERIFY(card->height() > 0 && card->mapToScene(QPointF(0, card->height())).y() <= item(u"openCommit"_s)->mapToScene({}).y());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-request.png"_L1)));
+        }
+        FolderHandler opener;
+        QDesktopServices::setUrlHandler(u"https"_s, &opener, "open");
+        QMetaObject::invokeMethod(item(u"openRequest"_s), "clicked");
+        QDesktopServices::unsetUrlHandler(u"https"_s);
+        QCOMPARE(opener.url, QUrl(u"https://example.org/pull/new/main"_s));
+        QTRY_VERIFY(!item(u"requestMessage"_s));
+        // One that says nothing
+        QVERIFY(hook.remove());
+        test->commitAll(u"More"_s);
+        backend->repository()->refresh();
+        QTRY_COMPARE(backend->repository()->fileCount(), 0);
+        QSignalSpy notices(backend->repository(), &RepositoryController::noticed);
+        push();
+        QCOMPARE(notices.count(), 1);
+        QVERIFY(remote->requestAddress().isEmpty());
+    }
+
     void remoteWithPassword()
     {
         // Instead of ssh: asks as ssh does, and then runs the command here.

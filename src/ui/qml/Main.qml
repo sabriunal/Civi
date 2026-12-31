@@ -208,7 +208,7 @@ Kirigami.ApplicationWindow {
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
-            bottomMargin: remoteMessage.visible ? remoteMessage.height + 2 * Kirigami.Units.largeSpacing : Kirigami.Units.gridUnit * 3
+            bottomMargin: remoteMessage.visible ? remoteMessage.height + 2 * Kirigami.Units.largeSpacing : Kirigami.Units.gridUnit * 3 + (requestMessage.visible ? requestMessage.height + Kirigami.Units.largeSpacing : 0)
         }
     }
     RemoteMessage {
@@ -222,6 +222,21 @@ Kirigami.ApplicationWindow {
             margins: Kirigami.Units.largeSpacing
         }
         width: Math.min(Kirigami.Units.gridUnit * 24, parent.width - Kirigami.Units.largeSpacing * 2)
+    }
+
+    // It may stay for long, so not over the button to commit
+    RequestMessage {
+        id: requestMessage
+
+        parent: root.contentItem
+        z: 1000
+        anchors {
+            right: parent.right
+            bottom: parent.bottom
+            rightMargin: Kirigami.Units.largeSpacing
+            bottomMargin: Kirigami.Units.gridUnit * 3
+        }
+        width: Math.min(Kirigami.Units.gridUnit * 32, parent.width - Kirigami.Units.largeSpacing * 2)
     }
 
     QuestionDialog {}

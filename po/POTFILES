@@ -46,6 +46,7 @@ src/ui/qml/RefDialog.qml
 src/ui/qml/RefList.qml
 src/ui/qml/RemoteMessage.qml
 src/ui/qml/RemotesDialog.qml
+src/ui/qml/RequestMessage.qml
 src/ui/qml/SettingsPage.qml
 src/ui/qml/ShortcutsPage.qml
 src/ui/qml/SubmodulesDialog.qml

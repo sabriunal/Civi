@@ -3,6 +3,7 @@
 #include "core/i18n.h"
 #include "repositorycontroller.h"
 
+#include <QDesktopServices>
 #include <QFile>
 #include <QProcess>
 #include <QtConcurrentRun>
@@ -57,6 +58,7 @@ RemoteController::RemoteController(RepositoryController &repository)
     });
     // It belongs to the repository that is not there any more.
     connect(&repository, &RepositoryController::repositoryChanged, this, &RemoteController::cancel);
+    connect(&repository, &RepositoryController::repositoryChanged, this, &RemoteController::dismissRequest);
 }
 
 RemoteController::~RemoteController()
@@ -86,6 +88,7 @@ void RemoteController::run(const QString &text, Work work, Done done)
     m_text = text;
     m_percent = -1;
     m_repository.clearError();
+    dismissRequest();
     Q_EMIT busyChanged();
     Q_EMIT percentChanged();
     QtConcurrent::run(&m_pool, [work, task, repository = m_repository.repository()] {
@@ -181,14 +184,32 @@ void RemoteController::push(const QString &id)
         run(
             text(_("Pushing “{name}” to “{place}”…")),
             [id, target](const Repository &repository, git::Task &task) {
-                return repository.push(id, target, task).transform([] {
-                    return true;
+                return repository.push(id, target, task).transform([&task] {
+                    return requestLinkIn(task.messages);
                 });
             },
-            [this, text](bool) {
-                Q_EMIT m_repository.noticed(text(_("“{name}” was pushed to “{place}”")));
+            [this, text](const RequestLink &request) {
+                const QString pushed = text(_("“{name}” was pushed to “{place}”"));
+                if (request.url.isEmpty()) {
+                    Q_EMIT m_repository.noticed(pushed);
+                } else {
+                    setRequest(request, pushed);
+                }
             });
     });
+}
+
+void RemoteController::setRequest(const RequestLink &request, const QString &text)
+{
+    m_request = request;
+    m_pushedText = text;
+    Q_EMIT requestChanged();
+}
+
+void RemoteController::openRequest()
+{
+    QDesktopServices::openUrl(m_request.url);
+    dismissRequest();
 }
 
 void RemoteController::clone(const QString &url, const QUrl &parent)
