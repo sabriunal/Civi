@@ -60,8 +60,6 @@ public:
     QString newImageInfo() const { return m_images.afterInfo; }
 
     // Positions in the text of the diff
-    /// Where the next (1) or previous (-1) hunk starts; -1 if there is none
-    Q_INVOKABLE int hunkFrom(int position, int step) const;
     /// The code in a part of the diff, without signs, or the text as it is if the part
     /// has no code, such as the function in the header of a hunk.
     Q_INVOKABLE QString code(int start, int end) const;

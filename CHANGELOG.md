@@ -5,6 +5,10 @@ What changed for the people who use Civi, newest version first.
 ## Unreleased
 
 - Adding or cloning a repository only puts it into the list, and no longer opens it at once
+- The options of a commit, such as signing it, are boxes below the message and no longer in a menu
+- Say why nothing can be committed if no changes are staged
+- All buttons above the message have their text, which some lost although there was room
+- The buttons and shortcuts to go to the previous and next hunk are gone
 
 ## 0.5.0 – 2026-12-31
 

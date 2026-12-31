@@ -22,8 +22,6 @@ ColumnLayout {
     /// The text that is used, and its side; see DiffArea
     readonly property DiffArea area: split ? sides.area : unified
     readonly property int side: split ? sides.side : -1
-    /// The cursor, as a position in the whole diff
-    readonly property int position: split ? repository.fromSide(side, area.cursorPosition) : unified.cursorPosition
     readonly property Flickable scroller: split ? splitFlickable : flickable
 
     readonly property bool hasSelection: area.hasSelection
@@ -76,17 +74,6 @@ ColumnLayout {
 
     readonly property string selectionHint: hasSelection ? i18n("The selected lines") : i18n("The marked hunk, or the lines that you select")
 
-    function hasHunk(position: int, step: int): bool {
-        return repository.diff !== "" && repository.hunkFrom(position, step) >= 0;
-    }
-
-    function goToHunk(step: int): void {
-        const position = repository.hunkFrom(view.position, step);
-        if (position >= 0) {
-            goTo(position);
-        }
-    }
-
     Component.onCompleted: show()
     Connections {
         target: repository
@@ -96,33 +83,14 @@ ColumnLayout {
     }
 
     Kirigami.Action {
-        id: previousHunk
-
-        text: i18n("Previous Hunk")
-        icon.name: "go-up-skip"
-        shortcut: "Ctrl+Up"
-        displayHint: buttons.navigationHint
-        enabled: view.visible && view.hasHunk(view.position, -1)
-        onTriggered: view.goToHunk(-1)
-    }
-    Kirigami.Action {
-        id: nextHunk
-
-        text: i18n("Next Hunk")
-        icon.name: "go-down-skip"
-        shortcut: "Ctrl+Down"
-        displayHint: buttons.navigationHint
-        enabled: view.visible && view.hasHunk(view.position, 1)
-        onTriggered: view.goToHunk(1)
-    }
-    Kirigami.Action {
         id: insertAction
 
         text: i18n("Add Selection to Message")
         icon.name: "insert-text"
         displayHint: view.actionHint
         shortcut: "Ctrl+Shift+M"
-        visible: view.hasSelection
+        // It is the only one if this is read-only, so the bar would come and go with it.
+        visible: view.readOnly || view.hasSelection
         enabled: view.visible && view.hasSelection
         onTriggered: view.insertRequested(view.area.selectedCode())
     }
@@ -364,11 +332,7 @@ ColumnLayout {
     RowLayout {
         id: buttons
 
-        // Without room, those to go to another hunk lose their text first, both of them.
-        readonly property real iconsWidth: Kirigami.Units.gridUnit * 5
         readonly property real commitWidth: view.readOnly ? 0 : commitButton.implicitWidth + spacing
-        readonly property bool hasRoom: view.width - changes.maximumContentWidth - commitWidth > previousText.advanceWidth + nextText.advanceWidth + Kirigami.Units.gridUnit * 6
-        readonly property int navigationHint: Kirigami.DisplayHint.KeepVisible | (view.showsText && hasRoom ? 0 : Kirigami.DisplayHint.IconOnly)
 
         objectName: "diffButtons"
         // One can also change the last commit when nothing has changed.
@@ -377,24 +341,14 @@ ColumnLayout {
         Layout.margins: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
 
-        TextMetrics {
-            id: previousText
-            text: previousHunk.text
-        }
-        TextMetrics {
-            id: nextText
-            text: nextHunk.text
-        }
-        Kirigami.ActionToolBar {
-            Layout.minimumWidth: buttons.iconsWidth
-            alignment: Qt.AlignLeft
-            actions: [previousHunk, nextHunk]
+        Item {
+            Layout.fillWidth: true
         }
         Kirigami.ActionToolBar {
             id: changes
 
             Layout.fillWidth: false
-            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - buttons.iconsWidth - buttons.commitWidth - 3 * Kirigami.Units.smallSpacing)
+            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - buttons.commitWidth - 3 * Kirigami.Units.smallSpacing)
             alignment: Qt.AlignRight
             flat: false
             // The one used most stays where it is, whatever the others are.

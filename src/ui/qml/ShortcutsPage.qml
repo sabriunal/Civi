@@ -108,14 +108,6 @@ FormCard.FormCardPage {
             keys: "Ctrl+Shift+S"
         }
         Keys {
-            text: i18n("Previous Hunk")
-            keys: "Ctrl+Up"
-        }
-        Keys {
-            text: i18n("Next Hunk")
-            keys: "Ctrl+Down"
-        }
-        Keys {
             text: i18n("Add to Message")
             keys: "Ctrl+Shift+M"
         }

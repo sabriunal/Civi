@@ -74,15 +74,17 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   setting. The menu is an action of our own, because the one that Kirigami makes of what has no
   room cannot have a text. All actions are `KeepVisible`, so they lose their text instead.
 - Staging has the icon + (`value-increase`) and unstaging − (`value-decrease`), everywhere. In Breeze,
-  `list-remove` is a red cross, which looks like deleting. Arrows are only for going to another hunk or file.
+  `list-remove` is a red cross, which looks like deleting. Arrows are only for going to another file.
 - What has happened to a file is shown with symbolic icons in the color of the text, as in gitg: a pencil, a bin,
   + for a new file, and that of a merge for a conflict. The colored ones of Breeze (`vcs-added` and the like) were too loud; do not go back.
 - "Stage Selection" and "Discard Selection…" have the words of gitg, also when nothing is selected and they are about
   the marked hunk; their tooltip says so. Names of files are not added to the message; they can be copied.
-- The buttons for a hunk or the selection are below the change, as in gitg: on the left those to go to
-  another hunk, on the right those that do something, then "Commit…" at the edge.
-- The bar below the message has two lines if its buttons do not fit into one (`GridLayout` in `MessageEditor`), so that
-  they keep their text and never lie over the changes beside them.
+- The buttons for a hunk or the selection are below the change, as in gitg, on the right, then "Commit…" at the edge.
+  There were buttons and keys to go to another hunk, which nobody needed; do not go back. A click marks a hunk.
+- The options of a commit are boxes below the message, as in gitg, and not in a menu, where nobody found them.
+- The bars of the window for the message take another line if something does not fit (`GridLayout`), so that
+  all buttons keep their text and never lie over the changes beside them.
+- If nothing is staged, the window for the message says so above it (`nothingToCommit`).
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.
@@ -236,8 +238,8 @@ flatpak run io.github.sabriunal.Civi
 - `Repository::diff()` sets prefixes and context itself, because `diff.noprefix` and
   `diff.context` of the user would make patches that `git apply` refuses or puts elsewhere.
 - Do not use shortcuts with Alt. KDE underlines the letters of all buttons while it is held,
-  which looks as if the keys were for these. The keys are those of Kompare: Ctrl+Up/Down for
-  hunks and Ctrl+PgUp/PgDown for files.
+  which looks as if the keys were for these. The keys are those of Kompare: Ctrl+PgUp/PgDown
+  for files.
 - Qt must not keep compiled QML (`QML_DISK_CACHE` in `setupStyle()`). Files in a Flatpak all have
   the same time, so an update would run with some QML of the version before.
 - Hidden views keep their shortcuts, and a key that two actions have does nothing. Enable them

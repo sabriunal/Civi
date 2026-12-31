@@ -11,8 +11,9 @@ ColumnLayout {
 
     spacing: 0
 
-    /// What the bar needs when it has two lines
-    readonly property real minimumWidth: Math.max(options.implicitWidth, buttons.implicitWidth) + 2 * Kirigami.Units.smallSpacing
+    /// What the bar needs when everything in it is below each other
+    readonly property real minimumWidth: Math.max(options.firstColumn, options.secondColumn, buttons.implicitWidth) + 2 * Kirigami.Units.smallSpacing
+    readonly property real barWidth: width - 2 * Kirigami.Units.smallSpacing
 
     // Which of the past messages is shown; -1 for the new one, which is kept meanwhile
     property int past: -1
@@ -254,60 +255,63 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    // In two lines if the buttons would not fit beside each other
+    // The buttons go below the options if they would not fit beside them.
     GridLayout {
         Layout.margins: Kirigami.Units.smallSpacing
-        columns: options.implicitWidth + columnSpacing + buttons.implicitWidth <= editor.width - 2 * Kirigami.Units.smallSpacing ? 2 : 1
+        columns: options.implicitWidth + columnSpacing + buttons.implicitWidth <= editor.barWidth ? 2 : 1
         columnSpacing: Kirigami.Units.largeSpacing
         rowSpacing: Kirigami.Units.smallSpacing
 
-        RowLayout {
+        GridLayout {
             id: options
 
-            spacing: Kirigami.Units.largeSpacing
+            readonly property real firstColumn: Math.max(amendBox.implicitWidth, signBox.implicitWidth)
+            readonly property real secondColumn: Math.max(signOffBox.implicitWidth, hooksBox.implicitWidth)
+
+            objectName: "commitOptions"
+            columns: firstColumn + columnSpacing + secondColumn <= editor.barWidth ? 2 : 1
+            columnSpacing: Kirigami.Units.largeSpacing
+            rowSpacing: 0
 
             QQC2.CheckBox {
+                id: amendBox
+
                 objectName: "amend"
                 text: i18n("Amend previous commit")
                 enabled: repository.hasCommits
                 checked: repository.amend
                 onToggled: repository.amend = checked
             }
-            QQC2.ToolButton {
-                objectName: "commitOptions"
-                text: i18n("Options")
-                icon.name: "configure"
-                down: pressed || optionsMenu.visible
-                onClicked: optionsMenu.popup(this, 0, -optionsMenu.height)
+            QQC2.CheckBox {
+                id: signOffBox
 
-                QQC2.Menu {
-                    id: optionsMenu
+                objectName: "signOff"
+                text: i18n("Add Signed-off-by signature")
+                checked: repository.signOff
+                onToggled: repository.signOff = checked
+            }
+            QQC2.CheckBox {
+                id: signBox
 
-                    QQC2.MenuItem {
-                        text: i18n("Add Signed-off-by signature")
-                        checkable: true
-                        checked: repository.signOff
-                        onToggled: repository.signOff = checked
-                    }
-                    QQC2.MenuItem {
-                        text: i18n("Add signature")
-                        checkable: true
-                        checked: repository.sign
-                        onToggled: repository.sign = checked
-                    }
-                    QQC2.MenuItem {
-                        text: i18n("Skip commit hooks once")
-                        checkable: true
-                        checked: repository.skipHooks
-                        onToggled: repository.skipHooks = checked
-                    }
-                }
+                objectName: "sign"
+                text: i18n("Add signature")
+                checked: repository.sign
+                onToggled: repository.sign = checked
+            }
+            QQC2.CheckBox {
+                id: hooksBox
+
+                objectName: "skipHooks"
+                text: i18n("Skip commit hooks once")
+                checked: repository.skipHooks
+                onToggled: repository.skipHooks = checked
             }
         }
         RowLayout {
             id: buttons
 
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignBottom
             spacing: Kirigami.Units.largeSpacing
 
             Item {

@@ -16,7 +16,7 @@ QQC2.ApplicationWindow {
     title: repository.branch ? i18n("Commit to {branch}").replace("{branch}", () => repository.branch) : i18n("Commit")
     width: Kirigami.Units.gridUnit * 60
     height: Kirigami.Units.gridUnit * 36
-    minimumWidth: Kirigami.Units.gridUnit * 30
+    minimumWidth: Math.max(Kirigami.Units.gridUnit * 30, messageBar.maximumContentWidth + 2 * Kirigami.Units.smallSpacing)
     minimumHeight: Kirigami.Units.gridUnit * 18
     color: Kirigami.Theme.backgroundColor
 
@@ -152,17 +152,28 @@ QQC2.ApplicationWindow {
     header: ColumnLayout {
         spacing: 0
 
-        RowLayout {
+        // Each side gets what its buttons need, so that they keep their text; in two lines if there is no room.
+        GridLayout {
             Layout.margins: Kirigami.Units.smallSpacing
-            spacing: 0
+            columns: messageBar.maximumContentWidth + changesBar.maximumContentWidth <= window.width - 2 * Kirigami.Units.smallSpacing ? 2 : 1
+            columnSpacing: 0
+            rowSpacing: 0
 
             Kirigami.ActionToolBar {
+                id: messageBar
+
+                objectName: "messageBar"
                 Layout.fillWidth: true
+                Layout.preferredWidth: maximumContentWidth
                 alignment: Qt.AlignLeft
                 actions: [historyAction, olderAction, newerAction, spellingAction]
             }
             Kirigami.ActionToolBar {
+                id: changesBar
+
+                objectName: "changesBar"
                 Layout.fillWidth: true
+                Layout.preferredWidth: maximumContentWidth
                 alignment: Qt.AlignRight
                 actions: [previousFile, nextFile, changesAction]
             }
@@ -172,6 +183,15 @@ QQC2.ApplicationWindow {
         }
         ErrorMessage {
             Layout.fillWidth: true
+        }
+        // Why the button to commit does nothing
+        Kirigami.InlineMessage {
+            objectName: "nothingToCommit"
+            Layout.fillWidth: true
+            type: Kirigami.MessageType.Warning
+            position: Kirigami.InlineMessage.Position.Header
+            visible: repository.isRead && repository.stagedCount === 0 && repository.conflictCount === 0 && !repository.amend && !repository.isMerging
+            text: "<b>" + i18n("There are no changes to commit") + "</b><br>" + (repository.hasCommits ? i18n("Stage changes first, or amend the previous commit to change its message.") : i18n("Stage changes first."))
         }
     }
 

@@ -57,24 +57,6 @@ QString DiffSource::newImageTitle() const
     return m_images.isConflict ? _("Incoming") : _("After");
 }
 
-int DiffSource::hunkFrom(int position, int step) const
-{
-    int previous = -1;
-    for (qsizetype start = 0; start >= 0 && start < m_diff.size();) {
-        if (QStringView(m_diff).sliced(start).startsWith("@@"_L1)) {
-            if (step > 0 && start > position) {
-                return int(start);
-            }
-            if (step < 0 && start < position) {
-                previous = int(start);
-            }
-        }
-        const qsizetype newline = m_diff.indexOf(u'\n', start);
-        start = newline < 0 ? -1 : newline + 1;
-    }
-    return previous;
-}
-
 QString DiffSource::code(int start, int end) const
 {
     const QString text = diff::codeIn(m_diff, start, end);

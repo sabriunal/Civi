@@ -93,6 +93,8 @@ if get_option('ui_tests')
     'openingTheFolder',
     'recentRepositories',
     'barBelowTheMessage',
+    'toolBarOfTheMessage',
+    'nothingToCommit',
     'screenshot',
   ]
     # It measures time, and Meson fills all freed memory, which takes long with glibc 2.44.

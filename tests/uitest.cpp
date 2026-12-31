@@ -1133,12 +1133,6 @@ private Q_SLOTS:
             QMetaObject::invokeMethod(menu, "close");
             QTRY_VERIFY(!menu->property("visible").toBool());
         }
-        diff->setProperty("cursorPosition", 0);
-        const int second = int(diffText().lastIndexOf("@@ -"_L1));
-        QTest::keyClick(root, Qt::Key_Down, Qt::ControlModifier);
-        QCOMPARE(diff->property("cursorPosition").toInt(), second);
-        QTest::keyClick(root, Qt::Key_Up, Qt::ControlModifier);
-        QCOMPARE(diff->property("cursorPosition").toInt(), 0);
         const int start = int(diffText().indexOf("+last"_L1));
         QMetaObject::invokeMethod(diff, "select", Q_ARG(int, start), Q_ARG(int, start + 5));
         QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
@@ -1788,11 +1782,8 @@ private Q_SLOTS:
         QCOMPARE(left->implicitHeight(), right->implicitHeight());
         QTRY_VERIFY(item(u"splitScrollBar"_s));
 
-        // Keys for the hunks work here, too.
         root->requestActivate();
         QTRY_VERIFY(root->isActive());
-        QTest::keyClick(root, Qt::Key_Down, Qt::ControlModifier);
-        QTRY_COMPARE(right->property("cursorPosition").toInt(), text(right).lastIndexOf("@@ -"_L1));
 
         // Copying leaves out what is only there to fill the place.
         right->forceActiveFocus();
@@ -2720,7 +2711,7 @@ eval "$last"
                 root->setWidth(width);
                 QTest::qWait(300);
                 const QList<QQuickItem *> buttons = visibleButtons();
-                QCOMPARE(buttons.size(), selected ? 5 : 4);
+                QCOMPARE(buttons.size(), selected ? 3 : 2);
                 double end = item(u"diffButtons"_s)->mapToScene({}).x();
                 QVERIFY(buttons.first()->mapToScene({}).y() > root->height() - 60);
                 for (const QQuickItem *button : buttons) {
@@ -2731,7 +2722,6 @@ eval "$last"
                         QVERIFY(button->property("display").toInt() != 0 /* not only the icon */);
                     }
                 }
-                QCOMPARE(buttons[0]->property("display"), buttons[1]->property("display"));
                 // Staging stays where it is, and committing is at the edge.
                 QCOMPARE(buttons.last()->property("text").toString().remove(u'&'), backend->i18n(u"Stage Selection"_s));
                 const QQuickItem *commit = item(u"openCommit"_s);
@@ -3351,8 +3341,57 @@ eval "$last"
             QVERIFY(item(u"amend"_s)->width() >= item(u"amend"_s)->implicitWidth());
         }
         QVERIFY(!isOneLine());
+        // All options can be seen without a menu.
+        for (const QString &name : {u"amend"_s, u"signOff"_s, u"sign"_s, u"skipHooks"_s}) {
+            QVERIFY2(item(name) && item(name)->width() >= item(name)->implicitWidth(), qPrintable(name));
+            QVERIFY(edge(name) <= item(u"stagedFiles"_s)->mapToScene(QPointF()).x());
+        }
+        QMetaObject::invokeMethod(item(u"signOff"_s), "click");
+        QVERIFY(backend->repository()->signOff());
+        QMetaObject::invokeMethod(item(u"signOff"_s), "click");
         commitWindow()->resize(1300, 600);
-        QTRY_VERIFY(isOneLine()); // one line, if there is room
+        QTRY_VERIFY(isOneLine()); // beside the options, if there is room
+    }
+
+    void toolBarOfTheMessage()
+    {
+        openCommitWindow();
+        // Every button has its text, also in the smallest window and without the changes.
+        for (const bool changes : {true, false}) {
+            backend->setShowStagedChanges(changes);
+            for (const int width : {1100, 843, commitWindow()->minimumWidth()}) {
+                commitWindow()->resize(width, 600);
+                QTRY_COMPARE(commitWindow()->contentItem()->width(), width);
+                for (const QString &name : {u"messageBar"_s, u"changesBar"_s}) {
+                    QTRY_VERIFY2(item(name)->width() >= item(name)->property("maximumContentWidth").toReal(), qPrintable(name + QString::number(width)));
+                }
+            }
+        }
+        backend->setShowStagedChanges(true);
+    }
+
+    void nothingToCommit()
+    {
+        openCommitWindow();
+        RepositoryController *repository = backend->repository();
+        QVERIFY(!item(u"nothingToCommit"_s));
+        test->git({u"reset"_s, u"--quiet"_s});
+        repository->refresh();
+        QTRY_VERIFY(item(u"nothingToCommit"_s));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            backend->setShowStagedChanges(false);
+            commitWindow()->resize(843, 500);
+            QTest::qWait(500);
+            QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-nothing.png"_L1)));
+            commitWindow()->resize(commitWindow()->minimumWidth(), 500);
+            backend->setShowStagedChanges(true);
+            QTest::qWait(500);
+            QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-small.png"_L1)));
+        }
+        repository->setAmend(true);
+        QTRY_VERIFY(!item(u"nothingToCommit"_s));
+        repository->setAmend(false);
+        QTRY_VERIFY(item(u"nothingToCommit"_s));
     }
 
     void screenshot()
