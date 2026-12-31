@@ -12,6 +12,12 @@ TextEdit {
     /// 0 or 1 for the old or the new text alone, or -1 for the whole diff
     property int side: -1
 
+    /// Whether the mouse and the keys select whole lines, as wanted for staging. DiffLines paints them then.
+    property bool wholeLines: false
+    // Where the selection of lines started, and its other end
+    property int anchorLine: 0
+    property int headLine: 0
+
     readonly property bool hasSelection: selectionStart !== selectionEnd
     readonly property string codeTheme: !highlightCode ? "none" : (dark ? darkCodeScheme : lightCodeScheme) || colorThemes.syntaxTheme
     readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
@@ -48,6 +54,45 @@ TextEdit {
         }
     }
 
+    /// Selects the lines from one position to another.
+    function selectLines(from: int, to: int): void {
+        anchorLine = from;
+        headLine = to;
+        const start = source.lineStart(side, Math.min(from, to));
+        // An empty line is selected with its line break.
+        const end = Math.max(start + 1, source.lineEnd(side, Math.max(from, to)));
+        if (to < from) {
+            select(end, start);
+        } else {
+            select(start, end);
+        }
+    }
+
+    /// Only a line that has changed is selected; on others a click just marks the hunk.
+    function clickLine(position: int): void {
+        const start = source.lineStart(side, position);
+        const isOnly = hasSelection && source.lineStart(side, selectionStart) === start && source.lineStart(side, selectionEnd - 1) === start;
+        anchorLine = position;
+        headLine = position;
+        if (!isOnly && source.isChange(side, position)) {
+            selectLines(position, position);
+        } else {
+            deselect();
+            cursorPosition = start;
+        }
+    }
+
+    function extendLines(step: int): void {
+        if (!hasSelection) {
+            selectLines(cursorPosition, cursorPosition);
+            return;
+        }
+        const next = step < 0 ? source.lineStart(side, headLine) - 1 : source.lineEnd(side, headLine) + 1;
+        if (next >= 0 && next < length) {
+            selectLines(anchorLine, next);
+        }
+    }
+
     function selectedCode(): string {
         return side < 0 ? source.code(selectionStart, selectionEnd) : source.sideCode(side, selectionStart, selectionEnd);
     }
@@ -62,7 +107,7 @@ TextEdit {
 
     padding: Kirigami.Units.smallSpacing
     readOnly: true
-    selectByMouse: true
+    selectByMouse: !wholeLines
     selectByKeyboard: true
     persistentSelection: true
     activeFocusOnTab: true
@@ -78,6 +123,11 @@ TextEdit {
         if (event.matches(StandardKey.Copy)) {
             copyPart(false);
             event.accepted = true;
+        } else if (wholeLines && event.modifiers & Qt.ShiftModifier && [Qt.Key_Up, Qt.Key_Down, Qt.Key_Left, Qt.Key_Right, Qt.Key_Home, Qt.Key_End].includes(event.key)) {
+            if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                extendLines(event.key === Qt.Key_Up ? -1 : 1);
+            }
+            event.accepted = true;
         }
     }
 
@@ -91,6 +141,28 @@ TextEdit {
         id: highlighter
 
         textDocument: area.textDocument
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: area.wholeLines
+        preventStealing: true
+        cursorShape: enabled ? Qt.ArrowCursor : Qt.IBeamCursor
+        onPressed: mouse => {
+            area.forceActiveFocus();
+            const position = area.positionAt(mouse.x, mouse.y);
+            if (mouse.modifiers & Qt.ShiftModifier) {
+                area.selectLines(area.hasSelection ? area.anchorLine : area.cursorPosition, position);
+            } else {
+                area.clickLine(position);
+            }
+        }
+        onPositionChanged: mouse => {
+            const position = area.positionAt(mouse.x, mouse.y);
+            if (area.source.lineStart(area.side, position) !== area.source.lineStart(area.side, area.headLine)) {
+                area.selectLines(area.anchorLine, position);
+            }
+        }
     }
 
     TapHandler {

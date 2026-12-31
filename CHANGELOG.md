@@ -7,6 +7,7 @@ What changed for the people who use Civi, newest version first.
 - Adding or cloning a repository only puts it into the list, and no longer opens it at once
 - Add several repositories at once: choose the folder that they are in, and then which of them
 - The list keeps up to 200 repositories instead of 12
+- Whole lines are selected in the changes: click on one, or drag over several. Shift extends the selection
 - The options of a commit, such as signing it, are boxes below the message and no longer in a menu
 - Say why nothing can be committed if no changes are staged
 - All buttons above the message have their text, which some lost although there was room

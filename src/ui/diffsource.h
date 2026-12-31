@@ -74,6 +74,13 @@ public:
     Q_INVOKABLE QString sideCode(int side, int start, int end) const;
     Q_INVOKABLE void copySide(int side, int start, int end, bool withSigns) const;
 
+    // For choosing whole lines; `side` is -1 for the diff itself
+    Q_INVOKABLE int lineStart(int side, int position) const;
+    /// Before the line break
+    Q_INVOKABLE int lineEnd(int side, int position) const;
+    /// Whether the line was added or removed
+    Q_INVOKABLE bool isChange(int side, int position) const;
+
     Q_INVOKABLE void copyText(const QString &text) const;
 
 Q_SIGNALS:

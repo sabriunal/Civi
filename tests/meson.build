@@ -39,6 +39,7 @@ if get_option('ui_tests')
     'coloringLongChanges',
     'stagingLines',
     'addingToTheMessage',
+    'selectingLines',
     'selectingWithTheMouse',
     'shortcutsOfTheMenu',
     'shortcutsAfterTheMenu',

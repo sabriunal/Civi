@@ -113,6 +113,26 @@ int DiffSource::toSide(int side, int position) const
     return int(startOf(text, found));
 }
 
+int DiffSource::lineStart(int side, int position) const
+{
+    const QString &text = side < 0 ? m_diff : this->side(side).text;
+    return position <= 0 ? 0 : int(text.lastIndexOf(u'\n', position - 1)) + 1;
+}
+
+int DiffSource::lineEnd(int side, int position) const
+{
+    const QString &text = side < 0 ? m_diff : this->side(side).text;
+    const qsizetype newline = text.indexOf(u'\n', position);
+    return int(newline < 0 ? text.size() : newline);
+}
+
+bool DiffSource::isChange(int side, int position) const
+{
+    const auto lines = side < 0 ? diff::lines(m_diff) : diff::linesOfSide(m_diff, side == 0 ? diff::Side::Old : diff::Side::New);
+    const auto kind = lines.value(lineAt(side < 0 ? m_diff : this->side(side).text, position)).kind;
+    return kind == diff::Line::Kind::Added || kind == diff::Line::Kind::Removed;
+}
+
 diff::Range DiffSource::linesOf(int start, int end, int side) const
 {
     if (side < 0) {

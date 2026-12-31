@@ -30,6 +30,11 @@ class DiffLines : public QQuickPaintedItem
     /// is negative.
     Q_PROPERTY(int cursor MEMBER m_cursor NOTIFY changed)
     Q_PROPERTY(QColor currentColor MEMBER m_currentColor NOTIFY changed)
+    /// Positions in the text; all of the lines between them is painted as selected.
+    Q_PROPERTY(int selectionStart MEMBER m_selectionStart NOTIFY changed)
+    Q_PROPERTY(int selectionEnd MEMBER m_selectionEnd NOTIFY changed)
+    Q_PROPERTY(QColor selectionColor MEMBER m_selectionColor NOTIFY changed)
+    Q_PROPERTY(QColor selectedTextColor MEMBER m_selectedTextColor NOTIFY changed)
     Q_PROPERTY(QFont font MEMBER m_font NOTIFY changed)
     Q_PROPERTY(QColor color MEMBER m_color NOTIFY changed)
     Q_PROPERTY(QColor addedColor MEMBER m_addedColor NOTIFY changed)
@@ -65,6 +70,10 @@ private:
     int m_digits = 1;
     int m_cursor = 0;
     QColor m_currentColor;
+    int m_selectionStart = 0;
+    int m_selectionEnd = 0;
+    QColor m_selectionColor;
+    QColor m_selectedTextColor;
     qreal m_offset = 0;
     bool m_numbers = false;
     QFont m_font;

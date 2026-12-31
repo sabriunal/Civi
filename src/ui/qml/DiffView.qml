@@ -174,6 +174,10 @@ ColumnLayout {
             headerColor: Kirigami.Theme.alternateBackgroundColor
             cursor: unified.cursorPosition
             currentColor: Kirigami.Theme.highlightColor
+            selectionStart: unified.wholeLines ? unified.selectionStart : 0
+            selectionEnd: unified.wholeLines ? unified.selectionEnd : 0
+            selectionColor: Kirigami.Theme.highlightColor
+            selectedTextColor: Kirigami.Theme.highlightedTextColor
         }
         DiffLines {
             id: gutter
@@ -191,6 +195,10 @@ ColumnLayout {
             numbers: true
             cursor: unified.cursorPosition
             currentColor: Kirigami.Theme.highlightColor
+            selectionStart: unified.wholeLines ? unified.selectionStart : 0
+            selectionEnd: unified.wholeLines ? unified.selectionEnd : 0
+            selectionColor: Kirigami.Theme.highlightColor
+            selectedTextColor: Kirigami.Theme.highlightedTextColor
             font: unified.font
             color: Kirigami.Theme.disabledTextColor
         }
@@ -215,7 +223,9 @@ ColumnLayout {
                 boundsBehavior: Flickable.StopAtBounds
 
                 function reveal(place: rect): void {
-                    if (place.x < contentX) {
+                    if (unified.wholeLines) {
+                        // The end of a line does not matter then.
+                    } else if (place.x < contentX) {
                         contentX = place.x;
                     } else if (place.x + place.width > contentX + width) {
                         contentX = place.x + place.width - width;
@@ -232,6 +242,7 @@ ColumnLayout {
 
                     objectName: "diff"
                     source: repository
+                    wholeLines: !view.readOnly
                     width: flickable.contentWidth
                     height: flickable.contentHeight
                     onReloadRequested: {
@@ -272,6 +283,7 @@ ColumnLayout {
                     viewTop: splitFlickable.contentY
                     viewHeight: splitFlickable.height
                     marksHunk: true
+                    wholeLines: !view.readOnly
                     onReloadRequested: {
                         if (view.split) {
                             view.show();

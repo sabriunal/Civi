@@ -14,6 +14,8 @@ Item {
     property real viewTop: 0
     property real viewHeight: 0
     property bool marksHunk: false
+    /// As in DiffArea
+    property bool wholeLines: false
     /// Shows only the new text, without the header of the hunk. This is for FileDiff::setContent().
     property bool contentOnly: false
     /// As in DiffHighlighter::evenLines()
@@ -67,14 +69,16 @@ Item {
 
     function use(half: SplitSide, other: SplitSide): void {
         side = half.side;
-        if (half.area.hasSelection) {
+        if (half.area.hasSelection || wholeLines) {
             other.area.deselect();
         }
     }
 
     function reveal(area: DiffArea): void {
         const place = area.cursorRectangle;
-        if (place.x < scrollX) {
+        if (wholeLines) {
+            // The end of a line does not matter then.
+        } else if (place.x < scrollX) {
             scrollTo(place.x - area.leftPadding);
         } else if (place.x + place.width > scrollX + shownWidth) {
             scrollTo(place.x + place.width - shownWidth);
@@ -94,6 +98,7 @@ Item {
         seenTo: split.seenTo
         scrollX: split.scrollX
         mark: split.markOf(0)
+        wholeLines: split.wholeLines
         onUsed: split.use(oldSide, newSide)
         onMenuRequested: split.menuRequested()
         onReloadRequested: split.reloadRequested()
@@ -112,6 +117,7 @@ Item {
         seenTo: split.seenTo + split.hiddenTop
         scrollX: split.scrollX
         mark: split.markOf(1)
+        wholeLines: split.wholeLines
         onUsed: split.use(newSide, oldSide)
         onMenuRequested: split.menuRequested()
         onReloadRequested: split.reloadRequested()

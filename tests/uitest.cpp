@@ -1060,6 +1060,67 @@ private Q_SLOTS:
         QCOMPARE(backend->repository()->code(0, 5), u"@@ -1"_s);
     }
 
+    void selectingLines()
+    {
+        RepositoryController *repository = backend->repository();
+        repository->setCurrentIndex(2);
+        QTRY_COMPARE(diffText(), u"@@ -1 +1,3 @@\n one\n+two\n+three\n"_s);
+        QQuickItem *diff = item(u"diff"_s);
+        const auto place = [&](const QString &text, int more = 1) {
+            QRectF rect;
+            QMetaObject::invokeMethod(diff, "positionToRectangle", Q_RETURN_ARG(QRectF, rect), Q_ARG(int, int(diffText().indexOf(text)) + more));
+            return diff->mapToScene(rect.center()).toPoint();
+        };
+        const auto selected = [&] {
+            return diff->property("selectedText").toString().replace(QChar(0x2029), u'\n');
+        };
+        // A click selects the line, wherever it is, and another one takes that back.
+        QTest::mouseClick(root, Qt::LeftButton, {}, place(u"+two"_s) + QPoint(300, 0));
+        QCOMPARE(selected(), u"+two"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-lines.png"_L1)));
+        }
+        QTest::qWait(600); // no double click
+        QTest::mouseClick(root, Qt::LeftButton, {}, place(u"+two"_s));
+        QCOMPARE(selected(), QString());
+        // Only marks the hunk
+        QTest::mouseClick(root, Qt::LeftButton, {}, place(u" one"_s));
+        QCOMPARE(selected(), QString());
+        // From the middle of one line to that of another, upwards
+        QTest::mousePress(root, Qt::LeftButton, {}, place(u"+three"_s, 3));
+        QTest::mouseMove(root, place(u"+two"_s, 2));
+        QTest::mouseRelease(root, Qt::LeftButton, {}, place(u"+two"_s, 2));
+        QCOMPARE(selected(), u"+two\n+three"_s);
+        // The keys
+        QTest::mouseClick(root, Qt::LeftButton, {}, place(u" one"_s));
+        QTest::qWait(600);
+        QTest::mouseClick(root, Qt::LeftButton, {}, place(u"+two"_s));
+        QTest::keyClick(root, Qt::Key_Right, Qt::ShiftModifier);
+        QCOMPARE(selected(), u"+two"_s);
+        QTest::keyClick(root, Qt::Key_Down, Qt::ShiftModifier);
+        QCOMPARE(selected(), u"+two\n+three"_s);
+        QTest::keyClick(root, Qt::Key_Up, Qt::ShiftModifier);
+        QCOMPARE(selected(), u"+two"_s);
+
+        // The same beside each other
+        backend->setSplitDiff(true);
+        QTRY_VERIFY(item(u"diffNew"_s));
+        diff = item(u"diffNew"_s);
+        QTest::qWait(600);
+        QRectF rect;
+        QMetaObject::invokeMethod(diff, "positionToRectangle", Q_RETURN_ARG(QRectF, rect), Q_ARG(int, int(diff->property("text").toString().indexOf("two"_L1)) + 1));
+        QTest::mouseClick(root, Qt::LeftButton, {}, diff->mapToScene(rect.center()).toPoint());
+        QCOMPARE(selected(), u"two"_s);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-lines-split.png"_L1)));
+        }
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_COMPARE(test->git({u"show"_s, u":c.txt"_s}), u"one\ntwo\n"_s);
+        backend->setSplitDiff(false);
+    }
+
     void selectingWithTheMouse()
     {
         QQuickItem *diff = item(u"diff"_s);

@@ -15,6 +15,7 @@ Item {
     required property real scrollX
     /// A position whose hunk is marked; -1 for none
     property int mark: -1
+    property bool wholeLines: false
 
     /// It got the focus or a selection, or its menu is wanted.
     signal used
@@ -41,6 +42,10 @@ Item {
         headerColor: Kirigami.Theme.alternateBackgroundColor
         cursor: half.mark
         currentColor: Kirigami.Theme.highlightColor
+        selectionStart: area.wholeLines ? area.selectionStart : 0
+        selectionEnd: area.wholeLines ? area.selectionEnd : 0
+        selectionColor: Kirigami.Theme.highlightColor
+        selectedTextColor: Kirigami.Theme.highlightedTextColor
     }
     DiffLines {
         id: gutter
@@ -55,6 +60,10 @@ Item {
         numbers: true
         cursor: half.mark
         currentColor: Kirigami.Theme.highlightColor
+        selectionStart: area.wholeLines ? area.selectionStart : 0
+        selectionEnd: area.wholeLines ? area.selectionEnd : 0
+        selectionColor: Kirigami.Theme.highlightColor
+        selectedTextColor: Kirigami.Theme.highlightedTextColor
         font: area.font
         color: Kirigami.Theme.disabledTextColor
     }
@@ -78,6 +87,7 @@ Item {
             objectName: half.side === 0 ? "diffOld" : "diffNew"
             source: half.source
             side: half.side
+            wholeLines: half.wholeLines
             x: -half.scrollX
             width: Math.max(clip.width, implicitWidth)
             onActiveFocusChanged: {

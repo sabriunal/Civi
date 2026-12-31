@@ -114,7 +114,6 @@ void DiffLines::paint(QPainter *painter)
     }
     const diff::Range current = currentHunk();
     painter->setFont(m_font);
-    painter->setPen(m_color);
     for (QTextBlock block = firstVisible(); block.isValid() && block.blockNumber() < m_lines.size(); block = block.next()) {
         const QRectF area = rect(block);
         if (area.top() > height()) {
@@ -122,7 +121,12 @@ void DiffLines::paint(QPainter *painter)
         }
         const diff::Line &line = m_lines[block.blockNumber()];
         const bool isCurrent = block.blockNumber() >= current.first && block.blockNumber() <= current.last;
+        const bool isSelected = block.position() < m_selectionEnd && block.position() + block.length() > m_selectionStart;
+        if (isSelected) {
+            painter->fillRect(area, m_selectionColor);
+        }
         if (m_numbers) {
+            painter->setPen(isSelected ? m_selectedTextColor : m_color);
             // The empty line at the end of the text belongs to no hunk.
             if (isCurrent && (m_side >= 0 || block.length() > 1)) {
                 painter->fillRect(QRectF(0, area.top(), 3, area.height()), m_currentColor);
@@ -150,6 +154,8 @@ void DiffLines::paint(QPainter *painter)
             if (line.kind == diff::Line::Kind::Added || line.kind == diff::Line::Kind::Removed) {
                 painter->drawText(QRectF(0, area.top(), width() - 3, area.height()), Qt::AlignRight | Qt::AlignVCenter, line.kind == diff::Line::Kind::Added ? u"+"_s : u"-"_s);
             }
+        } else if (isSelected) {
+            continue;
         } else if (line.kind == diff::Line::Kind::Added) {
             painter->fillRect(area, m_addedColor);
         } else if (line.kind == diff::Line::Kind::Removed) {
