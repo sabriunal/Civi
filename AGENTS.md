@@ -80,6 +80,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   the marked hunk; their tooltip says so. Names of files are not added to the message; they can be copied.
 - The buttons for a hunk or the selection are below the change, as in gitg: on the left those to go to
   another hunk, on the right those that do something, then "Commit…" at the edge.
+- The bar below the message has two lines if its buttons do not fit into one (`GridLayout` in `MessageEditor`), so that
+  they keep their text and never lie over the changes beside them.
 - Changes can be seen unified or split everywhere. In the split view, a line that only one side
   has stands beside a filler, which is never copied. A selection there stages only the removed or
   only the added lines. Both texts need lines of the same height: `DiffHighlighter::evenLines()`.

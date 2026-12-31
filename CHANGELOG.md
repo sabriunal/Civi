@@ -61,3 +61,4 @@ What changed for the people who use Civi, newest version first.
 - Check the spelling of the message, and mark the columns where its lines should end
 - Choose how many messages of earlier commits are kept, and how dates are written
 - Choose the language, and whether the buttons have text beside their icons
+- The buttons below the message go to a second line in a narrow window, and no longer lie over the changes

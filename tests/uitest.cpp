@@ -3313,6 +3313,31 @@ eval "$last"
     }
 
     /// Set CIVI_SCREENSHOT to a file to see the window.
+    void barBelowTheMessage()
+    {
+        openCommitWindow();
+        backend->repository()->setMessage(u"A first line"_s); // its length is in the bar, too
+        const auto edge = [&](const QString &name) {
+            const QQuickItem *button = item(name);
+            return button->mapToScene(QPointF(button->width(), 0)).x();
+        };
+        const auto isOneLine = [&] {
+            const QQuickItem *options = item(u"commitOptions"_s);
+            return item(u"commit"_s)->mapToScene(QPointF()).y() < options->mapToScene(QPointF(0, options->height())).y();
+        };
+        // The buttons stay beside the changes, also in the smallest window.
+        for (const int width : {1100, 860, commitWindow()->minimumWidth()}) {
+            commitWindow()->resize(width, 600);
+            QTRY_COMPARE(commitWindow()->contentItem()->width(), width);
+            QTRY_VERIFY2(edge(u"commit"_s) <= item(u"stagedFiles"_s)->mapToScene(QPointF()).x(), qPrintable(QString::number(width)));
+            QVERIFY(edge(u"commitOptions"_s) <= item(u"stagedFiles"_s)->mapToScene(QPointF()).x());
+            QVERIFY(item(u"amend"_s)->width() >= item(u"amend"_s)->implicitWidth());
+        }
+        QVERIFY(!isOneLine());
+        commitWindow()->resize(1300, 600);
+        QTRY_VERIFY(isOneLine()); // one line, if there is room
+    }
+
     void screenshot()
     {
         const QString file = qEnvironmentVariable("CIVI_SCREENSHOT");

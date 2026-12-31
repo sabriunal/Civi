@@ -11,6 +11,9 @@ ColumnLayout {
 
     spacing: 0
 
+    /// What the bar needs when it has two lines
+    readonly property real minimumWidth: Math.max(options.implicitWidth, buttons.implicitWidth) + 2 * Kirigami.Units.smallSpacing
+
     // Which of the past messages is shown; -1 for the new one, which is kept meanwhile
     property int past: -1
     property string newText
@@ -251,78 +254,94 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    RowLayout {
+    // In two lines if the buttons would not fit beside each other
+    GridLayout {
         Layout.margins: Kirigami.Units.smallSpacing
-        spacing: Kirigami.Units.largeSpacing
+        columns: options.implicitWidth + columnSpacing + buttons.implicitWidth <= editor.width - 2 * Kirigami.Units.smallSpacing ? 2 : 1
+        columnSpacing: Kirigami.Units.largeSpacing
+        rowSpacing: Kirigami.Units.smallSpacing
 
-        QQC2.CheckBox {
-            objectName: "amend"
-            text: i18n("Amend previous commit")
-            enabled: repository.hasCommits
-            checked: repository.amend
-            onToggled: repository.amend = checked
-        }
-        QQC2.ToolButton {
-            objectName: "commitOptions"
-            text: i18n("Options")
-            icon.name: "configure"
-            down: pressed || options.visible
-            onClicked: options.popup(this, 0, -options.height)
+        RowLayout {
+            id: options
 
-            QQC2.Menu {
-                id: options
+            spacing: Kirigami.Units.largeSpacing
 
-                QQC2.MenuItem {
-                    text: i18n("Add Signed-off-by signature")
-                    checkable: true
-                    checked: repository.signOff
-                    onToggled: repository.signOff = checked
-                }
-                QQC2.MenuItem {
-                    text: i18n("Add signature")
-                    checkable: true
-                    checked: repository.sign
-                    onToggled: repository.sign = checked
-                }
-                QQC2.MenuItem {
-                    text: i18n("Skip commit hooks once")
-                    checkable: true
-                    checked: repository.skipHooks
-                    onToggled: repository.skipHooks = checked
+            QQC2.CheckBox {
+                objectName: "amend"
+                text: i18n("Amend previous commit")
+                enabled: repository.hasCommits
+                checked: repository.amend
+                onToggled: repository.amend = checked
+            }
+            QQC2.ToolButton {
+                objectName: "commitOptions"
+                text: i18n("Options")
+                icon.name: "configure"
+                down: pressed || optionsMenu.visible
+                onClicked: optionsMenu.popup(this, 0, -optionsMenu.height)
+
+                QQC2.Menu {
+                    id: optionsMenu
+
+                    QQC2.MenuItem {
+                        text: i18n("Add Signed-off-by signature")
+                        checkable: true
+                        checked: repository.signOff
+                        onToggled: repository.signOff = checked
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Add signature")
+                        checkable: true
+                        checked: repository.sign
+                        onToggled: repository.sign = checked
+                    }
+                    QQC2.MenuItem {
+                        text: i18n("Skip commit hooks once")
+                        checkable: true
+                        checked: repository.skipHooks
+                        onToggled: repository.skipHooks = checked
+                    }
                 }
             }
         }
-        Item {
+        RowLayout {
+            id: buttons
+
             Layout.fillWidth: true
-        }
-        QQC2.Label {
-            objectName: "subjectLength"
-            text: editor.subjectLength
-            visible: editor.subjectLength > 0
-            color: editor.subjectLength > 72 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor
-            Accessible.name: i18n("Length of the first line")
+            spacing: Kirigami.Units.largeSpacing
 
-            HoverHandler {
-                id: hover
+            Item {
+                Layout.fillWidth: true
             }
-            QQC2.ToolTip.text: i18n("Length of the first line; up to 72 is common")
-            QQC2.ToolTip.visible: hover.hovered
-        }
-        QQC2.Button {
-            text: i18n("Close")
-            icon.name: "dialog-close"
-            onClicked: editor.closeRequested()
+            QQC2.Label {
+                objectName: "subjectLength"
+                text: editor.subjectLength
+                visible: editor.subjectLength > 0
+                color: editor.subjectLength > 72 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor
+                Accessible.name: i18n("Length of the first line")
 
-            QQC2.ToolTip.text: i18n("The message is kept")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-        }
-        QQC2.Button {
-            objectName: "commit"
-            text: i18n("Commit")
-            icon.name: "vcs-commit"
-            enabled: repository.canCommit
-            onClicked: repository.commit()
+                HoverHandler {
+                    id: hover
+                }
+                QQC2.ToolTip.text: i18n("Length of the first line; up to 72 is common")
+                QQC2.ToolTip.visible: hover.hovered
+            }
+            QQC2.Button {
+                text: i18n("Close")
+                icon.name: "dialog-close"
+                onClicked: editor.closeRequested()
+
+                QQC2.ToolTip.text: i18n("The message is kept")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+            QQC2.Button {
+                objectName: "commit"
+                text: i18n("Commit")
+                icon.name: "vcs-commit"
+                enabled: repository.canCommit
+                onClicked: repository.commit()
+            }
         }
     }
 }

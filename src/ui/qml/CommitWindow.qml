@@ -194,7 +194,7 @@ QQC2.ApplicationWindow {
             id: editor
 
             QQC2.SplitView.fillWidth: true
-            QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 14
+            QQC2.SplitView.minimumWidth: Math.max(Kirigami.Units.gridUnit * 14, editor.minimumWidth)
             onCloseRequested: window.close()
         }
 
