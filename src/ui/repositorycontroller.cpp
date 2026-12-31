@@ -123,6 +123,20 @@ void RepositoryController::openPath(const QString &folder)
         });
 }
 
+void RepositoryController::addPath(const QString &folder)
+{
+    run(
+        [folder](const Repository &) {
+            return Repository::open(folder);
+        },
+        [this](const git::Expected<Repository> &result) {
+            setError(result ? QString() : result.error());
+            if (result) {
+                Q_EMIT added(result->root());
+            }
+        });
+}
+
 void RepositoryController::openNow(const QString &folder)
 {
     use(Repository::open(folder));

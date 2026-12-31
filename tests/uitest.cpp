@@ -2360,6 +2360,11 @@ eval "$last"
         root->findChild<QObject *>(u"cloneDialog"_s)->setProperty("parentFolder", QUrl::fromLocalFile(settings->path()));
         item(u"cloneAddress"_s)->setProperty("text", shared);
         QTest::keyClick(root, Qt::Key_Return);
+        // It is only added to the list.
+        QTRY_COMPARE(backend->recentRepositories().size(), 2);
+        QCOMPARE(QFileInfo(backend->recentRepositories().first()).fileName(), u"shared"_s);
+        QVERIFY(!repository->isOpen() && item(u"welcomePage"_s));
+        repository->openPath(backend->recentRepositories().first());
         QTRY_COMPARE(repository->name(), u"shared"_s);
         QTRY_COMPARE(repository->branch(), u"main"_s);
     }
@@ -3260,6 +3265,18 @@ eval "$last"
         QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 1);
         backend->repository()->openPath(settings->path());
         QTRY_VERIFY(!backend->repository()->error().isEmpty());
+        // Adding one shows it in the list, and does not leave it.
+        const TestRepository added;
+        QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"repositorySearch"_s));
+        item(u"repositorySearch"_s)->setProperty("text", u"nothing like this"_s);
+        backend->repository()->add(QUrl::fromLocalFile(added.path()));
+        QTRY_COMPARE(backend->recentRepositories(), QStringList({added.path(), test->path()}));
+        QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 2);
+        QCOMPARE(backend->repository()->error(), QString());
+        QTest::qWait(200);
+        QVERIFY(!backend->repository()->isOpen() && item(u"welcomePage"_s));
+        backend->forgetRepository(added.path());
         // The search looks at the path, too.
         QVERIFY(!item(u"repositorySearch"_s));
         QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);

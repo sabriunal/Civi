@@ -2,6 +2,10 @@
 
 What changed for the people who use Civi, newest version first.
 
+## Unreleased
+
+- Adding or cloning a repository only puts it into the list, and no longer opens it at once
+
 ## 0.5.0 – 2026-12-31
 
 The first release of Civi.

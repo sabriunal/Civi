@@ -89,7 +89,7 @@ git::Expected<Repository> Repository::open(const QString &folder)
     const auto output = git::run(folder, {u"rev-parse"_s, u"--show-toplevel"_s});
     if (!output && sandbox::isActive()) {
         if (!QDir(folder).exists()) {
-            return std::unexpected(_("Civi may not use this folder yet. Choose it with “Open Repository…”."));
+            return std::unexpected(_("Civi may not use this folder yet. Choose it with “Add…”."));
         }
         return std::unexpected(_("Civi only sees the folder that you choose. Choose the top folder of a repository, the one with “.git” in it. A worktree or a submodule cannot be opened alone.") + u'\n' + output.error());
     }

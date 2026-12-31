@@ -71,6 +71,19 @@ Kirigami.ApplicationWindow {
         onAccepted: repository.open(selectedFolder)
     }
 
+    property Kirigami.Action addAction: Kirigami.Action {
+        text: i18n("Add Repository…")
+        icon.name: "document-open-folder"
+        onTriggered: addDialog.open()
+    }
+
+    FolderDialog {
+        id: addDialog
+
+        title: i18n("Add Repository")
+        onAccepted: repository.add(selectedFolder)
+    }
+
     // Not in the pages: one that was replaced lives for another second, and two shortcuts with the
     // same key do nothing.
     Shortcut {
@@ -247,7 +260,7 @@ Kirigami.ApplicationWindow {
         id: welcomePage
 
         WelcomePage {
-            openAction: root.openAction
+            addAction: root.addAction
             cloneAction: root.cloneAction
             onChooseRequested: folder => {
                 folderDialog.currentFolder = "file://" + folder.split("/").map(encodeURIComponent).join("/");

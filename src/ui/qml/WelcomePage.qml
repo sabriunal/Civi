@@ -8,7 +8,7 @@ import io.github.sabriunal.civit
 Kirigami.ScrollablePage {
     id: page
 
-    required property Kirigami.Action openAction
+    required property Kirigami.Action addAction
     required property Kirigami.Action cloneAction
     required property Kirigami.Action newWindowAction
     required property Kirigami.Action authorAction
@@ -32,6 +32,17 @@ Kirigami.ScrollablePage {
         }
     }
     Component.onCompleted: loadLanguages()
+
+    // A new repository is the first in the list, and must not be hidden by the search.
+    Connections {
+        target: repository
+
+        function onAdded(): void {
+            page.search.close();
+            list.positionViewAtBeginning();
+            loadLanguages();
+        }
+    }
 
     objectName: "welcomePage"
     title: i18n("Repositories")
@@ -78,10 +89,10 @@ Kirigami.ScrollablePage {
 
         objectName: "addButton"
         text: i18n("Add…")
-        tooltip: page.openAction.text
-        icon.name: page.openAction.icon.name
+        tooltip: page.addAction.text
+        icon.name: page.addAction.icon.name
         displayHint: page.actionHint
-        onTriggered: page.openAction.trigger()
+        onTriggered: page.addAction.trigger()
     }
     HeaderAction {
         id: searchAction
@@ -290,8 +301,8 @@ Kirigami.ScrollablePage {
             visible: recentRepositories.length === 0
             icon.name: "folder-git"
             text: i18n("No repositories yet")
-            explanation: i18n("Open a folder with a Git repository to begin.")
-            helpfulAction: page.openAction
+            explanation: i18n("Add a folder with a Git repository to begin.")
+            helpfulAction: page.addAction
         }
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent

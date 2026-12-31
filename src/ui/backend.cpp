@@ -44,7 +44,7 @@ Backend::Backend()
     });
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::refreshed, &m_browser, &FileBrowser::refresh);
-    connect(&m_repository, &RepositoryController::opened, this, [this](const QString &folder) {
+    const auto remember = [this](const QString &folder) {
         QStringList folders = recentRepositories();
         // It may be there with its real path, from a time when Civi was not in this sandbox.
         folders.removeIf([path = sandbox::hostPath(folder)](const QString &known) {
@@ -52,7 +52,9 @@ Backend::Backend()
         });
         folders.prepend(folder);
         setRecentRepositories(folders.first(std::min<qsizetype>(folders.size(), 12)));
-    });
+    };
+    connect(&m_repository, &RepositoryController::opened, this, remember);
+    connect(&m_repository, &RepositoryController::added, this, remember);
 }
 
 void Backend::setRecentRepositories(const QStringList &folders)

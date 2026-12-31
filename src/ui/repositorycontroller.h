@@ -125,6 +125,9 @@ public:
 
     Q_INVOKABLE void open(const QUrl &folder) { openPath(folder.toLocalFile()); }
     Q_INVOKABLE void openPath(const QString &folder);
+    /// Only puts it into the list of repositories, and opens nothing.
+    Q_INVOKABLE void add(const QUrl &folder) { addPath(folder.toLocalFile()); }
+    void addPath(const QString &folder);
     /// Waits for git, for a window that is not there yet.
     void openNow(const QString &folder);
     Q_INVOKABLE void close();
@@ -209,6 +212,7 @@ public:
 
 Q_SIGNALS:
     void opened(const QString &folder);
+    void added(const QString &folder);
     void repositoryChanged();
     void readChanged();
     void statusChanged();

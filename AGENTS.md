@@ -55,7 +55,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   selected. Parts can only be staged in `DiffView`. The files have no boxes to
   check, also as in gitg: a double click, Space or the menu stages one. (There were boxes; do not go back.)
 - The first page has "Clone…" and "Add…" on the left and search and the menu on the right, as in gitg. Its list is
-  only so wide, in the middle. The language of a repository is that of its DOAP file, as in gitg, or else the one of
+  only so wide, in the middle. What is added or cloned there is only put into the list, and not opened; "Open Repository…"
+  (Ctrl+O) opens one. The language of a repository is that of its DOAP file, as in gitg, or else the one of
   most files (`core/languages.cpp`), because few repositories have such a file.
   Its menu removes a repository from the list, or moves its folder to the trash after a question. Never delete one
   for good, and the portal for the trash refuses folders (`sandbox::trashFolder()`).

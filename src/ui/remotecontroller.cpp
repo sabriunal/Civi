@@ -199,7 +199,7 @@ void RemoteController::clone(const QString &url, const QUrl &parent)
             return Repository::clone(url, folder, task);
         },
         [this](const QString &folder) {
-            m_repository.openPath(folder);
+            m_repository.addPath(folder);
         });
 }
 
