@@ -2,7 +2,7 @@
 
 What changed for the people who use Civi, newest version first.
 
-## Unreleased
+## 0.5.2 – 2026-12-31
 
 - Adding or cloning a repository only puts it into the list, and no longer opens it at once
 - Add several repositories at once: choose the folder that they are in, and then which of them
