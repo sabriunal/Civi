@@ -93,10 +93,6 @@ TextEdit {
         }
     }
 
-    function selectedCode(): string {
-        return side < 0 ? source.code(selectionStart, selectionEnd) : source.sideCode(side, selectionStart, selectionEnd);
-    }
-
     function copyPart(withSigns: bool): void {
         if (side < 0) {
             source.copy(selectionStart, selectionEnd, withSigns);

@@ -351,14 +351,12 @@ Kirigami.Page {
                         Layout.minimumWidth: 0
                         canCommit: page.canCommit
                         onCommitRequested: commitWindow.open()
-                        onInsertRequested: text => page.addToMessage(text)
                     }
                     ChangesOverview {
                         Layout.minimumWidth: 0
                         canCommit: page.canCommit
                         filter: files.search.text
                         onCommitRequested: commitWindow.open()
-                        onInsertRequested: text => page.addToMessage(text)
                         onHistoryRequested: path => page.searchHistory("", 2, path)
                     }
                 }
@@ -383,7 +381,6 @@ Kirigami.Page {
             FilesView {
                 id: filesView
 
-                onInsertRequested: text => page.addToMessage(text)
                 onHistoryRequested: path => page.searchHistory(browser.ref, 2, path)
                 onCommitRequested: hash => page.searchHistory("", 0, hash)
                 onFileRequested: (hash, path) => page.follow(3, () => browser.openAt(hash, path))

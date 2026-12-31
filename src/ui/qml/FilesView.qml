@@ -8,7 +8,6 @@ import org.kde.kirigami as Kirigami
 QQC2.SplitView {
     id: view
 
-    signal insertRequested(text: string)
     signal historyRequested(path: string)
     signal commitRequested(hash: string)
     signal fileRequested(hash: string, path: string)
@@ -456,7 +455,6 @@ QQC2.SplitView {
 
                             area: content.area
                             hasSigns: false
-                            onInsertRequested: text => view.insertRequested(text)
                         }
                     }
                 }

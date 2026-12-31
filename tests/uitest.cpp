@@ -1039,23 +1039,22 @@ private Q_SLOTS:
         QTRY_COMPARE(test->read(u"c.txt"_s), "one\ntwo\n");
     }
 
-    void addingToTheMessage()
+    void copyingToTheMessage()
     {
         openCommitWindow();
         QVERIFY(!QTest::currentTestFailed());
         item(u"message"_s)->setProperty("text", u"Use "_s);
         item(u"message"_s)->setProperty("cursorPosition", 4);
-        const int start = int(diffText().indexOf("+two"_L1));
-        QMetaObject::invokeMethod(item(u"diff"_s), "select", Q_ARG(int, start), Q_ARG(int, int(diffText().size())));
-        QTest::keyClick(commitWindow(), Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
-        QCOMPARE(backend->repository()->message(), u"Use two a.txt"_s);
-        QVERIFY(item(u"message"_s)->hasActiveFocus());
-
-        // Without a selection there is nothing to add.
-        backend->repository()->setMessage({});
-        QMetaObject::invokeMethod(item(u"diff"_s), "deselect");
-        QTest::keyClick(commitWindow(), Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
-        QCOMPARE(backend->repository()->message(), QString());
+        // Also only a part of a line
+        const int start = int(diffText().indexOf("two"_L1));
+        QMetaObject::invokeMethod(item(u"diff"_s), "select", Q_ARG(int, start), Q_ARG(int, start + 3));
+        item(u"diff"_s)->forceActiveFocus();
+        QTest::keyClick(commitWindow(), Qt::Key_C, Qt::ControlModifier);
+        item(u"message"_s)->forceActiveFocus();
+        QTest::keyClick(commitWindow(), Qt::Key_V, Qt::ControlModifier);
+        QCOMPARE(backend->repository()->message(), u"Use two"_s);
+        // Nothing can be done with the change there, so there is no bar below it.
+        QVERIFY(!itemOf(commitWindow(), u"diffButtons"_s));
         // The header of a hunk has no code, so its text is taken as it is.
         QCOMPARE(backend->repository()->code(0, 5), u"@@ -1"_s);
     }
@@ -1141,10 +1140,8 @@ private Q_SLOTS:
         QTest::mouseMove(root, to);
         QTest::mouseRelease(root, Qt::LeftButton, {}, to);
         QCOMPARE(diff->property("selectedText").toString(), u"+two a.txt"_s);
-        QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
-        // This opens the window with the message.
-        QTRY_COMPARE(backend->repository()->message(), u"two a.txt"_s);
-        QTRY_VERIFY(commitWindow()->isVisible());
+        QTest::keyClick(root, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), u"two a.txt"_s);
     }
 
     void shortcutsOfTheMenu()
@@ -1196,8 +1193,8 @@ private Q_SLOTS:
         }
         const int start = int(diffText().indexOf("+last"_L1));
         QMetaObject::invokeMethod(diff, "select", Q_ARG(int, start), Q_ARG(int, start + 5));
-        QTest::keyClick(root, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
-        QCOMPARE(backend->repository()->message(), u"last"_s);
+        QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+        QTRY_COMPARE(test->git({u"show"_s, u":a.txt"_s}), QString::fromUtf8(text + "last\n"));
     }
 
     void messagesOfEarlierCommits()
@@ -2776,7 +2773,7 @@ eval "$last"
                 root->setWidth(width);
                 QTest::qWait(300);
                 const QList<QQuickItem *> buttons = visibleButtons();
-                QCOMPARE(buttons.size(), selected ? 3 : 2);
+                QCOMPARE(buttons.size(), 2);
                 double end = item(u"diffButtons"_s)->mapToScene({}).x();
                 QVERIFY(buttons.first()->mapToScene({}).y() > root->height() - 60);
                 for (const QQuickItem *button : buttons) {
@@ -3262,6 +3259,57 @@ eval "$last"
         trigger(u"folderAction"_s);
         QDesktopServices::unsetUrlHandler(u"file"_s);
         QCOMPARE(handler.url, QUrl::fromLocalFile(test->path()));
+    }
+
+    void searchingRepositories()
+    {
+        const TestRepository others[2];
+        backend->repository()->close();
+        QTRY_VERIFY(item(u"welcomePage"_s));
+        // Another Civi, which a file manager started
+        {
+            Backend other;
+            other.addRepositories({others[0].path(), others[1].path()});
+        }
+        backend->readRecentRepositories();
+        QCOMPARE(backend->recentRepositories(), QStringList({others[0].path(), others[1].path(), test->path()}));
+
+        QQuickItem *list = item(u"recentRepositories"_s);
+        const auto search = [&](const QString &text) {
+            QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
+            QTRY_VERIFY(item(u"repositorySearch"_s) && item(u"repositorySearch"_s)->hasActiveFocus());
+            item(u"repositorySearch"_s)->setProperty("text", text);
+        };
+        list->setProperty("currentIndex", 2);
+        search(u"civi-"_s); // all of them
+        QTRY_COMPARE(list->property("currentIndex").toInt(), 0);
+        QCOMPARE(list->property("count").toInt(), 3);
+        QTest::keyClick(root, Qt::Key_Down);
+        QTest::keyClick(root, Qt::Key_Down);
+        QTest::keyClick(root, Qt::Key_Down); // stays at the last
+        QCOMPARE(list->property("currentIndex").toInt(), 2);
+        QTest::keyClick(root, Qt::Key_Up);
+        QCOMPARE(list->property("currentIndex").toInt(), 1);
+        QVERIFY(item(u"repositorySearch"_s)->hasActiveFocus());
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(400);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-search.png"_L1)));
+        }
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(backend->repository()->folder(), others[1].path());
+        // The one used last is the first.
+        backend->repository()->close();
+        QTRY_VERIFY(item(u"welcomePage"_s));
+        QCOMPARE(backend->recentRepositories(), QStringList({others[1].path(), others[0].path(), test->path()}));
+        list = item(u"recentRepositories"_s);
+        search(test->path());
+        QTRY_COMPARE(list->property("count").toInt(), 1);
+        QTest::keyClick(root, Qt::Key_Return);
+        QTRY_COMPARE(backend->repository()->folder(), test->path());
+        QCOMPARE(backend->recentRepositories().first(), test->path());
+        for (const TestRepository &other : others) {
+            backend->forgetRepository(other.path());
+        }
     }
 
     void recentRepositories()

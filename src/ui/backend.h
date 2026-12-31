@@ -160,6 +160,9 @@ public:
     Q_INVOKABLE QString formatTime(const QDateTime &time, const QString &format) const;
     /// Only the day, where there is no room for more
     Q_INVOKABLE QString formatDay(const QDateTime &time, const QString &format) const;
+    /// Reads the list again. Another Civi may have changed it, such as one that a file manager has started:
+    /// in the sandbox, that is a process of its own.
+    Q_INVOKABLE void readRecentRepositories();
     /// Puts them at the top of the list, without opening one.
     Q_INVOKABLE void addRepositories(const QStringList &folders);
     Q_INVOKABLE void forgetRepository(const QString &folder);

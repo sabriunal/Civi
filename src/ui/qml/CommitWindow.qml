@@ -239,7 +239,6 @@ QQC2.ApplicationWindow {
                 readOnly: true
                 QQC2.SplitView.fillHeight: true
                 QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 6
-                onInsertRequested: text => editor.insert(text)
             }
         }
     }

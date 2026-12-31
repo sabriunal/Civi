@@ -9,7 +9,6 @@ import org.kde.kirigami as Kirigami
 Rectangle {
     id: view
 
-    signal insertRequested(text: string)
 
     readonly property var commit: history.commit
     readonly property int fileCount: files.count
@@ -260,7 +259,6 @@ Rectangle {
                             width: list.width
                             viewTop: flickable.contentY - column.y - list.y - y
                             viewHeight: flickable.height
-                            onInsertRequested: text => view.insertRequested(text)
                             onExpandRequested: expand => history.setFileExpanded(index, expand)
                             onHistoryRequested: path => {
                                 history.searchField = 2;

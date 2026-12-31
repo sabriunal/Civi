@@ -434,6 +434,5 @@ QQC2.SplitView {
         QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8
         QQC2.SplitView.fillWidth: true
         QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 20
-        onInsertRequested: text => view.insertRequested(text)
     }
 }

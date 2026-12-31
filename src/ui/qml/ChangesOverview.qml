@@ -8,7 +8,6 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: view
 
-    signal insertRequested(text: string)
     signal historyRequested(path: string)
     signal commitRequested
 
@@ -82,7 +81,6 @@ ColumnLayout {
                             viewHeight: flickable.height
                             onExpandRequested: expand => repository.setOverviewExpanded(index, expand)
                             onHistoryRequested: path => view.historyRequested(path)
-                            onInsertRequested: text => view.insertRequested(text)
                             onModeRequested: split => {
                                 // All changes get another height, but this one stays where it is.
                                 const before = file.mapToItem(flickable, 0, 0).y;

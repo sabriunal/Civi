@@ -71,7 +71,7 @@ public:
     /// a side has no such line, it is the one before.
     Q_INVOKABLE int fromSide(int side, int position) const;
     Q_INVOKABLE int toSide(int side, int position) const;
-    Q_INVOKABLE QString sideCode(int side, int start, int end) const;
+    QString sideCode(int side, int start, int end) const;
     Q_INVOKABLE void copySide(int side, int start, int end, bool withSigns) const;
 
     // For choosing whole lines; `side` is -1 for the diff itself

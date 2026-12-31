@@ -107,10 +107,6 @@ FormCard.FormCardPage {
             text: i18n("Stage or unstage the hunk or the selected lines")
             keys: "Ctrl+Shift+S"
         }
-        Keys {
-            text: i18n("Add to Message")
-            keys: "Ctrl+Shift+M"
-        }
     }
 
     FormCard.FormHeader {

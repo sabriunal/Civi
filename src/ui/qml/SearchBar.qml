@@ -16,12 +16,24 @@ RowLayout {
     /// The list below, which gets the focus
     required property Item list
 
+    /// Whether the arrow keys choose another result while the field keeps the focus, and Return opens it
+    property bool choosesResults: false
+
     signal closed
+    /// The current entry of the list is wanted.
+    signal chosen
 
     function show(): void {
         open = true;
         field.forceActiveFocus(Qt.ShortcutFocusReason);
         field.selectAll();
+    }
+
+    function choose(event: var): void {
+        event.accepted = choosesResults;
+        if (choosesResults && list.count > 0) {
+            chosen();
+        }
     }
 
     function close(): void {
@@ -45,7 +57,22 @@ RowLayout {
         Layout.fillWidth: true
         // The button in the toolbar has the shortcut, because this field may not be there.
         focusSequences: []
-        Keys.onDownPressed: bar.list.forceActiveFocus()
+        Keys.onDownPressed: {
+            if (bar.choosesResults) {
+                bar.list.incrementCurrentIndex();
+            } else {
+                bar.list.forceActiveFocus();
+            }
+        }
+        Keys.onUpPressed: event => {
+            event.accepted = bar.choosesResults;
+            if (bar.choosesResults) {
+                bar.list.decrementCurrentIndex();
+            }
+        }
+        // Not the signal "accepted", which also comes while one writes
+        Keys.onReturnPressed: event => bar.choose(event)
+        Keys.onEnterPressed: event => bar.choose(event)
         Keys.onEscapePressed: bar.close()
     }
 }

@@ -29,6 +29,7 @@ Kirigami.ApplicationWindow {
     onActiveChanged: {
         if (active) {
             repository.refresh();
+            readRecentRepositories();
         }
     }
 

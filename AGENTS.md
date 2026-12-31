@@ -59,6 +59,9 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   (Ctrl+O) opens one. The dialog of KDE chooses a single folder, whatever the portal is asked for, so several are added
   by choosing the folder that they are in; `AddDialog` then asks which. The language of a repository is that of its DOAP file, as in gitg, or else the one of
   most files (`core/languages.cpp`), because few repositories have such a file.
+  The one used last is at the top. Each `flatpak run`, such as from a file manager, is a process of its own, so the list
+  is read again before it is changed and when the window becomes active. While searching, the first result is selected,
+  the arrow keys choose another one and Return opens it, all without leaving the field.
   Its menu removes a repository from the list, or moves its folder to the trash after a question. Never delete one
   for good, and the portal for the trash refuses folders (`sandbox::trashFolder()`).
 - Search and the views (history, changes, files; the order that the user chose) are buttons at the right end of the toolbar; only
@@ -82,7 +85,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - "Stage Selection" and "Discard Selection…" have the words of gitg, also when nothing is selected and they are about
   the marked hunk; their tooltip says so. Names of files are not added to the message; they can be copied.
 - In the changes, whole lines are selected (`DiffArea.wholeLines`), as in gitg, because only these can be staged. In the
-  window for the message and in the history a part of a line can be selected, to copy it.
+  window for the message and in the history a part of a line can be selected, to copy it. (There was a button to add
+  the selection to the message; it took room, and copying does the same. Do not go back.)
 - The buttons for a hunk or the selection are below the change, as in gitg, on the right, then "Commit…" at the edge.
   There were buttons and keys to go to another hunk, which nobody needed; do not go back. A click marks a hunk.
 - The options of a commit are boxes below the message, as in gitg, and not in a menu, where nobody found them.

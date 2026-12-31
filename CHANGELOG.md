@@ -8,10 +8,13 @@ What changed for the people who use Civi, newest version first.
 - Add several repositories at once: choose the folder that they are in, and then which of them
 - The list keeps up to 200 repositories instead of 12
 - Whole lines are selected in the changes: click on one, or drag over several. Shift extends the selection
+- Searching the repositories selects the first result: Return opens it, and the arrow keys go to the others
+- The repository used last is at the top of the list, also if it was opened from a file manager
 - The options of a commit, such as signing it, are boxes below the message and no longer in a menu
 - Say why nothing can be committed if no changes are staged
 - All buttons above the message have their text, which some lost although there was room
 - Errors are shown at the bottom, over the window, and no longer move everything down
+- “Add Selection to Message” is gone, to save room; copy and paste instead
 - The buttons and shortcuts to go to the previous and next hunk are gone
 
 ## 0.5.0 – 2026-12-31

@@ -51,8 +51,19 @@ Backend::Backend()
     connect(&m_repository, &RepositoryController::added, this, remember);
 }
 
+void Backend::readRecentRepositories()
+{
+    m_settings.sync();
+    const QStringList folders = m_settings.value("recentRepositories"_L1).toStringList();
+    if (folders != m_recentRepositories) {
+        m_recentRepositories = folders;
+        Q_EMIT recentRepositoriesChanged();
+    }
+}
+
 void Backend::addRepositories(const QStringList &added)
 {
+    readRecentRepositories();
     constexpr qsizetype MaxRepositories = 200;
     QStringList folders = added;
     // One may be there with its real path, from a time when Civi was not in this sandbox.
@@ -73,6 +84,7 @@ void Backend::setRecentRepositories(const QStringList &folders)
     if (folders != m_recentRepositories) {
         m_recentRepositories = folders;
         m_settings.setValue("recentRepositories"_L1, folders);
+        m_settings.sync();
         Q_EMIT recentRepositoriesChanged();
     }
 }
@@ -97,6 +109,7 @@ void Backend::loadLanguages()
 
 void Backend::forgetRepository(const QString &folder)
 {
+    readRecentRepositories();
     QStringList folders = recentRepositories();
     folders.removeAll(folder);
     setRecentRepositories(folders);

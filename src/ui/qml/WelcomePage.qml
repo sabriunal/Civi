@@ -133,7 +133,10 @@ Kirigami.ScrollablePage {
             Layout.leftMargin: page.sideSpace + Kirigami.Units.smallSpacing
             Layout.rightMargin: Layout.leftMargin
             list: list
+            choosesResults: true
             placeholderText: i18n("Find a repository…")
+            onChosen: list.currentItem?.open()
+            onTextChanged: list.chooseFirst()
         }
     }
 
@@ -214,6 +217,14 @@ Kirigami.ScrollablePage {
             return recentRepositories.filter(folder => shownPath(folder).toLowerCase().includes(wanted));
         }
         Accessible.name: page.title
+        // While searching, the first result is always the one that Return opens.
+        onModelChanged: chooseFirst()
+        function chooseFirst(): void {
+            if (page.search.text !== "" && count > 0) {
+                currentIndex = 0;
+                positionViewAtBeginning();
+            }
+        }
 
         // Space above and below the frame
         header: Item {
@@ -243,6 +254,14 @@ Kirigami.ScrollablePage {
             required property string modelData
             required property int index
 
+            function open(): void {
+                if (isSandboxed && !canReach(modelData)) {
+                    page.chooseRequested(modelData);
+                } else {
+                    repository.openPath(modelData);
+                }
+            }
+
             width: ListView.view.width
             implicitHeight: row.implicitHeight + 2 * Kirigami.Units.smallSpacing
 
@@ -263,13 +282,7 @@ Kirigami.ScrollablePage {
                 objectName: "repositoryEntry"
                 text: entry.modelData.slice(entry.modelData.lastIndexOf("/") + 1)
                 icon.name: "folder-git"
-                onClicked: {
-                    if (isSandboxed && !canReach(entry.modelData)) {
-                        page.chooseRequested(entry.modelData);
-                    } else {
-                        repository.openPath(entry.modelData);
-                    }
-                }
+                onClicked: entry.open()
 
                 function showMenu(): void {
                     repositoryMenu.folder = entry.modelData;

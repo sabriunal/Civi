@@ -23,7 +23,6 @@ Column {
     property real viewTop: 0
     property real viewHeight: 0
 
-    signal insertRequested(text: string)
     signal expandRequested(expand: bool)
     signal historyRequested(path: string)
     signal modeRequested(split: bool)
@@ -227,7 +226,6 @@ Column {
                 id: diffMenu
 
                 area: area
-                onInsertRequested: text => file.insertRequested(text)
             }
         }
     }
@@ -256,7 +254,6 @@ Column {
                 id: splitMenu
 
                 area: split.area
-                onInsertRequested: text => file.insertRequested(text)
             }
         }
     }

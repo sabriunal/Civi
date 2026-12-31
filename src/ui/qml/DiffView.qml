@@ -8,7 +8,6 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: view
 
-    signal insertRequested(text: string)
     signal commitRequested
 
     /// Whether parts can only be copied, but not staged or discarded
@@ -82,18 +81,6 @@ ColumnLayout {
         }
     }
 
-    Kirigami.Action {
-        id: insertAction
-
-        text: i18n("Add Selection to Message")
-        icon.name: "insert-text"
-        displayHint: view.actionHint
-        shortcut: "Ctrl+Shift+M"
-        // It is the only one if this is read-only, so the bar would come and go with it.
-        visible: view.readOnly || view.hasSelection
-        enabled: view.visible && view.hasSelection
-        onTriggered: view.insertRequested(view.area.selectedCode())
-    }
     Kirigami.Action {
         id: toggleAction
 
@@ -344,11 +331,11 @@ ColumnLayout {
     RowLayout {
         id: buttons
 
-        readonly property real commitWidth: view.readOnly ? 0 : commitButton.implicitWidth + spacing
+        readonly property real commitWidth: commitButton.implicitWidth + spacing
 
         objectName: "diffButtons"
         // One can also change the last commit when nothing has changed.
-        visible: repository.diffPath !== "" || !view.readOnly
+        visible: !view.readOnly
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
@@ -364,13 +351,12 @@ ColumnLayout {
             alignment: Qt.AlignRight
             flat: false
             // The one used most stays where it is, whatever the others are.
-            actions: [insertAction, discardAction, toggleAction]
+            actions: [discardAction, toggleAction]
         }
         QQC2.Button {
             id: commitButton
 
             objectName: "openCommit"
-            visible: !view.readOnly
             text: i18n("Commit…")
             icon.name: "vcs-commit"
             display: showActionText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
@@ -405,9 +391,9 @@ ColumnLayout {
             icon.name: "edit-select-all"
             onTriggered: view.area.selectAll()
         }
-        QQC2.MenuSeparator {}
-        QQC2.MenuItem {
-            action: insertAction
+        QQC2.MenuSeparator {
+            visible: !view.readOnly
+            height: visible ? implicitHeight : 0
         }
         QQC2.MenuItem {
             action: toggleAction
