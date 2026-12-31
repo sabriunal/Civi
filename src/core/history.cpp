@@ -98,8 +98,8 @@ int Graph::freeLane()
 Graph::Graph(const Options &options)
     : m_collapseAfter(options.collapseAfter)
 {
-    if (!options.mainline.isEmpty()) {
-        m_lanes.append({.awaited = options.mainline, .color = m_nextColor++, .isMain = true, .isReserved = true});
+    for (const QString &mainline : options.mainlines) {
+        m_lanes.append({.awaited = mainline, .color = m_nextColor++, .isMain = true, .isReserved = true});
     }
 }
 
@@ -145,8 +145,8 @@ GraphRow Graph::add(const Commit &commit)
     for (qsizetype i = 0; i < commit.parents.size(); ++i) {
         const QString &parent = commit.parents[i];
         int lane = laneOf(parent);
-        if (lane >= 0 && i == 0 && isMain) {
-            // The main line stays where it is, and the other one joins it.
+        if (lane >= 0 && i == 0 && isMain && !(m_lanes[lane].isMain && lane < row.lane)) {
+            // The main line stays where it is, and the other one joins it. Of two, the first one stays.
             const auto lower = std::ranges::find(row.lines, Line{lane, lane, true, m_lanes[lane].color});
             if (lower != row.lines.end()) {
                 lower->to = row.lane;

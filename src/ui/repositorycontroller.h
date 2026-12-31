@@ -189,6 +189,8 @@ public:
     // For branches and tags, see Repository. The first three answer with named().
     Q_INVOKABLE void createBranch(const QString &name, const QString &start, bool switchTo);
     Q_INVOKABLE void createTag(const QString &name, const QString &start, const QString &message);
+    /// Whether the line of a branch or tag is always shown, at the left of the history
+    Q_INVOKABLE void setMainline(const QString &id, bool isMainline);
     Q_INVOKABLE void setUpstream(const QString &branch, const QString &upstream);
     Q_INVOKABLE void renameBranch(const QString &name, const QString &newName);
     Q_INVOKABLE void switchTo(const QString &id);

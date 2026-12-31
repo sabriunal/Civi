@@ -455,7 +455,7 @@ private Q_SLOTS:
             return Commit{.hash = hash, .parents = parents, .author = {}, .email = {}, .time = {}, .subject = {}};
         };
         using Line = GraphRow::Line;
-        Graph graph(Graph::Options{.mainline = u"h"_s});
+        Graph graph(Graph::Options{.mainlines = {u"h"_s}});
         // Another branch is newer, but the place at the left is kept.
         const GraphRow o = graph.add(commit(u"o"_s, {u"r"_s}));
         QCOMPARE(o.lane, 1);
@@ -469,9 +469,44 @@ private Q_SLOTS:
         QCOMPARE(r.lines, QList<Line>({{0, 0, false, 0}}));
 
         // With something newer on top of it, the line starts there.
-        Graph ahead(Graph::Options{.mainline = u"h"_s});
+        Graph ahead(Graph::Options{.mainlines = {u"h"_s}});
         QCOMPARE(ahead.add(commit(u"n"_s, {u"h"_s})).lines, QList<Line>({{1, 0, true, 1}}));
         QCOMPARE(ahead.add(commit(u"h"_s, {})).lines, QList<Line>({{0, 0, false, 0}}));
+
+        // Each of two has its place. The second one joins the first, whichever comes first.
+        Graph both(Graph::Options{.mainlines = {u"a"_s, u"b"_s}});
+        QCOMPARE(both.add(commit(u"b"_s, {u"a"_s})).lane, 1);
+        QCOMPARE(both.add(commit(u"a"_s, {u"r"_s})).lane, 0);
+        QCOMPARE(both.add(commit(u"r"_s, {})).lane, 0);
+        Graph other(Graph::Options{.mainlines = {u"a"_s, u"b"_s}});
+        QCOMPARE(other.add(commit(u"a"_s, {u"b"_s})).lane, 0);
+        QCOMPARE(other.add(commit(u"b"_s, {})).lane, 0);
+        Graph fork(Graph::Options{.mainlines = {u"a"_s, u"b"_s}});
+        fork.add(commit(u"a"_s, {u"r"_s}));
+        QCOMPARE(fork.add(commit(u"b"_s, {u"r"_s})).lines, QList<Line>({{0, 0, false, 0}, {0, 0, true, 0}, {1, 0, true, 1}}));
+    }
+
+    void mainlineOfARepository()
+    {
+        TestRepository test;
+        test.write(u"a.txt"_s, "a\n");
+        test.commitAll(u"First"_s);
+        test.git({u"branch"_s, u"-M"_s, u"main"_s});
+        test.git({u"branch"_s, u"next"_s});
+        const Repository repository = openAt(test.path());
+        QCOMPARE(repository.refs()->mainline, QStringList());
+        // As in gitg, that is the branch of new repositories until something is chosen.
+        test.git({u"config"_s, u"init.defaultBranch"_s, u"main"_s});
+        QCOMPARE(repository.refs()->mainline, QStringList({u"refs/heads/main"_s}));
+        QVERIFY(repository.setMainline(u"refs/heads/next"_s, true));
+        QCOMPARE(repository.refs()->mainline, QStringList({u"refs/heads/main"_s, u"refs/heads/next"_s}));
+        QCOMPARE(git::run(test.path(), {u"config"_s, u"gitg.mainline"_s}).value(), "refs/heads/main,refs/heads/next\n");
+        QVERIFY(repository.setMainline(u"refs/heads/main"_s, false));
+        QVERIFY(repository.setMainline(u"refs/heads/next"_s, false));
+        QCOMPARE(repository.refs()->mainline, QStringList()); // chosen, unlike the default
+        QVERIFY(repository.setMainline(u"refs/heads/next"_s, true));
+        test.git({u"branch"_s, u"-D"_s, u"next"_s});
+        QCOMPARE(repository.refs()->mainline, QStringList());
     }
 
     void graphWithCutLines()

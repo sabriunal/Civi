@@ -387,7 +387,10 @@ Kirigami.Page {
                 id: filesView
 
                 onHistoryRequested: path => page.searchHistory(browser.ref, 2, path)
-                onCommitRequested: hash => page.searchHistory("", 0, hash)
+                onCommitRequested: hash => {
+                    historyView.hideCommit(false);
+                    page.searchHistory("", 0, hash);
+                }
                 onFileRequested: (hash, path) => page.follow(3, () => browser.openAt(hash, path))
             }
         }

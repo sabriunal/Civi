@@ -66,7 +66,7 @@ void CommitModel::setRefs(const Refs &refs)
         ref.isCurrent ? names.prepend(entry) : names.append(entry);
     }
     if (isDetached) {
-        m_refs[refs.head].prepend(QVariantMap{{u"name"_s, u"HEAD"_s}, {u"kind"_s, u"branch"_s}, {u"isCurrent"_s, true}});
+        m_refs[refs.head].prepend(QVariantMap{{u"name"_s, u"HEAD"_s}, {u"kind"_s, u"branch"_s}, {u"isCurrent"_s, true}, {u"isDetached"_s, true}});
     }
     if (!m_commits.isEmpty()) {
         Q_EMIT dataChanged(index(0), index(rowCount() - 1), {RefsRole});

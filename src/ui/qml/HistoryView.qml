@@ -24,6 +24,12 @@ QQC2.SplitView {
         text: formatTime(new Date(2022, 8, 28, 20, 58), dateFormat)
     }
 
+    FontMetrics {
+        id: subjectSize
+
+        font: Kirigami.Theme.defaultFont
+    }
+
     /// For a submodule: whether its commits can be staged, or unstaged if they are
     property bool canStage: false
     property bool staged: false
@@ -59,19 +65,51 @@ QQC2.SplitView {
     // The name of a branch or tag
     component Badge: Rectangle {
         property alias text: name.text
-        property alias bold: name.font.bold
+        /// Whether it is the current branch
+        property bool isHead: false
+        property string kind
+        /// The name is shortened to stay within this width.
+        property real limit: Infinity
 
-        width: name.width + Kirigami.Units.largeSpacing
+        // Always the same, because the pale backgrounds of a color theme can hardly be told apart
+        color: ({
+                branch: "#1f5c99",
+                remote: "#2f7a33",
+                tag: "#a34a00"
+            })[kind] ?? "#5a646e"
+        border.color: Qt.lighter(color, 1.5) // for a row that is selected
+        width: content.width + Kirigami.Units.largeSpacing
         height: name.implicitHeight + 2
         radius: Kirigami.Units.cornerRadius
 
-        QQC2.Label {
-            id: name
+        Row {
+            id: content
 
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10)
-            textFormat: Text.PlainText
-            elide: Text.ElideMiddle
+
+            QQC2.Label {
+                objectName: "headMark"
+                visible: isHead
+                text: "HEAD"
+                font: Kirigami.Theme.smallFont
+                color: "#7ff0ff"
+            }
+            QQC2.Label {
+                visible: isHead
+                text: " -> "
+                textFormat: Text.PlainText
+                font: Kirigami.Theme.smallFont
+                color: "white"
+            }
+            QQC2.Label {
+                id: name
+
+                width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10, Math.max(Kirigami.Units.gridUnit, limit - x - Kirigami.Units.largeSpacing))
+                textFormat: Text.PlainText
+                elide: Text.ElideMiddle
+                font: Kirigami.Theme.smallFont
+                color: "white"
+            }
         }
     }
 
@@ -81,10 +119,53 @@ QQC2.SplitView {
         color: Kirigami.Theme.backgroundColor
     }
 
+    /// Hidden by moving the line above it to the edge, as in gitg. In a submodule, this is not remembered.
+    property bool commitHidden: !isSubmodule && !history.showsCommit
+    /// The part of the list, below and beside the commit
+    property real listShare: 0.42
+    property real listShareBeside: 0.5
+    readonly property bool isBeside: orientation === Qt.Horizontal
+
+    function hideCommit(hide: bool): void {
+        commitHidden = hide;
+        if (!isSubmodule) {
+            history.showsCommit = !hide;
+        }
+        // The line may have been moved, which sets these.
+        list.QQC2.SplitView.preferredHeight = Qt.binding(() => view.height * view.listShare);
+        list.QQC2.SplitView.preferredWidth = Qt.binding(() => view.width * view.listShareBeside);
+        commitView.QQC2.SplitView.preferredHeight = 0;
+        commitView.QQC2.SplitView.preferredWidth = 0;
+    }
+    onResizingChanged: {
+        if (resizing) {
+            return;
+        }
+        const size = isBeside ? commitView.width : commitView.height;
+        const least = isBeside ? commitView.leastWidth : commitView.leastHeight;
+        // A small movement is enough to bring it back.
+        const hide = size < (commitHidden ? Kirigami.Units.gridUnit : least / 2);
+        if (!hide) {
+            const all = isBeside ? width : height;
+            const share = Math.min(isBeside ? list.width : list.height, all - least) / all;
+            if (isBeside) {
+                listShareBeside = share;
+            } else {
+                listShare = share;
+            }
+        }
+        hideCommit(hide);
+    }
+
     Pane {
-        QQC2.SplitView.preferredHeight: view.height * 0.42
+        id: list
+
+        // The first one that fills the view does.
+        QQC2.SplitView.fillHeight: view.commitHidden
+        QQC2.SplitView.fillWidth: view.commitHidden
+        QQC2.SplitView.preferredHeight: view.height * view.listShare
         QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 7
-        QQC2.SplitView.preferredWidth: view.width * 0.5
+        QQC2.SplitView.preferredWidth: view.width * view.listShareBeside
         QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 24
 
         ColumnLayout {
@@ -373,6 +454,11 @@ QQC2.SplitView {
                             commits.forceActiveFocus();
                             history.currentIndex = index;
                         }
+                        onDoubleClicked: {
+                            if (view.commitHidden) {
+                                view.hideCommit(false);
+                            }
+                        }
 
                         TapHandler {
                             acceptedButtons: Qt.RightButton
@@ -449,8 +535,9 @@ QQC2.SplitView {
                                     id: badges
 
                                     objectName: "badges"
-                                    // What the lines and the start of the subject leave
-                                    readonly property real room: Math.max(0, (commits.columnWidths.subject ?? 0) - graph.Layout.preferredWidth - Kirigami.Units.gridUnit * 6 - 3 * Kirigami.Units.smallSpacing)
+                                    // What the lines leave, and what the start of the subject leaves of it
+                                    readonly property real allRoom: Math.max(0, (commits.columnWidths.subject ?? 0) - graph.Layout.preferredWidth - 3 * Kirigami.Units.smallSpacing)
+                                    readonly property real room: allRoom - Math.min(Kirigami.Units.gridUnit * 6, subjectSize.advanceWidth(row.subject))
                                     // The items are not known to the binding below.
                                     property int changes: 0
                                     /// How many names fit, together with the number of the others if there are any
@@ -460,8 +547,9 @@ QQC2.SplitView {
                                         for (let i = 0; i < names.count; ++i) {
                                             used += (names.itemAt(i)?.width ?? 0) + (i > 0 ? line.spacing : 0);
                                             const others = i + 1 < names.count ? line.spacing + more.width : 0;
+                                            // The first one is always shown, because it may be HEAD.
                                             if (used + others > room) {
-                                                return i;
+                                                return Math.max(i, 1);
                                             }
                                         }
                                         return names.count;
@@ -489,11 +577,10 @@ QQC2.SplitView {
 
                                                 visible: index < badges.fitting
                                                 text: modelData.name
-                                                bold: modelData.isCurrent
-                                                color: ({
-                                                        branch: Kirigami.Theme.positiveBackgroundColor,
-                                                        tag: Kirigami.Theme.neutralBackgroundColor
-                                                    })[modelData.kind] ?? Kirigami.Theme.activeBackgroundColor
+                                                isHead: modelData.isCurrent && !modelData.isDetached
+                                                kind: modelData.kind
+                                                // With room for the number of the others
+                                                limit: index > 0 ? Infinity : badges.allRoom - (names.count > 1 ? Kirigami.Units.gridUnit * 2 : 0)
                                             }
                                         }
                                         Badge {
@@ -502,7 +589,6 @@ QQC2.SplitView {
                                             objectName: "moreRefs"
                                             visible: badges.fitting < names.count
                                             text: "+" + (names.count - badges.fitting)
-                                            color: Kirigami.Theme.activeBackgroundColor
 
                                             HoverHandler {
                                                 id: hover
@@ -535,12 +621,19 @@ QQC2.SplitView {
     CommitView {
         id: commitView
 
+        readonly property real leastHeight: Kirigami.Units.gridUnit * 8
+        readonly property real leastWidth: Kirigami.Units.gridUnit * 20
+
         history: view.history
         folder: view.folder
+        clip: true
+        enabled: !view.commitHidden
 
         QQC2.SplitView.fillHeight: true
-        QQC2.SplitView.minimumHeight: Kirigami.Units.gridUnit * 8
+        QQC2.SplitView.minimumHeight: view.resizing || view.commitHidden ? 0 : leastHeight
+        QQC2.SplitView.preferredHeight: 0
         QQC2.SplitView.fillWidth: true
-        QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 20
+        QQC2.SplitView.minimumWidth: view.resizing || view.commitHidden ? 0 : leastWidth
+        QQC2.SplitView.preferredWidth: 0
     }
 }

@@ -40,6 +40,7 @@ struct Refs {
     QString head; // the commit that is checked out; empty before the first one
     QList<Ref> list;
     QStringList remotes; // also those without branches
+    QStringList mainline; // the ids of those whose lines are always shown, at the left
 
     bool operator==(const Refs &) const = default;
 };
@@ -107,7 +108,7 @@ class Graph
 {
 public:
     struct Options {
-        QString mainline; // the commit whose line stays at the left; empty for none
+        QStringList mainlines; // the commits whose lines stay at the left, in this order
         int collapseAfter = 0; // cuts lines that only pass by for this many rows; 0 for never
 
         bool operator==(const Options &) const = default;

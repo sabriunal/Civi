@@ -143,6 +143,8 @@ public:
     git::Expected<QList<PastMessage>> pastMessages(int count) const;
 
     git::Expected<Refs> refs() const;
+    /// Adds a branch or tag to `Refs::mainline`, or takes it out.
+    git::Expected<void> setMainline(const QString &id, bool isMainline) const;
     // `start` is a hash or "HEAD".
     git::Expected<void> createBranch(const QString &name, const QString &start, bool switchTo) const;
     /// With a message, the tag also knows who made it and when.

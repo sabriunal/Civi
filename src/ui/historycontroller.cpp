@@ -51,6 +51,7 @@ HistoryController::HistoryController()
     , m_columns(validColumns(m_settings.value("historyColumns"_L1).toStringList()))
     , m_showsHeader(m_settings.value("historyHeader"_L1, false).toBool())
     , m_bodyExpanded(m_settings.value("bodyExpanded"_L1, true).toBool())
+    , m_showsCommit(m_settings.value("showsCommit"_L1, true).toBool())
     , m_filesExpanded(m_settings.value("filesExpanded"_L1, false).toBool())
     // There may be hundreds of these.
     , m_foldedRefs(m_settings.value("foldedRefs"_L1, QStringList{u"remote"_s, u"tag"_s}).toStringList())
@@ -257,6 +258,11 @@ void HistoryController::moveColumn(const QString &name, int step)
     }
 }
 
+void HistoryController::setShowsCommit(bool shows)
+{
+    set(m_showsCommit, shows, "showsCommit"_L1);
+}
+
 void HistoryController::setShowsHeader(bool shows)
 {
     set(m_showsHeader, shows, "historyHeader"_L1);
@@ -275,11 +281,31 @@ void HistoryController::useOptionsOf(const HistoryController &other)
     setKeepsMainline(other.m_keepsMainline);
 }
 
+QString HistoryController::hashOf(const QString &id) const
+{
+    const auto ref = std::ranges::find(m_refs.list, id, &Ref::id);
+    return ref == m_refs.list.end() ? QString() : ref->hash;
+}
+
 void HistoryController::layOutLines()
 {
-    // Room is only kept for the current branch if it will surely come.
-    const bool hasMainline = m_keepsMainline && m_query.tips.contains(m_refs.head);
-    m_commits.setGraphOptions({.mainline = hasMainline ? m_refs.head : QString(), .collapseAfter = m_collapsesLines ? m_collapseAfter : 0});
+    QStringList mainlines;
+    const auto add = [&](const QString &hash) {
+        // Room is only kept for what will surely come.
+        if (m_query.tips.contains(hash) && !mainlines.contains(hash)) {
+            mainlines.append(hash);
+        }
+    };
+    for (const QString &id : std::as_const(m_refs.mainline)) {
+        add(hashOf(id));
+    }
+    if (m_keepsMainline) {
+        add(m_refs.head);
+    }
+    if (!m_ref.isEmpty()) {
+        add(hashOf(m_ref));
+    }
+    m_commits.setGraphOptions({.mainlines = mainlines, .collapseAfter = m_collapsesLines ? m_collapseAfter : 0});
 }
 
 QVariantList HistoryController::refs() const
@@ -318,7 +344,7 @@ QVariantList HistoryController::refs() const
             if (ref.kind == kind && ref.remote == remote) {
                 list.append(QVariantMap{{u"id"_s, ref.id}, {u"name"_s, ref.name}, {u"label"_s, remote.isEmpty() ? ref.name : ref.name.sliced(remote.size() + 1)},
                                         {u"hash"_s, ref.hash}, {u"kind"_s, name}, {u"isCurrent"_s, ref.isCurrent}, {u"isHeader"_s, false}, {u"remote"_s, remote},
-                                        {u"upstream"_s, ref.upstream}, {u"fetchedFrom"_s, remoteOf(ref)}});
+                                        {u"upstream"_s, ref.upstream}, {u"fetchedFrom"_s, remoteOf(ref)}, {u"isMainline"_s, m_refs.mainline.contains(ref.id)}});
             }
         }
         return list.size() > before;
@@ -493,6 +519,14 @@ HistoryQuery HistoryController::query() const
         query.since = m_since;
         query.until = m_until;
         break;
+    }
+    // Shown with every other branch, but nobody searches in one to find commits of another.
+    if (!query.isFiltered() && !query.firstParentOnly && m_range.tips.isEmpty() && !query.tips.isEmpty()) {
+        for (const QString &id : std::as_const(m_refs.mainline)) {
+            query.tips.append(hashOf(id));
+        }
+        query.tips.sort();
+        query.tips.removeDuplicates();
     }
     return query;
 }

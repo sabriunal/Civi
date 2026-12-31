@@ -4,6 +4,9 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+- The names of branches, remote branches and tags in the history have strong colors of their own, and HEAD is shown before the current branch
+- The commit below or beside the history can be hidden by moving the line above it to the edge, as in gitg. The line or a double click on a commit brings it back
+- “Mainline” in the menu of a branch or tag always shows its line in the history, at the left. The choice is the one of gitg, `gitg.mainline`
 - Delete a remote branch on its server from its menu, after a question. If somebody else has pushed to it meanwhile, it is kept
 - Choose the upstream branch of a local branch from its menu
 - The menus, dialogs and settings use the words of gitg, such as “Checkout”, “Create Branch…” and “Upstream”

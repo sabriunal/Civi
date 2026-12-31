@@ -469,6 +469,23 @@ git::Expected<Refs> Repository::refs() const
         const QString hash = QString::fromLatin1(fields[i]);
         refs.list.append({.kind = Ref::Kind::Stash, .name = QString::fromUtf8(fields[i + 1]), .id = "stash/"_L1 + hash, .hash = hash});
     }
+    // The setting of gitg, so that what was chosen there is kept. Without it, gitg takes the branch that new repositories get.
+    const auto settings = git::run(m_root, {u"config"_s, u"-z"_s, u"--get-regexp"_s, u"^(gitg\\.mainline|init\\.defaultbranch)$"_s}, {}, 1);
+    std::optional<QStringList> chosen;
+    QStringList byDefault;
+    for (const QByteArray &setting : settings ? settings->split('\0') : QList<QByteArray>()) {
+        const QString value = QString::fromUtf8(setting.sliced(setting.indexOf('\n') + 1));
+        if (setting.startsWith("gitg.mainline\n")) {
+            chosen = value.split(u',', Qt::SkipEmptyParts);
+        } else if (setting.startsWith("init.defaultbranch\n")) {
+            byDefault = {"refs/heads/"_L1 + value};
+        }
+    }
+    for (const QString &id : chosen.value_or(byDefault)) {
+        if (std::ranges::contains(refs.list, id, &Ref::id) && !refs.mainline.contains(id)) {
+            refs.mainline.append(id);
+        }
+    }
     return refs;
 }
 
@@ -510,6 +527,20 @@ git::Expected<void> Repository::renameBranch(const QString &name, const QString 
         return good;
     }
     return withoutOutput(git::run(m_root, {u"branch"_s, u"--move"_s, name, newName}));
+}
+
+git::Expected<void> Repository::setMainline(const QString &id, bool isMainline) const
+{
+    const auto refs = this->refs();
+    if (!refs) {
+        return std::unexpected(refs.error());
+    }
+    QStringList mainline = refs->mainline;
+    mainline.removeAll(id);
+    if (isMainline) {
+        mainline.append(id);
+    }
+    return withoutOutput(git::run(m_root, {u"config"_s, u"--local"_s, u"--replace-all"_s, u"gitg.mainline"_s, mainline.join(u',')}));
 }
 
 git::Expected<void> Repository::setUpstream(const QString &branch, const QString &upstream) const

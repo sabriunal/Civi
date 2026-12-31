@@ -910,6 +910,13 @@ void RepositoryController::createTag(const QString &name, const QString &start, 
     });
 }
 
+void RepositoryController::setMainline(const QString &id, bool isMainline)
+{
+    change([id, isMainline](const Repository &repository) {
+        return repository.setMainline(id, isMainline);
+    });
+}
+
 void RepositoryController::setUpstream(const QString &branch, const QString &upstream)
 {
     this->name([=](const Repository &repository) {

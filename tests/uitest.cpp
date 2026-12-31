@@ -663,6 +663,103 @@ private Q_SLOTS:
         QCOMPARE(requests.size(), 2);
     }
 
+    void hidingTheCommit()
+    {
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"commits"_s) && item(u"commitView"_s) && item(u"commitView"_s)->height() > 100);
+        QTRY_VERIFY(item(u"badges"_s));
+        QTest::qWait(300);
+        const auto edge = [this] {
+            return item(u"commitView"_s)->mapToScene({item(u"commitView"_s)->width() / 4, 0}).toPoint();
+        };
+        const auto drag = [this](const QPoint &from, const QPoint &to) {
+            QTest::mouseMove(root, from);
+            QTest::mousePress(root, Qt::LeftButton, {}, from);
+            for (int step = 1; step <= 10; ++step) {
+                QTest::mouseMove(root, from + (to - from) * step / 10);
+                QTest::qWait(10);
+            }
+            QTest::mouseRelease(root, Qt::LeftButton, {}, to);
+        };
+        const int bottom = root->height() - 1;
+        for (const bool beside : {false, true}) {
+            const int width = root->width();
+            root->setWidth(1440);
+            backend->setHistorySideBySide(beside);
+            QTest::qWait(300);
+            const auto size = [&] {
+                return beside ? item(u"commitView"_s)->width() : item(u"commitView"_s)->height();
+            };
+            QTRY_VERIFY(size() > 100);
+            const auto place = [&] {
+                return beside ? item(u"commitView"_s)->mapToScene({0, 200}).toPoint() - QPoint(1, 0) : edge() - QPoint(0, 1);
+            };
+            drag(place(), beside ? QPoint(root->width() - 1, place().y()) : QPoint(place().x(), bottom));
+            QTRY_COMPARE(size(), 0);
+            QVERIFY(!backend->history()->showsCommit());
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QTest::qWait(300);
+                QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, beside ? "-hidden-beside.png"_L1 : "-hidden.png"_L1)));
+            }
+            // The line at the edge brings it back.
+            drag(place(), place() - (beside ? QPoint(400, 0) : QPoint(0, 250)));
+            QTRY_VERIFY(size() > 200);
+            QVERIFY(backend->history()->showsCommit());
+            // So does a double click on a commit.
+            drag(place(), beside ? QPoint(root->width() - 1, place().y()) : QPoint(place().x(), bottom));
+            QTRY_COMPARE(size(), 0);
+            QTest::mouseDClick(root, Qt::LeftButton, {}, item(u"cell-author"_s)->mapToScene({5, 5}).toPoint());
+            QTRY_VERIFY(size() > 100);
+            QTest::qWait(500); // not another double click
+            root->setWidth(width);
+        }
+        backend->setHistorySideBySide(false);
+    }
+
+    void mainlineAndHead()
+    {
+        test->git({u"stash"_s, u"--quiet"_s, u"--include-untracked"_s});
+        test->git({u"tag"_s, u"v1"_s});
+        test->git({u"update-ref"_s, u"refs/remotes/origin/main"_s, u"HEAD"_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"-c"_s, u"topic"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"On topic"_s});
+        test->git({u"switch"_s, u"--quiet"_s, u"main"_s});
+        test->git({u"commit"_s, u"--quiet"_s, u"--allow-empty"_s, u"-m"_s, u"On main"_s});
+        HistoryController *history = backend->history();
+        backend->repository()->refresh();
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        // Also with little room
+        const int width = root->width();
+        root->setWidth(700);
+        QTRY_VERIFY(item(u"commits"_s) && item(u"headMark"_s));
+        root->setWidth(1440);
+        const auto restore = qScopeGuard([this, width] {
+            root->setWidth(width);
+        });
+        QTRY_VERIFY(item(u"headMark"_s));
+        const auto count = [this] {
+            return item(u"commits"_s)->property("count").toInt();
+        };
+        history->setRef({});
+        QTRY_COMPARE(count(), 3);
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(500);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-marks.png"_L1)));
+        }
+        history->setRef(u"refs/heads/main"_s);
+        QTRY_COMPARE(count(), 2);
+        // It is shown with every branch.
+        choose(u"branch"_s, u"topic"_s, u"mainline"_s);
+        QTRY_COMPARE(count(), 3);
+        QCOMPARE(QString::fromUtf8(git::run(test->path(), {u"config"_s, u"gitg.mainline"_s}).value()), u"refs/heads/topic\n"_s);
+        choose(u"branch"_s, u"topic"_s, u"mainline"_s);
+        QTRY_COMPARE(count(), 2);
+        // Without a branch, there is only HEAD.
+        test->git({u"switch"_s, u"--quiet"_s, u"--detach"_s});
+        backend->repository()->refresh();
+        QTRY_VERIFY(!item(u"headMark"_s));
+    }
+
     void manyBranchesOfACommit()
     {
         for (int i = 1; i <= 8; ++i) {
@@ -682,7 +779,7 @@ private Q_SLOTS:
             QTRY_COMPARE(root->contentItem()->width(), width);
             QTest::qWait(200);
             // The names, the subject and the author stand beside each other.
-            QVERIFY2(right(u"badges"_s) <= left(u"cell-subject"_s) && item(u"cell-subject"_s)->width() >= 30, qPrintable(QString::number(width)));
+            QVERIFY2(right(u"badges"_s) <= left(u"cell-subject"_s) && item(u"headMark"_s), qPrintable(QString::number(width)));
             QVERIFY2(right(u"cell-subject"_s) <= left(u"cell-author"_s), qPrintable(QString::number(width)));
             if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                 QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-refs%1.png"_s.arg(width))));
@@ -836,7 +933,7 @@ private Q_SLOTS:
         QCOMPARE(backend->recentRepositories(), repositories);
         QCOMPARE(QSettings().value("drafts/x"_L1).toString(), u"Draft"_s);
         for (const QString &key : QSettings().childKeys()) {
-            QVERIFY2(QStringList({u"recentRepositories"_s, u"lastView"_s, u"showStagedChanges"_s, u"foldedRefs"_s, u"bodyExpanded"_s, u"filesExpanded"_s, u"showsBlame"_s}).contains(key), qPrintable(key));
+            QVERIFY2(QStringList({u"recentRepositories"_s, u"lastView"_s, u"showStagedChanges"_s, u"foldedRefs"_s, u"showsCommit"_s, u"bodyExpanded"_s, u"filesExpanded"_s, u"showsBlame"_s}).contains(key), qPrintable(key));
         }
         backend->repository()->setWatched(false);
     }

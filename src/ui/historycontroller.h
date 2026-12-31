@@ -38,6 +38,8 @@ class HistoryController : public QObject
     // The lines; see Graph::Options
     Q_PROPERTY(bool collapsesLines READ collapsesLines WRITE setCollapsesLines NOTIFY optionsChanged)
     Q_PROPERTY(int collapseAfter READ collapseAfter WRITE setCollapseAfter NOTIFY optionsChanged)
+    /// Whether the selected commit is shown below the list or beside it
+    Q_PROPERTY(bool showsCommit READ showsCommit WRITE setShowsCommit NOTIFY optionsChanged)
     Q_PROPERTY(bool keepsMainline READ keepsMainline WRITE setKeepsMainline NOTIFY optionsChanged)
     /// All columns of the list from left to right, those that are not shown with a "-" in front:
     /// subject, author, time, committer, commitTime, hash. The subject is always shown.
@@ -104,6 +106,8 @@ public:
     void setCollapsesLines(bool collapses);
     int collapseAfter() const { return m_collapseAfter; }
     void setCollapseAfter(int rows);
+    bool showsCommit() const { return m_showsCommit; }
+    void setShowsCommit(bool shows);
     bool keepsMainline() const { return m_keepsMainline; }
     void setKeepsMainline(bool keeps);
     QStringList columns() const { return m_columns; }
@@ -165,6 +169,7 @@ private:
     bool set(T &member, T value, QLatin1StringView key);
     void selectDefault();
     void layOutLines();
+    QString hashOf(const QString &id) const;
     HistoryQuery query() const;
     /// Shows the commits for query(), if these are not there already.
     void load();
@@ -215,6 +220,7 @@ private:
     QStringList m_columns;
     bool m_showsHeader;
     bool m_bodyExpanded;
+    bool m_showsCommit;
     bool m_filesExpanded;
     QStringList m_foldedRefs;
 };

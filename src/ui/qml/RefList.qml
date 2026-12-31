@@ -184,6 +184,24 @@ QQC2.ScrollView {
                 enabled: repository.remotes.length > 0 && !remote.busy
                 onTriggered: remote.push(menu.ref.id)
             }
+            QQC2.MenuSeparator {
+                visible: menu.ref.kind !== "stash"
+                height: menu.ref.kind !== "stash" ? implicitHeight : 0
+            }
+            RefItem {
+                objectName: "mainline"
+                text: i18n("Mainline")
+                checkable: true
+                checked: menu.ref.isMainline === true
+                onTriggered: {
+                    repository.setMainline(menu.ref.id, menu.ref.isMainline !== true);
+                    checked = Qt.binding(() => menu.ref.isMainline === true); // A click has replaced it.
+                }
+
+                QQC2.ToolTip.text: i18n("Always show this line in the history, at the left")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
         }
 
         QQC2.Menu {

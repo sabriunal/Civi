@@ -84,6 +84,8 @@ if get_option('ui_tests')
     'picturesOfAuthors',
     'columnsOfTheHistory',
     'manyBranchesOfACommit',
+    'hidingTheCommit',
+    'mainlineAndHead',
     'commitBesideTheList',
     'settingsAreReset',
     'languageFromTheSettings',
