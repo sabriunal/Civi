@@ -163,6 +163,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, `HistoryView`, or `FilesView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
 | `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
+| `site/` | The web page and its pictures |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core and Qt DBus. The version is only in `meson.build`.
@@ -265,6 +266,17 @@ flatpak run io.github.sabriunal.Civi
   repositories would be seen for a moment.
 - The home folder in the sandbox is empty and lost at the end. Never offer it to save something.
 - An `actions` list in QML either defines all its actions or names them all.
+
+## The web page
+
+`site/index.html` is the whole page of <https://sabriunal.github.io/Civi/>, without anything from other servers. The
+path is case-sensitive. Every text is there twice, in elements with `lang="en"` and `lang="tr"`; `?lang=tr` in the
+address picks a language. `.github/workflows/pages.yml` publishes it after a push to `master` and adds the icon. It says
+that there is no release yet: change that with the first one.
+
+`tools/screenshots.sh BUILD` takes its pictures again, in a hidden KWin and in both languages, from the example
+repository in `tests/screenshots.cpp`. BUILD is made with `--prefix=/app -Dui_tests=true` in the SDK, and the Flatpak
+has to be installed.
 
 ## Translating
 

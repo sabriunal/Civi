@@ -4,3 +4,4 @@ build-dir/
 repo/
 _release/
 /subprojects/.wraplock
+/site/icon.svg

@@ -99,4 +99,7 @@ if get_option('ui_tests')
     test('uitest ' + name, uitest, args: name, env: ui_env + more_env, timeout: 60)
   endforeach
   test('uitest textsOfTheLibraries', uitest, args: 'textsOfTheLibraries', env: ui_env + {'LANGUAGE': 'tr', 'LANG': 'tr_TR.UTF-8'}, timeout: 60)
+
+  # tools/screenshots.sh runs it.
+  executable('screenshots', 'screenshots.cpp', dependencies: [ui_dep, test_core, dependency('qt6', modules: ['DBus'])])
 endif
