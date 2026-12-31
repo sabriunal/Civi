@@ -2,7 +2,7 @@
 
 What changed for the people who use Civi, newest version first.
 
-## Unreleased
+## 0.5.0 – 2026-12-31
 
 The first release of Civi.
 
