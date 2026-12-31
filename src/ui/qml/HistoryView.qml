@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import io.github.sabriunal.civi
+import io.github.sabriunal.Civi
 import org.kde.kirigami as Kirigami
 
 // The commits, and what each of them changed. The branches are beside it, in RefList.

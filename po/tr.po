@@ -17,29 +17,29 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: data/io.github.sabriunal.civi.desktop.in:3
-#: data/io.github.sabriunal.civi.metainfo.xml.in:8 src/ui/application.cpp:69
+#: data/io.github.sabriunal.Civi.desktop.in:3
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:8 src/ui/application.cpp:69
 #: src/ui/qml/Main.qml:14
 msgid "Civi"
 msgstr "Çivi"
 
-#: data/io.github.sabriunal.civi.desktop.in:4
+#: data/io.github.sabriunal.Civi.desktop.in:4
 msgid "Git Client"
 msgstr "Git İstemcisi"
 
-#: data/io.github.sabriunal.civi.desktop.in:5
+#: data/io.github.sabriunal.Civi.desktop.in:5
 msgid "Review staged changes while writing the commit message"
 msgstr "İşleme iletisini yazarken hazır değişiklikleri incele"
 
-#: data/io.github.sabriunal.civi.desktop.in:10
+#: data/io.github.sabriunal.Civi.desktop.in:10
 msgid "git;commit;stage;diff;history;branch;repository;"
 msgstr "git;commit;stage;diff;history;branch;repository;işleme;hazırlama;fark;geçmiş;dal;depo;"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:9 src/ui/application.cpp:69
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:9 src/ui/application.cpp:69
 msgid "Write commits with the changes in view"
 msgstr "Değişiklikleri görerek işleme yazın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:37
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:37
 msgid ""
 "Civi is a small Git client. The commit message is written beside the staged "
 "changes, so that you can browse them and copy from them while you write."
@@ -48,33 +48,33 @@ msgstr ""
 "değişikliklerin yanında yazılır; böylece yazarken bunlar arasında "
 "gezinebilir ve metin kopyalayabilirsiniz."
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:42
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:42
 msgid "Stage, unstage and discard files, hunks and single lines"
 msgstr ""
 "Dosyaları, parçaları ve tek tek satırları hazırlayın, hazırlık dışı tutun ya "
 "da gözden çıkarın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:43
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:43
 msgid "Move through the staged files without leaving the message"
 msgstr "İletiden ayrılmadan hazır dosyalar arasında gezinin"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:44
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:44
 msgid "Copy code from a change without the plus and minus signs"
 msgstr "Değişikliklerdeki kodu artı ve eksi imleri olmadan kopyalayın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:45
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:45
 msgid "Add the selected text to the message with one key"
 msgstr "Seçili metni tek kısayolla iletiye ekleyin"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:46
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:46
 msgid "Use the message of an earlier commit again"
 msgstr "Önceki bir işlemenin iletisini yeniden kullanın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:47
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:47
 msgid "Browse and search the history, with the lines of its branches"
 msgstr "Geçmişe dal çizgileriyle göz atın, geçmişte arama yapın"
 
-#: data/io.github.sabriunal.civi.metainfo.xml.in:48
+#: data/io.github.sabriunal.Civi.metainfo.xml.in:48
 msgid "Commit, or amend the previous commit"
 msgstr "Değişiklikleri işleyin ya da önceki işlemeyi düzeltin"
 

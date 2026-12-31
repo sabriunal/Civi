@@ -1,6 +1,6 @@
 # Files with translatable strings, sorted by name
-data/io.github.sabriunal.civi.desktop.in
-data/io.github.sabriunal.civi.metainfo.xml.in
+data/io.github.sabriunal.Civi.desktop.in
+data/io.github.sabriunal.Civi.metainfo.xml.in
 src/core/git.cpp
 src/core/repository.cpp
 src/main.cpp

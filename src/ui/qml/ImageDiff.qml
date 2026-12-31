@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import io.github.sabriunal.civi
+import io.github.sabriunal.Civi
 import org.kde.kirigami as Kirigami
 
 // The old and the new picture: beside each other, on top of each other with a slider, or only

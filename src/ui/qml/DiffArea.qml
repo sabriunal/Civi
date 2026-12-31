@@ -1,5 +1,5 @@
 import QtQuick
-import io.github.sabriunal.civi
+import io.github.sabriunal.Civi
 import org.kde.kirigami as Kirigami
 
 // The text of a diff, in the colors of its language. Not a TextArea, whose menu would copy

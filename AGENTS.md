@@ -189,8 +189,8 @@ The SDK does not have `appstreamcli`, so the test of the metainfo is left out th
 As a Flatpak:
 
 ```sh
-flatpak-builder --user --install --force-clean build-dir io.github.sabriunal.civi.yml
-flatpak run io.github.sabriunal.civi
+flatpak-builder --user --install --force-clean build-dir io.github.sabriunal.Civi.yml
+flatpak run io.github.sabriunal.Civi
 ```
 
 ## How it works

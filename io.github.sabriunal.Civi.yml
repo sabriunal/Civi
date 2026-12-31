@@ -1,4 +1,4 @@
-id: io.github.sabriunal.civi
+id: io.github.sabriunal.Civi
 runtime: org.kde.Platform
 runtime-version: '6.12'
 sdk: org.kde.Sdk
@@ -43,6 +43,7 @@ modules:
       - type: archive
         url: https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz
         sha256: e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+
   - name: civi
     buildsystem: meson
     run-tests: true

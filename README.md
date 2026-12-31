@@ -1,6 +1,6 @@
 # Civi
 
-<img src="data/icons/hicolor/scalable/apps/io.github.sabriunal.civi.svg" width="128" align="right" alt="A steel nail beside a branch of commits">
+<img src="data/icons/hicolor/scalable/apps/io.github.sabriunal.Civi.svg" width="128" align="right" alt="A steel nail beside a branch of commits">
 
 A small Kirigami client for Git. The commit message is written beside the staged changes,
 so that you can browse them and copy from them while you write. The name comes from *Çivi*,

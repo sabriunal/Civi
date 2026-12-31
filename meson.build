@@ -10,7 +10,7 @@ project(
 # GCC 16 warns about what a designated initializer leaves out, which is what they are for.
 add_project_arguments('-Wno-missing-field-initializers', language: 'cpp')
 
-app_id = 'io.github.sabriunal.civi'
+app_id = 'io.github.sabriunal.Civi'
 i18n = import('i18n')
 qt = import('qt6')
 

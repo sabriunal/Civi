@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import io.github.sabriunal.civi
+import io.github.sabriunal.Civi
 import org.kde.kirigami as Kirigami
 
 // A file of a commit, or of ChangesOverview. It unfolds to show what was changed.

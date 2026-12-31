@@ -1,5 +1,5 @@
 import QtQuick
-import io.github.sabriunal.civi
+import io.github.sabriunal.Civi
 import org.kde.kirigami as Kirigami
 
 // The old or the new text of a change, with the numbers of its lines
