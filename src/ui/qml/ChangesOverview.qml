@@ -19,7 +19,6 @@ ColumnLayout {
     property string filter: ""
 
     readonly property int shown: repository.overview
-    readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showActionText && width > Kirigami.Units.gridUnit * 24 ? 0 : Kirigami.DisplayHint.IconOnly)
 
     objectName: "changesOverview"
     spacing: 0
@@ -51,57 +50,32 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     Kirigami.Action {
-        id: toggleAction
+        id: changeAction
 
         text: view.staged ? i18n("Unstage Selection") : i18n("Stage Selection")
         icon.name: view.staged ? "value-decrease" : "value-increase"
-        displayHint: view.actionHint
         shortcut: "Ctrl+Shift+S"
         enabled: view.visible && repository.canChangeAny(view.fileList.chosen)
         tooltip: i18n("The selected files")
         onTriggered: view.fileList.changeChosen()
     }
     Kirigami.Action {
-        id: discardAction
+        id: undoAction
 
         text: i18n("Discard Selection…")
         icon.name: "edit-undo"
-        displayHint: view.actionHint
         visible: !view.staged && repository.canDiscardAny(view.fileList.chosen)
         tooltip: i18n("The selected files")
         onTriggered: repository.discardFiles(view.fileList.chosen)
     }
     // As below a single change
-    RowLayout {
+    ChangeButtons {
         objectName: "overviewButtons"
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
-        spacing: Kirigami.Units.smallSpacing
-
-        Item {
-            Layout.fillWidth: true
-        }
-        Kirigami.ActionToolBar {
-            Layout.fillWidth: false
-            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - commitButton.implicitWidth - 4 * Kirigami.Units.smallSpacing)
-            alignment: Qt.AlignRight
-            flat: false
-            actions: [discardAction, toggleAction]
-        }
-        QQC2.Button {
-            id: commitButton
-
-            objectName: "openCommit"
-            text: i18n("Commit…")
-            icon.name: "vcs-commit"
-            display: showActionText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
-            highlighted: enabled
-            enabled: view.canCommit
-            onClicked: view.commitRequested()
-
-            QQC2.ToolTip.text: (showActionText ? "" : text + " – ") + shortcutText("Ctrl+Return")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-        }
+        toggleAction: changeAction
+        discardAction: undoAction
+        canCommit: view.canCommit
+        onCommitRequested: view.commitRequested()
     }
 }

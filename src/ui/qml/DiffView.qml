@@ -35,8 +35,6 @@ ColumnLayout {
     readonly property bool hasSelection: area.hasSelection
 
     readonly property bool showsText: showActionText && width > Kirigami.Units.gridUnit * 24
-    // Without room, a button loses its text before it goes to another menu.
-    readonly property int actionHint: Kirigami.DisplayHint.KeepVisible | (showsText ? 0 : Kirigami.DisplayHint.IconOnly)
 
     property string shownPath
     property string shownOrigin
@@ -95,12 +93,11 @@ ColumnLayout {
     }
 
     Kirigami.Action {
-        id: toggleAction
+        id: changeAction
 
         // The words are those of gitg, also for the marked hunk, which it is about without a selection.
         text: repository.diffIsStaged ? i18n("Unstage Selection") : i18n("Stage Selection")
         icon.name: repository.diffIsStaged ? "value-decrease" : "value-increase"
-        displayHint: view.actionHint
         shortcut: "Ctrl+Shift+S"
         visible: !view.readOnly
         enabled: view.visible && visible && (view.isWhole || repository.canChangeLines)
@@ -114,11 +111,10 @@ ColumnLayout {
         }
     }
     Kirigami.Action {
-        id: discardAction
+        id: undoAction
 
         text: i18n("Discard Selection…")
         icon.name: "edit-undo"
-        displayHint: view.actionHint
         visible: !view.readOnly && repository.canDiscardLines && !view.showsImages
         tooltip: view.selectionHint
         onTriggered: repository.discardLines(view.area.selectionStart, view.area.selectionEnd, view.side)
@@ -409,46 +405,18 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: buttons.visible
     }
-    RowLayout {
+    ChangeButtons {
         id: buttons
-
-        readonly property real commitWidth: commitButton.implicitWidth + spacing
 
         objectName: "diffButtons"
         // One can also change the last commit when nothing has changed.
         visible: !view.readOnly
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
-        spacing: Kirigami.Units.smallSpacing
-
-        Item {
-            Layout.fillWidth: true
-        }
-        Kirigami.ActionToolBar {
-            id: changes
-
-            Layout.fillWidth: false
-            Layout.preferredWidth: Math.min(maximumContentWidth, view.width - buttons.commitWidth - 3 * Kirigami.Units.smallSpacing)
-            alignment: Qt.AlignRight
-            flat: false
-            // The one used most stays where it is, whatever the others are.
-            actions: [discardAction, toggleAction]
-        }
-        QQC2.Button {
-            id: commitButton
-
-            objectName: "openCommit"
-            text: i18n("Commit…")
-            icon.name: "vcs-commit"
-            display: showActionText ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly
-            highlighted: enabled
-            enabled: view.canCommit
-            onClicked: view.commitRequested()
-
-            QQC2.ToolTip.text: (showActionText ? "" : text + " – ") + shortcutText("Ctrl+Return")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-        }
+        toggleAction: changeAction
+        discardAction: undoAction
+        canCommit: view.canCommit
+        onCommitRequested: view.commitRequested()
     }
 
     QQC2.Menu {
@@ -477,11 +445,11 @@ ColumnLayout {
             height: visible ? implicitHeight : 0
         }
         QQC2.MenuItem {
-            action: toggleAction
+            action: changeAction
             visible: !view.readOnly
         }
         QQC2.MenuItem {
-            action: discardAction
+            action: undoAction
             visible: !view.readOnly
             enabled: repository.canDiscardLines
         }

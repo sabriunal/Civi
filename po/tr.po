@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:29+0300\n"
+"POT-Creation-Date: 2026-12-31 22:00+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -223,23 +223,23 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:136
+#: src/ui/backend.cpp:137
 msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
 msgstr "“{folder}” çöp kutusuna taşınamadı. Hiçbir şey silinmedi."
 
-#: src/ui/backend.cpp:137
+#: src/ui/backend.cpp:138
 msgid "“{folder}” is in the trash now"
 msgstr "“{folder}” çöp kutusuna taşındı"
 
-#: src/ui/backend.cpp:138
+#: src/ui/backend.cpp:139
 msgid "“{folder}” is now at “{place}”"
 msgstr "“{folder}” artık şurada: “{place}”"
 
-#: src/ui/backend.cpp:399
+#: src/ui/backend.cpp:415
 msgid "Choose a Font"
 msgstr "Yazı Tipi Seç"
 
-#: src/ui/backend.cpp:419
+#: src/ui/backend.cpp:435
 msgid "As the color theme"
 msgstr "Renk temasıyla aynı"
 
@@ -341,7 +341,7 @@ msgid "Add"
 msgstr "Ekle"
 
 #: src/ui/qml/AddDialog.qml:46 src/ui/qml/DiffMenu.qml:26
-#: src/ui/qml/DiffView.qml:471 src/ui/qml/MessageEditor.qml:246
+#: src/ui/qml/DiffView.qml:448 src/ui/qml/MessageEditor.qml:246
 msgid "Select All"
 msgstr "Tümünü Seç"
 
@@ -414,46 +414,46 @@ msgstr "Dosyanın Bu Değişiklikten Önceki Hâli"
 msgid "Copy Hash"
 msgstr "SHA Değerini Kopyala"
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangeButtons.qml:31 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/ShortcutsPage.qml:81
+msgid "Commit…"
+msgstr "İşle…"
+
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All staged changes"
 msgstr "Hazır olan tüm değişiklikler"
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All unstaged changes"
 msgstr "Hazırlık dışı tüm değişiklikler"
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All untracked files"
 msgstr "İzlenmeyen tüm dosyalar"
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All submodules with changed files"
 msgstr "Dosyaları değişen tüm alt modüller"
 
-#: src/ui/qml/ChangesOverview.qml:32
+#: src/ui/qml/ChangesOverview.qml:31
 msgid "{count} selected files"
 msgstr "{count} seçili dosya"
 
-#: src/ui/qml/ChangesOverview.qml:56 src/ui/qml/DiffView.qml:101
+#: src/ui/qml/ChangesOverview.qml:55 src/ui/qml/DiffView.qml:101
 msgid "Unstage Selection"
 msgstr "Seçimi Hazırlık Dışı Tut"
 
-#: src/ui/qml/ChangesOverview.qml:56 src/ui/qml/DiffView.qml:101
+#: src/ui/qml/ChangesOverview.qml:55 src/ui/qml/DiffView.qml:101
 msgid "Stage Selection"
 msgstr "Seçimi Hazırla"
 
-#: src/ui/qml/ChangesOverview.qml:61 src/ui/qml/ChangesOverview.qml:71
+#: src/ui/qml/ChangesOverview.qml:59 src/ui/qml/ChangesOverview.qml:68
 msgid "The selected files"
 msgstr "Seçili dosyalar"
 
-#: src/ui/qml/ChangesOverview.qml:67 src/ui/qml/DiffView.qml:119
+#: src/ui/qml/ChangesOverview.qml:65 src/ui/qml/DiffView.qml:118
 msgid "Discard Selection…"
 msgstr "Seçimi Gözden Çıkar…"
-
-#: src/ui/qml/ChangesOverview.qml:95 src/ui/qml/ConflictMessage.qml:27
-#: src/ui/qml/DiffView.qml:441 src/ui/qml/ShortcutsPage.qml:81
-msgid "Commit…"
-msgstr "İşle…"
 
 #: src/ui/qml/CloneDialog.qml:23
 msgid "Clone Repository"
@@ -509,15 +509,15 @@ msgstr "SHA Değeri"
 msgid "{added} lines added, {removed} removed"
 msgstr "{added} satır eklendi, {removed} satır kaldırıldı"
 
-#: src/ui/qml/CommitFile.qml:107 src/ui/qml/DiffView.qml:152
+#: src/ui/qml/CommitFile.qml:107 src/ui/qml/DiffView.qml:150
 msgid "Picture"
 msgstr "Resim"
 
-#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:327
+#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:332
 msgid "Nothing but whitespace has changed"
 msgstr "Yalnızca boşluklar değişmiş"
 
-#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:329
+#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:334
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
@@ -746,32 +746,32 @@ msgstr "Birleştirmeden Vazgeç…"
 msgid "Change"
 msgstr "Değişiklik"
 
-#: src/ui/qml/DiffMenu.qml:12 src/ui/qml/DiffView.qml:459
+#: src/ui/qml/DiffMenu.qml:12 src/ui/qml/DiffView.qml:436
 #: src/ui/qml/MessageEditor.qml:234
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/qml/DiffMenu.qml:18 src/ui/qml/DiffView.qml:465
+#: src/ui/qml/DiffMenu.qml:18 src/ui/qml/DiffView.qml:442
 msgid "Copy with + and − Signs"
 msgstr "+ ve − İmleriyle Kopyala"
 
-#: src/ui/qml/DiffModeSwitch.qml:24
+#: src/ui/qml/DiffModeSwitch.qml:26
 msgid "Options"
 msgstr "Seçenekler"
 
-#: src/ui/qml/DiffModeSwitch.qml:33
+#: src/ui/qml/DiffModeSwitch.qml:35
 msgid "Options for Changes"
 msgstr "Değişiklik Seçenekleri"
 
-#: src/ui/qml/DiffModeSwitch.qml:33
+#: src/ui/qml/DiffModeSwitch.qml:35
 msgid "Whitespace is ignored"
 msgstr "Boşluklar yok sayılıyor"
 
-#: src/ui/qml/DiffModeSwitch.qml:67 src/ui/qml/SettingsPage.qml:232
+#: src/ui/qml/DiffModeSwitch.qml:69 src/ui/qml/SettingsPage.qml:232
 msgid "Unified"
 msgstr "Birleşik"
 
-#: src/ui/qml/DiffModeSwitch.qml:73 src/ui/qml/SettingsPage.qml:232
+#: src/ui/qml/DiffModeSwitch.qml:75 src/ui/qml/SettingsPage.qml:232
 msgid "Split"
 msgstr "Ayrık"
 
@@ -799,15 +799,15 @@ msgstr "Seçili satırlar"
 msgid "The marked hunk, or the lines that you select"
 msgstr "İşaretli parça ya da seçtiğiniz satırlar"
 
-#: src/ui/qml/DiffView.qml:107
+#: src/ui/qml/DiffView.qml:106
 msgid "The whole file"
 msgstr "Dosyanın tamamı"
 
-#: src/ui/qml/DiffView.qml:107
+#: src/ui/qml/DiffView.qml:106
 msgid "Not possible while whitespace is ignored"
 msgstr "Boşluklar yok sayılırken yapılamaz"
 
-#: src/ui/qml/DiffView.qml:329
+#: src/ui/qml/DiffView.qml:334
 msgid "There are no changes to be committed"
 msgstr "İşlenecek değişiklik yok"
 
@@ -816,59 +816,59 @@ msgstr "İşlenecek değişiklik yok"
 msgid "Close"
 msgstr "Kapat"
 
-#: src/ui/qml/FileGroup.qml:28
+#: src/ui/qml/FileGroup.qml:30
 msgid "Staged"
 msgstr "Hazır"
 
-#: src/ui/qml/FileGroup.qml:28
+#: src/ui/qml/FileGroup.qml:30
 msgid "Unstaged"
 msgstr "Hazırlık Dışı"
 
-#: src/ui/qml/FileGroup.qml:28
+#: src/ui/qml/FileGroup.qml:30
 msgid "Untracked"
 msgstr "İzlenmeyen"
 
-#: src/ui/qml/FileGroup.qml:28 src/ui/qml/SubmodulesDialog.qml:12
+#: src/ui/qml/FileGroup.qml:30 src/ui/qml/SubmodulesDialog.qml:12
 msgid "Submodules"
 msgstr "Alt Modüller"
 
-#: src/ui/qml/FileGroup.qml:33
+#: src/ui/qml/FileGroup.qml:39
 msgid "Show all changes of this group"
 msgstr "Bu bölümün tüm değişikliklerini göster"
 
-#: src/ui/qml/FileGroup.qml:50
+#: src/ui/qml/FileGroup.qml:68
 msgid "Unstage Matching"
 msgstr "Eşleşenleri Çıkar"
 
-#: src/ui/qml/FileGroup.qml:50
+#: src/ui/qml/FileGroup.qml:68
 msgid "Stage Matching"
 msgstr "Eşleşenleri Hazırla"
 
-#: src/ui/qml/FileGroup.qml:52
+#: src/ui/qml/FileGroup.qml:70
 msgid "Unstage All"
 msgstr "Tümünü Çıkar"
 
-#: src/ui/qml/FileGroup.qml:52
+#: src/ui/qml/FileGroup.qml:70
 msgid "Stage All"
 msgstr "Tümünü Hazırla"
 
-#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:84 src/ui/qml/FilesView.qml:284
 msgid "No files found"
 msgstr "Dosya bulunamadı"
 
-#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FileList.qml:359
+#: src/ui/qml/FileGroup.qml:84 src/ui/qml/FileList.qml:359
 msgid "No staged files"
 msgstr "Hazır dosya yok"
 
-#: src/ui/qml/FileGroup.qml:65
+#: src/ui/qml/FileGroup.qml:84
 msgid "No unstaged files"
 msgstr "Hazırlık dışı dosya yok"
 
-#: src/ui/qml/FileGroup.qml:65
+#: src/ui/qml/FileGroup.qml:84
 msgid "No untracked files"
 msgstr "İzlenmeyen dosya yok"
 
-#: src/ui/qml/FileGroup.qml:65
+#: src/ui/qml/FileGroup.qml:84
 msgid "No dirty submodules"
 msgstr "Kirli alt modül yok"
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:29+0300\n"
+"POT-Creation-Date: 2026-12-31 22:00+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -208,23 +208,23 @@ msgid ""
 "owner has published."
 msgstr ""
 
-#: src/ui/backend.cpp:136
+#: src/ui/backend.cpp:137
 msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
 msgstr ""
 
-#: src/ui/backend.cpp:137
+#: src/ui/backend.cpp:138
 msgid "“{folder}” is in the trash now"
 msgstr ""
 
-#: src/ui/backend.cpp:138
+#: src/ui/backend.cpp:139
 msgid "“{folder}” is now at “{place}”"
 msgstr ""
 
-#: src/ui/backend.cpp:399
+#: src/ui/backend.cpp:415
 msgid "Choose a Font"
 msgstr ""
 
-#: src/ui/backend.cpp:419
+#: src/ui/backend.cpp:435
 msgid "As the color theme"
 msgstr ""
 
@@ -326,7 +326,7 @@ msgid "Add"
 msgstr ""
 
 #: src/ui/qml/AddDialog.qml:46 src/ui/qml/DiffMenu.qml:26
-#: src/ui/qml/DiffView.qml:471 src/ui/qml/MessageEditor.qml:246
+#: src/ui/qml/DiffView.qml:448 src/ui/qml/MessageEditor.qml:246
 msgid "Select All"
 msgstr ""
 
@@ -394,45 +394,45 @@ msgstr ""
 msgid "Copy Hash"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangeButtons.qml:31 src/ui/qml/ConflictMessage.qml:27
+#: src/ui/qml/ShortcutsPage.qml:81
+msgid "Commit…"
+msgstr ""
+
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All staged changes"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All unstaged changes"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All untracked files"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:31
+#: src/ui/qml/ChangesOverview.qml:30
 msgid "All submodules with changed files"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:32
+#: src/ui/qml/ChangesOverview.qml:31
 msgid "{count} selected files"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:56 src/ui/qml/DiffView.qml:101
+#: src/ui/qml/ChangesOverview.qml:55 src/ui/qml/DiffView.qml:101
 msgid "Unstage Selection"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:56 src/ui/qml/DiffView.qml:101
+#: src/ui/qml/ChangesOverview.qml:55 src/ui/qml/DiffView.qml:101
 msgid "Stage Selection"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:61 src/ui/qml/ChangesOverview.qml:71
+#: src/ui/qml/ChangesOverview.qml:59 src/ui/qml/ChangesOverview.qml:68
 msgid "The selected files"
 msgstr ""
 
-#: src/ui/qml/ChangesOverview.qml:67 src/ui/qml/DiffView.qml:119
+#: src/ui/qml/ChangesOverview.qml:65 src/ui/qml/DiffView.qml:118
 msgid "Discard Selection…"
-msgstr ""
-
-#: src/ui/qml/ChangesOverview.qml:95 src/ui/qml/ConflictMessage.qml:27
-#: src/ui/qml/DiffView.qml:441 src/ui/qml/ShortcutsPage.qml:81
-msgid "Commit…"
 msgstr ""
 
 #: src/ui/qml/CloneDialog.qml:23
@@ -489,15 +489,15 @@ msgstr ""
 msgid "{added} lines added, {removed} removed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:107 src/ui/qml/DiffView.qml:152
+#: src/ui/qml/CommitFile.qml:107 src/ui/qml/DiffView.qml:150
 msgid "Picture"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:327
+#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:332
 msgid "Nothing but whitespace has changed"
 msgstr ""
 
-#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:329
+#: src/ui/qml/CommitFile.qml:159 src/ui/qml/DiffView.qml:334
 msgid "The content is empty or has not changed"
 msgstr ""
 
@@ -718,32 +718,32 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:12 src/ui/qml/DiffView.qml:459
+#: src/ui/qml/DiffMenu.qml:12 src/ui/qml/DiffView.qml:436
 #: src/ui/qml/MessageEditor.qml:234
 msgid "Copy"
 msgstr ""
 
-#: src/ui/qml/DiffMenu.qml:18 src/ui/qml/DiffView.qml:465
+#: src/ui/qml/DiffMenu.qml:18 src/ui/qml/DiffView.qml:442
 msgid "Copy with + and − Signs"
 msgstr ""
 
-#: src/ui/qml/DiffModeSwitch.qml:24
+#: src/ui/qml/DiffModeSwitch.qml:26
 msgid "Options"
 msgstr ""
 
-#: src/ui/qml/DiffModeSwitch.qml:33
+#: src/ui/qml/DiffModeSwitch.qml:35
 msgid "Options for Changes"
 msgstr ""
 
-#: src/ui/qml/DiffModeSwitch.qml:33
+#: src/ui/qml/DiffModeSwitch.qml:35
 msgid "Whitespace is ignored"
 msgstr ""
 
-#: src/ui/qml/DiffModeSwitch.qml:67 src/ui/qml/SettingsPage.qml:232
+#: src/ui/qml/DiffModeSwitch.qml:69 src/ui/qml/SettingsPage.qml:232
 msgid "Unified"
 msgstr ""
 
-#: src/ui/qml/DiffModeSwitch.qml:73 src/ui/qml/SettingsPage.qml:232
+#: src/ui/qml/DiffModeSwitch.qml:75 src/ui/qml/SettingsPage.qml:232
 msgid "Split"
 msgstr ""
 
@@ -771,15 +771,15 @@ msgstr ""
 msgid "The marked hunk, or the lines that you select"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:107
+#: src/ui/qml/DiffView.qml:106
 msgid "The whole file"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:107
+#: src/ui/qml/DiffView.qml:106
 msgid "Not possible while whitespace is ignored"
 msgstr ""
 
-#: src/ui/qml/DiffView.qml:329
+#: src/ui/qml/DiffView.qml:334
 msgid "There are no changes to be committed"
 msgstr ""
 
@@ -788,59 +788,59 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:28
+#: src/ui/qml/FileGroup.qml:30
 msgid "Staged"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:28
+#: src/ui/qml/FileGroup.qml:30
 msgid "Unstaged"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:28
+#: src/ui/qml/FileGroup.qml:30
 msgid "Untracked"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:28 src/ui/qml/SubmodulesDialog.qml:12
+#: src/ui/qml/FileGroup.qml:30 src/ui/qml/SubmodulesDialog.qml:12
 msgid "Submodules"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:33
+#: src/ui/qml/FileGroup.qml:39
 msgid "Show all changes of this group"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:50
+#: src/ui/qml/FileGroup.qml:68
 msgid "Unstage Matching"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:50
+#: src/ui/qml/FileGroup.qml:68
 msgid "Stage Matching"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:52
+#: src/ui/qml/FileGroup.qml:70
 msgid "Unstage All"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:52
+#: src/ui/qml/FileGroup.qml:70
 msgid "Stage All"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FilesView.qml:284
+#: src/ui/qml/FileGroup.qml:84 src/ui/qml/FilesView.qml:284
 msgid "No files found"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:65 src/ui/qml/FileList.qml:359
+#: src/ui/qml/FileGroup.qml:84 src/ui/qml/FileList.qml:359
 msgid "No staged files"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:65
+#: src/ui/qml/FileGroup.qml:84
 msgid "No unstaged files"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:65
+#: src/ui/qml/FileGroup.qml:84
 msgid "No untracked files"
 msgstr ""
 
-#: src/ui/qml/FileGroup.qml:65
+#: src/ui/qml/FileGroup.qml:84
 msgid "No dirty submodules"
 msgstr ""
 

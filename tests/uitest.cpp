@@ -187,6 +187,7 @@ private Q_SLOTS:
         engine = createEngine(*backend);
         QVERIFY2(!engine->rootObjects().isEmpty(), qPrintable(messages.join(u'\n')));
         root = qobject_cast<QQuickWindow *>(engine->rootObjects().first());
+        root->resize(1440, 756); // An earlier test may have left another size.
         QVERIFY(item(u"welcomePage"_s));
         backend->repository()->openPath(test->path());
         QTRY_VERIFY(item(u"diff"_s) && diffText().contains("two a.txt"_L1));
@@ -3291,13 +3292,11 @@ eval "$last"
         QTest::keyClick(root, Qt::Key_Escape);
         QTest::qWait(200);
         QVERIFY(!Backend().showActionText()); // It is kept.
-        // The button to commit follows it, too, and still has its name for screen readers.
-        const double narrow = item(u"openCommit"_s)->width();
-        QCOMPARE(item(u"openCommit"_s)->property("display").toInt(), IconOnly);
+        // The buttons below the change always have text.
+        const double width = item(u"openCommit"_s)->width();
         backend->setShowActionText(true);
-        QTRY_VERIFY(item(u"openCommit"_s)->width() > narrow + 20);
-        backend->setShowActionText(false);
-        QTRY_COMPARE(item(u"openCommit"_s)->width(), narrow);
+        QTest::qWait(200);
+        QCOMPARE(item(u"openCommit"_s)->width(), width);
         QMetaObject::invokeMethod(item(u"openCommit"_s), "clicked");
         QTRY_VERIFY(commitWindow() && commitWindow()->isVisible());
     }
@@ -3328,22 +3327,25 @@ eval "$last"
                 QTest::qWait(300);
                 const QList<QQuickItem *> buttons = visibleButtons();
                 QCOMPARE(buttons.size(), 2);
-                double end = item(u"diffButtons"_s)->mapToScene({}).x();
-                QVERIFY(buttons.first()->mapToScene({}).y() > root->height() - 60);
-                for (const QQuickItem *button : buttons) {
-                    QVERIFY(button->mapToScene({}).x() >= end);
-                    end = button->mapToScene({button->width(), 0}).x();
-                    QVERIFY(end <= width);
-                    if (width == 1440) {
-                        QVERIFY(button->property("display").toInt() != 0 /* not only the icon */);
-                    }
-                }
-                // Staging stays where it is, and committing is at the edge.
-                QCOMPARE(buttons.last()->property("text").toString().remove(u'&'), backend->i18n(u"Stage Selection"_s));
+                const QRectF bar = item(u"diffButtons"_s)->mapRectToScene(item(u"diffButtons"_s)->boundingRect());
                 const QQuickItem *commit = item(u"openCommit"_s);
-                QVERIFY(commit->mapToScene({}).x() >= end && commit->mapToScene({}).x() < end + 20);
-                end = commit->mapToScene({commit->width(), 0}).x();
-                QVERIFY(end <= width && end > width - 20);
+                QList<QRectF> places{commit->mapRectToScene(commit->boundingRect())};
+                for (const QQuickItem *button : buttons) {
+                    const QRectF place = button->mapRectToScene(button->boundingRect());
+                    QVERIFY(std::ranges::none_of(places, [&](const QRectF &other) { return other.intersects(place); }));
+                    QVERIFY(bar.contains(place) && bar.right() <= width && bar.bottom() <= root->height());
+                    QCOMPARE(button->property("display").toInt(), 1 /* only the text */);
+                    places.append(place);
+                }
+                // Committing is at the edge and staging beside it; what has no room goes below.
+                QVERIFY(places.first().right() > width - 20);
+                const auto stage = std::ranges::find_if(buttons, [this](const QQuickItem *button) {
+                    return button->property("text").toString().remove(u'&') == backend->i18n(u"Stage Selection"_s);
+                });
+                QVERIFY(stage != buttons.end());
+                const QRectF staging = (*stage)->mapRectToScene((*stage)->boundingRect());
+                QCOMPARE(staging.y(), places.first().y());
+                QVERIFY(staging.right() > places.first().left() - 20);
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                     QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-below%1%2.png"_s.arg(width).arg(selected))));
                 }

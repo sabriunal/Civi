@@ -4,6 +4,7 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+- “Commit…”, “Stage Selection” and “Discard Selection…” below a change always have text, and no icons
 - The headings of the staged, unstaged and untracked files have no lines beside them
 - The buttons for the history and the changes have the icons of gitg: a list and a floppy disk
 - The names of branches, remote branches and tags in the history have strong colors of their own, and HEAD is shown before the current branch

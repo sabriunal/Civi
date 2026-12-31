@@ -16,6 +16,7 @@ src/ui/language.cpp
 src/ui/qml/AddDialog.qml
 src/ui/qml/AuthorDialog.qml
 src/ui/qml/BlameColumn.qml
+src/ui/qml/ChangeButtons.qml
 src/ui/qml/ChangesOverview.qml
 src/ui/qml/CloneDialog.qml
 src/ui/qml/ColumnNames.qml

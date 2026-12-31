@@ -97,6 +97,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   window for the message and in the history a part of a line can be selected, to copy it. (There was a button to add
   the selection to the message; it took room, and copying does the same. Do not go back.)
 - The buttons for a hunk or the selection are below the change, as in gitg, on the right, then "Commit…" at the edge.
+  They
+  only have text, whatever the setting for the toolbars is, and wrap if there is no room (`ChangeButtons`).
   There were buttons and keys to go to another hunk, which nobody needed; do not go back. A click marks a hunk.
 - The options of a commit are boxes below the message, as in gitg, and not in a menu, where nobody found them.
 - The bars of the window for the message take another line if something does not fit (`GridLayout`), so that
