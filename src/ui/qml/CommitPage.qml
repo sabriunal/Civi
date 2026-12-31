@@ -142,7 +142,7 @@ Kirigami.Page {
 
         objectName: "showChanges"
         text: i18n("Changes")
-        icon.name: "vcs-diff"
+        icon.name: "download" // looks like that of gitg; "document-save" is a floppy disk in Breeze
         displayHint: page.actionHint
         active: page.showsChanges
         onWanted: page.viewRequested(1)
@@ -152,7 +152,7 @@ Kirigami.Page {
 
         objectName: "showHistory"
         text: i18n("History")
-        icon.name: "view-history"
+        icon.name: "view-list-details"
         displayHint: page.actionHint
         active: page.showsHistory
         onWanted: page.viewRequested(2)
