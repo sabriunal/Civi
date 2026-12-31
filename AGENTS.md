@@ -304,6 +304,10 @@ flatpak install --user https://sabriunal.github.io/Civi/io.github.sabriunal.Civi
 
 The tags up to `0.4.0` were never released; the first release is `0.5.0`.
 
+If the last number of the version is odd, such as in `0.5.3`, it is a development version, which is never released.
+Releases have an even one. After each even version, the next odd one is set in `meson.build`. `0.5.2` was
+only pushed, without a tag or a release, so the notes of the next release have to include what the changelog has for it.
+
 1. Add a `<release>` of today with the main points to the metainfo, run `po/update.sh` and translate it.
 2. Run `tools/release.sh prepare VERSION`. It sets the version in `meson.build` and `CHANGELOG.md`, builds, runs
    all tests, and takes the screenshots if the version ends with `.0`. `--screenshots` and

@@ -18,6 +18,7 @@ option=$3
 usage() { sed -n '/^# Usage/,/^set/s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 fail() { echo "$0: $*" >&2; exit 1; }
 case $version in *[!0-9.]* | '') usage ;; esac
+case $version in *[13579]) fail "$version is a development version, because its last number is odd" ;; esac
 cd "$(dirname "$0")/.."
 metainfo=data/io.github.sabriunal.Civi.metainfo.xml.in
 
