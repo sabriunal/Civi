@@ -110,6 +110,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - Blame is a column of the file in Files, whose lines have to stay level with those of the text
   (`lineHeight` of `SplitDiff`). Only the blocks in view are items. It runs in a thread of its own
   and is cancelled when another file is chosen, because git may need long for it.
+- In the list of commits, the names of branches and tags only take the room that the subject leaves. The others are counted
+  (`moreRefs`), with a tooltip that names them. Nothing may lie over the next column.
 - `Repository::lastChange()` does not use `log()`, whose order needs the whole history first.
 - The history is filtered by the day on which a commit was written, because the list shows that
   one. `git log --since` is about the last change to the commit, so `Repository::log()` compares.

@@ -81,6 +81,7 @@ if get_option('ui_tests')
     'changesOfOtherPrograms',
     'picturesOfAuthors',
     'columnsOfTheHistory',
+    'manyBranchesOfACommit',
     'commitBesideTheList',
     'settingsAreReset',
     'languageFromTheSettings',

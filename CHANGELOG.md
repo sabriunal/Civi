@@ -2,6 +2,10 @@
 
 What changed for the people who use Civi, newest version first.
 
+## Unreleased
+
+- The names of many branches of a commit no longer lie over the author and the date; those without room are counted
+
 ## 0.5.2 – 2026-12-31
 
 - Adding or cloning a repository only puts it into the list, and no longer opens it at once

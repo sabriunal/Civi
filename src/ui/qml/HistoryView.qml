@@ -56,6 +56,25 @@ QQC2.SplitView {
         when: !view.isSubmodule
     }
 
+    // The name of a branch or tag
+    component Badge: Rectangle {
+        property alias text: name.text
+        property alias bold: name.font.bold
+
+        width: name.width + Kirigami.Units.largeSpacing
+        height: name.implicitHeight + 2
+        radius: Kirigami.Units.cornerRadius
+
+        QQC2.Label {
+            id: name
+
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10)
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+        }
+    }
+
     component Pane: Rectangle {
         Kirigami.Theme.colorSet: Kirigami.Theme.View
         Kirigami.Theme.inherit: false
@@ -377,6 +396,7 @@ QQC2.SplitView {
                                     readonly property bool isSubject: modelData === "subject"
 
                                     spacing: Kirigami.Units.smallSpacing
+                                    clip: true // Nothing may lie over the next column.
                                     readonly property real space: commits.columnWidths[modelData] ?? 0
                                     Layout.fillHeight: true
                                     Layout.minimumWidth: space
@@ -392,7 +412,7 @@ QQC2.SplitView {
                                     QQC2.Label {
                                         objectName: "cell-" + cell.modelData
                                         Layout.fillWidth: true
-                                        Layout.minimumWidth: cell.isSubject ? Kirigami.Units.gridUnit * 6 : 0
+                                        Layout.minimumWidth: 0 // The names of branches leave room for it.
                                         text: ({
                                                 subject: () => row.subject,
                                                 author: () => row.author,
@@ -415,6 +435,8 @@ QQC2.SplitView {
                                 spacing: Kirigami.Units.smallSpacing
 
                                 CommitGraph {
+                                    id: graph
+
                                     // Very many lines must not push the text away.
                                     Layout.preferredWidth: Math.min(row.lanes, 16) * laneWidth
                                     Layout.fillHeight: true
@@ -423,31 +445,71 @@ QQC2.SplitView {
                                     laneColor: row.laneColor
                                     lines: row.lines
                                 }
-                                Repeater {
-                                    model: row.refs
+                                Item {
+                                    id: badges
 
-                                    delegate: Rectangle {
-                                        id: badge
+                                    objectName: "badges"
+                                    // What the lines and the start of the subject leave
+                                    readonly property real room: Math.max(0, (commits.columnWidths.subject ?? 0) - graph.Layout.preferredWidth - Kirigami.Units.gridUnit * 6 - 3 * Kirigami.Units.smallSpacing)
+                                    // The items are not known to the binding below.
+                                    property int changes: 0
+                                    /// How many names fit, together with the number of the others if there are any
+                                    readonly property int fitting: {
+                                        changes;
+                                        let used = 0;
+                                        for (let i = 0; i < names.count; ++i) {
+                                            used += (names.itemAt(i)?.width ?? 0) + (i > 0 ? line.spacing : 0);
+                                            const others = i + 1 < names.count ? line.spacing + more.width : 0;
+                                            if (used + others > room) {
+                                                return i;
+                                            }
+                                        }
+                                        return names.count;
+                                    }
 
-                                        required property var modelData
+                                    visible: names.count > 0
+                                    implicitWidth: line.width
+                                    implicitHeight: line.height
 
-                                        implicitWidth: Math.min(name.implicitWidth, Kirigami.Units.gridUnit * 10) + Kirigami.Units.largeSpacing
-                                        implicitHeight: name.implicitHeight + 2
-                                        radius: Kirigami.Units.cornerRadius
-                                        color: ({
-                                                branch: Kirigami.Theme.positiveBackgroundColor,
-                                                tag: Kirigami.Theme.neutralBackgroundColor
-                                            })[modelData.kind] ?? Kirigami.Theme.activeBackgroundColor
+                                    Row {
+                                        id: line
 
-                                        QQC2.Label {
-                                            id: name
+                                        spacing: Kirigami.Units.smallSpacing
 
-                                            anchors.centerIn: parent
-                                            width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 10)
-                                            text: badge.modelData.name
-                                            textFormat: Text.PlainText
-                                            elide: Text.ElideMiddle
-                                            font.bold: badge.modelData.isCurrent
+                                        Repeater {
+                                            id: names
+
+                                            model: row.refs
+                                            onItemAdded: ++badges.changes
+                                            onItemRemoved: ++badges.changes
+
+                                            delegate: Badge {
+                                                required property var modelData
+                                                required property int index
+
+                                                visible: index < badges.fitting
+                                                text: modelData.name
+                                                bold: modelData.isCurrent
+                                                color: ({
+                                                        branch: Kirigami.Theme.positiveBackgroundColor,
+                                                        tag: Kirigami.Theme.neutralBackgroundColor
+                                                    })[modelData.kind] ?? Kirigami.Theme.activeBackgroundColor
+                                            }
+                                        }
+                                        Badge {
+                                            id: more
+
+                                            objectName: "moreRefs"
+                                            visible: badges.fitting < names.count
+                                            text: "+" + (names.count - badges.fitting)
+                                            color: Kirigami.Theme.activeBackgroundColor
+
+                                            HoverHandler {
+                                                id: hover
+                                            }
+                                            QQC2.ToolTip.text: row.refs.slice(badges.fitting).map(ref => ref.name).join("\n")
+                                            QQC2.ToolTip.visible: hover.hovered
+                                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                                         }
                                     }
                                 }

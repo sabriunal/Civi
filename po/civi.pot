@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:12+0300\n"
+"POT-Creation-Date: 2026-12-31 20:17+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -384,7 +384,7 @@ msgid "File Before This Change"
 msgstr ""
 
 #: src/ui/qml/BlameColumn.qml:130 src/ui/qml/CommitView.qml:179
-#: src/ui/qml/HistoryView.qml:261
+#: src/ui/qml/HistoryView.qml:280
 msgid "Copy Hash"
 msgstr ""
 
@@ -459,7 +459,7 @@ msgid "Subject"
 msgstr ""
 
 #: src/ui/qml/ColumnNames.qml:8 src/ui/qml/CommitView.qml:156
-#: src/ui/qml/HistoryView.qml:105
+#: src/ui/qml/HistoryView.qml:124
 msgid "Author"
 msgstr ""
 
@@ -926,76 +926,76 @@ msgstr ""
 msgid "No file is selected"
 msgstr ""
 
-#: src/ui/qml/FilesView.qml:477 src/ui/qml/HistoryView.qml:466
+#: src/ui/qml/FilesView.qml:477 src/ui/qml/HistoryView.qml:528
 msgid "There are no commits yet"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:80
+#: src/ui/qml/HistoryView.qml:99
 msgid "Search commits…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:105
+#: src/ui/qml/HistoryView.qml:124
 msgid "Message or hash"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:105
+#: src/ui/qml/HistoryView.qml:124
 msgid "File or folder"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:108
+#: src/ui/qml/HistoryView.qml:127
 msgid "Search in"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:163 src/ui/qml/SettingsPage.qml:37
+#: src/ui/qml/HistoryView.qml:182 src/ui/qml/SettingsPage.qml:37
 #: src/ui/qml/SettingsPage.qml:573
 msgid "Commits"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:233
+#: src/ui/qml/HistoryView.qml:252
 msgid "Save Patch"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:236
+#: src/ui/qml/HistoryView.qml:255
 msgid "Patches"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:250
+#: src/ui/qml/HistoryView.qml:269
 msgid "Unstage from This Commit On"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:250
+#: src/ui/qml/HistoryView.qml:269
 msgid "Stage up to This Commit"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:266
+#: src/ui/qml/HistoryView.qml:285
 msgid "Copy Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:272
+#: src/ui/qml/HistoryView.qml:291
 msgid "Add to Message"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:279
+#: src/ui/qml/HistoryView.qml:298
 msgid "Browse Files"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:291
+#: src/ui/qml/HistoryView.qml:310
 msgid "Cherry-Pick onto “{branch}”…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:299
+#: src/ui/qml/HistoryView.qml:318
 msgid "Create Patch…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:315 src/ui/qml/RefList.qml:111
+#: src/ui/qml/HistoryView.qml:334 src/ui/qml/RefList.qml:111
 msgid "New Branch Here…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:322 src/ui/qml/RefList.qml:117
+#: src/ui/qml/HistoryView.qml:341 src/ui/qml/RefList.qml:117
 msgid "New Tag Here…"
 msgstr ""
 
-#: src/ui/qml/HistoryView.qml:466
+#: src/ui/qml/HistoryView.qml:528
 msgid "No commits found"
 msgstr ""
 

@@ -663,6 +663,37 @@ private Q_SLOTS:
         QCOMPARE(requests.size(), 2);
     }
 
+    void manyBranchesOfACommit()
+    {
+        for (int i = 1; i <= 8; ++i) {
+            test->git({u"branch"_s, u"a-long-name-of-a-branch-%1"_s.arg(i)});
+        }
+        QTest::keyClick(root, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item(u"cell-subject"_s) && item(u"moreRefs"_s));
+        const auto left = [this](const QString &name) {
+            return item(name)->mapToScene({}).x();
+        };
+        const auto right = [this](const QString &name) {
+            return item(name)->mapToScene(QPointF(item(name)->width(), 0)).x();
+        };
+        const int before = root->width();
+        for (const int width : {1500, 900, 700}) {
+            root->setWidth(width);
+            QTRY_COMPARE(root->contentItem()->width(), width);
+            QTest::qWait(200);
+            // The names, the subject and the author stand beside each other.
+            QVERIFY2(right(u"badges"_s) <= left(u"cell-subject"_s) && item(u"cell-subject"_s)->width() >= 30, qPrintable(QString::number(width)));
+            QVERIFY2(right(u"cell-subject"_s) <= left(u"cell-author"_s), qPrintable(QString::number(width)));
+            if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+                QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, u"-refs%1.png"_s.arg(width))));
+            }
+        }
+        root->setWidth(before);
+        // Every name is either shown or counted.
+        const int count = 9;
+        QTRY_COMPARE(item(u"badges"_s)->property("fitting").toInt() + item(u"moreRefs"_s)->property("text").toString().mid(1).toInt(), count);
+    }
+
     void columnsOfTheHistory()
     {
         test->git({u"commit"_s, u"--quiet"_s, u"--amend"_s, u"--no-edit"_s, u"--author=Else <else@example.org>"_s, u"--date=2020-01-02T12:00:00"_s});
