@@ -6,6 +6,14 @@ A small Kirigami client for Git. The commit message is written beside the staged
 so that you can browse them and copy from them while you write. The name comes from *Çivi*,
 Turkish for nail, and in Turkish the application is called Çivi.
 
+**[sabriunal.github.io/Civi](https://sabriunal.github.io/Civi/)** has more screenshots and
+tells how to build it.
+
+<picture>
+  <source srcset="site/images/commit-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="site/images/commit-light.png" alt="The window for the message: the text on the left, the staged files and their changes on the right">
+</picture>
+
 The features take their inspiration from [gitg](https://gitlab.gnome.org/GNOME/gitg). No code
 of gitg is used.
 

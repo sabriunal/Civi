@@ -1,4 +1,5 @@
 // Takes the pictures of the web page: screenshots FOLDER
+// or those of the themes in the settings, for the README of Civit: screenshots FOLDER cards
 // tools/screenshots.sh runs it in a hidden KWin, which draws the window frames.
 
 #include "core/git.h"
@@ -13,6 +14,7 @@
 #include <QFile>
 #include <QImage>
 #include <QPainter>
+#include <QQuickItem>
 #include <QQuickWindow>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -169,6 +171,18 @@ void fill(const Example &example)
     example.write(u"README.md"_s, Readme + "\n## Building\n\n    meson setup build\n    meson compile -C build\n    meson test -C build\n");
 }
 
+QQuickItem *itemOf(const QQuickWindow *window, const QString &name)
+{
+    QList<QQuickItem *> found{window->contentItem()};
+    for (qsizetype i = 0; i < found.size(); ++i) {
+        if (found[i]->objectName() == name) {
+            return found[i];
+        }
+        found += found[i]->childItems();
+    }
+    return nullptr;
+}
+
 /// The active window with its frame and shadow, as KWin draws it
 QImage capture()
 {
@@ -256,6 +270,24 @@ int main(int argc, char **argv)
             }
         }
     };
+
+    if (app.arguments().value(2) == "cards"_L1) {
+        QMetaObject::invokeMethod(window->findChild<QObject *>(u"settingsAction"_s), "trigger");
+        QTest::qWait(1000);
+        auto *page = window->findChild<QQuickItem *>(u"settingsPage"_s);
+        auto *tabs = page ? itemOf(page->window(), u"settingsTabs"_s) : nullptr;
+        if (!tabs || !QTest::qWaitForWindowActive(page->window())) {
+            qFatal("The settings did not open");
+        }
+        // Each kind has a tab of its own.
+        const auto show = [&](const QString &theme, int tab, int height, const QString &name) {
+            backend.colorThemes()->setCurrent(theme);
+            tabs->setProperty("currentIndex", tab);
+            page->window()->resize(640, height);
+            return capture().save(folder + u'/' + name);
+        };
+        return show(u"dracula"_s, 4, 830, u"dark.png"_s) && show(u"catppuccin-latte"_s, 5, 510, u"light.png"_s) ? 0 : 1;
+    }
 
     QTest::keyClick(window, Qt::Key_2, Qt::ControlModifier);
     QTest::qWait(1500);

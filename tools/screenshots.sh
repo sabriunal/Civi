@@ -2,8 +2,9 @@
 # Takes the pictures of the web page in site/images/ in a hidden KWin, which draws the
 # window frames. Needs KWin on the computer and the installed Flatpak.
 #
-# Usage: tools/screenshots.sh BUILD [FOLDER]
+# Usage: tools/screenshots.sh BUILD [FOLDER [cards]]
 #   BUILD   a build directory made with --prefix=/app -Dui_tests=true
+#   cards   take only the themes in the settings, for the README of Civit
 set -e
 
 [ -x "$1/tests/screenshots" ] || { sed -n '/^# Usage/,/^set/s/^# \{0,1\}//p' "$0" >&2; exit 2; }
@@ -24,7 +25,9 @@ cat > "$settings/bus.conf" <<EOF
   <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy>
 </busconfig>
 EOF
-for language in en tr; do
+languages="en tr"
+[ -z "$3" ] || languages=en
+for language in $languages; do
     output=$folder
     [ $language = en ] || output=$folder/$language
     mkdir -p "$output"
@@ -33,9 +36,9 @@ for language in en tr; do
         --exit-with-session "flatpak run --no-documents-portal --unshare=network --filesystem=$(dirname "$program"):ro --filesystem=$folder \
         --talk-name=org.kde.KWin.ScreenShot2 --talk-name=org.kde.KWin --env=LANGUAGE=$language --env=NO_AT_BRIDGE=1 \
         --env=QT_QPA_PLATFORM=wayland --env=XDG_CONFIG_HOME=/tmp/config \
-        --command=$program io.github.sabriunal.Civi $output"
+        --command=$program io.github.sabriunal.Civi $output $3"
 done
-if cmp -s "$folder/commit-light.png" "$folder/tr/commit-light.png"; then
+if [ -z "$3" ] && cmp -s "$folder/commit-light.png" "$folder/tr/commit-light.png"; then
     echo "$0: the translations were not found. Was BUILD made with --prefix=/app?" >&2
     exit 1
 fi

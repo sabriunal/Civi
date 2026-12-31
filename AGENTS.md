@@ -278,7 +278,8 @@ that there is no release yet: change that with the first one.
 
 `tools/screenshots.sh BUILD` takes its pictures again, in a hidden KWin and in both languages, from the example
 repository in `tests/screenshots.cpp`. BUILD is made with `--prefix=/app -Dui_tests=true` in the SDK, and the Flatpak
-has to be installed.
+has to be installed. The README shows one of them. `tools/screenshots.sh BUILD FOLDER cards` takes those of the
+README of Civit.
 
 ## Translating
 
