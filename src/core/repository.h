@@ -85,6 +85,8 @@ class Repository
 public:
     /// Finds the repository that a folder belongs to.
     static git::Expected<Repository> open(const QString &folder);
+    /// The repositories in a folder and in the folders of it, sorted by name; not those inside of others
+    static QStringList repositoriesIn(const QString &folder);
 
     /// The details for all repositories, or those that only the one in `folder` has. What is not
     /// set is empty. Git also looks at the environment, which is not meant here.

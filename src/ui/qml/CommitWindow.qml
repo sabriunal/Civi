@@ -181,9 +181,6 @@ QQC2.ApplicationWindow {
         Kirigami.Separator {
             Layout.fillWidth: true
         }
-        ErrorMessage {
-            Layout.fillWidth: true
-        }
         // Why the button to commit does nothing
         Kirigami.InlineMessage {
             objectName: "nothingToCommit"
@@ -204,6 +201,14 @@ QQC2.ApplicationWindow {
         height: Math.min(Kirigami.Units.gridUnit * 24, window.height - Kirigami.Units.gridUnit * 6)
         onChosen: index => editor.usePast(index)
         onClosed: editor.focusText()
+    }
+
+    ErrorMessage {
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: editor.barHeight + Kirigami.Units.largeSpacing
+        }
     }
 
     QQC2.SplitView {

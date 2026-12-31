@@ -1,6 +1,7 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
   <qresource prefix="/qml">
+    <file alias="AddDialog.qml">ui/qml/AddDialog.qml</file>
     <file alias="AuthorDialog.qml">ui/qml/AuthorDialog.qml</file>
     <file alias="ColumnNames.qml">ui/qml/ColumnNames.qml</file>
     <file alias="ShortcutsPage.qml">ui/qml/ShortcutsPage.qml</file>

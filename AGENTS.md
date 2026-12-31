@@ -56,7 +56,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   check, also as in gitg: a double click, Space or the menu stages one. (There were boxes; do not go back.)
 - The first page has "Clone…" and "Add…" on the left and search and the menu on the right, as in gitg. Its list is
   only so wide, in the middle. What is added or cloned there is only put into the list, and not opened; "Open Repository…"
-  (Ctrl+O) opens one. The language of a repository is that of its DOAP file, as in gitg, or else the one of
+  (Ctrl+O) opens one. The dialog of KDE chooses a single folder, whatever the portal is asked for, so several are added
+  by choosing the folder that they are in; `AddDialog` then asks which. The language of a repository is that of its DOAP file, as in gitg, or else the one of
   most files (`core/languages.cpp`), because few repositories have such a file.
   Its menu removes a repository from the list, or moves its folder to the trash after a question. Never delete one
   for good, and the portal for the trash refuses folders (`sandbox::trashFolder()`).
@@ -68,7 +69,8 @@ structure and conventions of its sibling Caki. Update this file when a change ma
 - The toolbar has nothing else than these, because more was too crowded. Fetch, pull and push are in the menu
   of a branch, as in gitg; "Commit…" is at the right end of the bar below the change; going from file to file has
   only shortcuts.
-- What is done over the network is shown in a card that floats at the bottom (`RemoteMessage`).
+- What is done over the network, and what went wrong, is shown in cards that float at the bottom (`RemoteMessage`,
+  `ErrorMessage`).
   Nothing may move when it comes and goes.
 - The buttons of the toolbars have text beside their icons by default, as in Caki; that is a
   setting. The menu is an action of our own, because the one that Kirigami makes of what has no

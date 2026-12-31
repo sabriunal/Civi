@@ -13,6 +13,7 @@ ColumnLayout {
 
     /// What the bar needs when everything in it is below each other
     readonly property real minimumWidth: Math.max(options.firstColumn, options.secondColumn, buttons.implicitWidth) + 2 * Kirigami.Units.smallSpacing
+    readonly property real barHeight: bar.height + 2 * Kirigami.Units.smallSpacing
     readonly property real barWidth: width - 2 * Kirigami.Units.smallSpacing
 
     // Which of the past messages is shown; -1 for the new one, which is kept meanwhile
@@ -257,6 +258,8 @@ ColumnLayout {
 
     // The buttons go below the options if they would not fit beside them.
     GridLayout {
+        id: bar
+
         Layout.margins: Kirigami.Units.smallSpacing
         columns: options.implicitWidth + columnSpacing + buttons.implicitWidth <= editor.barWidth ? 2 : 1
         columnSpacing: Kirigami.Units.largeSpacing

@@ -160,6 +160,8 @@ public:
     Q_INVOKABLE QString formatTime(const QDateTime &time, const QString &format) const;
     /// Only the day, where there is no room for more
     Q_INVOKABLE QString formatDay(const QDateTime &time, const QString &format) const;
+    /// Puts them at the top of the list, without opening one.
+    Q_INVOKABLE void addRepositories(const QStringList &folders);
     Q_INVOKABLE void forgetRepository(const QString &folder);
     /// Moves a repository of the list to the trash, with all its files. Ask before.
     Q_INVOKABLE void trashRepository(const QString &folder);

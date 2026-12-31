@@ -13,6 +13,7 @@ src/ui/filemodel.cpp
 src/ui/historycontroller.cpp
 src/ui/images.cpp
 src/ui/language.cpp
+src/ui/qml/AddDialog.qml
 src/ui/qml/AuthorDialog.qml
 src/ui/qml/BlameColumn.qml
 src/ui/qml/ChangesOverview.qml

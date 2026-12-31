@@ -45,16 +45,27 @@ Backend::Backend()
     connect(&m_repository, &RepositoryController::refreshed, &m_history, &HistoryController::refresh);
     connect(&m_repository, &RepositoryController::refreshed, &m_browser, &FileBrowser::refresh);
     const auto remember = [this](const QString &folder) {
-        QStringList folders = recentRepositories();
-        // It may be there with its real path, from a time when Civi was not in this sandbox.
-        folders.removeIf([path = sandbox::hostPath(folder)](const QString &known) {
-            return sandbox::hostPath(known) == path;
-        });
-        folders.prepend(folder);
-        setRecentRepositories(folders.first(std::min<qsizetype>(folders.size(), 12)));
+        addRepositories({folder});
     };
     connect(&m_repository, &RepositoryController::opened, this, remember);
     connect(&m_repository, &RepositoryController::added, this, remember);
+}
+
+void Backend::addRepositories(const QStringList &added)
+{
+    constexpr qsizetype MaxRepositories = 200;
+    QStringList folders = added;
+    // One may be there with its real path, from a time when Civi was not in this sandbox.
+    QStringList paths;
+    for (const QString &folder : added) {
+        paths.append(sandbox::hostPath(folder));
+    }
+    for (const QString &known : std::as_const(m_recentRepositories)) {
+        if (!paths.contains(sandbox::hostPath(known))) {
+            folders.append(known);
+        }
+    }
+    setRecentRepositories(folders.first(std::min(folders.size(), MaxRepositories)));
 }
 
 void Backend::setRecentRepositories(const QStringList &folders)

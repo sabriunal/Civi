@@ -126,13 +126,20 @@ void RepositoryController::openPath(const QString &folder)
 void RepositoryController::addPath(const QString &folder)
 {
     run(
-        [folder](const Repository &) {
-            return Repository::open(folder);
+        [folder](const Repository &) -> git::Expected<QStringList> {
+            const auto repository = Repository::open(folder);
+            if (repository) {
+                return QStringList{repository->root()};
+            }
+            const QStringList found = Repository::repositoriesIn(folder);
+            return found.isEmpty() ? git::Expected<QStringList>(std::unexpected(repository.error())) : found;
         },
-        [this](const git::Expected<Repository> &result) {
+        [this](const git::Expected<QStringList> &result) {
             setError(result ? QString() : result.error());
-            if (result) {
-                Q_EMIT added(result->root());
+            if (result && result->size() == 1) {
+                Q_EMIT added(result->first());
+            } else if (result) {
+                Q_EMIT severalFound(*result);
             }
         });
 }

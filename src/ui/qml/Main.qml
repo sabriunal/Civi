@@ -73,6 +73,7 @@ Kirigami.ApplicationWindow {
 
     property Kirigami.Action addAction: Kirigami.Action {
         text: i18n("Add Repository…")
+        tooltip: i18n("Add a repository, or several from the folder that they are in")
         icon.name: "document-open-folder"
         onTriggered: addDialog.open()
     }
@@ -80,7 +81,7 @@ Kirigami.ApplicationWindow {
     FolderDialog {
         id: addDialog
 
-        title: i18n("Add Repository")
+        title: i18n("Choose a Repository or a Folder with Several")
         onAccepted: repository.add(selectedFolder)
     }
 
@@ -154,6 +155,9 @@ Kirigami.ApplicationWindow {
         function onRepositoryChanged(): void {
             root.view = startView || lastView;
         }
+        function onSeveralFound(folders: list<string>): void {
+            addSeveralDialog.ask(folders);
+        }
         function onNoticed(text: string): void {
             root.showPassiveNotification(text);
         }
@@ -197,23 +201,18 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    header: Item {
-        id: messages
-
-        implicitHeight: messageColumn.implicitHeight
-
-        ColumnLayout {
-            id: messageColumn
-
-            width: root.width
-            spacing: 0
-
-            ErrorMessage {
-                Layout.fillWidth: true
-            }
+    // Above the bar with the buttons, or what is being done over the network
+    ErrorMessage {
+        parent: root.contentItem
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: remoteMessage.visible ? remoteMessage.height + 2 * Kirigami.Units.largeSpacing : Kirigami.Units.gridUnit * 3
         }
     }
     RemoteMessage {
+        id: remoteMessage
+
         parent: root.contentItem
         z: 1000
         anchors {
@@ -230,6 +229,9 @@ Kirigami.ApplicationWindow {
     }
     CloneDialog {
         id: cloneDialog
+    }
+    AddDialog {
+        id: addSeveralDialog
     }
     property Kirigami.Action cloneAction: Kirigami.Action {
         text: i18n("Clone Repository…")

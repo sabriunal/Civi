@@ -1242,6 +1242,10 @@ private Q_SLOTS:
         QTRY_COMPARE(backend->repository()->error(), u"Not today"_s);
         QCOMPARE(item(u"message"_s)->property("text").toString(), u"Second"_s);
         QTRY_VERIFY(item(u"errorMessage"_s)); // in the window that is still open
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(300);
+            QVERIFY(commitWindow()->grabWindow().save(QString(file).replace(".png"_L1, "-hook.png"_L1)));
+        }
     }
 
     void history()
@@ -3253,8 +3257,22 @@ eval "$last"
         }
         root->setWidth(width);
         QTRY_COMPARE(item(u"recentRepositories"_s)->property("count").toInt(), 1);
+        // An error floats over the window, and moves nothing.
+        const QQuickItem *list = item(u"recentRepositories"_s);
+        QTRY_COMPARE(list->width(), width);
+        const QRectF before = list->mapRectToScene(list->boundingRect());
         backend->repository()->openPath(settings->path());
         QTRY_VERIFY(!backend->repository()->error().isEmpty());
+        QTRY_VERIFY(item(u"errorMessage"_s));
+        QTest::qWait(300);
+        QCOMPARE(list->mapRectToScene(list->boundingRect()), before);
+        const QQuickItem *error = item(u"errorMessage"_s);
+        QVERIFY(before.contains(error->mapRectToScene(error->boundingRect())));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-error.png"_L1)));
+        }
+        QMetaObject::invokeMethod(item(u"closeError"_s), "click");
+        QTRY_VERIFY(!item(u"errorMessage"_s));
         // Adding one shows it in the list, and does not leave it.
         const TestRepository added;
         QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);
@@ -3267,6 +3285,35 @@ eval "$last"
         QTest::qWait(200);
         QVERIFY(!backend->repository()->isOpen() && item(u"welcomePage"_s));
         backend->forgetRepository(added.path());
+
+        // Of a folder with several, one chooses which to add.
+        const QTemporaryDir several;
+        for (const QString &name : {u"one"_s, u"two"_s, u"group/three"_s}) {
+            QVERIFY(QDir().mkpath(several.filePath(name)));
+            test->git({u"init"_s, u"--quiet"_s, several.filePath(name)});
+        }
+        backend->addRepositories({several.filePath(u"two"_s)});
+        backend->repository()->add(QUrl::fromLocalFile(several.path()));
+        auto *choice = root->findChild<QObject *>(u"addSeveralDialog"_s);
+        QTRY_VERIFY(choice->property("opened").toBool());
+        QCOMPARE(choice->property("chosen").toStringList(), QStringList({several.filePath(u"one"_s), several.filePath(u"group/three"_s)}));
+        if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
+            QTest::qWait(400);
+            QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-several.png"_L1)));
+        }
+        QMetaObject::invokeMethod(item(u"chooseAll"_s), "click");
+        QTRY_VERIFY(choice->property("chosen").toStringList().isEmpty());
+        QMetaObject::invokeMethod(item(u"foundRepository"_s), "click"); // the first
+        QTRY_COMPARE(choice->property("chosen").toStringList(), QStringList{several.filePath(u"one"_s)});
+        QMetaObject::invokeMethod(item(u"chooseAll"_s), "click");
+        QTRY_COMPARE(choice->property("chosen").toStringList().size(), 2);
+        QMetaObject::invokeMethod(root->findChild<QObject *>(u"addChosen"_s), "trigger");
+        QCOMPARE(backend->recentRepositories(), QStringList({several.filePath(u"one"_s), several.filePath(u"group/three"_s), several.filePath(u"two"_s), test->path()}));
+        QTRY_VERIFY(!choice->property("visible").toBool());
+        QVERIFY(!backend->repository()->isOpen());
+        for (const QString &name : {u"one"_s, u"two"_s, u"group/three"_s}) {
+            backend->forgetRepository(several.filePath(name));
+        }
         // The search looks at the path, too.
         QVERIFY(!item(u"repositorySearch"_s));
         QTest::keyClick(root, Qt::Key_F, Qt::ControlModifier);

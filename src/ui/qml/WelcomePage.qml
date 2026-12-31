@@ -31,16 +31,33 @@ Kirigami.ScrollablePage {
             loadLanguages();
         }
     }
-    Component.onCompleted: loadLanguages()
+    Component.onCompleted: {
+        lastCount = count;
+        loadLanguages();
+    }
 
-    // A new repository is the first in the list, and must not be hidden by the search.
+    // What was added is at the top of the list, and must not be hidden by the search.
+    function showAdded(): void {
+        page.search.close();
+        list.positionViewAtBeginning();
+        loadLanguages();
+    }
+    readonly property int count: recentRepositories.length
+    property int lastCount: -1 // until the page is complete
+
+    onCountChanged: {
+        if (lastCount >= 0) {
+            if (count > lastCount) {
+                showAdded();
+            }
+            lastCount = count;
+        }
+    }
     Connections {
         target: repository
 
         function onAdded(): void {
-            page.search.close();
-            list.positionViewAtBeginning();
-            loadLanguages();
+            page.showAdded(); // also one that was there already
         }
     }
 
@@ -89,7 +106,7 @@ Kirigami.ScrollablePage {
 
         objectName: "addButton"
         text: i18n("Add…")
-        tooltip: page.addAction.text
+        tooltip: page.addAction.tooltip
         icon.name: page.addAction.icon.name
         displayHint: page.actionHint
         onTriggered: page.addAction.trigger()

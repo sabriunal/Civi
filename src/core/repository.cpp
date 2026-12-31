@@ -91,7 +91,9 @@ git::Expected<Repository> Repository::open(const QString &folder)
         if (!QDir(folder).exists()) {
             return std::unexpected(_("Civi may not use this folder yet. Choose it with “Add…”."));
         }
-        return std::unexpected(_("Civi only sees the folder that you choose. Choose the top folder of a repository, the one with “.git” in it. A worktree or a submodule cannot be opened alone.") + u'\n' + output.error());
+        if (output.error().contains("not a git repository"_L1)) {
+            return std::unexpected(_("Civi only sees the folder that you choose. Choose the top folder of a repository, the one with “.git” in it. To add several, choose the folder that they are in. A worktree or a submodule cannot be opened alone."));
+        }
     }
     if (!output) {
         return std::unexpected(output.error());
@@ -107,6 +109,30 @@ git::Expected<Repository> Repository::open(const QString &folder)
     }
     repository.m_gitFolder = path(*gitFolder);
     return repository;
+}
+
+QStringList Repository::repositoriesIn(const QString &folder)
+{
+    QStringList found;
+    const auto look = [&found](const auto &self, const QString &folder, int depth) -> void {
+        const auto entries = QDir(folder).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
+        for (const QFileInfo &entry : entries) {
+            // A file instead belongs to a worktree or a submodule, whose repository is elsewhere.
+            if (QFileInfo(entry.filePath() + "/.git"_L1).isDir()) {
+                found.append(entry.filePath());
+            } else if (depth > 1) {
+                self(self, entry.filePath(), depth - 1);
+            }
+        }
+    };
+    look(look, folder, 2);
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::ranges::stable_sort(found, [&collator](const QString &a, const QString &b) {
+        return collator.compare(QFileInfo(a).fileName(), QFileInfo(b).fileName()) < 0;
+    });
+    return found;
 }
 
 git::Expected<Status> Repository::status() const
