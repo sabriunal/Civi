@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 // The name of a group of changed files, as in gitg: staged, unstaged, untracked, or submodules. A click
@@ -20,13 +21,18 @@ Column {
 
     signal changeRequested
 
-    Kirigami.ListSectionHeader {
+    // Like Kirigami.ListSectionHeader, but without its line
+    QQC2.ItemDelegate {
         id: header
 
         objectName: ["stagedGroup", "unstagedGroup", "untrackedGroup", "submoduleGroup"][view.group]
         width: parent.width
         text: [i18n("Staged"), i18n("Unstaged"), i18n("Untracked"), i18n("Submodules")][view.group]
         hoverEnabled: !view.isEmpty
+        activeFocusOnTab: false
+        background: Item {}
+        topPadding: Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing
+        Accessible.role: Accessible.Heading
         onClicked: repository.showOverview(view.group)
         Accessible.onPressAction: clicked()
 
@@ -39,20 +45,33 @@ Column {
             cursorShape: Qt.PointingHandCursor
         }
 
-        QQC2.ToolButton {
-            id: button
+        contentItem: RowLayout {
+            spacing: Kirigami.Units.largeSpacing
 
-            objectName: ["unstageAll", "stageAll", "stageUntracked", "stageSubmodules"][view.group]
-            // What has changed in a submodule is committed there first.
-            visible: !view.isEmpty && view.group !== 3
-            text: {
-                if (view.filtered) {
-                    return view.staged ? i18n("Unstage Matching") : i18n("Stage Matching");
-                }
-                return view.staged ? i18n("Unstage All") : i18n("Stage All");
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                level: 5
+                font.weight: Font.Bold
+                opacity: 0.75
+                text: header.text
+                elide: Text.ElideRight
+                Accessible.ignored: true
             }
-            icon.name: view.staged ? "value-decrease" : "value-increase"
-            onClicked: view.changeRequested()
+            QQC2.ToolButton {
+                id: button
+
+                objectName: ["unstageAll", "stageAll", "stageUntracked", "stageSubmodules"][view.group]
+                // What has changed in a submodule is committed there first.
+                visible: !view.isEmpty && view.group !== 3
+                text: {
+                    if (view.filtered) {
+                        return view.staged ? i18n("Unstage Matching") : i18n("Stage Matching");
+                    }
+                    return view.staged ? i18n("Unstage All") : i18n("Stage All");
+                }
+                icon.name: view.staged ? "value-decrease" : "value-increase"
+                onClicked: view.changeRequested()
+            }
         }
     }
     QQC2.Label {

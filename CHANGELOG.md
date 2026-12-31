@@ -4,6 +4,7 @@ What changed for the people who use Civi, newest version first.
 
 ## Unreleased
 
+- The headings of the staged, unstaged and untracked files have no lines beside them
 - The buttons for the history and the changes have the icons of gitg: a list and an arrow into a tray
 - The names of branches, remote branches and tags in the history have strong colors of their own, and HEAD is shown before the current branch
 - The commit below or beside the history can be hidden by moving the line above it to the edge, as in gitg. The line or a double click on a commit brings it back

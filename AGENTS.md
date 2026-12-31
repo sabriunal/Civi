@@ -54,7 +54,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   files have changed, which are committed there first.
   As in gitg, the first shows the new commits of the submodule (`HistoryView`, with the `HistoryController` of `SubmoduleController`)
   and the second its changed files. `HistoryView` and what is in it use their own property `history`, not that of the context.
-  A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All".
+  A file is in the first group of `FileChange::group()` that fits; each group has its own "Stage All", and no line beside its name.
   The folder stands before the name in one line; below the name it took too much room and was overlooked. A click
   on one shows the changes of all its files (`ChangesOverview`, `overview` of the controller) until a file is
   selected. Parts can only be staged in `DiffView`. Several files can be selected (`choose()`), but never staged and
