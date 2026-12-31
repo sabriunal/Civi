@@ -13,7 +13,7 @@ TextEdit {
     property int side: -1
 
     readonly property bool hasSelection: selectionStart !== selectionEnd
-    readonly property string codeTheme: !highlightCode ? "none" : (dark ? darkCodeScheme : lightCodeScheme) || syntaxTheme
+    readonly property string codeTheme: !highlightCode ? "none" : (dark ? darkCodeScheme : lightCodeScheme) || colorThemes.syntaxTheme
     readonly property bool dark: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
 
     /// The colors have to be found again; call load().

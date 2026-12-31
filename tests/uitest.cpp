@@ -750,7 +750,7 @@ private Q_SLOTS:
         };
         QMetaObject::invokeMethod(setting(u"actionTextSetting"_s), "click");
         backend->setLanguage(u"de"_s);
-        backend->setColorTheme(u"dark"_s);
+        backend->colorThemes()->setCurrent(u"dark"_s);
         backend->setDateFormat(u"yyyy"_s);
         backend->setStartView(2);
         backend->setSplitDiff(true);
@@ -785,7 +785,7 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(page->findChild<QObject *>(u"confirmReset"_s), "trigger");
         for (Backend *window : {backend.get(), &other}) {
             QVERIFY(window->showActionText() && window->highlightCode() && !window->showAvatars() && !window->splitDiff());
-            QCOMPARE(window->colorTheme(), u"system"_s);
+            QCOMPARE(window->colorThemes()->current(), u"system"_s);
             QCOMPARE(window->dateFormat(), QString());
             QCOMPARE(window->startView(), 0);
             QCOMPARE(window->tabWidth(), 8);
@@ -2659,23 +2659,23 @@ eval "$last"
             QQuickItem *choice = item("quick-"_L1 + id);
             QVERIFY(choice);
             QTest::mouseClick(root, Qt::LeftButton, {}, choice->mapToScene(QPointF(choice->width() / 2, choice->height() / 2)).toPoint());
-            QTRY_COMPARE(backend->colorTheme(), id);
+            QTRY_COMPARE(backend->colorThemes()->current(), id);
             QTRY_VERIFY(item("quick-"_L1 + id) && item("quick-"_L1 + id)->property("checked").toBool());
         }
         QVERIFY(!item(u"quick-system"_s)->property("checked").toBool());
         // Another dark theme is the one of this button from then on.
-        backend->setColorTheme(u"dracula"_s);
+        backend->colorThemes()->setCurrent(u"dracula"_s);
         QTRY_VERIFY(item(u"quick-dark"_s)->property("checked").toBool());
         for (const QString &id : {u"light"_s, u"dark"_s}) {
             QMetaObject::invokeMethod(item("quick-"_L1 + id), "click");
         }
-        QCOMPARE(backend->colorTheme(), u"dracula"_s);
+        QCOMPARE(backend->colorThemes()->current(), u"dracula"_s);
         QTRY_VERIFY(item(u"diff"_s)->property("dark").toBool());
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(500);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-quickdark.png"_L1)));
         }
-        backend->setColorTheme(u"system"_s);
+        backend->colorThemes()->setCurrent(u"system"_s);
         QTest::keyClick(root, Qt::Key_Escape);
         QTest::qWait(200);
         QVERIFY(!Backend().showActionText()); // It is kept.
@@ -2761,13 +2761,13 @@ eval "$last"
         QTest::qWait(300);
         const QQuickItem *light = item(u"quick-light"_s);
         QTest::mouseClick(root, Qt::LeftButton, {}, light->mapToScene(QPointF(light->width() / 2, light->height() / 2)).toPoint());
-        QTRY_COMPARE(backend->colorTheme(), u"light"_s);
+        QTRY_COMPARE(backend->colorThemes()->current(), u"light"_s);
         QTRY_VERIFY(item(u"quick-light"_s) && item(u"quick-light"_s)->property("checked").toBool());
         if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
             QTest::qWait(400);
             QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-quickwelcome.png"_L1)));
         }
-        backend->setColorTheme(u"system"_s);
+        backend->colorThemes()->setCurrent(u"system"_s);
         QTest::keyClick(root, Qt::Key_Escape);
         QTRY_VERIFY(!item(u"quick-light"_s));
     }
@@ -2954,8 +2954,8 @@ eval "$last"
                 QMetaObject::invokeMethod(itemOf(page->window(), u"theme-dracula"_s), "click");
                 QTRY_COMPARE(item(u"diff"_s)->property("codeTheme").toString(), u"Dracula"_s);
                 QTRY_VERIFY(item(u"diff"_s)->property("dark").toBool());
-                const Backend other;
-                QCOMPARE(other.colorTheme(), u"dracula"_s);
+                Backend other;
+                QCOMPARE(other.colorThemes()->current(), u"dracula"_s);
                 if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); !file.isEmpty()) {
                     QTest::qWait(500);
                     QVERIFY(root->grabWindow().save(QString(file).replace(".png"_L1, "-dark.png"_L1)));
@@ -2973,20 +2973,20 @@ eval "$last"
                 }
                 backend->setLanguage({});
                 QTRY_VERIFY(!itemOf(page->window(), u"restartButton"_s));
-                QCOMPARE(backend->colorMode(), u"dark"_s);
-                backend->setColorMode(u"light"_s);
-                QCOMPARE(backend->colorTheme(), u"light"_s);
-                backend->setColorTheme(u"solarized-light"_s);
-                backend->setColorMode(u"dark"_s);
-                QCOMPARE(backend->colorTheme(), u"dracula"_s);
-                backend->setColorMode(u"system"_s);
-                QCOMPARE(backend->colorTheme(), u"system"_s);
+                QCOMPARE(backend->colorThemes()->mode(), u"dark"_s);
+                backend->colorThemes()->setMode(u"light"_s);
+                QCOMPARE(backend->colorThemes()->current(), u"light"_s);
+                backend->colorThemes()->setCurrent(u"solarized-light"_s);
+                backend->colorThemes()->setMode(u"dark"_s);
+                QCOMPARE(backend->colorThemes()->current(), u"dracula"_s);
+                backend->colorThemes()->setMode(u"system"_s);
+                QCOMPARE(backend->colorThemes()->current(), u"system"_s);
                 Backend next;
-                next.setColorMode(u"dark"_s);
-                QCOMPARE(next.colorTheme(), u"dracula"_s);
-                next.setColorMode(u"light"_s);
-                QCOMPARE(next.colorTheme(), u"solarized-light"_s);
-                backend->setColorTheme(u"system"_s);
+                next.colorThemes()->setMode(u"dark"_s);
+                QCOMPARE(next.colorThemes()->current(), u"dracula"_s);
+                next.colorThemes()->setMode(u"light"_s);
+                QCOMPARE(next.colorThemes()->current(), u"solarized-light"_s);
+                backend->colorThemes()->setCurrent(u"system"_s);
             }
             if (const QString file = qEnvironmentVariable("CIVI_SCREENSHOT"); name == "shortcutsPage"_L1 && !file.isEmpty()) {
                 QTest::qWait(500);

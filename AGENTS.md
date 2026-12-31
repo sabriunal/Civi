@@ -22,7 +22,7 @@ structure and conventions of its sibling Caki. Update this file when a change ma
   second process would end with the first. `shareSettings()` keeps their settings the same.
 - The settings have tabs, because the color themes made one page too long: General, Changes, Commits, History, and one
   tab each for the dark and the light themes. The choice between the system, light and dark is only in
-  the menu; light and dark are the theme of this kind chosen last (`colorMode`). Breeze itself is the
+  the menu; light and dark are the theme of this kind chosen last (`Themes::mode()`). Breeze itself is the
   first one on each tab.
 - The translations of Kirigami are loaded before the interface (`loadLibraryTranslations()`), or the first
   window has English tooltips and menus.
@@ -151,7 +151,7 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/commitgraph.cpp` | Paints the lines and the dot of one commit |
 | `src/ui/diffsource.cpp` | `DiffSource`: what `DiffView` shows and copies, the base of `RepositoryController` and `FileDiff` |
 | `src/ui/diffhighlighter.cpp` | Colors the code of a diff with KSyntaxHighlighting |
-| `src/ui/theme.cpp` | Color themes, the same as in Caki; change both |
+| `subprojects/civit/` | Color themes, with `ThemeAction` (the top of the menus) and `ThemeGrid` (the cards of the settings) |
 | `src/ui/filebrowser.cpp` | `FileBrowser`, `browser` in QML: the files of a branch, tag or commit |
 | `src/ui/committreemodel.cpp` | Its tree; folders are read when they unfold |
 | `src/ui/remotecontroller.cpp` | Fetch, pull, push and clone |
@@ -162,12 +162,16 @@ Add every change that users notice to `CHANGELOG.md` under `## Unreleased`.
 | `src/ui/backend.cpp` | `Backend`, the context object of QML |
 | `src/ui/qml/CommitPage.qml` | The main window's page: `FileList` and `DiffView`, `HistoryView`, or `FilesView` |
 | `src/ui/qml/CommitWindow.qml` | `MessageEditor`, `MessageHistory`, and the two above for staged files only |
-| `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ThemeCard`, `ThemeAction` (the top of the menus), `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
+| `src/ui/qml/` | also `Main` (the window), `RefList` (the branches), `WelcomePage`, `SettingsPage`, `ErrorMessage`; the split view is `SplitDiff` with two `SplitSide` |
 | `tests/` | `coretest` uses real repositories; `uitest` drives the real QML; `potest` checks `po/` |
 
 `src/core/` has no interface and only needs Qt Core and Qt DBus. The version is only in `meson.build`.
 
 ## Building and testing
+
+The color themes are in the submodule `subprojects/civit`, which Civi, Caki and Sancar share. A clone
+needs `git submodule update --init`. Change a theme, the round buttons or the cards there: its README tells how to
+work on it and to take a change over. Push Civit before the application, or GitHub does not find the commit.
 
 ```sh
 flatpak run --filesystem="$PWD" --command=bash --devel org.kde.Sdk//6.12

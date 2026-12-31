@@ -5,6 +5,8 @@
 #include "remotecontroller.h"
 #include "repositorycontroller.h"
 
+#include <civit/themes.h>
+
 #include <KAboutData>
 
 #include <QDateTime>
@@ -34,16 +36,8 @@ class Backend : public QObject
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     /// Whether another language is only used after a restart
     Q_PROPERTY(bool languageNeedsRestart READ languageNeedsRestart NOTIFY languageChanged)
-    /// Groups of choices, empty if Breeze is not installed: first those for colorMode, whose
-    /// previews are in modePreviews, then the dark and the light ones for colorTheme.
-    Q_PROPERTY(QVariantList colorThemes READ colorThemes CONSTANT)
-    /// "system", "light" or "dark". The last two bring back the theme of this kind chosen last.
-    Q_PROPERTY(QString colorMode READ colorMode WRITE setColorMode NOTIFY colorThemeChanged)
-    /// What to draw for each mode: two previews for the one that follows the system
-    Q_PROPERTY(QVariantMap modePreviews READ modePreviews NOTIFY colorThemeChanged)
-    Q_PROPERTY(QString colorTheme READ colorTheme WRITE setColorTheme NOTIFY colorThemeChanged)
-    /// Empty for the usual one, light or dark as the interface
-    Q_PROPERTY(QString syntaxTheme READ syntaxTheme NOTIFY colorThemeChanged)
+    /// Of the module Civit, which has the themes and what shows them
+    Q_PROPERTY(civit::Themes *colorThemes READ colorThemes CONSTANT)
     /// Whether changes are shown with the old text beside the new one
     Q_PROPERTY(bool splitDiff READ splitDiff WRITE setSplitDiff NOTIFY splitDiffChanged)
     // The window for the commit message: lines at certain columns, for the end of the first
@@ -101,13 +95,7 @@ public:
     QString language() const { return m_language; }
     void setLanguage(const QString &code);
     bool languageNeedsRestart() const;
-    QVariantList colorThemes() const;
-    QString colorMode() const;
-    void setColorMode(const QString &mode);
-    QVariantMap modePreviews() const;
-    QString colorTheme() const { return m_theme; }
-    void setColorTheme(const QString &id);
-    QString syntaxTheme() const;
+    civit::Themes *colorThemes() { return &m_colorThemes; }
     bool splitDiff() const { return m_splitDiff; }
     bool showStagedChanges() const { return m_showStagedChanges; }
     void setShowStagedChanges(bool show);
@@ -192,7 +180,6 @@ Q_SIGNALS:
     void recentRepositoriesChanged();
     void repositoryLanguagesChanged();
     void languageChanged();
-    void colorThemeChanged();
     void splitDiffChanged();
     void showStagedChangesChanged();
     void messageOptionsChanged();
@@ -214,7 +201,6 @@ private:
             Q_EMIT(this->*changed)();
         }
     }
-    void rememberTheme();
     void setDiffOptions(const DiffOptions &options);
     void setRecentRepositories(const QStringList &folders);
 
@@ -222,10 +208,7 @@ private:
     QStringList m_recentRepositories;
     QVariantMap m_languages;
     QString m_language = m_settings.value("language").toString();
-    QString m_theme;
-    // Chosen last, for colorMode
-    QString m_lightTheme;
-    QString m_darkTheme;
+    civit::Themes m_colorThemes;
     bool m_splitDiff;
     bool m_showStagedChanges;
     bool m_showSubjectGuide = m_settings.value("showSubjectGuide", false).toBool();

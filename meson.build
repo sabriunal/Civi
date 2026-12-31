@@ -26,6 +26,9 @@ kde = [
   dependency('KF6WidgetsAddons', method: 'cmake', modules: ['KF6::WidgetsAddons']),
 ]
 
+# The color themes, a submodule of git
+civit = subproject('civit').get_variable('civit_dep')
+
 install_data('LICENSE', install_dir: get_option('datadir') / 'licenses' / 'civi')
 
 subdir('data')

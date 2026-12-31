@@ -6,7 +6,6 @@
 #include "diffhighlighter.h"
 #include "language.h"
 #include "spelling.h"
-#include "theme.h"
 
 #include <KFontChooserDialog>
 
@@ -25,7 +24,6 @@ namespace civi {
 
 Backend::Backend()
     : m_recentRepositories(m_settings.value("recentRepositories"_L1).toStringList())
-    , m_theme(m_settings.value("theme"_L1).toString())
     , m_splitDiff(m_settings.value("splitDiff"_L1, false).toBool())
     , m_showStagedChanges(m_settings.value("showStagedChanges"_L1, true).toBool())
     , m_tabWidth(std::clamp(m_settings.value("tabWidth"_L1, 8).toInt(), 1, 16))
@@ -36,18 +34,10 @@ Backend::Backend()
     // Whether whitespace is ignored is not kept: hunks cannot be staged then, which would be a
     // surprise the next time.
     setDiffOptions({.context = std::max(-1, m_settings.value("contextLines"_L1, 3).toInt())});
-    const auto lastTheme = [this](const QString &mode) {
-        const QString id = m_settings.value(mode + "Theme"_L1).toString();
-        return theme::exists(id) && theme::isDark(id) == (mode == "dark"_L1) ? id : mode;
-    };
-    m_lightTheme = lastTheme(u"light"_s);
-    m_darkTheme = lastTheme(u"dark"_s);
-    if (theme::exists(m_theme)) {
-        rememberTheme(); // It may be from a version that did not do so.
-        theme::apply(qApp, m_theme);
-    } else {
-        m_theme = u"system"_s;
-    }
+    connect(&m_colorThemes, &civit::Themes::changed, this, [this] {
+        m_colorThemes.save(m_settings);
+    });
+    m_colorThemes.load(m_settings);
     connect(&m_repository, &RepositoryController::repositoryChanged, this, [this] {
         m_history.setRepository(m_repository.repository());
         m_browser.setRepository(m_repository.repository());
@@ -149,10 +139,8 @@ void Backend::shareSettings(Backend &other)
     connect(this, &Backend::recentRepositoriesChanged, &other, [this, &other] {
         other.setRecentRepositories(m_recentRepositories);
     });
-    connect(this, &Backend::colorThemeChanged, &other, [this, &other] {
-        other.m_lightTheme = m_lightTheme;
-        other.m_darkTheme = m_darkTheme;
-        other.setColorTheme(m_theme);
+    connect(&m_colorThemes, &civit::Themes::changed, &other, [this, &other] {
+        other.m_colorThemes.setChoice(m_colorThemes.choice());
     });
     connect(this, &Backend::showActionTextChanged, &other, [this, &other] {
         other.setShowActionText(m_showActionText);
@@ -230,84 +218,6 @@ void Backend::restart()
 {
     m_settings.sync();
     language::restart(m_repository.folder());
-}
-
-QVariantList Backend::colorThemes() const
-{
-    if (!theme::isAvailable()) {
-        return {};
-    }
-    const auto choice = [](const QString &id, const QString &name) {
-        return QVariantMap{{u"value"_s, id}, {u"text"_s, name}, {u"previews"_s, QVariantList{theme::preview(id)}}};
-    };
-    const auto mode = [](const QString &value, const QString &text) {
-        return QVariantMap{{u"value"_s, value}, {u"text"_s, text}};
-    };
-    const auto group = [](const QString &title, const QVariantList &themes) {
-        return QVariantMap{{u"title"_s, title}, {u"themes"_s, themes}};
-    };
-
-    QVariantList dark{choice(u"dark"_s, u"Breeze Dark"_s)};
-    QVariantList light{choice(u"light"_s, u"Breeze Light"_s)};
-    for (const theme::Theme &theme : theme::themes()) {
-        const QString name = theme.name.first(1).toUpper() + theme.name.sliced(1);
-        (theme::isDark(theme.id) ? dark : light).append(choice(theme.id, name));
-    }
-    return {
-        group({}, // only in the menu
-              {
-                  mode(u"system"_s, _("Follow System")),
-                  mode(u"light"_s, _("Light")),
-                  mode(u"dark"_s, _("Dark")),
-              }),
-        group(_("Dark Themes"), dark),
-        group(_("Light Themes"), light),
-    };
-}
-
-QString Backend::colorMode() const
-{
-    return !theme::exists(m_theme) ? u"system"_s : theme::isDark(m_theme) ? u"dark"_s : u"light"_s;
-}
-
-void Backend::setColorMode(const QString &mode)
-{
-    setColorTheme(mode == "light"_L1 ? m_lightTheme : mode == "dark"_L1 ? m_darkTheme : u"system"_s);
-}
-
-QVariantMap Backend::modePreviews() const
-{
-    // The colors of the desktop are not known here.
-    return {
-        {u"system"_s, QVariantList{theme::preview(u"light"_s), theme::preview(u"dark"_s)}},
-        {u"light"_s, QVariantList{theme::preview(m_lightTheme)}},
-        {u"dark"_s, QVariantList{theme::preview(m_darkTheme)}},
-    };
-}
-
-void Backend::rememberTheme()
-{
-    if (theme::exists(m_theme)) {
-        const bool dark = theme::isDark(m_theme);
-        (dark ? m_darkTheme : m_lightTheme) = m_theme;
-        m_settings.setValue(dark ? "darkTheme"_L1 : "lightTheme"_L1, m_theme);
-    }
-}
-
-void Backend::setColorTheme(const QString &id)
-{
-    if (id != m_theme) {
-        m_theme = id;
-        m_settings.setValue("theme"_L1, id);
-        rememberTheme();
-        theme::apply(qApp, id);
-        Q_EMIT colorThemeChanged();
-    }
-}
-
-QString Backend::syntaxTheme() const
-{
-    return theme::syntaxTheme(m_theme);
 }
 
 void Backend::setSplitDiff(bool split)
@@ -398,7 +308,7 @@ void Backend::setCodeFont(const QFont &font)
 void Backend::resetSettings()
 {
     const auto forget = [this] {
-        for (const char *key : {"language", "theme", "lightTheme", "darkTheme", "splitDiff", "tabWidth", "contextLines", "startView", "showActionText",
+        for (const char *key : {"language", "splitDiff", "tabWidth", "contextLines", "startView", "showActionText",
                                 "showSubjectGuide", "subjectColumn", "showBodyGuide", "bodyColumn", "checkSpelling", "spellingLanguage",
                                 "historySideBySide", "showAvatars", "useSystemFont", "codeFont", "highlightCode", "lightCodeScheme", "darkCodeScheme", "dateFormat",
                                 "signOff", "sign", "maxPastMessages", "maxPastDays", "watchRepository",
@@ -406,15 +316,15 @@ void Backend::resetSettings()
                                 "historyColumns", "historyHeader"}) {
             m_settings.remove(QLatin1StringView(key));
         }
+        for (const QString &key : civit::Themes::settingsKeys()) {
+            m_settings.remove(key);
+        }
     };
     forget();
     // Another one, which finds no settings, knows how they are at first.
     const Backend first;
     setLanguage(first.m_language);
-    m_lightTheme = first.m_lightTheme;
-    m_darkTheme = first.m_darkTheme;
-    setColorTheme(first.m_theme);
-    Q_EMIT colorThemeChanged(); // The last light and dark ones may have changed alone.
+    m_colorThemes.setChoice({});
     setSplitDiff(first.m_splitDiff);
     setTabWidth(first.m_tabWidth);
     if (contextLines() != first.contextLines()) {

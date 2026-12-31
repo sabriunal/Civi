@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.delegates as Delegates
+import io.github.sabriunal.civit
 
 Kirigami.ScrollablePage {
     id: page
@@ -119,6 +120,8 @@ Kirigami.ScrollablePage {
     }
     ThemeAction {
         id: themeAction
+
+        themes: colorThemes
     }
     Kirigami.Action {
         id: themeSeparator

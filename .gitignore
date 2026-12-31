@@ -3,3 +3,4 @@ build/
 build-dir/
 repo/
 _release/
+/subprojects/.wraplock

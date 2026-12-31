@@ -49,7 +49,6 @@ ui = static_library(
   'ui/remotecontroller.cpp',
   'ui/repositorycontroller.cpp',
   'ui/spelling.cpp',
-  'ui/theme.cpp',
   qt.compile_moc(
     headers: [
       'ui/askpass.h',
@@ -75,8 +74,8 @@ ui = static_library(
     include_directories: source_dir,
   ),
   include_directories: source_dir,
-  dependencies: [qt_ui, kde],
+  dependencies: [qt_ui, kde, civit],
 )
-ui_dep = declare_dependency(link_with: ui, sources: resources, dependencies: [core_dep, qt_ui, kde])
+ui_dep = declare_dependency(link_with: ui, sources: resources, dependencies: [core_dep, qt_ui, kde, civit])
 
 executable('civi', 'main.cpp', dependencies: ui_dep, install: true)

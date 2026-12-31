@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import io.github.sabriunal.civit
 
 // The changed files and what has changed in them, the history, or all files. The message has a window
 // of its own.
@@ -176,6 +177,8 @@ Kirigami.Page {
     }
     ThemeAction {
         id: themeAction
+
+        themes: colorThemes
     }
     Kirigami.Action {
         id: themeSeparator

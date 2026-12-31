@@ -39,8 +39,6 @@
     <file alias="SplitDiff.qml">ui/qml/SplitDiff.qml</file>
     <file alias="SplitSide.qml">ui/qml/SplitSide.qml</file>
     <file alias="SubmodulesDialog.qml">ui/qml/SubmodulesDialog.qml</file>
-    <file alias="ThemeAction.qml">ui/qml/ThemeAction.qml</file>
-    <file alias="ThemeCard.qml">ui/qml/ThemeCard.qml</file>
     <file alias="WelcomePage.qml">ui/qml/WelcomePage.qml</file>
   </qresource>
 </RCC>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: civi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:44+0300\n"
+"POT-Creation-Date: 2026-12-31 01:21+0300\n"
 "PO-Revision-Date: 2026-12-27 20:44+0300\n"
 "Last-Translator: Sabri Ünal\n"
 "Language-Team: Turkish\n"
@@ -198,43 +198,23 @@ msgstr ""
 "Bu sunucu henüz tanınmıyor. Parmak izini, sunucunun sahibinin yayımladığıyla "
 "karşılaştırın."
 
-#: src/ui/backend.cpp:113
+#: src/ui/backend.cpp:103
 msgid "“{folder}” could not be moved to the trash. Nothing was deleted."
 msgstr "“{folder}” çöp kutusuna taşınamadı. Hiçbir şey silinmedi."
 
-#: src/ui/backend.cpp:114
+#: src/ui/backend.cpp:104
 msgid "“{folder}” is in the trash now"
 msgstr "“{folder}” çöp kutusuna taşındı"
 
-#: src/ui/backend.cpp:115
+#: src/ui/backend.cpp:105
 msgid "“{folder}” is now at “{place}”"
 msgstr "“{folder}” artık şurada: “{place}”"
 
-#: src/ui/backend.cpp:259 src/ui/language.cpp:44
-msgid "Follow System"
-msgstr "Sistemi İzle"
-
-#: src/ui/backend.cpp:260
-msgid "Light"
-msgstr "Açık"
-
-#: src/ui/backend.cpp:261
-msgid "Dark"
-msgstr "Koyu"
-
-#: src/ui/backend.cpp:263
-msgid "Dark Themes"
-msgstr "Koyu Temalar"
-
-#: src/ui/backend.cpp:264
-msgid "Light Themes"
-msgstr "Açık Temalar"
-
-#: src/ui/backend.cpp:455
+#: src/ui/backend.cpp:365
 msgid "Choose a Font"
 msgstr "Yazı Tipi Seç"
 
-#: src/ui/backend.cpp:475
+#: src/ui/backend.cpp:385
 msgid "As the color theme"
 msgstr "Renk temasıyla aynı"
 
@@ -295,11 +275,11 @@ msgstr "Değiştirildi"
 msgid "Submodule"
 msgstr "Alt modül"
 
-#: src/ui/historycontroller.cpp:297 src/ui/qml/SettingsPage.qml:447
+#: src/ui/historycontroller.cpp:297 src/ui/qml/SettingsPage.qml:448
 msgid "All Commits"
 msgstr "Tüm İşlemeler"
 
-#: src/ui/historycontroller.cpp:299 src/ui/qml/SettingsPage.qml:549
+#: src/ui/historycontroller.cpp:299 src/ui/qml/SettingsPage.qml:550
 msgid "Branches"
 msgstr "Dallar"
 
@@ -322,6 +302,10 @@ msgstr "Boş"
 #: src/ui/images.cpp:37
 msgid "This picture cannot be shown"
 msgstr "Bu resim gösterilemiyor"
+
+#: src/ui/language.cpp:44
+msgid "Follow System"
+msgstr "Sistemi İzle"
 
 #: src/ui/qml/AuthorDialog.qml:38
 msgid "Author Details"
@@ -480,77 +464,77 @@ msgstr "Yalnızca boşluklar değişmiş"
 msgid "The content is empty or has not changed"
 msgstr "İçerik boş ya da değişmemiş"
 
-#: src/ui/qml/CommitPage.qml:96
+#: src/ui/qml/CommitPage.qml:97
 msgid "Back"
 msgstr "Geri"
 
-#: src/ui/qml/CommitPage.qml:102
+#: src/ui/qml/CommitPage.qml:103
 msgid "Back to Repositories"
 msgstr "Depolara Dön"
 
-#: src/ui/qml/CommitPage.qml:104
+#: src/ui/qml/CommitPage.qml:105
 msgid "Back to Files"
 msgstr "Dosyalara Dön"
 
-#: src/ui/qml/CommitPage.qml:104
+#: src/ui/qml/CommitPage.qml:105
 msgid "Back to History"
 msgstr "Geçmişe Dön"
 
-#: src/ui/qml/CommitPage.qml:128 src/ui/qml/ShortcutsPage.qml:73
-#: src/ui/qml/WelcomePage.qml:89
+#: src/ui/qml/CommitPage.qml:129 src/ui/qml/ShortcutsPage.qml:73
+#: src/ui/qml/WelcomePage.qml:90
 msgid "Search"
 msgstr "Ara"
 
-#: src/ui/qml/CommitPage.qml:129
+#: src/ui/qml/CommitPage.qml:130
 msgid "Search commits"
 msgstr "İşlemelerde ara"
 
-#: src/ui/qml/CommitPage.qml:141 src/ui/qml/SettingsPage.qml:33
-#: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:61
+#: src/ui/qml/CommitPage.qml:142 src/ui/qml/SettingsPage.qml:34
+#: src/ui/qml/SettingsPage.qml:127 src/ui/qml/ShortcutsPage.qml:61
 #: src/ui/qml/ShortcutsPage.qml:95
 msgid "Changes"
 msgstr "Değişiklikler"
 
-#: src/ui/qml/CommitPage.qml:151 src/ui/qml/SettingsPage.qml:39
-#: src/ui/qml/SettingsPage.qml:126 src/ui/qml/ShortcutsPage.qml:65
+#: src/ui/qml/CommitPage.qml:152 src/ui/qml/SettingsPage.qml:40
+#: src/ui/qml/SettingsPage.qml:127 src/ui/qml/ShortcutsPage.qml:65
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/ui/qml/CommitPage.qml:161 src/ui/qml/FilesView.qml:146
-#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/CommitPage.qml:162 src/ui/qml/FilesView.qml:146
+#: src/ui/qml/FilesView.qml:260 src/ui/qml/SettingsPage.qml:127
 #: src/ui/qml/ShortcutsPage.qml:69
 msgid "Files"
 msgstr "Dosyalar"
 
-#: src/ui/qml/CommitPage.qml:172 src/ui/qml/WelcomePage.qml:115
+#: src/ui/qml/CommitPage.qml:173 src/ui/qml/WelcomePage.qml:116
 msgid "Menu"
 msgstr "Menü"
 
-#: src/ui/qml/CommitPage.qml:219 src/ui/qml/ShortcutsPage.qml:77
+#: src/ui/qml/CommitPage.qml:222 src/ui/qml/ShortcutsPage.qml:77
 msgid "Refresh"
 msgstr "Yenile"
 
-#: src/ui/qml/CommitPage.qml:227
+#: src/ui/qml/CommitPage.qml:230
 msgid "Open in File Manager"
 msgstr "Dosya Yöneticisinde Aç"
 
-#: src/ui/qml/CommitPage.qml:234 src/ui/qml/RefList.qml:206
+#: src/ui/qml/CommitPage.qml:237 src/ui/qml/RefList.qml:206
 msgid "Stash Changes…"
 msgstr "Değişiklikleri Zulala…"
 
-#: src/ui/qml/CommitPage.qml:242 src/ui/qml/RefList.qml:147
+#: src/ui/qml/CommitPage.qml:245 src/ui/qml/RefList.qml:147
 msgid "Fetch"
 msgstr "Getir"
 
-#: src/ui/qml/CommitPage.qml:243
+#: src/ui/qml/CommitPage.qml:246
 msgid "Gets what is new in all remotes, but changes no branch of yours"
 msgstr "Tüm uzak depolardaki yenilikleri alır, dallarınızı değiştirmez"
 
-#: src/ui/qml/CommitPage.qml:252
+#: src/ui/qml/CommitPage.qml:255
 msgid "Remote Repositories…"
 msgstr "Uzak Depolar…"
 
-#: src/ui/qml/CommitPage.qml:259
+#: src/ui/qml/CommitPage.qml:262
 msgid "Submodules…"
 msgstr "Alt Modüller…"
 
@@ -587,7 +571,7 @@ msgstr "{branch} dalına işle"
 msgid "Commit"
 msgstr "İşle"
 
-#: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:406
+#: src/ui/qml/CommitWindow.qml:76 src/ui/qml/SettingsPage.qml:407
 #: src/ui/qml/ShortcutsPage.qml:133
 msgid "Previous Messages"
 msgstr "Önceki İletiler"
@@ -609,7 +593,7 @@ msgid "Next commit message"
 msgstr "Sonraki işleme iletisi"
 
 #: src/ui/qml/CommitWindow.qml:109 src/ui/qml/MessageEditor.qml:203
-#: src/ui/qml/SettingsPage.qml:387
+#: src/ui/qml/SettingsPage.qml:388
 msgid "Check spelling"
 msgstr "Yazım denetimi"
 
@@ -715,11 +699,11 @@ msgstr "Değişiklik Seçenekleri"
 msgid "Whitespace is ignored"
 msgstr "Boşluklar yok sayılıyor"
 
-#: src/ui/qml/DiffModeSwitch.qml:67 src/ui/qml/SettingsPage.qml:231
+#: src/ui/qml/DiffModeSwitch.qml:67 src/ui/qml/SettingsPage.qml:232
 msgid "Unified"
 msgstr "Birleşik"
 
-#: src/ui/qml/DiffModeSwitch.qml:73 src/ui/qml/SettingsPage.qml:231
+#: src/ui/qml/DiffModeSwitch.qml:73 src/ui/qml/SettingsPage.qml:232
 msgid "Split"
 msgstr "Ayrık"
 
@@ -940,8 +924,8 @@ msgstr "Dosya ya da klasör"
 msgid "Search in"
 msgstr "Arama yeri"
 
-#: src/ui/qml/HistoryView.qml:148 src/ui/qml/SettingsPage.qml:36
-#: src/ui/qml/SettingsPage.qml:572
+#: src/ui/qml/HistoryView.qml:148 src/ui/qml/SettingsPage.qml:37
+#: src/ui/qml/SettingsPage.qml:573
 msgid "Commits"
 msgstr "İşlemeler"
 
@@ -1034,7 +1018,7 @@ msgstr "Yazar Ayrıntıları…"
 msgid "Keyboard Shortcuts"
 msgstr "Klavye Kısayolları"
 
-#: src/ui/qml/Main.qml:108 src/ui/qml/SettingsPage.qml:13
+#: src/ui/qml/Main.qml:108 src/ui/qml/SettingsPage.qml:14
 #: src/ui/qml/ShortcutsPage.qml:43
 msgid "Settings"
 msgstr "Ayarlar"
@@ -1083,11 +1067,11 @@ msgstr "Yapıştır"
 msgid "Amend previous commit"
 msgstr "Önceki işlemeyi düzelt"
 
-#: src/ui/qml/MessageEditor.qml:276 src/ui/qml/SettingsPage.qml:331
+#: src/ui/qml/MessageEditor.qml:276 src/ui/qml/SettingsPage.qml:332
 msgid "Add Signed-off-by signature"
 msgstr "Signed-off-by imzası ekle"
 
-#: src/ui/qml/MessageEditor.qml:282 src/ui/qml/SettingsPage.qml:338
+#: src/ui/qml/MessageEditor.qml:282 src/ui/qml/SettingsPage.qml:339
 msgid "Add signature"
 msgstr "İmza ekle"
 
@@ -1288,7 +1272,7 @@ msgstr "İptal"
 msgid "Remote Repositories"
 msgstr "Uzak Depolar"
 
-#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:79
+#: src/ui/qml/RemotesDialog.qml:19 src/ui/qml/WelcomePage.qml:80
 msgid "Add…"
 msgstr "Ekle…"
 
@@ -1304,277 +1288,277 @@ msgstr "Adresi Değiştir…"
 msgid "Remove…"
 msgstr "Kaldır…"
 
-#: src/ui/qml/SettingsPage.qml:30 src/ui/qml/ShortcutsPage.qml:31
+#: src/ui/qml/SettingsPage.qml:31 src/ui/qml/ShortcutsPage.qml:31
 msgid "General"
 msgstr "Genel"
 
-#: src/ui/qml/SettingsPage.qml:66
+#: src/ui/qml/SettingsPage.qml:67
 msgid "Reset Settings"
 msgstr "Ayarları Sıfırla"
 
-#: src/ui/qml/SettingsPage.qml:67
+#: src/ui/qml/SettingsPage.qml:68
 msgid ""
 "Do you want to set all settings back to how they were at first, including "
 "the color theme and the language?"
 msgstr "Renk teması ve dil dahil tüm ayarlar ilk hâline döndürülsün mü?"
 
-#: src/ui/qml/SettingsPage.qml:67
+#: src/ui/qml/SettingsPage.qml:68
 msgid "The author details, the list of repositories and your messages stay."
 msgstr "Yazar ayrıntıları, depo listesi ve iletileriniz silinmez."
 
-#: src/ui/qml/SettingsPage.qml:71
+#: src/ui/qml/SettingsPage.qml:72
 msgid "Reset"
 msgstr "Sıfırla"
 
-#: src/ui/qml/SettingsPage.qml:103
+#: src/ui/qml/SettingsPage.qml:104
 msgid "Language"
 msgstr "Dil"
 
-#: src/ui/qml/SettingsPage.qml:114
+#: src/ui/qml/SettingsPage.qml:115
 msgid "Restart Now"
 msgstr "Şimdi Yeniden Başlat"
 
-#: src/ui/qml/SettingsPage.qml:115
+#: src/ui/qml/SettingsPage.qml:116
 msgid "The language changes when Civi starts again"
 msgstr "Dil, Çivi yeniden başlayınca değişir"
 
-#: src/ui/qml/SettingsPage.qml:122
+#: src/ui/qml/SettingsPage.qml:123
 msgid "Default view"
 msgstr "Öntanımlı görünüm"
 
-#: src/ui/qml/SettingsPage.qml:123
+#: src/ui/qml/SettingsPage.qml:124
 msgid "What is shown when a repository is opened"
 msgstr "Bir depo açıldığında gösterilecek görünüm"
 
-#: src/ui/qml/SettingsPage.qml:126
+#: src/ui/qml/SettingsPage.qml:127
 msgid "The last one used"
 msgstr "Son kullanılan"
 
-#: src/ui/qml/SettingsPage.qml:133
+#: src/ui/qml/SettingsPage.qml:134
 msgid "Show text beside the icons"
 msgstr "Simgelerin yanında metin göster"
 
-#: src/ui/qml/SettingsPage.qml:134
+#: src/ui/qml/SettingsPage.qml:135
 msgid "For the buttons of the toolbars"
 msgstr "Araç çubuklarındaki düğmeler için"
 
-#: src/ui/qml/SettingsPage.qml:141
+#: src/ui/qml/SettingsPage.qml:142
 msgid "Refresh when another program uses Git"
 msgstr "Başka bir program Git kullanınca yenile"
 
-#: src/ui/qml/SettingsPage.qml:142
+#: src/ui/qml/SettingsPage.qml:143
 msgid "After a commit or a change of branch in a terminal, for example"
 msgstr "Örneğin uçbirimde işleme yapınca veya dal değiştirince"
 
-#: src/ui/qml/SettingsPage.qml:150
+#: src/ui/qml/SettingsPage.qml:151
 msgid "Date and Time"
 msgstr "Tarih ve Saat"
 
-#: src/ui/qml/SettingsPage.qml:161
+#: src/ui/qml/SettingsPage.qml:162
 msgid "Format"
 msgstr "Biçim"
 
-#: src/ui/qml/SettingsPage.qml:166
+#: src/ui/qml/SettingsPage.qml:167
 msgid "As in the system: {example}"
 msgstr "Sistemdeki gibi: {example}"
 
-#: src/ui/qml/SettingsPage.qml:169
+#: src/ui/qml/SettingsPage.qml:170
 msgid "Custom"
 msgstr "Özel"
 
-#: src/ui/qml/SettingsPage.qml:189
+#: src/ui/qml/SettingsPage.qml:190
 msgid "Custom format"
 msgstr "Özel biçim"
 
-#: src/ui/qml/SettingsPage.qml:190
+#: src/ui/qml/SettingsPage.qml:191
 msgid "dd: day, MM: month, yyyy: year, HH: hour, mm: minute"
 msgstr "dd: gün, MM: ay, yyyy: yıl, HH: saat, mm: dakika"
 
-#: src/ui/qml/SettingsPage.qml:207
+#: src/ui/qml/SettingsPage.qml:208
 msgid "Reset Settings…"
 msgstr "Ayarları Sıfırla…"
 
-#: src/ui/qml/SettingsPage.qml:229
+#: src/ui/qml/SettingsPage.qml:230
 msgid "View"
 msgstr "Görünüm"
 
-#: src/ui/qml/SettingsPage.qml:238
+#: src/ui/qml/SettingsPage.qml:239
 msgid "Lines around changes"
 msgstr "Değişikliğin çevresindeki satırlar"
 
-#: src/ui/qml/SettingsPage.qml:243
+#: src/ui/qml/SettingsPage.qml:244
 msgid "Whole file"
 msgstr "Tüm dosya"
 
-#: src/ui/qml/SettingsPage.qml:251
+#: src/ui/qml/SettingsPage.qml:252
 msgid "Tab width"
 msgstr "Sekme genişliği"
 
-#: src/ui/qml/SettingsPage.qml:261
+#: src/ui/qml/SettingsPage.qml:262
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/ui/qml/SettingsPage.qml:267
+#: src/ui/qml/SettingsPage.qml:268
 msgid "Use the monospace font of the system"
 msgstr "Sistemin eş aralıklı yazı tipini kullan"
 
-#: src/ui/qml/SettingsPage.qml:275
+#: src/ui/qml/SettingsPage.qml:276
 msgid "Font for code and commit messages"
 msgstr "Kod ve işleme iletileri için yazı tipi"
 
-#: src/ui/qml/SettingsPage.qml:283
+#: src/ui/qml/SettingsPage.qml:284
 msgid "Colors of the Code"
 msgstr "Kodun Renkleri"
 
-#: src/ui/qml/SettingsPage.qml:289
+#: src/ui/qml/SettingsPage.qml:290
 msgid "Color the code after its language"
 msgstr "Kodu diline göre renklendir"
 
-#: src/ui/qml/SettingsPage.qml:299
+#: src/ui/qml/SettingsPage.qml:300
 msgid "Colors while the interface is dark"
 msgstr "Arayüz koyuyken renkler"
 
-#: src/ui/qml/SettingsPage.qml:299
+#: src/ui/qml/SettingsPage.qml:300
 msgid "Colors while the interface is light"
 msgstr "Arayüz açıkken renkler"
 
-#: src/ui/qml/SettingsPage.qml:332
+#: src/ui/qml/SettingsPage.qml:333
 msgid "A line with your name at the end of each message"
 msgstr "Her iletinin sonunda adınızın olduğu bir satır"
 
-#: src/ui/qml/SettingsPage.qml:339
+#: src/ui/qml/SettingsPage.qml:340
 msgid "With the key from the configuration of Git"
 msgstr "Git yapılandırmasındaki anahtarla"
 
-#: src/ui/qml/SettingsPage.qml:347
+#: src/ui/qml/SettingsPage.qml:348
 msgid "Commit Message"
 msgstr "İşleme İletisi"
 
-#: src/ui/qml/SettingsPage.qml:353
+#: src/ui/qml/SettingsPage.qml:354
 msgid "Mark where the first line should end"
 msgstr "İlk satırın nerede bitmesi gerektiğini göster"
 
-#: src/ui/qml/SettingsPage.qml:354
+#: src/ui/qml/SettingsPage.qml:355
 msgid "A short vertical line in the first line"
 msgstr "İlk satırda kısa, dikey bir çizgi"
 
-#: src/ui/qml/SettingsPage.qml:361 src/ui/qml/SettingsPage.qml:378
+#: src/ui/qml/SettingsPage.qml:362 src/ui/qml/SettingsPage.qml:379
 msgid "Column"
 msgstr "Sütun"
 
-#: src/ui/qml/SettingsPage.qml:370
+#: src/ui/qml/SettingsPage.qml:371
 msgid "Mark where the other lines should end"
 msgstr "Diğer satırların nerede bitmesi gerektiğini göster"
 
-#: src/ui/qml/SettingsPage.qml:371
+#: src/ui/qml/SettingsPage.qml:372
 msgid "A vertical line from top to bottom"
 msgstr "Yukarıdan aşağıya dikey bir çizgi"
 
-#: src/ui/qml/SettingsPage.qml:394
+#: src/ui/qml/SettingsPage.qml:395
 msgid "Language of the messages"
 msgstr "İletilerin dili"
 
-#: src/ui/qml/SettingsPage.qml:412
+#: src/ui/qml/SettingsPage.qml:413
 msgid "Messages to keep at most"
 msgstr "Saklanacak en çok ileti"
 
-#: src/ui/qml/SettingsPage.qml:422
+#: src/ui/qml/SettingsPage.qml:423
 msgid "Days to keep them at most"
 msgstr "Saklanacak en çok gün"
 
-#: src/ui/qml/SettingsPage.qml:443
+#: src/ui/qml/SettingsPage.qml:444
 msgid "Default selection"
 msgstr "Öntanımlı seçim"
 
-#: src/ui/qml/SettingsPage.qml:444
+#: src/ui/qml/SettingsPage.qml:445
 msgid "Which commits are shown when a repository is opened"
 msgstr "Bir depo açıldığında gösterilecek işlemeler"
 
-#: src/ui/qml/SettingsPage.qml:447
+#: src/ui/qml/SettingsPage.qml:448
 msgid "Current Branch"
 msgstr "Geçerli Dal"
 
-#: src/ui/qml/SettingsPage.qml:454
+#: src/ui/qml/SettingsPage.qml:455
 msgid "Show the commit beside the list"
 msgstr "İşlemeyi listenin yanında göster"
 
-#: src/ui/qml/SettingsPage.qml:455
+#: src/ui/qml/SettingsPage.qml:456
 msgid "In a wide window; otherwise it is below the list"
 msgstr "Geniş pencerede; dar pencerede listenin altında durur"
 
-#: src/ui/qml/SettingsPage.qml:462
+#: src/ui/qml/SettingsPage.qml:463
 msgid "Show pictures of the authors"
 msgstr "Yazarların profil resimlerini göster"
 
-#: src/ui/qml/SettingsPage.qml:463
+#: src/ui/qml/SettingsPage.qml:464
 msgid "From gravatar.com, which gets a code made from each e-mail address"
 msgstr ""
 "gravatar.com sitesinden; siteye her e-posta adresinden üretilen bir kod "
 "gönderilir"
 
-#: src/ui/qml/SettingsPage.qml:471
+#: src/ui/qml/SettingsPage.qml:472
 msgid "Columns"
 msgstr "Sütunlar"
 
-#: src/ui/qml/SettingsPage.qml:477
+#: src/ui/qml/SettingsPage.qml:478
 msgid "Show the names of the columns"
 msgstr "Sütun adlarını göster"
 
-#: src/ui/qml/SettingsPage.qml:519
+#: src/ui/qml/SettingsPage.qml:520
 msgid "Move “{name}” to the left"
 msgstr "“{name}” sütununu sola taşı"
 
-#: src/ui/qml/SettingsPage.qml:531
+#: src/ui/qml/SettingsPage.qml:532
 msgid "Move “{name}” to the right"
 msgstr "“{name}” sütununu sağa taşı"
 
-#: src/ui/qml/SettingsPage.qml:555
+#: src/ui/qml/SettingsPage.qml:556
 msgid "Sort by last activity"
 msgstr "Son etkinliğe göre sırala"
 
-#: src/ui/qml/SettingsPage.qml:556
+#: src/ui/qml/SettingsPage.qml:557
 msgid "Otherwise by name"
 msgstr "Kapalıyken ada göre"
 
-#: src/ui/qml/SettingsPage.qml:563
+#: src/ui/qml/SettingsPage.qml:564
 msgid "Show the remote branch with the local one"
 msgstr "Yerel dalla birlikte uzak dalını da göster"
 
-#: src/ui/qml/SettingsPage.qml:564
+#: src/ui/qml/SettingsPage.qml:565
 msgid "Also shows commits that have not been pulled yet"
 msgstr "Henüz çekilmemiş işlemeler de görünür"
 
-#: src/ui/qml/SettingsPage.qml:578
+#: src/ui/qml/SettingsPage.qml:579
 msgid "Collapse inactive lines"
 msgstr "Etkin olmayan çizgileri daralt"
 
-#: src/ui/qml/SettingsPage.qml:579
+#: src/ui/qml/SettingsPage.qml:580
 msgid ""
 "A line without commits ends with an arrow and comes back at its next commit"
 msgstr ""
 "Üzerinde işleme olmayan çizgi okla biter, sonraki işlemesinde yeniden başlar"
 
-#: src/ui/qml/SettingsPage.qml:586
+#: src/ui/qml/SettingsPage.qml:587
 msgid "Early or late"
 msgstr "Erken veya geç"
 
-#: src/ui/qml/SettingsPage.qml:587
+#: src/ui/qml/SettingsPage.qml:588
 msgid "After {count} commits"
 msgstr "{count} işlemeden sonra"
 
-#: src/ui/qml/SettingsPage.qml:597
+#: src/ui/qml/SettingsPage.qml:598
 msgid "Keep the current branch at the left"
 msgstr "Geçerli dalı hep solda tut"
 
-#: src/ui/qml/SettingsPage.qml:598
+#: src/ui/qml/SettingsPage.qml:599
 msgid "Its line goes straight down"
 msgstr "Çizgisi aşağıya dümdüz iner"
 
-#: src/ui/qml/SettingsPage.qml:605
+#: src/ui/qml/SettingsPage.qml:606
 msgid "Keep the commits of a branch together"
 msgstr "Bir dalın işlemelerini bir arada göster"
 
-#: src/ui/qml/SettingsPage.qml:606
+#: src/ui/qml/SettingsPage.qml:607
 msgid "Topological order, otherwise by time"
 msgstr "Topolojik sıra; kapalıyken zamana göre"
 
@@ -1615,35 +1599,35 @@ msgid ""
 "Updating brings all of them to the commits that belong to this repository."
 msgstr "Güncelleme, hepsini bu depoda kayıtlı olan işlemelere getirir."
 
-#: src/ui/qml/WelcomePage.qml:36
+#: src/ui/qml/WelcomePage.qml:37
 msgid "Repositories"
 msgstr "Depolar"
 
-#: src/ui/qml/WelcomePage.qml:68
+#: src/ui/qml/WelcomePage.qml:69
 msgid "Clone…"
 msgstr "Klonla…"
 
-#: src/ui/qml/WelcomePage.qml:90
+#: src/ui/qml/WelcomePage.qml:91
 msgid "Find a repository"
 msgstr "Depo bul"
 
-#: src/ui/qml/WelcomePage.qml:107
+#: src/ui/qml/WelcomePage.qml:108
 msgid "Find a repository…"
 msgstr "Depo bul…"
 
-#: src/ui/qml/WelcomePage.qml:143
+#: src/ui/qml/WelcomePage.qml:146
 msgid "Remove from List"
 msgstr "Listeden Kaldır"
 
-#: src/ui/qml/WelcomePage.qml:149
+#: src/ui/qml/WelcomePage.qml:152
 msgid "Delete Sources…"
 msgstr "Kaynakları Sil…"
 
-#: src/ui/qml/WelcomePage.qml:164
+#: src/ui/qml/WelcomePage.qml:167
 msgid "Delete Sources"
 msgstr "Kaynakları Sil"
 
-#: src/ui/qml/WelcomePage.qml:165
+#: src/ui/qml/WelcomePage.qml:168
 msgid ""
 "Do you want to move this folder with all its files to the trash? That "
 "includes the history, and commits and changes that are nowhere else."
@@ -1652,7 +1636,7 @@ msgstr ""
 "Geçmiş ile başka yerde bulunmayan işlemeler ve değişiklikler de buna "
 "dâhildir."
 
-#: src/ui/qml/WelcomePage.qml:165
+#: src/ui/qml/WelcomePage.qml:168
 msgid ""
 "Civi cannot reach the trash of the desktop here. The folder goes to a hidden "
 "one, “.Trash-…”, on the same disk, and takes up room until you delete it "
@@ -1661,23 +1645,23 @@ msgstr ""
 "Çivi burada masaüstünün çöp kutusuna erişemiyor. Klasör aynı diskteki gizli "
 "bir klasöre, “.Trash-…” içine gider ve siz oradan silene kadar yer kaplar."
 
-#: src/ui/qml/WelcomePage.qml:168
+#: src/ui/qml/WelcomePage.qml:171
 msgid "Move to Trash"
 msgstr "Çöp Kutusuna Taşı"
 
-#: src/ui/qml/WelcomePage.qml:233
+#: src/ui/qml/WelcomePage.qml:274
 msgid "Programming language"
 msgstr "Programlama dili"
 
-#: src/ui/qml/WelcomePage.qml:250
+#: src/ui/qml/WelcomePage.qml:292
 msgid "No repositories yet"
 msgstr "Henüz depo yok"
 
-#: src/ui/qml/WelcomePage.qml:251
+#: src/ui/qml/WelcomePage.qml:293
 msgid "Open a folder with a Git repository to begin."
 msgstr "Başlamak için Git deposu olan bir klasör açın."
 
-#: src/ui/qml/WelcomePage.qml:259
+#: src/ui/qml/WelcomePage.qml:301
 msgid "No repositories found"
 msgstr "Depo bulunamadı"
 
@@ -1998,6 +1982,18 @@ msgstr "Dalı Sil"
 #: src/ui/spelling.cpp:16
 msgid "Detect from the text"
 msgstr "Metinden algıla"
+
+#~ msgid "Light"
+#~ msgstr "Açık"
+
+#~ msgid "Dark"
+#~ msgstr "Koyu"
+
+#~ msgid "Dark Themes"
+#~ msgstr "Koyu Temalar"
+
+#~ msgid "Light Themes"
+#~ msgstr "Açık Temalar"
 
 #~ msgid ""
 #~ "Do you want to move this folder with all its files to the trash? That "
