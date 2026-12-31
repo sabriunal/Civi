@@ -46,6 +46,7 @@ if get_option('ui_tests')
     'messagesOfEarlierCommits',
     'drafts',
     'stagingAndCommitting',
+    'stagingOneAfterTheOther',
     'failedCommitKeepsTheMessage',
     'history',
     'browsingFiles',

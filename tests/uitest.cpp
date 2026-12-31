@@ -1263,6 +1263,40 @@ private Q_SLOTS:
         QCOMPARE(repository->message(), QString());
     }
 
+    void stagingOneAfterTheOther()
+    {
+        RepositoryController *repository = backend->repository();
+        for (const QString &name : {u"new1"_s, u"new2"_s, u"new3"_s, u"new4"_s}) {
+            test->write(name, "new\n");
+        }
+        repository->refresh();
+        QTRY_COMPARE(item(u"files"_s)->property("count").toInt(), 7);
+        // Staged: a.txt, b.txt; unstaged: c.txt; then the new files
+        repository->setCurrentIndex(4);
+        QTRY_COMPARE(repository->diffPath(), u"new2"_s);
+        const auto stage = [&](int staged) {
+            QTest::keyClick(root, Qt::Key_S, Qt::ControlModifier | Qt::ShiftModifier);
+            QTRY_COMPARE(repository->stagedCount(), staged);
+        };
+        stage(3);
+        QTRY_COMPARE(repository->diffPath(), u"new3"_s);
+        stage(4);
+        QTRY_COMPARE(repository->diffPath(), u"new4"_s);
+        // It was the last one, so the one before it is next.
+        stage(5);
+        QTRY_COMPARE(repository->diffPath(), u"new1"_s);
+        // No new file is left.
+        stage(6);
+        QTRY_COMPARE(repository->diffPath(), u"c.txt"_s);
+        QCOMPARE(repository->currentIndex(), 6);
+
+        // The same the other way round
+        repository->setCurrentIndex(1);
+        QTRY_COMPARE(repository->diffPath(), u"b.txt"_s);
+        stage(5);
+        QTRY_COMPARE(repository->diffPath(), u"new1"_s);
+    }
+
     void stagingAndCommitting()
     {
         RepositoryController *repository = backend->repository();

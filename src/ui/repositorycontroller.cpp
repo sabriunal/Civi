@@ -259,11 +259,40 @@ void RepositoryController::refresh()
         });
 }
 
+// The file to go on with after the one at index is gone from its group, such as when it was staged: the next
+// one of the group, or else the one before it. If the group is empty now, the next one of any other group.
+static int successor(const QList<FileChange> &before, int index, const QList<FileChange> &now)
+{
+    const auto placeOf = [&](const FileChange &file) {
+        const auto found = std::ranges::find_if(now, [&](const FileChange &other) {
+            return other.path == file.path && other.group() == file.group();
+        });
+        return found == now.end() ? -1 : int(found - now.begin());
+    };
+    for (const bool sameGroup : {true, false}) {
+        const auto fits = [&](int i) {
+            return (before[i].group() == before[index].group()) == sameGroup ? placeOf(before[i]) : -1;
+        };
+        for (int i = index + 1; i < before.size(); ++i) {
+            if (const int place = fits(i); place >= 0) {
+                return place;
+            }
+        }
+        for (int i = index - 1; i >= 0; --i) {
+            if (const int place = fits(i); place >= 0) {
+                return place;
+            }
+        }
+    }
+    return std::min(index, int(now.size()) - 1);
+}
+
 void RepositoryController::setStatus(const Status &status)
 {
     if (status != m_status) {
         const bool hadFile = m_index >= 0;
-        const FileChange selected = hadFile ? m_status.files[m_index] : FileChange();
+        const QList<FileChange> before = m_status.files;
+        const FileChange selected = hadFile ? before[m_index] : FileChange();
         const bool sameFiles = status.files == m_status.files;
         const bool wasMerging = isMerging();
         m_status = status;
@@ -275,9 +304,11 @@ void RepositoryController::setStatus(const Status &status)
             const auto same = std::ranges::find_if(m_status.files, [&](const FileChange &file) {
                 return file.path == selected.path && file.staged == selected.staged;
             });
-            // Without the file, go on with the one that took its place.
-            m_index = hadFile && same != m_status.files.end() ? int(same - m_status.files.begin())
-                                                              : std::min(std::max(m_index, 0), int(m_status.files.size()) - 1);
+            if (!hadFile) {
+                m_index = std::min(0, int(m_status.files.size()) - 1);
+            } else {
+                m_index = same != m_status.files.end() ? int(same - m_status.files.begin()) : successor(before, m_index, m_status.files);
+            }
             Q_EMIT currentIndexChanged();
         }
         Q_EMIT statusChanged();

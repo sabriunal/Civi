@@ -234,7 +234,8 @@ flatpak run io.github.sabriunal.Civi
 - The state is read again when the window becomes active and after each change.
 - Paths go to git through stdin and are never patterns (`GIT_LITERAL_PATHSPECS`).
 - An unfinished message is in the settings under `drafts/`, but never that of an amended commit.
-- Both windows share the selected file, `currentIndex`.
+- Both windows share the selected file, `currentIndex`. When it leaves its group, such as by staging it, the next one
+  of this group is selected (`successor()`), and not what has its number then.
 - `DiffView` shows some characters differently, such as `␍` for a carriage return. Each keeps its
   position, and `copy()` reads the original text.
 

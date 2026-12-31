@@ -10,6 +10,7 @@ What changed for the people who use Civi, newest version first.
 - Whole lines are selected in the changes: click on one, or drag over several. Shift extends the selection
 - Searching the repositories selects the first result: Return opens it, and the arrow keys go to the others
 - The repository used last is at the top of the list, also if it was opened from a file manager
+- After a file is staged or unstaged, the next one of the same group is selected
 - The options of a commit, such as signing it, are boxes below the message and no longer in a menu
 - Say why nothing can be committed if no changes are staged
 - All buttons above the message have their text, which some lost although there was room
